@@ -13,7 +13,7 @@ This document distinguishes repository changes from planned work. A feature is n
 | CustomerId and AccountId value objects | Committed | customer/domain/ |
 | BankAccount lifecycle aggregate and tests | Committed; tests passed in earlier Java 17 CI | account/domain/ |
 | Double-entry ledger domain | Committed; new unit tests awaiting CI result | banking-platform/src/main/java/com/enterprisebanking/ledger/domain/ |
-| Ledger unit tests | 15 test cases committed; CI verification pending | banking-platform/src/test/java/com/enterprisebanking/ledger/domain/JournalEntryTest.java |
+| Ledger unit tests | 16 test cases committed; latest CI verification pending | banking-platform/src/test/java/com/enterprisebanking/ledger/domain/JournalEntryTest.java |
 | Ledger architecture decision and state diagram | Committed | docs/architecture/adr/ and docs/architecture/diagrams/ |
 | BFS learning lesson | Committed | learning-academy/dsa/lesson-01-breadth-first-search.md |
 | Java 17 GitHub Actions workflow | Committed and triggered on pushes | .github/workflows/ci.yml |
@@ -26,7 +26,7 @@ This document distinguishes repository changes from planned work. A feature is n
 
 **Ledger rules documented:** every currency balances independently; posted journals are not edited; corrections use compensating entries; balances are derived from the ledger or rebuildable projections. The ledger remains the source of truth.
 
-**Testing:** 15 new ledger unit tests are committed. The earlier 18 account/money unit tests passed in Java 17 GitHub Actions. The latest combined run must pass before integration testing begins. No integration tests have been started.
+**Testing:** The first 15 ledger unit tests passed in Java 17 GitHub Actions run [#19](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50378350187). A further test was added for rejecting reversal-of-reversal; the latest 16-test suite is awaiting GitHub Actions verification. The earlier 18 account/money tests also passed. No integration tests have been started.
 
 ## DSA track
 
@@ -45,7 +45,7 @@ New ledger files and the BFS lesson were committed to these matching paths. The 
 
 ## Not yet verified
 
-- Latest combined Java 17 CI result for the new ledger unit tests.
+- Latest combined Java 17 CI result after the additional reversal-of-reversal guard test.
 - Application startup and Actuator health response.
 - PostgreSQL persistence and integration tests.
 - Database-enforced immutability, idempotency and concurrency controls.
