@@ -80,7 +80,7 @@ New lesson files use dedicated track folders and are linked from the Academy ind
 
 ## Project delivery tracker
 
-The permanent [Project Delivery Tracker](PROJECT_TRACKER.md) records completed work, in-progress work, prioritized pending/to-do items, planned learning tracks, acceptance criteria and the required end-of-session report. Keep it synchronized with every feature PR.
+The permanent [Project Delivery Tracker](PROJECT_TRACKER.md) was merged to `main` in [PR #7](https://github.com/nktmane8/enterprise-banking-platform/pull/7) after [Java 17 CI run #50381555333](https://github.com/actions/runs/50381555333) passed. It records completed work, in-progress work, prioritized pending/to-do items, planned learning tracks, acceptance criteria and the required end-of-session report. Keep it synchronized with every feature PR.
 
 ## Not yet verified
 
