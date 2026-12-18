@@ -50,6 +50,7 @@ All providers and financial flows are simulated. No real funds, customer PII, cr
 ├── banking-platform/          # Java 17 Spring Boot application
 ├── docs/                      # Architecture, ADRs, diagrams and progress
 └── learning-academy/          # Sequential lessons and practical labs
+    ├── banking-financial-services/ # Banking business and BFS domain lessons
     ├── java/                  # Java and JVM lessons
     └── dsa/                   # Data structures and algorithms
 ~~~
@@ -67,8 +68,13 @@ mvn -f banking-platform/pom.xml spring-boot:run
 
 For each topic: understand the business problem → learn the concept → inspect internal workings → design the solution → implement → write unit tests → add integration tests → exercise failure cases → document trade-offs → practise interview questions.
 
-See [Learning Academy](learning-academy/README.md), [study workflow](learning-academy/STUDY_WORKFLOW.md), [project progress](docs/PROJECT_PROGRESS.md), [money and currency lesson](learning-academy/java/lesson-01-money-and-currency.md), [account lifecycle lesson](learning-academy/java/lesson-02-account-lifecycle.md), and [BFS lesson](learning-academy/dsa/lesson-01-breadth-first-search.md).
+See [Learning Academy](learning-academy/README.md), [study workflow](learning-academy/STUDY_WORKFLOW.md), [project progress](docs/PROJECT_PROGRESS.md), [money and currency lesson](learning-academy/java/lesson-01-money-and-currency.md), [account lifecycle lesson](learning-academy/java/lesson-02-account-lifecycle.md), and [BFS Academy](learning-academy/banking-financial-services/README.md), [BFS Lesson 01 — Banking Foundations](learning-academy/banking-financial-services/01-banking-foundations.md), and [DSA Lesson 01 — Breadth-First Search](learning-academy/dsa/lesson-01-breadth-first-search.md).
 
 ## Safety
 
 This is an educational simulation. Never commit secrets, real customer information, card PIN/CVV data, access tokens or production credentials. Use synthetic data and local/test infrastructure only.
+
+
+## Banking and Financial Services (BFS)
+
+BFS in this project means **Banking and Financial Services**. The BFS domain curriculum is maintained separately from DSA at `learning-academy/banking-financial-services/`. Breadth-First Search is a DSA algorithm and is not the meaning of BFS in the banking curriculum.
