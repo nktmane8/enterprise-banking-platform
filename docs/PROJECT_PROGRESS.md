@@ -20,8 +20,8 @@ This document distinguishes repository changes from planned work. A feature is n
 | Java/JVM learning | JVM runtime memory lesson committed; Java 17 CI passed | learning-academy/java/lesson-03-jvm-runtime-memory.md |
 | Parallel branch workflow | Branching, PR, quality gate and merge policy documented | docs/engineering/PARALLEL_BRANCH_WORKFLOW.md |
 | Production engineering scenario playbook | 20 scenario families committed; PR #5 CI passed and PR merged | [Playbook](learning-academy/production-engineering/README.md) / [PR #5](https://github.com/nktmane8/enterprise-banking-platform/pull/5) |
-| Spring webhook lesson | Authored on feature branch; PR review/CI pending | learning-academy/spring/lesson-01-webhooks.md |
-| AWS Lambda/serverless lesson | Authored on feature branch; PR review/CI pending | learning-academy/aws/lesson-01-lambda-serverless.md |
+| Spring webhook lesson | Merged after PR #6 CI passed | learning-academy/spring/lesson-01-webhooks.md |
+| AWS Lambda/serverless lesson | Merged after PR #6 CI passed | learning-academy/aws/lesson-01-lambda-serverless.md |
 | Java 17 GitHub Actions workflow | Committed and triggered on pushes | .github/workflows/ci.yml |
 
 ## Current milestone: M5 foundation — ledger domain slice
@@ -40,12 +40,12 @@ A dedicated scenario playbook covers 20 production incident families, including 
 
 ## Spring webhooks and AWS serverless
 
-Two sequential learning lessons have been authored on branch `feature/spring-webhooks-aws-lambda`:
+Two sequential learning lessons were authored on branch `feature/spring-webhooks-aws-lambda` and merged in [PR #6](https://github.com/nktmane8/enterprise-banking-platform/pull/6), after [CI run #50381157676](https://github.com/actions/runs/50381157676) passed:
 
 - Spring webhooks: inbound/outbound contracts, event envelope/versioning, outbox-backed delivery, retry classification, at-least-once delivery, idempotent receivers, ordering, HMAC signatures, replay defence, SSRF controls, Spring MVC/WebClient responsibilities, persistence model, tests and operational metrics.
 - AWS Lambda: Java 17 execution model, synchronous/asynchronous/event-source invocation, cold starts, concurrency, event source mappings and partial batch failures, API Gateway, SQS, SNS, EventBridge, Step Functions, S3, DynamoDB, Kinesis/MSK, IAM, VPC, KMS, observability, IaC, testing, cost and Lambda-versus-container trade-offs.
 
-**Status boundary:** these are authored learning documents, not executable webhook or Lambda application code. The branch PR and CI are pending. The next implementation stage should add a simulated outbound webhook delivery slice using outbox, durable delivery attempts, signature verification and unit tests before integration testing. AWS labs should use a sandbox account or local mocks and must not connect to live banking systems.
+**Status boundary:** these are merged learning documents, not executable webhook or Lambda application code. The CI workflow passed; it validates the repository's configured Java build/tests, not live AWS deployment or full webhook behaviour. The next implementation stage should add a simulated outbound webhook delivery slice using outbox, durable delivery attempts, signature verification and unit tests before integration testing. AWS labs should use a sandbox account or local mocks and must not connect to live banking systems.
 
 ## Banking and Financial Services (BFS) track
 
@@ -78,6 +78,10 @@ New lesson files use dedicated track folders and are linked from the Academy ind
 | Parallel branch workflow | [#4](https://github.com/nktmane8/enterprise-banking-platform/pull/4) | c356f123fa968ec402a53f31c7e0b881cabb5533 | Run #37 passed |
 | Production engineering scenario playbook | [#5](https://github.com/nktmane8/enterprise-banking-platform/pull/5) | ee2101d50f5120df475da2dfbe21c5e18a2cc110 | Run #47 passed |
 
+## Project delivery tracker
+
+The permanent [Project Delivery Tracker](PROJECT_TRACKER.md) records completed work, in-progress work, prioritized pending/to-do items, planned learning tracks, acceptance criteria and the required end-of-session report. Keep it synchronized with every feature PR.
+
 ## Not yet verified
 
 - Application startup and Actuator health response.
@@ -92,16 +96,17 @@ Unit tests remain the current focus. Integration testing starts only after the c
 
 ## Next milestones
 
-1. Complete review and CI for the Spring webhook/AWS Lambda curriculum branch.
-2. Implement simulated outbound webhook domain and delivery workflow; unit tests first.
-3. Expand production scenarios into executable failure simulations, starting with idempotent transfer processing and consumer outage/recovery.
+1. Implement simulated outbound webhook domain and delivery workflow; unit tests first.
+2. Implement idempotent transfer processing and concurrent balance protection; unit tests first.
+3. Design durable outbox/inbox and consumer outage/recovery simulations.
 4. Add AML alert and case-management domain design using synthetic data, controlled access and audit trails.
 5. Continue ledger account/chart-of-accounts rules and test boundaries.
 6. Design persistence and transactional posting before PostgreSQL integration tests.
 7. Begin PostgreSQL integration testing only after the ledger persistence design and unit-test gate are approved.
-8. Continue BFS with deposit products, account lifecycle, payments and settlement; verify authoritative sources for every regulated topic.
-9. Continue DSA with shortest-path algorithms, graph representations and progressively harder problems.
-10. Expand Java/JVM with class loading, JIT, garbage collection and Java Memory Model lessons.
+8. Start AWS Lambda labs with a Java 17 handler and SQS partial-batch/DLQ exercise using mocks or a sandbox.
+9. Continue BFS with deposit products, account lifecycle, payments and settlement; verify authoritative sources for every regulated topic.
+10. Continue DSA with shortest-path algorithms, graph representations and progressively harder problems.
+11. Expand Java/JVM with class loading, JIT, garbage collection and Java Memory Model lessons.
 
 ## Definition of done
 
