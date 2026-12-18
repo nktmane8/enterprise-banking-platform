@@ -45,29 +45,29 @@ All providers and financial flows are simulated. No real funds, customer PII, cr
 
 ## Repository structure
 
-```text
+~~~text
 .
 ├── banking-platform/          # Java 17 Spring Boot application
-├── docs/                      # Architecture, decisions and progress
+├── docs/                      # Architecture, ADRs, diagrams and progress
 └── learning-academy/          # Sequential lessons and practical labs
-```
+    ├── java/                  # Java and JVM lessons
+    └── dsa/                   # Data structures and algorithms
+~~~
 
 ## Getting started
 
 Prerequisites: JDK 17 and Maven 3.9+ (or the Maven Wrapper once added).
 
-```bash
+~~~bash
 mvn -f banking-platform/pom.xml test
 mvn -f banking-platform/pom.xml spring-boot:run
-```
-
-The first milestone establishes the application skeleton and a tested domain value object. Banking workflows, persistence and external infrastructure are added in later milestones.
+~~~
 
 ## Learning workflow
 
 For each topic: understand the business problem → learn the concept → inspect internal workings → design the solution → implement → write unit tests → add integration tests → exercise failure cases → document trade-offs → practise interview questions.
 
-See [Learning Academy](learning-academy/README.md), [study workflow](learning-academy/STUDY_WORKFLOW.md), [project progress](docs/PROJECT_PROGRESS.md), [money and currency lesson](learning-academy/java/lesson-01-money-and-currency.md) and [account lifecycle lesson](learning-academy/java/lesson-02-account-lifecycle.md).
+See [Learning Academy](learning-academy/README.md), [study workflow](learning-academy/STUDY_WORKFLOW.md), [project progress](docs/PROJECT_PROGRESS.md), [money and currency lesson](learning-academy/java/lesson-01-money-and-currency.md), [account lifecycle lesson](learning-academy/java/lesson-02-account-lifecycle.md), and [BFS lesson](learning-academy/dsa/lesson-01-breadth-first-search.md).
 
 ## Safety
 
