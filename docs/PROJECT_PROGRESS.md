@@ -32,6 +32,10 @@ This document distinguishes repository changes from planned work. A feature is n
 
 **Testing:** The first 15 ledger unit tests passed in Java 17 GitHub Actions run [#19](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50378350187). The 16-test suite, including rejection of reversal-of-reversal, passed in [Java CI run #33](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50378752540) on commit 7a6fad42fc3e2a4f598f9d091b4fb3859e32bc6c. The earlier 18 account/money tests also passed. No integration tests have been started.
 
+## Production engineering scenarios
+
+A dedicated scenario playbook now covers 20 production incident families, including slow microservices, million-transaction peaks, consumer outages, idempotency, AML alert/case management, payment timeouts, database contention, Redis outages, Kafka lag, poison messages, outbox recovery, fraud false positives, disaster recovery and sensitive-data incidents. Each scenario defines diagnosis, containment, recovery, prevention, observability and tests. AML material is an engineering learning model only; regulatory policy and decisions remain with qualified compliance/legal teams.
+
 ## Banking and Financial Services (BFS) track
 
 BFS means **Banking and Financial Services** throughout this project. The initial curriculum index and Lesson 01 — Introduction to Banking and the Financial System are committed under `learning-academy/banking-financial-services/`. The curriculum map includes banking foundations, customers/KYC, deposits/accounts, lending, payments/settlement, cards/acquiring, ledger/accounting/treasury, wealth/insurance/pensions, digital channels, risk/fraud/compliance, and banking technology/architecture. Lesson 01 includes official learning references and a practical transfer lifecycle exercise. Lesson 02 — Customer Onboarding and KYC is now authored with customer/party modelling, CDD/EDD concepts, workflow states, failure handling, a safe simulation lab and official reference entry points. The remaining modules are mapped but not yet authored in full.
@@ -75,12 +79,15 @@ Unit tests remain the current focus. Integration testing starts only after the c
 
 ## Next milestones
 
-1. Complete ledger account/chart-of-accounts rules and test boundaries.
-2. Design persistence and transactional posting before PostgreSQL integration tests.
-3. Begin PostgreSQL integration testing only after the ledger persistence design and unit-test gate are approved.
-4. Continue BFS with deposit products, account lifecycle, payments and settlement; verify authoritative sources for every regulated topic.
-5. Continue DSA with shortest-path algorithms, graph representations and progressively harder problems.
-6. Expand Java/JVM with class loading, JIT, garbage collection and Java Memory Model lessons.
+1. Expand production scenarios into executable failure simulations, starting with idempotent transfer processing and consumer outage/recovery.
+2. Add AML alert and case-management domain design using synthetic data, controlled access and audit trails.
+3. Continue ledger account/chart-of-accounts rules and test boundaries.
+
+4. Design persistence and transactional posting before PostgreSQL integration tests.
+5. Begin PostgreSQL integration testing only after the ledger persistence design and unit-test gate are approved.
+6. Continue BFS with deposit products, account lifecycle, payments and settlement; verify authoritative sources for every regulated topic.
+7. Continue DSA with shortest-path algorithms, graph representations and progressively harder problems.
+8. Expand Java/JVM with class loading, JIT, garbage collection and Java Memory Model lessons.
 
 ## Definition of done
 
