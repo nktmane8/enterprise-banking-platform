@@ -1,0 +1,13 @@
+stateDiagram-v2
+    [*] --> DRAFT
+    DRAFT --> POSTED: validate debit/credit equality per currency
+    POSTED --> [*]: immutable journal
+    POSTED --> REVERSAL_POSTED: create compensating journal
+    REVERSAL_POSTED --> [*]: original remains unchanged
+
+    note right of POSTED
+      No update or delete.
+      Corrections use compensating entries.
+      One successful reversal per original
+      must be enforced durably.
+    end note
