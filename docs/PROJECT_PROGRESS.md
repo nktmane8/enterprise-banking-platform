@@ -12,10 +12,13 @@ This document distinguishes repository changes from planned work. A feature is n
 | TransferAmount value object and tests | Committed; tests passed in earlier Java 17 CI | account/domain/ |
 | CustomerId and AccountId value objects | Committed | customer/domain/ |
 | BankAccount lifecycle aggregate and tests | Committed; tests passed in earlier Java 17 CI | account/domain/ |
-| Double-entry ledger domain | Committed; new unit tests awaiting CI result | banking-platform/src/main/java/com/enterprisebanking/ledger/domain/ |
-| Ledger unit tests | 16 test cases committed; latest CI verification pending | banking-platform/src/test/java/com/enterprisebanking/ledger/domain/JournalEntryTest.java |
+| Double-entry ledger domain | Committed; domain invariants covered by unit tests | banking-platform/src/main/java/com/enterprisebanking/ledger/domain/ |
+| Ledger unit tests | 16 test cases; Java 17 CI passed in run #33 | [JournalEntryTest.java](https://github.com/nktmane8/enterprise-banking-platform/blob/main/banking-platform/src/test/java/com/enterprisebanking/ledger/domain/JournalEntryTest.java) / [CI run #33](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50378752540) |
 | Ledger architecture decision and state diagram | Committed | docs/architecture/adr/ and docs/architecture/diagrams/ |
-| Banking and Financial Services (BFS) curriculum | Initial curriculum and foundation lesson committed | learning-academy/banking-financial-services/ |
+| Banking and Financial Services (BFS) curriculum | Curriculum, foundation lesson and customer onboarding/KYC lesson committed | learning-academy/banking-financial-services/ |
+| DSA graph lessons | Breadth-First Search and Depth-First Search lessons committed; DFS branch CI passed | learning-academy/dsa/ |
+| Java/JVM learning | JVM runtime memory lesson committed; Java 17 CI passed | learning-academy/java/lesson-03-jvm-runtime-memory.md |
+| Parallel branch workflow | Branching, PR, quality gate and merge policy documented | docs/engineering/PARALLEL_BRANCH_WORKFLOW.md |
 | DSA Breadth-First Search lesson | Committed as a DSA algorithm lesson; not the BFS domain track | learning-academy/dsa/lesson-01-breadth-first-search.md |
 | Java 17 GitHub Actions workflow | Committed and triggered on pushes | .github/workflows/ci.yml |
 
@@ -27,11 +30,11 @@ This document distinguishes repository changes from planned work. A feature is n
 
 **Ledger rules documented:** every currency balances independently; posted journals are not edited; corrections use compensating entries; balances are derived from the ledger or rebuildable projections. The ledger remains the source of truth.
 
-**Testing:** The first 15 ledger unit tests passed in Java 17 GitHub Actions run [#19](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50378350187). A further test was added for rejecting reversal-of-reversal; the latest 16-test suite is awaiting GitHub Actions verification. The earlier 18 account/money tests also passed. No integration tests have been started.
+**Testing:** The first 15 ledger unit tests passed in Java 17 GitHub Actions run [#19](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50378350187). The 16-test suite, including rejection of reversal-of-reversal, passed in [Java CI run #33](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50378752540) on commit 7a6fad42fc3e2a4f598f9d091b4fb3859e32bc6c. The earlier 18 account/money tests also passed. No integration tests have been started.
 
 ## Banking and Financial Services (BFS) track
 
-BFS means **Banking and Financial Services** throughout this project. The initial curriculum index and Lesson 01 — Introduction to Banking and the Financial System are committed under `learning-academy/banking-financial-services/`. The curriculum map includes banking foundations, customers/KYC, deposits/accounts, lending, payments/settlement, cards/acquiring, ledger/accounting/treasury, wealth/insurance/pensions, digital channels, risk/fraud/compliance, and banking technology/architecture. Lesson 01 includes official learning references and a practical transfer lifecycle exercise. The remaining modules are mapped but not yet authored in full.
+BFS means **Banking and Financial Services** throughout this project. The initial curriculum index and Lesson 01 — Introduction to Banking and the Financial System are committed under `learning-academy/banking-financial-services/`. The curriculum map includes banking foundations, customers/KYC, deposits/accounts, lending, payments/settlement, cards/acquiring, ledger/accounting/treasury, wealth/insurance/pensions, digital channels, risk/fraud/compliance, and banking technology/architecture. Lesson 01 includes official learning references and a practical transfer lifecycle exercise. Lesson 02 — Customer Onboarding and KYC is now authored with customer/party modelling, CDD/EDD concepts, workflow states, failure handling, a safe simulation lab and official reference entry points. The remaining modules are mapped but not yet authored in full.
 
 The existing Breadth-First Search page is a DSA algorithm lesson only. It is intentionally separate under `learning-academy/dsa/`; it does not define the BFS domain curriculum.
 
@@ -47,9 +50,21 @@ The existing Breadth-First Search page is a DSA algorithm lesson only. It is int
 
 New ledger files and the BFS lesson were committed to these matching paths. The repository tree was inspected before the additions; folder names are intentional and follow the existing Maven source/test layout.
 
+## Parallel work and merge record
+
+Four isolated feature branches were created from the same verified main base, each owning a separate path. All four pull requests were merged by squash after their branch CI runs passed:
+
+| Scope | Pull request | Merge commit | CI |
+|---|---|---|---|
+| BFS customer onboarding/KYC | [#1](https://github.com/nktmane8/enterprise-banking-platform/pull/1) | 3a169eb8c3ed02eef68cd3788a8133f28ed80b41 | Run #34 passed |
+| DSA DFS | [#2](https://github.com/nktmane8/enterprise-banking-platform/pull/2) | 4cbc0f43b61ffcfd1513d21ed85d9c921c31e636 | Run #35 passed |
+| Java JVM memory | [#3](https://github.com/nktmane8/enterprise-banking-platform/pull/3) | 88aaf58e2362c1a4122f381e103542cfbb616b7e | Run #36 passed |
+| Parallel branch workflow | [#4](https://github.com/nktmane8/enterprise-banking-platform/pull/4) | c356f123fa968ec402a53f31c7e0b881cabb5533 | Run #37 passed |
+
+All changes were additive and used their scope-specific folders. The shared learning indexes and this progress file were then updated on main.
+
 ## Not yet verified
 
-- Latest combined Java 17 CI result after the additional reversal-of-reversal guard test.
 - Application startup and Actuator health response.
 - PostgreSQL persistence and integration tests.
 - Database-enforced immutability, idempotency and concurrency controls.
@@ -63,8 +78,9 @@ Unit tests remain the current focus. Integration testing starts only after the c
 1. Verify the new ledger tests in GitHub Actions and fix any failures.
 2. Complete ledger account/chart-of-accounts rules and test boundaries.
 3. Design persistence and transactional posting before PostgreSQL integration tests.
-4. Continue the BFS domain curriculum with customer onboarding/KYC, deposit products and account lifecycle; include authoritative links for every concept.
-5. Continue DSA independently with graph representations, DFS and shortest-path algorithm comparisons.
+4. Continue BFS with deposit products, account lifecycle, payments and settlement; verify authoritative sources for every regulated topic.
+5. Continue DSA with shortest-path algorithms, graph representations and progressively harder problems.
+6. Expand Java/JVM with class loading, JIT, garbage collection and Java Memory Model lessons.
 
 ## Definition of done
 
