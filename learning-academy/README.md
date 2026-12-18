@@ -29,6 +29,15 @@ The Academy teaches the engineering concepts needed to build this application. L
 - Observability, performance and resilience
 - AI engineering and agentic systems
 
-## First practical lesson
+## Lessons
 
-See [Lesson 01 — Money and currency precision](java/lesson-01-money-and-currency.md). It connects Java's BigDecimal and Currency APIs to a banking transfer rule and the committed TransferAmount implementation.
+### Java
+
+- [Lesson 01 — Money and currency precision](java/lesson-01-money-and-currency.md)
+- [Lesson 02 — Account lifecycle](java/lesson-02-account-lifecycle.md)
+
+### Data Structures and Algorithms
+
+- [Lesson 01 — Breadth-First Search (BFS)](dsa/lesson-01-breadth-first-search.md)
+
+Each DSA lesson will include plain-language concepts, Java 17 implementation, complexity, edge cases, unit-test cases, production use cases and senior interview follow-ups.
