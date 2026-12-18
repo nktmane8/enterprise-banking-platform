@@ -1,0 +1,74 @@
+# Enterprise Banking Platform
+
+A production-oriented, learning-driven digital banking platform built incrementally with **Java 17** and **Spring Boot**. The repository combines a realistic banking application with a step-by-step Learning Academy and senior engineering interview preparation.
+
+## Goals
+
+- Build an end-to-end simulated digital banking platform.
+- Learn each technology through a practical banking use case.
+- Apply production engineering: correctness, security, resilience, observability, performance and operability.
+- Maintain architecture decisions, diagrams, tests and operational documentation alongside code.
+- Prepare for Senior Java, Lead, Staff, Principal and Solution Architect interviews.
+
+## Technology baseline
+
+| Area | Initial baseline |
+|---|---|
+| Language | Java 17 |
+| Backend | Spring Boot |
+| Build | Maven |
+| Unit testing | JUnit 5, Mockito |
+| Integration testing | Spring Boot Test, Testcontainers (introduced in the integration-testing phase) |
+| Database | PostgreSQL |
+| Messaging | Kafka, RabbitMQ, JMS (introduced by use case) |
+| Cache | Redis |
+| Frontend | React + TypeScript |
+| Runtime | Docker, Kubernetes |
+| CI/CD | GitHub Actions |
+
+Exact dependency versions and infrastructure choices will be recorded in the relevant build files and Architecture Decision Records (ADRs).
+
+## Banking capabilities
+
+Identity and access, customer/KYC, accounts, double-entry ledger, beneficiaries, transfers, payment orchestration, BBPS simulation, transaction history, loans, deposits, cards, rewards and loyalty, campaigns/offers, product catalogue, inventory, cart, order management, notifications, fraud controls, reconciliation, reporting, audit and AI-assisted banking capabilities.
+
+All providers and financial flows are simulated. No real funds, customer PII, credentials or production payment integrations are used.
+
+## Engineering principles
+
+1. **Financial correctness first:** ledger is append-only; debits equal credits per currency; corrections use compensating entries.
+2. **Idempotency:** critical financial commands and message consumers are safe against duplicate delivery.
+3. **Honest distributed-systems semantics:** timeouts can mean an unknown outcome; no blanket exactly-once claims.
+4. **Test in sequence:** unit tests first, integration tests second, then black-box, white-box, API, UI, E2E, regression, performance and security testing.
+5. **Incremental architecture:** begin with a modular application and extract independently deployable services only when justified.
+6. **Document decisions:** maintain HLD/LLD, diagrams, ADRs, runbooks and evidence as the implementation evolves.
+
+## Repository structure
+
+```text
+.
+├── banking-platform/          # Java 17 Spring Boot application
+├── docs/                      # Architecture, decisions and progress
+└── learning-academy/          # Sequential lessons and practical labs
+```
+
+## Getting started
+
+Prerequisites: JDK 17 and Maven 3.9+ (or the Maven Wrapper once added).
+
+```bash
+mvn -f banking-platform/pom.xml test
+mvn -f banking-platform/pom.xml spring-boot:run
+```
+
+The first milestone establishes the application skeleton and a tested domain value object. Banking workflows, persistence and external infrastructure are added in later milestones.
+
+## Learning workflow
+
+For each topic: understand the business problem → learn the concept → inspect internal workings → design the solution → implement → write unit tests → add integration tests → exercise failure cases → document trade-offs → practise interview questions.
+
+See [Learning Academy](learning-academy/README.md), [study workflow](learning-academy/STUDY_WORKFLOW.md) and [project progress](docs/PROJECT_PROGRESS.md).
+
+## Safety
+
+This is an educational simulation. Never commit secrets, real customer information, card PIN/CVV data, access tokens or production credentials. Use synthetic data and local/test infrastructure only.
