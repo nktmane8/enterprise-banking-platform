@@ -98,6 +98,15 @@ class JournalEntryTest {
     }
 
     @Test
+    void cannotReverseAReversalEntry() {
+        JournalEntry original = balancedEntry("TX-9A");
+        original.post();
+        JournalEntry reversal = original.reverse("TX-9A-REV", NOW.plusSeconds(1));
+        assertThrows(IllegalStateException.class,
+                () -> reversal.reverse("TX-9A-REV-REV", NOW.plusSeconds(2)));
+    }
+
+    @Test
     void postedLinesCannotBeChangedThroughReturnedList() {
         JournalEntry entry = balancedEntry("TX-10");
         entry.post();
