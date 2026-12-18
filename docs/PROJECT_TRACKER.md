@@ -37,7 +37,7 @@ A learning document is not the same as executable application functionality. A p
 
 | Item | Current state | Next action |
 |---|---|---|
-| Project-wide delivery tracking | This tracker is being added on a documentation branch | Review and merge tracker PR; maintain it with every subsequent development PR |
+| Project-wide delivery tracking | Completed and merged to `main` in PR #7 | [PR #7](https://github.com/nktmane8/enterprise-banking-platform/pull/7); Java 17 CI run [#50381555333](https://github.com/actions/runs/50381555333) passed |
 
 No executable Spring webhook delivery or AWS Lambda business workload should be reported as in progress until an implementation branch exists.
 
