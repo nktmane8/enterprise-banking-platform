@@ -22,6 +22,7 @@ Each concept page must link to authoritative source material. Regulatory require
 
 ### A. Financial system and banking foundations
 - [01. Introduction to banking and the financial system](01-banking-foundations.md)
+- [02. Customer onboarding and KYC](02-customer-onboarding-and-kyc.md)
 - Banking history, evolution, purpose and economic role
 - Financial system: institutions, markets, instruments, infrastructure and regulators
 - Commercial banks, small finance banks, payments banks, cooperative banks, RRBs, NBFCs and fintechs
