@@ -34,6 +34,7 @@ The Academy teaches the engineering concepts needed to build this application. L
 
 - [BFS curriculum and concept map](banking-financial-services/README.md)
 - [Lesson 01 — Introduction to Banking and the Financial System](banking-financial-services/01-banking-foundations.md)
+- [Lesson 02 — Customer Onboarding and KYC](banking-financial-services/02-customer-onboarding-and-kyc.md)
 
 BFS means Banking and Financial Services here. It is separate from DSA.
 
@@ -43,9 +44,11 @@ BFS means Banking and Financial Services here. It is separate from DSA.
 
 - [Lesson 01 — Money and currency precision](java/lesson-01-money-and-currency.md)
 - [Lesson 02 — Account lifecycle](java/lesson-02-account-lifecycle.md)
+- [Lesson 03 — JVM runtime memory](java/lesson-03-jvm-runtime-memory.md)
 
 ### Data Structures and Algorithms
 
 - [Lesson 01 — Breadth-First Search (graph algorithm)](dsa/lesson-01-breadth-first-search.md)
+- [Lesson 02 — Depth-First Search](dsa/lesson-02-depth-first-search.md)
 
 Each DSA lesson will include plain-language concepts, Java 17 implementation, complexity, edge cases, unit-test cases, production use cases and senior interview follow-ups.
