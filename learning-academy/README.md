@@ -16,6 +16,7 @@ The Academy teaches the engineering concepts needed to build this application. L
 ## Tracks
 
 - Java 17 and JVM
+- Banking and Financial Services (BFS) — business domain, products, processes, regulations, operations and technology
 - Data Structures and Algorithms (DSA)
 - Spring Boot and Spring ecosystem
 - Unit testing, followed by integration testing
@@ -29,6 +30,13 @@ The Academy teaches the engineering concepts needed to build this application. L
 - Observability, performance and resilience
 - AI engineering and agentic systems
 
+## Banking and Financial Services (BFS)
+
+- [BFS curriculum and concept map](banking-financial-services/README.md)
+- [Lesson 01 — Introduction to Banking and the Financial System](banking-financial-services/01-banking-foundations.md)
+
+BFS means Banking and Financial Services here. It is separate from DSA.
+
 ## Lessons
 
 ### Java
@@ -38,6 +46,6 @@ The Academy teaches the engineering concepts needed to build this application. L
 
 ### Data Structures and Algorithms
 
-- [Lesson 01 — Breadth-First Search (BFS)](dsa/lesson-01-breadth-first-search.md)
+- [Lesson 01 — Breadth-First Search (graph algorithm)](dsa/lesson-01-breadth-first-search.md)
 
 Each DSA lesson will include plain-language concepts, Java 17 implementation, complexity, edge cases, unit-test cases, production use cases and senior interview follow-ups.
