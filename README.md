@@ -67,7 +67,7 @@ The first milestone establishes the application skeleton and a tested domain val
 
 For each topic: understand the business problem → learn the concept → inspect internal workings → design the solution → implement → write unit tests → add integration tests → exercise failure cases → document trade-offs → practise interview questions.
 
-See [Learning Academy](learning-academy/README.md), [study workflow](learning-academy/STUDY_WORKFLOW.md) and [project progress](docs/PROJECT_PROGRESS.md).
+See [Learning Academy](learning-academy/README.md), [study workflow](learning-academy/STUDY_WORKFLOW.md), [project progress](docs/PROJECT_PROGRESS.md), [money and currency lesson](learning-academy/java/lesson-01-money-and-currency.md) and [account lifecycle lesson](learning-academy/java/lesson-02-account-lifecycle.md).
 
 ## Safety
 
