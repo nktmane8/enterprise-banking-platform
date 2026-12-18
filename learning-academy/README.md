@@ -18,7 +18,7 @@ The Academy teaches the engineering concepts needed to build this application. L
 - Java 17 and JVM
 - Banking and Financial Services (BFS) — business domain, products, processes, regulations, operations and technology
 - Data Structures and Algorithms (DSA)
-- Spring Boot and Spring ecosystem
+- Spring Boot and Spring ecosystem, including webhook integrations
 - Unit testing, followed by integration testing
 - Banking domain, ledger and payments
 - REST, SOAP, gRPC and asynchronous messaging
@@ -27,6 +27,7 @@ The Academy teaches the engineering concepts needed to build this application. L
 - Distributed systems and microservices
 - Security, fraud and audit
 - Docker, Kubernetes, cloud and CI/CD
+- AWS serverless: Lambda, API Gateway, SQS, SNS, EventBridge, Step Functions, S3, DynamoDB, Kinesis, IAM, VPC, KMS, CloudWatch and infrastructure as code
 - Observability, performance and resilience
 - Production engineering scenarios and incident runbooks
 - AI engineering and agentic systems
@@ -42,6 +43,14 @@ BFS means Banking and Financial Services here. It is separate from DSA.
 ## Production Engineering Scenarios
 
 - [Production Engineering Scenario Playbook](production-engineering/README.md) — 20 scenario families covering microservice latency, millions of transactions, consumer outages, idempotency, AML, payment uncertainty, database/cache failures, retries, DLQs, deployments, DR, security incidents and operational response.
+
+## Spring
+
+- [Lesson 01 — Webhooks: design, delivery and production implementation](spring/lesson-01-webhooks.md) — inbound/outbound webhooks, event contracts, outbox delivery, HMAC signatures, SSRF prevention, retries, idempotency, ordering, persistence, tests and observability.
+
+## AWS
+
+- [Lesson 01 — AWS Lambda and Serverless Engineering](aws/lesson-01-lambda-serverless.md) — Java 17 runtime, invocation models, concurrency, event source mappings, API Gateway, SQS, SNS, EventBridge, Step Functions, S3, DynamoDB, Kinesis, IAM, VPC, security, observability, IaC, testing and cost.
 
 ## Lessons
 
