@@ -62,6 +62,9 @@ public final class JournalEntry {
         if (status != JournalEntryStatus.POSTED) {
             throw new IllegalStateException("Only a posted journal entry can be reversed");
         }
+        if (reversalOf != null) {
+            throw new IllegalStateException("A reversal entry cannot itself be reversed");
+        }
         List<JournalLine> reversedLines = lines.stream().map(JournalLine::reversed).toList();
         JournalEntry reversal = new JournalEntry(
                 JournalEntryId.generate(),
