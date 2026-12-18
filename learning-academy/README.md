@@ -2,6 +2,10 @@
 
 The Academy teaches the engineering concepts needed to build this application. Lessons are sequential and connected to real banking use cases.
 
+## Project status and backlog
+
+- [Project Delivery Tracker](../docs/PROJECT_TRACKER.md) — single source of truth for completed work, in-progress items, pending/to-do tasks, planned learning tracks, priorities, acceptance criteria and end-of-session reporting.
+
 ## How to study
 
 1. Read the business problem and the expected outcome.
