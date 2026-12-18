@@ -28,6 +28,7 @@ The Academy teaches the engineering concepts needed to build this application. L
 - Security, fraud and audit
 - Docker, Kubernetes, cloud and CI/CD
 - Observability, performance and resilience
+- Production engineering scenarios and incident runbooks
 - AI engineering and agentic systems
 
 ## Banking and Financial Services (BFS)
@@ -37,6 +38,10 @@ The Academy teaches the engineering concepts needed to build this application. L
 - [Lesson 02 — Customer Onboarding and KYC](banking-financial-services/02-customer-onboarding-and-kyc.md)
 
 BFS means Banking and Financial Services here. It is separate from DSA.
+
+## Production Engineering Scenarios
+
+- [Production Engineering Scenario Playbook](production-engineering/README.md) — 20 scenario families covering microservice latency, millions of transactions, consumer outages, idempotency, AML, payment uncertainty, database/cache failures, retries, DLQs, deployments, DR, security incidents and operational response.
 
 ## Lessons
 
