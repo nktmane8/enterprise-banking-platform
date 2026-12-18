@@ -75,9 +75,9 @@ Unit tests remain the current focus. Integration testing starts only after the c
 
 ## Next milestones
 
-1. Verify the new ledger tests in GitHub Actions and fix any failures.
-2. Complete ledger account/chart-of-accounts rules and test boundaries.
-3. Design persistence and transactional posting before PostgreSQL integration tests.
+1. Complete ledger account/chart-of-accounts rules and test boundaries.
+2. Design persistence and transactional posting before PostgreSQL integration tests.
+3. Begin PostgreSQL integration testing only after the ledger persistence design and unit-test gate are approved.
 4. Continue BFS with deposit products, account lifecycle, payments and settlement; verify authoritative sources for every regulated topic.
 5. Continue DSA with shortest-path algorithms, graph representations and progressively harder problems.
 6. Expand Java/JVM with class loading, JIT, garbage collection and Java Memory Model lessons.
