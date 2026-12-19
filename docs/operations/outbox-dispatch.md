@@ -8,7 +8,7 @@ Outbox dispatch and Kafka transport are disabled by default:
 
 - `BANKING_KAFKA_ENABLED=false`
 - `BANKING_KAFKA_CONSUMER_ENABLED=false`
-- `BANKING_OUTBOX_DISPATCH_ENABLED=false`
+- `BANKING_OUTBOX_ENABLED=false`
 
 With these defaults, the Spring application does not create the Kafka publisher, outbox dispatch service, scheduler or scheduled polling task.
 
@@ -17,16 +17,16 @@ With these defaults, the Spring application does not create the Kafka publisher,
 Use a disposable local PostgreSQL database and Kafka broker, then set:
 
 - `BANKING_KAFKA_ENABLED=true`
-- `BANKING_OUTBOX_DISPATCH_ENABLED=true`
+- `BANKING_OUTBOX_ENABLED=true`
 - `BANKING_KAFKA_TOPIC=banking.events`
 - `BANKING_KAFKA_CONSUMER_GROUP=banking-platform`
 - `BANKING_KAFKA_CONSUMER_ENABLED=false` (keep the consumer off unless a `BankingEventHandler` bean is deliberately supplied)
-- `BANKING_OUTBOX_DISPATCH_BATCH_SIZE=100`
-- `BANKING_OUTBOX_DISPATCH_FIXED_DELAY=1000` (milliseconds)
-- `BANKING_OUTBOX_DISPATCH_LEASE_DURATION=30s`
-- `BANKING_OUTBOX_RETRY_INITIAL_DELAY=1s`
-- `BANKING_OUTBOX_RETRY_MAXIMUM_DELAY=1m`
-- `BANKING_OUTBOX_RETRY_MAXIMUM_ATTEMPTS=5`
+- `BANKING_OUTBOX_BATCH_SIZE=100`
+- `BANKING_OUTBOX_POLL_INTERVAL=1000` (milliseconds)
+- `BANKING_OUTBOX_LEASE_DURATION=30s`
+- `BANKING_OUTBOX_INITIAL_RETRY_DELAY=1s`
+- `BANKING_OUTBOX_MAXIMUM_RETRY_DELAY=1m`
+- `BANKING_OUTBOX_MAXIMUM_ATTEMPTS=5`
 
 The dispatcher fails fast if scheduling is enabled without the Kafka-backed dispatch service. Use a unique host/pod prefix; the scheduler adds a per-process UUID to the lease owner.
 
