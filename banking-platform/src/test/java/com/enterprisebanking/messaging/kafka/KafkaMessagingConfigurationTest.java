@@ -8,6 +8,7 @@ import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.listener.CommonErrorHandler;
 import org.springframework.kafka.listener.DeadLetterPublishingRecoverer;
 import org.springframework.kafka.listener.DefaultErrorHandler;
+import org.springframework.kafka.KafkaException;
 import org.springframework.kafka.support.SendResult;
 
 import java.util.concurrent.CompletableFuture;
@@ -82,6 +83,31 @@ class KafkaMessagingConfigurationTest {
                         "banking.messaging.kafka.enabled=true",
                         "banking.messaging.kafka.retry-interval=0")
                 .run(context -> assertNotNull(context.getStartupFailure()));
+    }
+
+
+    @Test
+    void propagatesDeadLetterPublishFailureInsteadOfAcknowledgingOriginalRecord() {
+        @SuppressWarnings("unchecked")
+        KafkaTemplate<Object, Object> template = mock(KafkaTemplate.class);
+        CompletableFuture<SendResult<Object, Object>> failedAcknowledgement =
+                new CompletableFuture<>();
+        failedAcknowledgement.completeExceptionally(new IllegalStateException("synthetic DLT unavailable"));
+        when(template.send(any(ProducerRecord.class))).thenReturn(failedAcknowledgement);
+
+        contextRunner(template)
+                .withPropertyValues(
+                        "banking.messaging.kafka.enabled=true",
+                        "banking.messaging.kafka.dlt-send-timeout=1s")
+                .run(context -> {
+                    DeadLetterPublishingRecoverer recoverer =
+                            context.getBean(DeadLetterPublishingRecoverer.class);
+                    ConsumerRecord<String, String> original =
+                            new ConsumerRecord<>("banking.events", 0, 5L, "transfer-5", "{\"transferId\":5}");
+
+                    assertThrows(KafkaException.class,
+                            () -> recoverer.accept(original, new IllegalStateException("handler failed")));
+                });
     }
 
     private ApplicationContextRunner contextRunner() {
