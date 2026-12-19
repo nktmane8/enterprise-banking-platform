@@ -96,7 +96,7 @@ Never edit or delete a posted financial journal to correct history. Create a new
 
 Code: `banking-platform/src/main/java/com/enterprisebanking/ledger/domain/LedgerAccount.java`.
 
-Unit tests cover category-to-normal-balance mapping, normalization, invalid codes/names, required values, opening state, immutable closing, closing-time validation and closed-account posting rejection.
+Unit tests cover category-to-normal-balance mapping, normalization, invalid codes/names, control-character rejection, required values, opening state, immutable closing, null/early/equal closing timestamps and closed-account posting rejection.
 
 The model does not yet persist chart-of-accounts entries or execute journal posting. PostgreSQL uniqueness, transactional posting, account hierarchy and reconciliation remain future work.
 
