@@ -12,37 +12,42 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-@RestControllerAdvice
+/** Maps transfer-domain failures to stable, non-sensitive HTTP responses. */
+@RestControllerAdvice(assignableTypes = TransferController.class)
 public class TransferApiExceptionHandler {
 
     @ExceptionHandler(UnauthenticatedRequestException.class)
     ResponseEntity<ApiError> unauthenticated(UnauthenticatedRequestException exception) {
-        return error(HttpStatus.UNAUTHORIZED, "UNAUTHENTICATED", exception.getMessage());
+        return error(HttpStatus.UNAUTHORIZED, "UNAUTHENTICATED", "Authentication is required");
     }
 
     @ExceptionHandler(TransferAuthorizationException.class)
     ResponseEntity<ApiError> forbidden(TransferAuthorizationException exception) {
-        return error(HttpStatus.FORBIDDEN, "TRANSFER_FORBIDDEN", exception.getMessage());
+        return error(HttpStatus.FORBIDDEN, "TRANSFER_FORBIDDEN", "Transfer is not permitted");
     }
 
     @ExceptionHandler(IdempotencyConflictException.class)
     ResponseEntity<ApiError> idempotencyConflict(IdempotencyConflictException exception) {
-        return error(HttpStatus.CONFLICT, "IDEMPOTENCY_CONFLICT", exception.getMessage());
+        return error(HttpStatus.CONFLICT, "IDEMPOTENCY_CONFLICT",
+                "The idempotency key conflicts with an existing request");
     }
 
     @ExceptionHandler(TransferAccountUnavailableException.class)
     ResponseEntity<ApiError> accountUnavailable(TransferAccountUnavailableException exception) {
-        return error(HttpStatus.CONFLICT, "ACCOUNT_UNAVAILABLE", exception.getMessage());
+        return error(HttpStatus.CONFLICT, "ACCOUNT_UNAVAILABLE",
+                "One or more accounts cannot process this transfer");
     }
 
     @ExceptionHandler(TransferAccountNotFoundException.class)
     ResponseEntity<ApiError> accountNotFound(TransferAccountNotFoundException exception) {
-        return error(HttpStatus.NOT_FOUND, "ACCOUNT_NOT_FOUND", exception.getMessage());
+        return error(HttpStatus.NOT_FOUND, "ACCOUNT_NOT_FOUND",
+                "One or more accounts were not found");
     }
 
     @ExceptionHandler(InsufficientFundsException.class)
     ResponseEntity<ApiError> insufficientFunds(InsufficientFundsException exception) {
-        return error(HttpStatus.UNPROCESSABLE_ENTITY, "INSUFFICIENT_FUNDS", exception.getMessage());
+        return error(HttpStatus.UNPROCESSABLE_ENTITY, "INSUFFICIENT_FUNDS",
+                "Insufficient available funds");
     }
 
     @ExceptionHandler({
