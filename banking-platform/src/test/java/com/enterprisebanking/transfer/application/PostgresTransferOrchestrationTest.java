@@ -317,9 +317,9 @@ class PostgresTransferOrchestrationTest {
 
     private void insertLedgerAccount(LedgerAccountId id, String code, String category) {
         jdbcTemplate.update("""
-                insert into ledger_account (id, code, name, category, status, opened_at)
-                values (?, ?, ?, ?, 'ACTIVE', ?)
-                """, id.value(), code, code, category, java.sql.Timestamp.from(OPENED_AT));
+                insert into ledger_account (id, ledger_id, code, name, category, status, opened_at)
+                values (?, ?, ?, ?, ?, 'ACTIVE', ?)
+                """, id.value(), java.util.UUID.fromString("00000000-0000-0000-0000-000000000001"), code, code, category, java.sql.Timestamp.from(OPENED_AT));
     }
 
     private void insertBankAccount(
