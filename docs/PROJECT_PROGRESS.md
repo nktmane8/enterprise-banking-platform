@@ -2,6 +2,8 @@
 
 This document distinguishes repository changes from planned work. A feature is not considered complete merely because it appears on the roadmap.
 
+> **Latest verified state (2026-12-19):** main is `9ce26fb60443639c3b506e4817a89f23fe8d99a3`. PRs #19–#22 are merged. PR #23 (Kafka adapter) and PR #24 (PostgreSQL runtime-role script execution) are open with successful CI on their recorded heads. PR #18 (webhook HMAC) remains open and requires base reconciliation. Older notes below are historical snapshots; this latest state takes precedence.
+
 ## Repository foundation
 
 | Item | Status | Evidence |
@@ -163,3 +165,19 @@ The matrix is maintained on `main` and is not an implementation status. The next
 PR #15 adds an immutable `LedgerAccount` model with ASSET, LIABILITY, EQUITY, INCOME and EXPENSE categories, category-derived normal balances, bounded account-code/name validation, control-character rejection and ACTIVE → CLOSED lifecycle rules. The domain prevents new postings through a closed account when the posting workflow invokes its guard. Seventeen JUnit 5 tests cover category mapping, normalization, invalid inputs, lifecycle and timestamp edge cases. PR #15 merged as `ed6cf57eb721814c74918105c4ff4af3c1c3b8e6`; Java 17 CI run [#50450387705](https://github.com/actions/runs/50450387705) passed all 84 repository tests.
 
 ADR-0004 and BFS Lesson 05 document the accounting model, debit/credit semantics, examples, multi-currency balancing and production boundaries. This remains a domain foundation: database uniqueness, legal-entity scoping, hierarchy, transactional posting validation, journal persistence, projections and reconciliation remain pending.
+
+
+## Latest integrated delivery snapshot — 2026-12-19
+
+| Capability | Main-branch state | Evidence and remaining boundary |
+|---|---|---|
+| Transfer lifecycle persistence | Merged and PostgreSQL-tested | PR #19; stale/fabricated snapshots, immutable request and optimistic concurrency validated. |
+| Append-only ledger journal persistence | Merged and PostgreSQL-tested | PR #20; transactional rollback and append-only protections implemented. |
+| Atomic internal transfer orchestration | Merged and PostgreSQL-tested | PR #21; deterministic account locks, ownership/funds checks, projections, journal, idempotency and outbox in one transaction. |
+| Outbox/inbox/reconciliation | Merged and PostgreSQL-tested | PR #22; publisher remains transport-neutral until adapter PR #23 merges; reconciliation records discrepancies but does not auto-correct. |
+| Kafka transport adapter | In progress | PR #23; CI run #50460332589 passed on head `adedf6937dc1380ddb78b373dcffc79dbea3038d`. |
+| PostgreSQL runtime-role SQL execution | In progress | PR #24; CI run #50460159262 passed on head `e9031c1afba56d69590c7fd709fe553d018582d4`. |
+| Webhook HMAC foundation | In progress | PR #18; CI run #50453416724 passed on head `903c53afbd74adbf799600469c5f36216a427253`; base reconciliation is required. |
+| Internal transfer REST adapter | In progress on a separate branch | Test-first API contract commit `7ce3272c7dad9ef8fa030be5a70aa750e0b96a02`; implementation and exact-head CI pending. |
+
+The main branch has no configured identity provider or OAuth2/JWT resource-server validation yet. The new HTTP adapter must fail closed without a trusted principal and must not be exposed publicly until authentication integration is completed and tested.

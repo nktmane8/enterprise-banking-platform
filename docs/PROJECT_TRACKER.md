@@ -36,7 +36,11 @@ A learning document is not the same as executable application functionality. A p
 | Application startup smoke test | Merged in PR #8; Java 17 context test and Actuator HealthEndpoint assertion passed | [PR #8](https://github.com/nktmane8/enterprise-banking-platform/pull/8); [CI run #50445998071](https://github.com/actions/runs/50445998071). HTTP endpoint/deployment checks remain pending |
 | Transfer request domain | Merged in PR #9; Java 17 CI passed | [PR #9](https://github.com/nktmane8/enterprise-banking-platform/pull/9); [CI run #50446455109](https://github.com/actions/runs/50446455109). Request validation and fingerprinting; durable reservation added separately in PR #14 |
 | Transfer lifecycle state machine | Merged in PR #10; Java 17 CI passed | [PR #10](https://github.com/nktmane8/enterprise-banking-platform/pull/10); [CI run #50446736244](https://github.com/actions/runs/50446736244). In-memory lifecycle only; durable persistence and orchestration remain pending |
-| Durable transfer idempotency reservation | Merged in PR #14; Java 17 CI passed | [PR #14](https://github.com/nktmane8/enterprise-banking-platform/pull/14); PostgreSQL/Testcontainers validation tracked separately below |
+| Durable transfer idempotency reservation | Merged in PR #14; Java 17 CI passed | [PR #14](https://github.com/nktmane8/enterprise-banking-platform/pull/14); PostgreSQL/Testcontainers validation merged in PR #16 |
+| Durable transfer lifecycle integrity | Merged in PR #19; PostgreSQL 16 integration tests passed | [PR #19](https://github.com/nktmane8/enterprise-banking-platform/pull/19); optimistic concurrency and immutable snapshot validation |
+| Append-only PostgreSQL ledger persistence | Merged in PR #20; journal immutability and rollback tests passed | [PR #20](https://github.com/nktmane8/enterprise-banking-platform/pull/20); runtime-role script execution validation is separate in PR #24 |
+| Atomic internal transfer orchestration | Merged in PR #21; PostgreSQL 16 integration tests passed | [PR #21](https://github.com/nktmane8/enterprise-banking-platform/pull/21); account locking, idempotency, journal and outbox share one transaction |
+| Durable outbox/inbox and reconciliation foundation | Merged in PR #22; PostgreSQL 16 integration tests passed | [PR #22](https://github.com/nktmane8/enterprise-banking-platform/pull/22); transport-neutral publisher port; Kafka adapter is open in PR #23 |
 | Production observability learning | Merged in PR #13; Java 17 CI passed | [Lesson](../learning-academy/production-engineering/lesson-observability-slos.md); [PR #13](https://github.com/nktmane8/enterprise-banking-platform/pull/13); runtime instrumentation and dashboards remain pending |
 | Chart of accounts domain foundation | Merged in PR #15; 17 focused tests passed in Java 17 CI | [PR #15](https://github.com/nktmane8/enterprise-banking-platform/pull/15); [CI run #50450387705](https://github.com/actions/runs/50450387705); persistence and transactional posting remain pending |
 | PostgreSQL idempotency integration | Merged in PR #16; PostgreSQL 16 Testcontainers scenarios passed | [PR #16](https://github.com/nktmane8/enterprise-banking-platform/pull/16); CI run [#50450684843](https://github.com/actions/runs/50450684843) passed |
@@ -45,7 +49,10 @@ A learning document is not the same as executable application functionality. A p
 
 | Item | Evidence / current state | Ownership and next action |
 |---|---|---|
-| Durable transfer lifecycle persistence | `feature/transfer/durable-lifecycle-persistence` is in progress | JDBC/H2 implementation and 90-test synchronized verify gate pass; PostgreSQL/Testcontainers and PR remain pending |
+| Kafka outbox/inbox adapter | [PR #23](https://github.com/nktmane8/enterprise-banking-platform/pull/23), branch `feature/messaging/kafka-outbox-integration`, head `adedf6937dc1380ddb78b373dcffc79dbea3038d`; CI run #50460332589 passed | Active branch; do not modify. Review broker-ack uncertainty, headers, consumer validation and inbox integration before merge. |
+| PostgreSQL runtime-role bootstrap validation | [PR #24](https://github.com/nktmane8/enterprise-banking-platform/pull/24), branch `fix/security/postgresql-role-bootstrap`, head `e9031c1afba56d69590c7fd709fe553d018582d4`; CI run #50460159262 passed | Active branch; do not modify. Test executes the actual DBA SQL scripts against PostgreSQL 16. |
+| Webhook HMAC foundation | [PR #18](https://github.com/nktmane8/enterprise-banking-platform/pull/18), head `903c53afbd74adbf799600469c5f36216a427253`; CI run #50453416724 passed on that head | Existing PR is not yet merged and its base metadata is stale; do not modify its branch. Reconcile against current main before review/merge. |
+| Internal transfer REST API | Branch `feature/api/internal-transfer-rest-endpoint`; test-first commit `7ce3272c7dad9ef8fa030be5a70aa750e0b96a02` | Current session implementation in progress; controller contract tests are authored before controller code. Authentication provider integration remains out of scope. |
 
 ## 3. Pending / To do — prioritized execution queue
 
@@ -58,16 +65,17 @@ Work from top to bottom unless a dependency or critical defect changes priority.
 - [x] Add and pass a Spring application-context + Actuator HealthEndpoint smoke test in Java 17 CI ([PR #8](https://github.com/nktmane8/enterprise-banking-platform/pull/8), [CI #50445998071](https://github.com/actions/runs/50445998071)). HTTP /actuator/health route verification remains pending until a web runtime is added.
 - [ ] Review domain boundaries and complete missing account/ledger invariants.
 - [x] Implement durable idempotent transfer application reservation with customer-scoped uniqueness, replay/conflict handling and PostgreSQL 16 Testcontainers evidence.
-- [ ] Persist transfer lifecycle with optimistic locking/conditional updates and coordinate state transitions with idempotency and ledger posting. **JDBC/H2 slice in progress on `feature/transfer/durable-lifecycle-persistence`; PostgreSQL coordination remains pending.**
-- [ ] Prevent concurrent overspending using a clearly chosen persistence/locking strategy; do not claim correctness until tested.
-- [ ] Add transactional posting design, database constraints and append-only ledger persistence.
-- [ ] Add outbox/inbox design and duplicate-event protection.
+- [x] Persist transfer lifecycle with optimistic locking/conditional updates and PostgreSQL snapshot-integrity tests ([PR #19](https://github.com/nktmane8/enterprise-banking-platform/pull/19)).
+- [x] Prevent concurrent overspending through deterministic PostgreSQL account-row locks and concurrent transfer integration tests ([PR #21](https://github.com/nktmane8/enterprise-banking-platform/pull/21)).
+- [x] Add transactional append-only journal persistence, database constraints and rollback tests ([PR #20](https://github.com/nktmane8/enterprise-banking-platform/pull/20)).
+- [x] Add durable outbox/inbox and reconciliation foundation with PostgreSQL integration tests ([PR #22](https://github.com/nktmane8/enterprise-banking-platform/pull/22)).
+- [ ] Validate actual PostgreSQL runtime-role SQL bootstrap and effective privileges (PR #24 open).
 - [x] Existing Java 17 unit-test gate passed (84 tests on PR #15). PostgreSQL Testcontainers integration verification is now in progress; add integration coverage only after relevant unit tests pass.
 
 ### P1 — Spring webhook executable implementation
 
 - [ ] Define webhook subscription and event domain model.
-- [ ] Implement HMAC signing and verification with timestamp/replay protection.
+- [ ] Merge and reconcile the HMAC signing/verification foundation in PR #18; durable event-ID replay protection remains separate.
 - [ ] Implement outbound delivery attempt lifecycle and bounded retry/backoff.
 - [ ] Persist durable delivery state; do not use in-memory async as the only queue.
 - [ ] Implement receiver idempotency using a durable unique event ID.
@@ -122,7 +130,7 @@ Work from top to bottom unless a dependency or critical defect changes priority.
 ### P2 — Engineering platform and frontend
 
 - [ ] React + TypeScript banking UI and API integration.
-- [ ] REST, SOAP and gRPC examples and API contracts.
+- [ ] REST, SOAP and gRPC examples and API contracts. Internal transfer REST adapter is under development on `feature/api/internal-transfer-rest-endpoint`; OAuth2/JWT authentication integration is still pending.
 - [ ] JMS, Kafka, RabbitMQ and cloud messaging comparisons plus practical labs.
 - [ ] PostgreSQL, JPA/Hibernate, JDBC/jOOQ, Redis and NoSQL decision records.
 - [ ] Docker and Compose; Kubernetes, Helm and operational labs.
