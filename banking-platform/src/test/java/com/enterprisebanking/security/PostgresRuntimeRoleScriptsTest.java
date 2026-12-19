@@ -127,9 +127,9 @@ class PostgresRuntimeRoleScriptsTest {
         try (Connection connection = connection();
              Statement statement = connection.createStatement()) {
             insertRuntimeLedgerAccount(connection, debitAccountId, ledgerId,
-                    "RUNTIME-DEBIT-" + journalId, "ASSET", createdAt);
+                    "RUNTIME-DEBIT-" + journalId.toString().toUpperCase(java.util.Locale.ROOT), "ASSET", createdAt);
             insertRuntimeLedgerAccount(connection, creditAccountId, ledgerId,
-                    "RUNTIME-CREDIT-" + journalId, "LIABILITY", createdAt);
+                    "RUNTIME-CREDIT-" + journalId.toString().toUpperCase(java.util.Locale.ROOT), "LIABILITY", createdAt);
 
             assertFalse(hasSchemaPrivilege(statement, "banking_app_runtime", "CREATE"));
             assertTrue(hasTablePrivilege(statement, "banking_app_runtime", "journal_entry", "SELECT"));
