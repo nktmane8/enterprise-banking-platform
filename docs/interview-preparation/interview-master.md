@@ -370,11 +370,15 @@ static String reverseKeepSpaces(String input) {
 
 **Numbering note:** Original questions remain 1–101. The 30 JD-based expected questions remain separately numbered inside their respective interview sections. New master questions below continue at 102.
 
+**Question-level frequency note:** The labels below are qualitative preparation priorities based on common Senior Java/Lead/Architect interview patterns and the topics represented in the available interview material. Questions 102–151 are the additional senior-level gap-analysis bank, not verbatim transcript questions. These labels are not measured probabilities; see the [frequency and scenario guide](interview-frequency-and-scenarios.md) for topic-level priorities and scenario practice.
+
 ---
 
 ## 5.1 API Gateway, Load Balancing and Traffic Management
 
 ### 102. What is an API Gateway, and why is it used in a microservices architecture?
+
+**Preparation priority:** Very frequently asked.
 
 🎯 **Answer**
 
@@ -432,6 +436,8 @@ Production configuration must also define authentication, timeouts, safe retry r
 
 ### 103. API Gateway vs Load Balancer: what is the difference?
 
+**Preparation priority:** Very frequently asked.
+
 🎯 **Answer**
 
 A load balancer distributes traffic across multiple targets. An API Gateway understands API-level concerns such as routes, authentication, quotas, transformations and policies. They can be deployed together.
@@ -471,6 +477,8 @@ Do not assume every cloud load balancer is L4. Many providers offer both L4 and 
 ▶ **Follow-up:** Where should TLS terminate, and when would end-to-end TLS be required?
 
 ### 104. Explain load-balancing algorithms and how you would select one.
+
+**Preparation priority:** Frequently asked.
 
 🎯 **Answer**
 
@@ -528,6 +536,8 @@ Sticky sessions can hide poor stateless design and make scaling/failover harder.
 ▶ **Follow-up:** How do you prevent a newly recovered instance from receiving a sudden traffic spike?
 
 ### 105. Explain rate limiting, throttling, quotas and concurrency limiting.
+
+**Preparation priority:** Very frequently asked.
 
 🎯 **Answer**
 
@@ -596,6 +606,8 @@ A synchronized in-memory limiter is per JVM. With 10 replicas, each replica can 
 
 ### 106. How do you design caching in a Spring Boot microservice?
 
+**Preparation priority:** Very frequently asked.
+
 🎯 **Answer**
 
 Caching stores reusable data closer to the caller to reduce latency and backend load. I choose the cache based on data ownership, freshness requirements, access patterns, invalidation strategy and failure behavior.
@@ -649,6 +661,8 @@ Spring cache annotations are proxy-based by default. Self-invocation within the 
 
 ### 107. What are cache stampede, cache penetration and hot-key problems?
 
+**Preparation priority:** Frequently asked.
+
 🎯 **Answer**
 
 - Stampede: many requests rebuild the same expired/missing key simultaneously.
@@ -678,6 +692,8 @@ A distributed lock is not automatically safe because it exists in Redis. Use uni
 ▶ **Follow-up:** Would you serve stale data when Redis or the database is unavailable? Explain by data criticality.
 
 ### 108. How do you handle cache consistency and invalidation?
+
+**Preparation priority:** Frequently asked.
 
 🎯 **Answer**
 
@@ -718,6 +734,8 @@ consumer evicts product cache if event version is newer
 
 ### 109. Explain JVM runtime memory areas.
 
+**Preparation priority:** Very frequently asked.
+
 🎯 **Answer**
 
 The JVM specification describes runtime data areas including the heap, per-thread JVM stacks, method area, run-time constant pools, native method stacks and the program counter register. HotSpot implements these concepts using concrete structures such as heap generations/regions and Metaspace.
@@ -755,6 +773,8 @@ Do not say “all objects are on stack” or “static variables live in Metaspa
 ▶ **Follow-up:** How would you investigate an OutOfMemoryError when heap usage is normal?
 
 ### 110. Heap vs stack vs Metaspace vs direct memory.
+
+**Preparation priority:** Very frequently asked.
 
 🎯 **Answer**
 
@@ -794,6 +814,8 @@ Increasing `-Xmx` can make a container exceed its memory limit because total pro
 
 ### 111. Explain garbage collection and generational hypothesis.
 
+**Preparation priority:** Very frequently asked.
+
 🎯 **Answer**
 
 Garbage collection reclaims memory occupied by objects that are no longer reachable from GC roots. Generational collectors exploit the observation that many objects become unreachable young, while a smaller fraction survive longer.
@@ -825,6 +847,8 @@ Calling `System.gc()` is only a request/hint and is not a reliable production me
 ▶ **Follow-up:** What is the difference between minor, mixed and full GC in G1?
 
 ### 112. Compare Serial, Parallel, G1, ZGC and Shenandoah collectors.
+
+**Preparation priority:** Frequently asked.
 
 🎯 **Answer**
 
@@ -862,6 +886,8 @@ A pause-time target is not a hard real-time guarantee. Do not switch collectors 
 ▶ **Follow-up:** Which GC metrics would you alert on?
 
 ### 113. How do you troubleshoot a Java memory leak?
+
+**Preparation priority:** Very frequently asked.
 
 🎯 **Answer**
 
@@ -907,6 +933,8 @@ High allocation rate is not necessarily a leak. A leak is about unintended reten
 
 ### 114. What are common OutOfMemoryError types and how do you diagnose them?
 
+**Preparation priority:** Very frequently asked.
+
 🎯 **Answer**
 
 `OutOfMemoryError` has multiple causes: heap exhaustion, Metaspace exhaustion, inability to create native threads, direct-buffer exhaustion or GC overhead limit.
@@ -941,6 +969,8 @@ Do not automatically increase heap. First identify which memory pool or OS resou
 ▶ **Follow-up:** How do you diagnose a pod killed with exit code 137?
 
 ### 115. Explain the Java Memory Model (JMM).
+
+**Preparation priority:** Very frequently asked.
 
 🎯 **Answer**
 
@@ -993,6 +1023,8 @@ class Config {
 
 ### 116. What is safe publication? How do you make an object visible safely to other threads?
 
+**Preparation priority:** Frequently asked.
+
 🎯 **Answer**
 
 Safe publication ensures another thread cannot observe a partially constructed object or stale state. Use final fields correctly, static initialization, volatile references, synchronized handoff, or concurrency utilities.
@@ -1039,6 +1071,8 @@ A final reference does not make the referenced mutable object immutable. Deep im
 ▶ **Follow-up:** Is `final List<String>` thread-safe?
 
 ### 117. Explain deadlock, livelock and starvation. How do you investigate them?
+
+**Preparation priority:** Very frequently asked.
 
 🎯 **Answer**
 
@@ -1091,6 +1125,8 @@ Adding more threads often worsens contention and does not fix deadlock. Do not d
 
 ### 118. What are ThreadLocal leaks, and how do you prevent them?
 
+**Preparation priority:** Frequently asked.
+
 🎯 **Answer**
 
 ThreadLocal stores values per thread. In pooled-thread environments, a worker thread can outlive a request, so values can remain associated with a reused thread unless removed.
@@ -1124,6 +1160,8 @@ ThreadLocal is not automatically propagated to asynchronous tasks or virtual thr
 
 ### 119. Explain false sharing and how to reduce it.
 
+**Preparation priority:** Role/depth dependent.
+
 🎯 **Answer**
 
 False sharing occurs when independent variables used by different CPU cores occupy the same cache line. Cache-coherence traffic causes performance degradation even though threads do not logically share the variables.
@@ -1149,6 +1187,8 @@ Do not add padding without evidence. It increases memory footprint and can make 
 ## 5.3 Java Runtime, Threads and Performance
 
 ### 120. How do platform threads differ from virtual threads in Java 21?
+
+**Preparation priority:** Very frequently asked.
 
 🎯 **Answer**
 
@@ -1189,6 +1229,8 @@ Virtual threads do not replace connection-pool limits, downstream concurrency li
 
 ### 121. What is structured concurrency, and what is its status across JDK versions?
 
+**Preparation priority:** Role/depth dependent.
+
 🎯 **Answer**
 
 Structured concurrency treats related concurrent tasks as one logical unit with a clear lifetime, cancellation and error-handling boundary. It makes parent/child task relationships easier to reason about.
@@ -1210,6 +1252,8 @@ Do not confuse structured concurrency with `CompletableFuture`; they address rel
 ▶ **Follow-up:** How should sibling tasks be cancelled when one critical task fails?
 
 ### 122. How do you size thread pools and database connection pools?
+
+**Preparation priority:** Very frequently asked.
 
 🎯 **Answer**
 
@@ -1251,6 +1295,8 @@ A 20-connection pool on 10 replicas can create 200 DB connections. Always calcul
 
 ### 123. Explain JIT compilation, warm-up and escape analysis.
 
+**Preparation priority:** Role/depth dependent.
+
 🎯 **Answer**
 
 The JVM starts by interpreting bytecode and may compile hot code paths into optimized machine code. The JIT uses runtime profiling to optimize frequently executed methods. Escape analysis can enable optimizations such as scalar replacement and lock elimination.
@@ -1276,6 +1322,8 @@ Do not claim an object is always allocated on the stack because escape analysis 
 ▶ **Follow-up:** Why can dead-code elimination invalidate a benchmark?
 
 ### 124. What is the difference between `equals()` and `hashCode()` contracts?
+
+**Preparation priority:** Very frequently asked.
 
 🎯 **Answer**
 
@@ -1315,6 +1363,8 @@ The earlier transcript question about implementing only `hashCode()` is incomple
 
 ### 125. How do you choose between `synchronized`, `Lock`, atomics and concurrent collections?
 
+**Preparation priority:** Very frequently asked.
+
 🎯 **Answer**
 
 Use the simplest primitive that correctly models the operation. `synchronized` is appropriate for simple critical sections; `Lock` offers timed/interruptible acquisition and conditions; atomics support lock-free single-variable operations; concurrent collections provide compound data-structure concurrency.
@@ -1351,6 +1401,8 @@ void record(String key) {
 
 ### 126. What is structured logging, and how would you design production logs?
 
+**Preparation priority:** Frequently asked.
+
 🎯 **Answer**
 
 Structured logging emits machine-readable fields (typically JSON) rather than relying only on free-form strings. It makes logs searchable and supports aggregation, alerting and correlation.
@@ -1384,6 +1436,8 @@ A correlation ID is not necessarily a distributed trace ID. Do not trust an arbi
 ▶ **Follow-up:** How would you correlate a request across Kafka and REST calls?
 
 ### 127. Explain the difference between logs, metrics and distributed traces.
+
+**Preparation priority:** Very frequently asked.
 
 🎯 **Answer**
 
@@ -1419,6 +1473,8 @@ Sampling means not every request has a retained trace. Keep metrics and logs use
 
 ### 128. What are RED and USE metrics? What is a service-level objective?
 
+**Preparation priority:** Frequently asked.
+
 🎯 **Answer**
 
 RED focuses on Rate, Errors and Duration for request-driven services. USE focuses on Utilization, Saturation and Errors for resources. An SLI is a measured indicator; an SLO is the target for that indicator over a defined window.
@@ -1445,6 +1501,8 @@ Averages hide tail latency. A service can have excellent average latency and poo
 ▶ **Follow-up:** How would you define an SLO for an asynchronous Kafka workflow?
 
 ### 129. How do you troubleshoot a production latency spike?
+
+**Preparation priority:** Very frequently asked.
 
 🎯 **Answer**
 
@@ -1486,6 +1544,8 @@ Do not restart every pod immediately; that can destroy evidence and amplify load
 
 ### 130. Explain service discovery and client-side vs server-side load balancing.
 
+**Preparation priority:** Frequently asked.
+
 🎯 **Answer**
 
 Service discovery maps a logical service name to healthy instances. Client-side balancing selects an instance in the caller; server-side balancing sends traffic to a load balancer that selects the target.
@@ -1513,6 +1573,8 @@ Service discovery does not guarantee that an instance is ready to serve. Combine
 ▶ **Follow-up:** How does Kubernetes Service discovery work inside a cluster?
 
 ### 131. How should retries, timeouts, circuit breakers and bulkheads work together?
+
+**Preparation priority:** Very frequently asked.
 
 🎯 **Answer**
 
@@ -1557,6 +1619,8 @@ A retry around a non-idempotent payment operation can charge twice. A circuit br
 
 ### 132. Explain the transactional outbox pattern.
 
+**Preparation priority:** Very frequently asked.
+
 🎯 **Answer**
 
 The outbox pattern atomically stores a business change and an event record in the same database transaction. A separate publisher reads the outbox and publishes events to a broker.
@@ -1592,6 +1656,8 @@ Outbox provides atomic persistence of state and event intent; it does not magica
 
 ### 133. Explain CQRS and when you would use it.
 
+**Preparation priority:** Role/depth dependent.
+
 🎯 **Answer**
 
 Command Query Responsibility Segregation separates the write model (commands) from the read model (queries). It is useful when read and write workloads, data shapes or scaling needs differ substantially.
@@ -1624,6 +1690,8 @@ CQRS does not require event sourcing. Do not introduce separate stores and async
 
 ### 134. Explain CAP theorem and its practical implications.
 
+**Preparation priority:** Frequently asked.
+
 🎯 **Answer**
 
 During a network partition, a distributed system must choose between consistency and availability for a given operation. CAP is specifically about behavior when partitions occur; it is not a simple permanent choice of any two letters.
@@ -1649,6 +1717,8 @@ Do not label a database simply “CP” or “AP” without describing configura
 ▶ **Follow-up:** How would you handle a read-your-writes requirement in an eventually consistent system?
 
 ### 135. Explain eventual consistency and how you design for it.
+
+**Preparation priority:** Frequently asked.
 
 🎯 **Answer**
 
@@ -1684,6 +1754,8 @@ The version check and projection update must be atomic in the database. Do not s
 ▶ **Follow-up:** How do you deal with out-of-order Kafka events?
 
 ### 136. Explain idempotency for REST APIs and message consumers.
+
+**Preparation priority:** Very frequently asked.
 
 🎯 **Answer**
 
@@ -1721,6 +1793,8 @@ Checking for a key and then inserting in separate non-atomic steps creates a rac
 ▶ **Follow-up:** How do you handle a duplicate arriving while the first request is still processing?
 
 ### 137. How do you handle distributed transactions across microservices?
+
+**Preparation priority:** Frequently asked.
 
 🎯 **Answer**
 
@@ -1761,6 +1835,8 @@ A compensation may fail too. Sagas need retryable compensations, reconciliation 
 ## 5.6 Database, API and Security Architecture
 
 ### 138. Explain database connection pooling and common production failures.
+
+**Preparation priority:** Very frequently asked.
 
 🎯 **Answer**
 
@@ -1805,6 +1881,8 @@ Increasing the pool can reduce application-side waiting while overloading the da
 
 ### 139. Explain transaction isolation levels and common anomalies.
 
+**Preparation priority:** Very frequently asked.
+
 🎯 **Answer**
 
 Isolation controls how concurrent transactions observe each other's changes. Standard anomalies include dirty reads, non-repeatable reads, phantom reads and lost updates. Actual behavior depends on the database implementation and MVCC model.
@@ -1837,6 +1915,8 @@ Do not assume the same isolation label has identical implementation semantics ac
 ▶ **Follow-up:** How would you prevent overselling inventory under concurrent requests?
 
 ### 140. How do you design pagination for large datasets?
+
+**Preparation priority:** Frequently asked.
 
 🎯 **Answer**
 
@@ -1873,6 +1953,8 @@ Keyset pagination needs a stable ordering key and a matching index. Nullable sor
 
 ### 141. Explain database indexing and how indexes affect writes.
 
+**Preparation priority:** Very frequently asked.
+
 🎯 **Answer**
 
 An index is an auxiliary data structure that accelerates selected reads by allowing the database to locate rows without scanning the entire table. Indexes consume storage and add work to inserts, updates and deletes.
@@ -1904,6 +1986,8 @@ An index is not guaranteed to be used. The optimizer may prefer a scan for small
 ▶ **Follow-up:** What is the difference between clustered and nonclustered indexes?
 
 ### 142. Explain OAuth2, OpenID Connect, JWT and opaque tokens.
+
+**Preparation priority:** Very frequently asked.
 
 🎯 **Answer**
 
@@ -1941,6 +2025,8 @@ JWT payloads are Base64URL-encoded, not encrypted by default. Never place secret
 
 ### 143. Explain CORS and CSRF. Are they the same?
 
+**Preparation priority:** Very frequently asked.
+
 🎯 **Answer**
 
 CORS is a browser-enforced cross-origin access policy. CSRF is an attack that tricks a browser into sending an authenticated request to a site where the browser automatically attaches credentials. They solve different problems.
@@ -1967,6 +2053,8 @@ CORS does not stop a malicious site from causing every kind of request; it mainl
 ▶ **Follow-up:** Would you disable CSRF for a REST API using cookie authentication?
 
 ### 144. How do you secure service-to-service communication?
+
+**Preparation priority:** Frequently asked.
 
 🎯 **Answer**
 
@@ -2001,6 +2089,8 @@ mTLS proves workload identity at the connection layer; it does not automatically
 ▶ **Follow-up:** How do you rotate certificates without downtime?
 
 ### 145. How do you version REST APIs and maintain backward compatibility?
+
+**Preparation priority:** Frequently asked.
 
 🎯 **Answer**
 
@@ -2039,6 +2129,8 @@ A new optional response field is often compatible for JSON clients, but strict s
 
 ### 146. Explain modular monolith vs microservices. When would you choose each?
 
+**Preparation priority:** Very frequently asked (Senior/Lead).
+
 🎯 **Answer**
 
 A modular monolith is one deployable application with strong internal module boundaries. Microservices are independently deployable services with separately owned runtime and data boundaries. Start with the simplest architecture that meets organizational and scaling needs.
@@ -2074,6 +2166,8 @@ Do not split services by database table or technical layer. Split around busines
 
 ### 147. Explain DDD bounded contexts and hexagonal architecture.
 
+**Preparation priority:** Frequently asked.
+
 🎯 **Answer**
 
 A bounded context defines the boundary within which a domain model and its language have a consistent meaning. Hexagonal architecture separates domain/application logic from external adapters such as databases, REST APIs and messaging.
@@ -2105,6 +2199,8 @@ DDD is not a requirement to create dozens of classes or repositories. Use tactic
 ▶ **Follow-up:** How do you decide aggregate boundaries in a high-throughput order system?
 
 ### 148. Explain Kubernetes readiness, liveness and startup probes.
+
+**Preparation priority:** Frequently asked.
 
 🎯 **Answer**
 
@@ -2153,6 +2249,8 @@ Do not use a deep database query as a liveness check; a temporary DB outage can 
 
 ### 149. How do you perform zero-downtime deployments and database migrations?
 
+**Preparation priority:** Frequently asked.
+
 🎯 **Answer**
 
 Use backward-compatible expand-and-contract changes, rolling/canary deployment, readiness checks, graceful shutdown and observability. Application and schema versions must coexist during rollout.
@@ -2188,6 +2286,8 @@ Application rollback may fail if the schema change is destructive. “Rolling de
 
 ### 150. How do you design graceful shutdown for a Spring Boot service?
 
+**Preparation priority:** Frequently asked.
+
 🎯 **Answer**
 
 Stop accepting new work, allow in-flight requests to finish within a bounded grace period, stop consumers safely, commit/acknowledge only completed work, close resources and exit before the orchestrator's termination deadline.
@@ -2221,6 +2321,8 @@ Do not acknowledge a Kafka message before its business transaction is durable. A
 ▶ **Follow-up:** How do you prevent duplicate processing when a consumer restarts during shutdown?
 
 ### 151. How do you approach capacity planning for a high-volume API?
+
+**Preparation priority:** Very frequently asked (Senior/Lead).
 
 🎯 **Answer**
 
