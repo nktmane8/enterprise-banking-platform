@@ -2,7 +2,7 @@
 
 This document distinguishes repository changes from planned work. A feature is not considered complete merely because it appears on the roadmap.
 
-> **Latest verified state (2026-12-19):** main is `90a4997686a82e790c3ee915440013e096422998`. PRs #18, #23, #24 and #27 are merged; PRs #25 and #26 remain open, are based on older main revisions, and currently conflict with main. Their recorded CI runs passed on the old heads, not on a synchronized revision. The integration branch `integration/pr25-pr26-current-main-2026-12-19` is being prepared from current main; its tests and CI are not yet complete.
+> **Latest verified state (2026-12-19):** main is `90a4997686a82e790c3ee915440013e096422998`. PRs #18, #23, #24 and #27 are merged; PRs #25 and #26 remain open and conflict with main. Their recorded CI runs passed on old heads, not on the synchronized integration branch. The integration branch `integration/pr25-pr26-current-main-2026-12-19` now contains the REST API and a rebuilt workstream inventory; its tests and CI are not yet complete.
 
 ## Repository foundation
 
