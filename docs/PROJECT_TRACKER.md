@@ -6,6 +6,7 @@
 **Default branch:** `main`  
 **Baseline:** Java 17  
 **Last verified update:** 2026-12-19  
+**Latest active-workstream snapshot:** [Active branches, open PRs, exact-head CI and dependency order](engineering/ACTIVE_WORKSTREAMS_2026-12-19.md)  
 **Master skills inventory:** [Technical Skills Matrix](TECHNICAL_SKILLS_MATRIX.md) — tracks curriculum, application and operational status independently.  
 **Current delivery state:** Foundation and learning tracks are underway; the complete banking application is not yet implemented or production-ready.
 
@@ -45,7 +46,12 @@ A learning document is not the same as executable application functionality. A p
 
 | Item | Evidence / current state | Ownership and next action |
 |---|---|---|
-| Durable transfer lifecycle persistence | `feature/transfer/durable-lifecycle-persistence` is in progress | JDBC/H2 implementation and 90-test synchronized verify gate pass; PostgreSQL/Testcontainers and PR remain pending |
+| Durable transfer lifecycle persistence | `feature/transfer/durable-lifecycle-persistence` is in progress | Exact-head CI passed on `4856668836fa9511783407241fffa9661d79fafa`; PostgreSQL/Testcontainers coordination and PR remain pending |
+| Transactional ledger posting and append-only persistence | `feature/ledger/transactional-posting` and `feature/ledger/append-only-posting-persistence` have recent commits | Append-only branch exact-head CI passed; no exact-head check run was returned for transactional-posting SHA `a3032f218bb716c0704298d763a3b63cfdcc4026`; do not treat it as validated |
+| Atomic transfer orchestration | `feature/transfer/atomic-orchestration` has a recent commit | Exact-head CI passed on `fad59c1ce6592776714f4cf0de656ae2efb605e5`; validate against merged lifecycle and ledger prerequisites |
+| Kafka durable outbox/inbox adapter | PR [#23](https://github.com/nktmane8/enterprise-banking-platform/pull/23) is open | Exact-head CI passed on `adedf6937dc1380ddb78b373dcffc79dbea3038d`; branch base must be synchronized with current main |
+| Authenticated transfer REST adapter | PR [#25](https://github.com/nktmane8/enterprise-banking-platform/pull/25) is open | Exact-head CI passed on `304992b161e6e05014ddc088a0f764dcddc4fb8e`; branch base must be synchronized with current main |
+| Webhook HMAC foundation | PR [#18](https://github.com/nktmane8/enterprise-banking-platform/pull/18) is open | Exact-head CI passed on `903c53afbd74adbf799600469c5f36216a427253`; branch base must be synchronized with current main |
 
 ## 3. Pending / To do — prioritized execution queue
 
@@ -58,16 +64,16 @@ Work from top to bottom unless a dependency or critical defect changes priority.
 - [x] Add and pass a Spring application-context + Actuator HealthEndpoint smoke test in Java 17 CI ([PR #8](https://github.com/nktmane8/enterprise-banking-platform/pull/8), [CI #50445998071](https://github.com/actions/runs/50445998071)). HTTP /actuator/health route verification remains pending until a web runtime is added.
 - [ ] Review domain boundaries and complete missing account/ledger invariants.
 - [x] Implement durable idempotent transfer application reservation with customer-scoped uniqueness, replay/conflict handling and PostgreSQL 16 Testcontainers evidence.
-- [ ] Persist transfer lifecycle with optimistic locking/conditional updates and coordinate state transitions with idempotency and ledger posting. **JDBC/H2 slice in progress on `feature/transfer/durable-lifecycle-persistence`; PostgreSQL coordination remains pending.**
-- [ ] Prevent concurrent overspending using a clearly chosen persistence/locking strategy; do not claim correctness until tested.
-- [ ] Add transactional posting design, database constraints and append-only ledger persistence.
-- [ ] Add outbox/inbox design and duplicate-event protection.
+- [ ] Persist transfer lifecycle with optimistic locking/conditional updates and coordinate state transitions with idempotency and ledger posting. **In progress on `feature/transfer/durable-lifecycle-persistence`; exact-head CI passed, while PostgreSQL coordination remains pending.**
+- [ ] Prevent concurrent overspending using a clearly chosen persistence/locking strategy; **atomic orchestration work is in progress on `feature/transfer/atomic-orchestration`; do not claim correctness until merged and concurrency tests pass.**
+- [ ] Add transactional posting design, database constraints and append-only ledger persistence. **Parallel implementation exists on `feature/ledger/transactional-posting` and `feature/ledger/append-only-posting-persistence`; the former still needs exact-head CI evidence.**
+- [ ] Add outbox/inbox design and duplicate-event protection. **Transport-neutral foundations have been merged in prerequisite PRs; Kafka adapter remains in open PR #23 and must be revalidated after branch synchronization.**
 - [x] Existing Java 17 unit-test gate passed (84 tests on PR #15). PostgreSQL Testcontainers integration verification is now in progress; add integration coverage only after relevant unit tests pass.
 
 ### P1 — Spring webhook executable implementation
 
 - [ ] Define webhook subscription and event domain model.
-- [ ] Implement HMAC signing and verification with timestamp/replay protection.
+- [ ] Implement HMAC signing and verification with timestamp/replay protection. **Cryptographic foundation is in open PR #18; webhook delivery integration and durable event-ID deduplication remain pending.**
 - [ ] Implement outbound delivery attempt lifecycle and bounded retry/backoff.
 - [ ] Persist durable delivery state; do not use in-memory async as the only queue.
 - [ ] Implement receiver idempotency using a durable unique event ID.
