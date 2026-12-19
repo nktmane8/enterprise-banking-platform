@@ -96,7 +96,7 @@ class PostgresTransferLifecycleRepositoryTest {
     @Test
     void returnsDatabasePrecisionSnapshotsForSubsequentLifecycleUpdates() {
         Instant initiatedAt = NOW.plusNanos(123_456_789);
-        Transfer transfer = transfer(initiatedAt);
+        Transfer transfer = transfer(initiatedAt, "100.0");
 
         TransferLifecycleRecord saved = repository.save(transfer);
         TransferLifecycleRecord loadedAfterSave =
@@ -171,6 +171,10 @@ class PostgresTransferLifecycleRepositoryTest {
     }
 
     private static Transfer transfer(Instant initiatedAt) {
+        return transfer(initiatedAt, "100.00");
+    }
+
+    private static Transfer transfer(Instant initiatedAt, String amount) {
         TransferRequest request = new TransferRequest(
                 CUSTOMER,
                 new IdempotencyKey("postgres-lifecycle-key"),
@@ -178,7 +182,7 @@ class PostgresTransferLifecycleRepositoryTest {
                 INR,
                 DESTINATION,
                 INR,
-                new TransferAmount(new BigDecimal("100.00"), INR));
+                new TransferAmount(new BigDecimal(amount), INR));
         return Transfer.initiate(TransferId.generate(), request, initiatedAt);
     }
 
