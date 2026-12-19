@@ -73,6 +73,9 @@ public class JdbcLedgerAccountRepository {
         Objects.requireNonNull(ledgerId, "ledgerId must not be null");
         Objects.requireNonNull(accountCode, "accountCode must not be null");
         String normalizedCode = accountCode.strip().toUpperCase(Locale.ROOT);
+        if (normalizedCode.isEmpty()) {
+            throw new IllegalArgumentException("accountCode must not be blank");
+        }
         try {
             return Optional.of(jdbcTemplate.queryForObject("""
                     select id, ledger_id, code, name, category, status, opened_at, closed_at
