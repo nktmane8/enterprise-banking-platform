@@ -106,6 +106,51 @@ class JdbcTransferLifecycleRepositoryTest {
     }
 
     @Test
+    void rejectsUpdateWhenImmutableTransferRequestChanges() {
+        TransferLifecycleRecord saved = repository.save(transfer());
+        TransferRequest changedRequest = new TransferRequest(
+                CUSTOMER,
+                new IdempotencyKey("different-request"),
+                SOURCE,
+                INR,
+                DESTINATION,
+                INR,
+                new TransferAmount(new BigDecimal("101.00"), INR));
+        Transfer changed = Transfer.initiate(saved.transfer().id(), changedRequest, NOW)
+                .startProcessing(NOW.plusSeconds(1));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> repository.update(saved, changed));
+        assertEquals(TransferStatus.INITIATED,
+                repository.find(saved.transfer().id()).orElseThrow().transfer().status());
+    }
+
+    @Test
+    void rejectsUpdateWhenImmutableCreationTimeChanges() {
+        TransferLifecycleRecord saved = repository.save(transfer());
+        Transfer changed = Transfer.initiate(
+                        saved.transfer().id(),
+                        saved.transfer().request(),
+                        NOW.minusSeconds(1))
+                .startProcessing(NOW.plusSeconds(1));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> repository.update(saved, changed));
+        assertEquals(TransferStatus.INITIATED,
+                repository.find(saved.transfer().id()).orElseThrow().transfer().status());
+    }
+
+    @Test
+    void rejectsUpdateThatDoesNotRepresentAValidLifecycleTransition() {
+        TransferLifecycleRecord saved = repository.save(transfer());
+        Transfer reinitiated = Transfer.initiate(
+                saved.transfer().id(), saved.transfer().request(), saved.transfer().createdAt());
+
+        assertThrows(IllegalArgumentException.class,
+                () -> repository.update(saved, reinitiated));
+    }
+
+    @Test
     void persistsFailureCodeAndRejectsMissingFailureCode() {
         TransferLifecycleRecord saved = repository.save(transfer());
         Transfer failed = saved.transfer().markFailed("PROVIDER_DECLINED", NOW.plusSeconds(1));
