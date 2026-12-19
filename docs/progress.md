@@ -1,6 +1,6 @@
 # Project Progress Tracker
 
-Last reconciled: 2026-12-19 (PR #41 merged; interview-answer recovery rebased on current main)
+Last reconciled: 2026-12-19 (PRs #41, #43, #44 and #45 merged; outbox runtime PR #46 under validation)
 Source of truth: this file on `main`. Legacy `docs/PROJECT_PROGRESS.md` and `docs/PROJECT_TRACKER.md` are historical snapshots; do not use them to infer current PR status. Update it in the same PR as meaningful project work.
 Rule: a topic is eligible to start only when every dependency is marked **Done**. **Unverified** is not Done.
 
@@ -9,11 +9,11 @@ Rule: a topic is eligible to start only when every dependency is marked **Done**
 | Item | Current value |
 |---|---|
 | Default branch | `main` |
-| Verified main commit at latest reconciliation | `9595cf82c50491bfdb9e2af6dc28d9d8b3ec8719` |
+| Verified main commit at latest reconciliation | `b1db6b7a082e817267bc17bc5c6e1d372cfa5880` |
 | Java baseline | Java 17 |
 | Backend baseline | Spring Boot / Maven |
 | Test baseline | JUnit 5, Mockito; Testcontainers for integration tests |
-| Main CI at recorded commit | Java CI run [#50486496897](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50486496897) passed on `9595cf8` |
+| Main CI at recorded commit | Java CI run [#50488332052](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50488332052) is running on `b1db6b7` |
 | Project purpose | Learning platform only; no production deployment, real integrations or live financial activity |
 | Financial safety | Synthetic data only; disposable local/test infrastructure; no secrets or real PII |
 
@@ -56,6 +56,11 @@ Statuses below are deliberately conservative: the README establishes the technol
 | #39 | Rebased servlet-only security configuration fix | `fix/security-nonweb-context-rebased-2026-12-19` | Merged | Merged to main at `585de0e3c1766c6a7b4d9f30ad7e89e151e0d6ac`; exact-head CI #50483019593 passed. |
 | #40 | Rebased Java 17 exceptions and error design lab | `learning/java-exceptions-error-design-test-first-2026-12-19` | Closed — superseded by PR #41 | Exact-head CI #50483513594 passed, but main advanced two commits; content is rebased again in PR #41 with a fresh exact-head CI run. |
 | #41 | Final rebase: Java 17 exceptions and error design lab | `learning/java-exceptions-error-design-final-rebase-2026-12-19` | Merged | Merged at `9595cf82c50491bfdb9e2af6dc28d9d8b3ec8719`; exact-head Java CI #50486209246 and merge-triggered main CI #50486496897 passed. |
+| #42 | Recovered interview answer audit (first rebase) | `docs/interview-answer-audit-rebased-2026-12-19` | Closed — superseded by PR #43 | Recovered model-answer material; replaced by a final rebase after main advanced. |
+| #43 | Final rebase: substantive Developer/Lead interview answers across Academy | `docs/interview-answer-audit-final-rebase-2026-12-19` | Merged | Merged at `aaa28f15160ddf079c4f203688ae40c92ec98961`; exact-head Java CI #50486812405 passed. Six Lesson 09 answers mentioned by the previous tracker remain unlocated. |
+| #44 | Leadership Lesson 03 — Speech Clarity and Structured Technical Communication | `learning/leadership-speech-clarity-final-rebase-2026-12-19` | Merged | Merged at `2f9dc06820e5b9a7a25723d446a3ab18c6c547e9`; exact-head Java CI #50487011667 passed. Learner practice remains outstanding. |
+| #45 | Scoped chart-of-accounts persistence | `feature/ledger-account-scope-persistence-clean-2026-12-19` | Merged | Merged at `b1db6b7a082e817267bc17bc5c6e1d372cfa5880`; exact-head Java CI #50488210094 passed, including PostgreSQL Testcontainers. First CI #50487855604 exposed stale fixtures; corrected before the passing run. |
+| #46 | Opt-in outbox dispatch runtime wiring | `feature/outbox-dispatch-runtime-final-rebase-2026-12-19` | Open — exact-head CI pending | Conditional service bean, default-off scheduler, unique per-process worker IDs, retry/configuration tests and operational failure drills. Kafka consumer is separately opt-in because no BankingEventHandler implementation exists. |
 
 PR #29 — [salvaged authenticated internal transfer REST API](https://github.com/nktmane8/enterprise-banking-platform/pull/29) — merged at `907f30691b9e0e39484520d66525e5afb750230f`; exact-head Java CI run [#50470384224](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50470384224) passed. JWT resource-server controls have since been added; public deployment remains blocked pending a real trusted issuer/JWKS, production policy and abuse-control validation.
 
@@ -78,13 +83,9 @@ Additional branches reported on 2026-12-19:
 
 ## Current learning priorities
 
-1. Merge Java Exceptions/error design in PR #41 only after exact-head CI passes. Continue Collections after Exceptions is Done.
-2. Leadership & Communication runs as an independent practice track; confidence lesson merged in PR #38, remaining lessons are tracked separately.
-3. Keep Java exercises in the isolated java-learning-labs Maven module with JUnit tests; do not mix teaching examples into runtime banking modules.
-4. Preserve the learning-only boundary: no production deployments, real customer data, live financial integrations or production credentials.
-5. Preserve `lane-a-java-1-1-oop`; its reviewed lesson was integrated through PR #33 without modifying its source branch or importing its duplicate tracker.
-6. Continue BFS, DSA, Spring and distributed-systems lessons only as educational simulations.
-
+1. Complete outbox dispatch runtime PR #46 only after exact-head CI passes; keep Kafka and scheduled dispatch off by default.
+2. Recover transactional ledger posting as a new migration 008; the original branch migration 003 is incompatible with main.
+3. Identify the six Lesson 09 answers referenced by the old tracker, then continue leadership Lesson 04 and Java Collections sequentially.
 
 ## Learning-only scope update — 2026-12-19
 
@@ -143,8 +144,8 @@ Additional branches reported on 2026-12-19:
 | Java Exceptions lesson | `learning/java-exceptions-error-design` and rebased PR branches | Merged through PR #41 | Complete; exact-head CI #50486209246 and main CI passed. |
 | Interview model answers | `docs/interview-answer-audit`, `docs/bfs-banking-foundations-model-answers` | Merged through PR #43 | 17 Academy files updated; six Lesson 09 answers referenced by an older tracker remain unlocated. |
 | Leadership communication | `docs/engineering-leadership-communication-2026-12-19` | Lesson 03 merged through PR #44 | Lessons 04–06 remain placeholders; continue sequentially. |
-| Chart-of-accounts persistence | `feature/ledger/account-chart-persistence-2026-12-19` | Recovered in PR #45 | Original branch migration attempted to recreate an existing table. PR #45 evolves the current schema and adds PostgreSQL Testcontainers coverage; wait for exact-head CI. |
-| Transactional ledger posting | `feature/ledger/transactional-posting` | Preserved; not merged | Its migration 003 duplicates the existing main migration 003/004 schema and cannot be applied directly. Rework as a new migration after PR #45; add database-level per-currency balance validation and preserve existing journal/line FKs. |
+| Chart-of-accounts persistence | `feature/ledger/account-chart-persistence-2026-12-19` | Merged through PR #45 | Original branch migration attempted to recreate an existing table; the recovered migration evolves the existing schema and preserves foreign keys. Exact-head CI #50488210094 passed. |
+| Transactional ledger posting | `feature/ledger/transactional-posting` | Preserved; not merged | Its migration 003 duplicates the existing main migration 003/004 schema and cannot be applied directly. Rework as a new migration 008 after PR #45; add database-level per-currency balance validation and preserve existing journal/line FKs. |
 | Outbox dispatch runtime | Main code: `OutboxDispatchService` and `JdbcOutboxRepository` | In PR #46 | Conditional service bean, default-off scheduler, per-process worker identity, unit/configuration tests and operational failure drills are included. Exact-head CI pending. |
 | Kafka DLQ handling | Main `KafkaMessagingConfiguration` | Partial | A `DefaultErrorHandler` and DLT recoverer exist, but DLT routing/retry/exhaustion semantics lack an end-to-end listener test and operational replay guidance. |
 | Repository guide and agent instructions | `docs/repository-learning-guide`, `docs/project-instructions` | Not integrated | Drafts contain stale references to legacy tracker files and outdated project/deployment wording. Reconcile against the learning-only policy and canonical `docs/progress.md` before considering a PR. |
