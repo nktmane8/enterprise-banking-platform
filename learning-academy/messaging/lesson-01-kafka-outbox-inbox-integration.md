@@ -128,3 +128,17 @@ The worker claims at most the configured batch size using `FOR UPDATE SKIP LOCKE
 5. How does using aggregate ID as key affect ordering and partition scaling?
 6. What is the difference between retrying a transient failure and routing a poison message to DLT?
 7. How would you replay a DLT message without causing duplicate financial effects?
+
+
+## 9. Kafka retry, DLT and controlled replay
+
+The listener container uses a bounded fixed retry policy. With the current defaults, a transient handler failure is retried three times after the first attempt. An invalid event envelope raises IllegalArgumentException and is sent to the dead-letter topic immediately because retrying malformed data cannot repair it.
+
+The dead-letter topic is the source topic plus the configured suffix (default .DLT). The recoverer preserves the record key and payload and adds original-topic/partition/offset and exception metadata. It waits for a bounded broker acknowledgement. If the DLT send fails, the recoverer throws; the original record must not be treated as successfully recovered.
+
+The consumer remains disabled by default and requires a concrete BankingEventHandler bean. The durable inbox wraps the local handler work in the same transaction: a handler failure rolls back the inbox identity and local writes; a redelivery after commit is deduplicated by the original event ID.
+
+A DLT record is not an automatic replay queue. An operator must inspect the cause, verify whether the effect committed, correct the cause, replay a bounded batch preserving the original event ID, and verify the inbox/downstream result. Never create a new event ID for a replay of the same business event.
+
+See the [Kafka DLT and controlled replay runbook](../../docs/operations/kafka-dead-letter-and-replay.md) for the failure matrix, consumer-lag response, DLT publish failure and safe replay steps.
+
