@@ -22,112 +22,32 @@ This lesson covers classes, objects, encapsulation, abstraction, polymorphism an
 
 `BankAccount` encapsulates lifecycle changes and composes `AccountId`, `CustomerId`, account type and currency. It deliberately does not own a balance. `LedgerAccount` is immutable and returns a closed copy instead of changing its state. A transfer workflow can compose validation policies, but a precheck alone must never authorize a debit or replace the transactional ledger workflow.
 
-## Code — composed transfer prechecks
+## Executable lab — composition and polymorphism
 
-This Java 17 example composes policies behind an interface. It validates a single transfer amount only; it does not move money or replace idempotency, account authorization, concurrency control or ledger posting.
+The isolated executable example is in `java-learning-labs`:
 
-`TransferRule.java`
+- `src/main/java/com/enterprisebanking/learning/oop/TransferRule.java` defines the small policy contract.
+- `src/main/java/com/enterprisebanking/learning/oop/TransferPrecheck.java` composes an ordered, immutable list of rules and delegates validation.
+- `src/test/java/com/enterprisebanking/learning/oop/TransferPrecheckTest.java` verifies order, fail-fast behaviour, invalid configuration and null handling.
 
-```java
-package com.enterprisebanking.transfer.application;
+Each rule receives a synthetic `BigDecimal` amount. The precheck does not query accounts, authorize a customer, move money or post ledger entries. It demonstrates object composition and runtime polymorphism in isolation from the simulated Spring Boot application.
 
-import com.enterprisebanking.account.domain.TransferAmount;
+Run the lab:
 
-@FunctionalInterface
-public interface TransferRule {
-    void validate(TransferAmount amount);
-}
-```
+~~~bash
+mvn -f java-learning-labs/pom.xml -Dtest=TransferPrecheckTest test
+mvn -f java-learning-labs/pom.xml clean verify
+~~~
 
-`TransferPrecheck.java`
+## Unit-test coverage
 
-```java
-package com.enterprisebanking.transfer.application;
+The JUnit 5 suite verifies:
 
-import com.enterprisebanking.account.domain.TransferAmount;
-
-import java.util.List;
-import java.util.Objects;
-
-public final class TransferPrecheck {
-    private final List<TransferRule> rules;
-
-    public TransferPrecheck(List<TransferRule> rules) {
-        Objects.requireNonNull(rules, "rules must not be null");
-        this.rules = List.copyOf(rules);
-        if (this.rules.isEmpty()) {
-            throw new IllegalArgumentException("At least one transfer rule is required");
-        }
-    }
-
-    public void validate(TransferAmount amount) {
-        Objects.requireNonNull(amount, "amount must not be null");
-        for (TransferRule rule : rules) {
-            rule.validate(amount);
-        }
-    }
-}
-```
-
-The class owns a copied list of rule objects and delegates to them in order. A rule failure propagates; later rules do not run. In a real application, construct this service through dependency injection and implement each rule against authoritative data.
-
-## Unit test — JUnit 5
-
-```java
-package com.enterprisebanking.transfer.application;
-
-import com.enterprisebanking.account.domain.TransferAmount;
-import org.junit.jupiter.api.Test;
-
-import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.Currency;
-import java.util.List;
-import java.util.concurrent.atomic.AtomicBoolean;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-
-class TransferPrecheckTest {
-    private static TransferAmount syntheticAmount() {
-        return new TransferAmount(
-                new BigDecimal("25.00"), Currency.getInstance("INR"));
-    }
-
-    @Test
-    void runsComposedRulesInConfiguredOrder() {
-        List<String> calls = new ArrayList<>();
-        TransferPrecheck precheck = new TransferPrecheck(List.of(
-                amount -> calls.add("ownership"),
-                amount -> calls.add("single-transfer-limit")));
-
-        precheck.validate(syntheticAmount());
-
-        assertEquals(List.of("ownership", "single-transfer-limit"), calls);
-    }
-
-    @Test
-    void stopsWhenARuleRejectsTheAmount() {
-        AtomicBoolean laterRuleRan = new AtomicBoolean();
-        TransferPrecheck precheck = new TransferPrecheck(List.of(
-                amount -> {
-                    throw new IllegalArgumentException("Synthetic policy rejection");
-                },
-                amount -> laterRuleRan.set(true)));
-
-        assertThrows(IllegalArgumentException.class,
-                () -> precheck.validate(syntheticAmount()));
-        assertFalse(laterRuleRan.get());
-    }
-
-    @Test
-    void rejectsAnEmptyRuleSet() {
-        assertThrows(IllegalArgumentException.class,
-                () -> new TransferPrecheck(List.of()));
-    }
-}
-```
+1. Rules execute in configured order.
+2. The first rejected rule stops subsequent rules and its exception propagates.
+3. An empty rule set is rejected at construction.
+4. Null rule collections and null rule entries are rejected.
+5. A null amount is rejected before any rule executes.
 
 ## Failure case
 
