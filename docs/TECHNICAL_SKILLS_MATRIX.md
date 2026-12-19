@@ -46,7 +46,7 @@ Every row uses three separate dimensions: **Learning**, **Application**, and **O
 | Spring Security, OAuth2, OIDC, JWT, MFA and authorization | Planned | Planned | Planned | Add secure synthetic banking identity flow. |
 | Transactions, validation, exception handling, Spring JDBC and Spring Data | Planned | Planned | Planned | Add transaction-boundary and persistence implementation. |
 | Actuator, health, Micrometer and WebClient/REST clients | Learning — partial | Implementation — partial | Planned | Context health smoke test exists; HTTP endpoint/runtime and metrics validation remain pending. |
-| Webhooks and asynchronous processing | Learning — partial | Planned | Planned | [Webhook lesson](../learning-academy/spring/lesson-01-webhooks.md); executable delivery remains pending. |
+| Webhooks and asynchronous processing | Learning — partial | Implementation — partial | Planned | [Webhook lesson](../learning-academy/spring/lesson-01-webhooks.md) plus HMAC-SHA256 signing/verification foundation in open [PR #18](https://github.com/nktmane8/enterprise-banking-platform/pull/18); CI #50452038430 passed before main synchronization. Durable delivery, event-ID replay prevention, key rotation and endpoint security remain pending. |
 | Spring AI | Planned | Planned | Planned | Add model integration, structured output, RAG and tool-use lessons. |
 
 ## 3. Microservices and distributed architecture
@@ -83,7 +83,7 @@ Every row uses three separate dimensions: **Learning**, **Application**, and **O
 |---|---|---|---|---|
 | SQL joins, CTEs, window functions, subqueries and aggregation | Planned | Planned | Planned | Add PostgreSQL practical query set. |
 | PostgreSQL ACID, MVCC, WAL, indexes and execution plans | Learning — partial | Implementation — partial | Planned | PostgreSQL-backed idempotency reservation and Testcontainers verification are implemented; broader persistence and query tuning remain pending. |
-| Transactions, isolation, locks, deadlocks and optimistic/pessimistic concurrency | Learning — partial | Implementation — partial | Planned | Durable lifecycle uses conditional JDBC updates and stale-update tests; PostgreSQL lock validation and transactional coordination remain pending. |
+| Transactions, isolation, locks, deadlocks and optimistic/pessimistic concurrency | Learning — partial | Implementation — partial | Planned | Durable transfer lifecycle with conditional JDBC updates and stale-update tests merged in PR #17; tests currently use H2. PostgreSQL lifecycle validation and transactional coordination remain pending. |
 | Partitioning, replication, connection pools and query tuning | Planned | Planned | Planned | Add measured query and capacity labs. |
 | JPA specification, entity lifecycle, persistence context, dirty checking and flush | Planned | Planned | Planned | Add persistence lesson and examples. |
 | Hibernate fetching, N+1, batching and L1/L2 cache | Planned | Planned | Planned | Add query-count and performance tests. |
@@ -118,7 +118,7 @@ Every row uses three separate dimensions: **Learning**, **Application**, and **O
 | REST HTTP semantics, status/error contracts, versioning, pagination and idempotency | Planned | Implementation — partial | Planned | Transfer request domain exists; HTTP API not implemented. |
 | gRPC, Protobuf, unary/streaming, deadlines and interceptors | Planned | Planned | Planned | Add service-to-service lab. |
 | SOAP, WSDL, XSD, envelopes, faults and WS-Security | Planned | Planned | Planned | Add interoperability lesson and mock service. |
-| Webhooks, signatures, retries and replay defence | Learning — partial | Planned | Planned | Lesson exists; durable executable delivery pending. |
+| Webhooks, signatures, retries and replay defence | Learning — partial | Implementation — partial | Planned | HMAC signature utility in open PR #18; timestamp freshness is implemented, but durable event-ID deduplication, delivery retries, key rotation and endpoint controls remain pending. |
 | Outbox, Inbox, CDC/Debezium, Saga and delivery semantics | Planned | Planned | Planned | Add durable event workflow and duplicate protection. |
 | Schema Registry, backpressure, retries, DLQ and replay | Planned | Planned | Planned | Add compatibility and operational recovery exercises. |
 
