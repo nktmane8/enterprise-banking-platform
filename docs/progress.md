@@ -13,7 +13,7 @@ Rule: a topic is eligible to start only when every dependency is marked **Done**
 | Java baseline | Java 17 |
 | Backend baseline | Spring Boot / Maven |
 | Test baseline | JUnit 5, Mockito; Testcontainers for integration tests |
-| Main CI at recorded commit | Pending exact merge-commit verification; PR #29 exact-head CI passed |
+| Main CI at recorded commit | Java CI run [#50471183903](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50471183903) passed |
 | Financial safety | Simulated data only; append-only ledger; idempotent critical commands; no secrets or real PII |
 
 ## Topic sequence and status
