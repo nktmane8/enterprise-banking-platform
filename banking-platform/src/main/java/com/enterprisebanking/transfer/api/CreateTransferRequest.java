@@ -8,7 +8,6 @@ import com.enterprisebanking.transfer.domain.TransferRequest;
 
 import java.math.BigDecimal;
 import java.util.Currency;
-import java.util.Objects;
 import java.util.UUID;
 
 /** HTTP payload for an internal same-currency transfer. The actor is never client supplied. */
@@ -34,8 +33,7 @@ public record CreateTransferRequest(
     }
 
     private static String requireText(String value, String field) {
-        Objects.requireNonNull(value, field + " must be provided");
-        if (value.isBlank()) {
+        if (value == null || value.isBlank()) {
             throw new IllegalArgumentException(field + " must not be blank");
         }
         return value;
