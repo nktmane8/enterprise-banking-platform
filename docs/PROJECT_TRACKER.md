@@ -46,7 +46,7 @@ A learning document is not the same as executable application functionality. A p
 | Item | Evidence / current state | Ownership and next action |
 |---|---|---|
 | Durable transfer lifecycle persistence | Merged in PR #17; Java 17 CI run [#50451951201](https://github.com/actions/runs/50451951201) passed | JDBC repository, Liquibase migration and optimistic-version update are present. Repository tests use H2 only; PostgreSQL/Testcontainers lifecycle validation and transfer/ledger transaction orchestration remain pending |
-| Transfer lifecycle persistence integrity hardening | Open PR #19; Java 17 CI run [#50453158080](https://github.com/actions/runs/50453158080) is running | Test-first hardening for immutable snapshots, legal transitions, PostgreSQL lifecycle semantics, timestamp precision and numeric amount equivalence |
+| Transfer lifecycle persistence integrity hardening | Open PR #19; Java 17 CI run [#50453158080](https://github.com/actions/runs/50453158080) passed (106 tests, 0 failures/errors/skips) | Test-first hardening for immutable snapshots, legal transitions, PostgreSQL lifecycle semantics, timestamp precision and numeric amount equivalence |
 | Webhook HMAC signature foundation | Open PR #18; synchronized Java 17 CI run [#50452740027](https://github.com/actions/runs/50452740027) passed | HMAC-SHA256 utility signs exact body bytes and enforces timestamp window. Delivery, durable event deduplication, key rotation and endpoint protections remain pending |
 
 ## 3. Pending / To do — prioritized execution queue
