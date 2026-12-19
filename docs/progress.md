@@ -134,3 +134,19 @@ Additional branches reported on 2026-12-19:
 - The track uses practical engineering scenarios (architecture reviews, design disagreements, delivery risks, production incidents and stakeholder updates), one exercise at a time, with feedback and a stronger example response.
 - Communication frameworks include PREP for concise opinions, BLUF for executive updates, SBAR for incident communication and STAR for behavioural evidence.
 - Learning status: Planned. No application code or runtime capability is implied. See `learning-academy/engineering-leadership/README.md` and the Academy curriculum.
+
+
+## Recovery audit — unfinished agent branches (2026-12-19)
+
+| Workstream | Existing branch | Recovery status | Next action / blocker |
+|---|---|---|---|
+| Java Exceptions lesson | `learning/java-exceptions-error-design` and rebased PR branches | Merged through PR #41 | Complete; exact-head CI #50486209246 and main CI passed. |
+| Interview model answers | `docs/interview-answer-audit`, `docs/bfs-banking-foundations-model-answers` | Merged through PR #43 | 17 Academy files updated; six Lesson 09 answers referenced by an older tracker remain unlocated. |
+| Leadership communication | `docs/engineering-leadership-communication-2026-12-19` | Lesson 03 merged through PR #44 | Lessons 04–06 remain placeholders; continue sequentially. |
+| Chart-of-accounts persistence | `feature/ledger/account-chart-persistence-2026-12-19` | Recovered in PR #45 | Original branch migration attempted to recreate an existing table. PR #45 evolves the current schema and adds PostgreSQL Testcontainers coverage; wait for exact-head CI. |
+| Transactional ledger posting | `feature/ledger/transactional-posting` | Preserved; not merged | Its migration 003 duplicates the existing main migration 003/004 schema and cannot be applied directly. Rework as a new migration after PR #45; add database-level per-currency balance validation and preserve existing journal/line FKs. |
+| Outbox dispatch runtime | Main code: `OutboxDispatchService` and `JdbcOutboxRepository` | Unfinished | Service is not registered as a Spring bean and no opt-in scheduler/worker is wired. Add conditional configuration and tests; do not enable Kafka or scheduled dispatch by default. |
+| Kafka DLQ handling | Main `KafkaMessagingConfiguration` | Partial | A `DefaultErrorHandler` and DLT recoverer exist, but DLT routing/retry/exhaustion semantics lack an end-to-end listener test and operational replay guidance. |
+| Repository guide and agent instructions | `docs/repository-learning-guide`, `docs/project-instructions` | Not integrated | Drafts contain stale references to legacy tracker files and outdated project/deployment wording. Reconcile against the learning-only policy and canonical `docs/progress.md` before considering a PR. |
+| Deployment configuration guide | `docs/deployment-configuration-jndi-vault` | No actionable code delta verified | Existing lesson is present on main; branch has only small sequence wording changes. Revisit when the deployment learning track is next prioritized. |
+
