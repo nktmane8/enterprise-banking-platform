@@ -2391,7 +2391,7 @@ static String reverseKeepingSpaces(String input) {
 
 🎯 **Explanation:** Move two pointers inward. Skip a space without moving it; swap only non-space characters. Use `continue`, not `break`.
 
-⚠️ **Edge cases:** null is rejected, as are no other inputs; empty string, one code point, supplementary Unicode characters, all spaces, leading/trailing spaces and repeated spaces are supported. This implementation preserves literal ASCII spaces only; tabs/newlines are treated as movable characters.
+⚠️ **Edge cases:** null is rejected; empty string, one code point, supplementary Unicode characters, all spaces, leading/trailing spaces and repeated spaces are supported. This implementation preserves literal ASCII spaces only; tabs/newlines are treated as movable characters.
 
 **Complexity:** O(n) time, O(n) extra space for the mutable character array.
 
