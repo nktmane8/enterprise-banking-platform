@@ -190,3 +190,11 @@ Additional branches reported on 2026-12-19:
 - GitHub open-PR search returned no open pull requests. Numerous pushed branches remain; branch presence alone is not evidence of active work or merge readiness. They must be inspected for unique, unmerged value before being selected.
 - Current high-priority engineering work remains financial correctness: end-to-end atomic transfer/ledger orchestration and concurrent overspending protection. Existing transfer request/idempotency, lifecycle persistence, transactional ledger posting and outbox/inbox components are foundations, not proof that the complete transfer workflow is correct.
 - BFS means Banking and Financial Services. The BFS foundations and customer onboarding lessons contain official reference links and caution that regulatory requirements require current-version and applicability verification. DSA remains separate.
+
+
+## Interview preparation knowledge base — 2026-12-19
+
+- Added the consolidated interview question bank and usage index in PR #64: `docs/interview-preparation/interview-master.md` and `docs/interview-preparation/README.md`.
+- Content is documentation-only and separates transcript-derived questions, JD-based expected questions and general senior/lead/architect preparation additions.
+- Seven interview transcripts from 26-Nov to 9-Dec-2026 remain unavailable; their questions are not fabricated.
+- PR #64 is open; merge only after review and confirmation that no required checks are pending or failing.
