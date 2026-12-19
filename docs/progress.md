@@ -98,11 +98,11 @@ Additional branches reported on 2026-12-19:
 
 1. Java Exceptions and Collections are authored and merged through PRs #41 and #55. Learner practice remains; Generics is the next Java topic.
 2. Consolidated interview transcript master is under review in PR #57; evidence labels distinguish actual transcript content from reconstructed preparation prompts.
-2. Leadership Lessons 02–04 are merged. Lesson 05 is under review in PR #58; Lesson 06 and learner practice remain.
-3. Outbox dispatch and Kafka DLT reliability are merged through PRs #51 and #53. Consumer activation remains disabled until a concrete BankingEventHandler is supplied; automatic DLT replay is not implemented.
-4. Transactional ledger posting is merged through PR #52. Transfer overspending protection, balance projections and reconciliation remain separate.
-5. Repository guide, contributor instructions and deployment-configuration learning are merged through PR #54.
-6. Keep the learning-only boundary: synthetic data, local/disposable test infrastructure, no production deployments or live financial integrations.
+3. Leadership Lessons 02–04 are merged. Lesson 05 is under review in PR #58; Lesson 06 and learner practice remain.
+4. Outbox dispatch and Kafka DLT reliability are merged through PRs #51 and #53. Consumer activation remains disabled until a concrete BankingEventHandler is supplied; automatic DLT replay is not implemented.
+5. Transactional ledger posting is merged through PR #52. Transfer overspending protection, balance projections and reconciliation remain separate.
+6. Repository guide, contributor instructions and deployment-configuration learning are merged through PR #54.
+7. Keep the learning-only boundary: synthetic data, local/disposable test infrastructure, no production deployments or live financial integrations.
 
 ## Learning-only scope update — 2026-12-19
 
