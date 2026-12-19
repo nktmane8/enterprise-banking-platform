@@ -1,6 +1,6 @@
 # Project Progress Tracker
 
-Last reconciled: 2026-12-19 (PR #46 superseded; consolidated outbox runtime and attempt fencing in PR #47)
+Last reconciled: 2026-12-19 (PR #47 replaced by CI-reopened PR #49; leadership Lesson 04 PR #48 reviewed)
 Source of truth: this file on `main`. Legacy `docs/PROJECT_PROGRESS.md` and `docs/PROJECT_TRACKER.md` are historical snapshots; do not use them to infer current PR status. Update it in the same PR as meaningful project work.
 Rule: a topic is eligible to start only when every dependency is marked **Done**. **Unverified** is not Done.
 
@@ -61,8 +61,9 @@ Statuses below are deliberately conservative: the README establishes the technol
 | #44 | Leadership Lesson 03 — Speech Clarity and Structured Technical Communication | `learning/leadership-speech-clarity-final-rebase-2026-12-19` | Merged | Merged at `2f9dc06820e5b9a7a25723d446a3ab18c6c547e9`; exact-head Java CI #50487011667 passed. Learner practice remains outstanding. |
 | #45 | Scoped chart-of-accounts persistence | `feature/ledger-account-scope-persistence-clean-2026-12-19` | Merged | Merged at `b1db6b7a082e817267bc17bc5c6e1d372cfa5880`; exact-head Java CI #50488210094 passed, including PostgreSQL Testcontainers. First CI #50487855604 exposed stale fixtures; corrected before the passing run. |
 | #46 | Initial opt-in outbox worker wiring | `feature/outbox-opt-in-worker-2026-12-19` | Closed — superseded by PR #47 | Original exact-head CI #50488495451 failed because the lightweight context runner did not convert duration properties; PR #47 consolidates its documentation and adds explicit DurationStyle parsing, unique worker IDs and attempt-count fencing. |
-| #47 | Consolidated opt-in outbox dispatcher and lease-safe worker | `feature/outbox-dispatch-runtime-final-rebase-2026-12-19` | Open — exact-head CI pending | Includes service bean, both-feature-flag scheduler, separate consumer opt-in, retry/config tests, PostgreSQL stale-attempt lease test, per-process worker IDs and attempt-count-fenced acknowledgements. Exact-head CI required. |
-PR #29 — [salvaged authenticated internal transfer REST API](https://github.com/nktmane8/enterprise-banking-platform/pull/29) — merged at `907f30691b9e0e39484520d66525e5afb750230f`; exact-head Java CI run [#50470384224](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50470384224) passed. JWT resource-server controls have since been added; public deployment remains blocked pending a real trusted issuer/JWKS, production policy and abuse-control validation.
+| #47 | Consolidated opt-in outbox dispatcher and lease-safe worker | `feature/outbox-dispatch-runtime-final-rebase-2026-12-19` | Closed — superseded by PR #49 | The implementation and tests were preserved; a fresh PR is opened to obtain exact-head CI after post-open code changes were not re-triggering the workflow. |
+| #48 | Leadership Lesson 04 — Voice Impact, Executive Presence and Presentations | `learning/leadership-voice-impact-lesson-04-2026-12-19` | Open — exact-head CI passed | Authored 45-second synthetic payment-latency update, SIGNAL practice loop, audience adaptation, presentation structure, delivery rubric and senior interview answer. Needs merge after outbox PR #49 is resolved so the tracker can be rebased cleanly. |
+| #49 | Consolidated opt-in outbox dispatcher and lease-safe worker | `feature/outbox-dispatch-ci-reopened-2026-12-19` | Open — exact-head CI pending | Includes both-feature-flag service/scheduler, separate consumer opt-in, retry tests, PostgreSQL stale-attempt lease test, per-process worker IDs and attempt-count-fenced acknowledgements. Fresh PR opened to trigger CI on the final head. |PR #29 — [salvaged authenticated internal transfer REST API](https://github.com/nktmane8/enterprise-banking-platform/pull/29) — merged at `907f30691b9e0e39484520d66525e5afb750230f`; exact-head Java CI run [#50470384224](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50470384224) passed. JWT resource-server controls have since been added; public deployment remains blocked pending a real trusted issuer/JWKS, production policy and abuse-control validation.
 
 Additional branches reported on 2026-12-19:
 - Java OOP Topic 1.1: `lane-a-java-1-1-oop` — source branch preserved; lesson integrated via PR #33 without importing its duplicate tracker.
@@ -83,9 +84,9 @@ Additional branches reported on 2026-12-19:
 
 ## Current learning priorities
 
-1. Complete outbox dispatch runtime PR #47 only after exact-head CI passes; keep Kafka and scheduled dispatch off by default.
-2. Recover transactional ledger posting as a new migration 008; the original branch migration 003 is incompatible with main.
-3. Identify the six Lesson 09 answers referenced by the old tracker, then continue leadership Lesson 04 and Java Collections sequentially.
+1. Complete outbox dispatch runtime PR #49 only after exact-head CI passes; keep Kafka and scheduled dispatch off by default.
+2. Review and merge leadership Lesson 04 PR #48 after its tracker is reconciled.
+3. Recover transactional ledger posting as migration 008; identify the six Lesson 09 answers; continue Java Collections after Exceptions.
 
 ## Learning-only scope update — 2026-12-19
 
@@ -143,10 +144,10 @@ Additional branches reported on 2026-12-19:
 |---|---|---|---|
 | Java Exceptions lesson | `learning/java-exceptions-error-design` and rebased PR branches | Merged through PR #41 | Complete; exact-head CI #50486209246 and main CI passed. |
 | Interview model answers | `docs/interview-answer-audit`, `docs/bfs-banking-foundations-model-answers` | Merged through PR #43 | 17 Academy files updated; six Lesson 09 answers referenced by an older tracker remain unlocated. |
-| Leadership communication | `docs/engineering-leadership-communication-2026-12-19` | Lesson 03 merged through PR #44 | Lessons 04–06 remain placeholders; continue sequentially. |
+| Leadership communication | `docs/engineering-leadership-communication-2026-12-19` | Lesson 03 merged; Lesson 04 in PR #48 | Lesson 04 is authored with exact-head CI passed; Lessons 05–06 remain planned. |
 | Chart-of-accounts persistence | `feature/ledger/account-chart-persistence-2026-12-19` | Merged through PR #45 | Original branch migration attempted to recreate an existing table; the recovered migration evolves the existing schema and preserves foreign keys. Exact-head CI #50488210094 passed. |
 | Transactional ledger posting | `feature/ledger/transactional-posting` | Preserved; not merged | Its migration 003 duplicates the existing main migration 003/004 schema and cannot be applied directly. Rework as a new migration 008 after PR #45; add database-level per-currency balance validation and preserve existing journal/line FKs. |
-| Outbox dispatch runtime | Main code: `OutboxDispatchService` and `JdbcOutboxRepository` | In PR #47 | Conditional service bean and default-off scheduler require both Kafka and outbox flags. Per-process worker IDs plus attempt-count fencing prevent stale acknowledgements; service and PostgreSQL lease tests are included. Exact-head CI pending. |
+| Outbox dispatch runtime | Main code: `OutboxDispatchService` and `JdbcOutboxRepository` | In PR #49 | Conditional service bean and default-off scheduler require both Kafka and outbox flags. Per-process worker IDs plus attempt-count fencing prevent stale acknowledgements; service and PostgreSQL lease tests are included. Exact-head CI pending. |
 | Kafka DLQ handling | Main `KafkaMessagingConfiguration` | Partial | A `DefaultErrorHandler` and DLT recoverer exist, but DLT routing/retry/exhaustion semantics lack an end-to-end listener test and operational replay guidance. |
 | Repository guide and agent instructions | `docs/repository-learning-guide`, `docs/project-instructions` | Not integrated | Drafts contain stale references to legacy tracker files and outdated project/deployment wording. Reconcile against the learning-only policy and canonical `docs/progress.md` before considering a PR. |
 | Deployment configuration guide | `docs/deployment-configuration-jndi-vault` | No actionable code delta verified | Existing lesson is present on main; branch has only small sequence wording changes. Revisit when the deployment learning track is next prioritized. |
