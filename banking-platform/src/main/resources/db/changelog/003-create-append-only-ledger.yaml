@@ -2,6 +2,7 @@ databaseChangeLog:
   - changeSet:
       id: 003-create-append-only-ledger
       author: platform
+      dbms: postgresql
       changes:
         - createTable:
             tableName: journal_entry
