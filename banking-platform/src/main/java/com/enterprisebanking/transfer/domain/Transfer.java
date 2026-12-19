@@ -6,31 +6,41 @@ import java.util.Objects;
 /**
  * Immutable transfer lifecycle aggregate.
  *
- * This aggregate governs legal business-state transitions. It does not move
- * money, authorize balances, persist state or post ledger entries.
+ * Construction is restricted to the INITIATED state. All later states must be
+ * reached through validated transitions. This aggregate does not move money,
+ * authorize balances, persist state or post ledger entries.
  */
-public record Transfer(
-        TransferId id,
-        TransferRequest request,
-        TransferStatus status,
-        Instant createdAt,
-        Instant updatedAt,
-        String failureCode) {
+public final class Transfer {
+    private final TransferId id;
+    private final TransferRequest request;
+    private final TransferStatus status;
+    private final Instant createdAt;
+    private final Instant updatedAt;
+    private final String failureCode;
 
-    public Transfer {
-        Objects.requireNonNull(id, "transfer id must not be null");
-        Objects.requireNonNull(request, "transfer request must not be null");
-        Objects.requireNonNull(status, "transfer status must not be null");
-        Objects.requireNonNull(createdAt, "createdAt must not be null");
-        Objects.requireNonNull(updatedAt, "updatedAt must not be null");
+    private Transfer(
+            TransferId id,
+            TransferRequest request,
+            TransferStatus status,
+            Instant createdAt,
+            Instant updatedAt,
+            String failureCode) {
+        this.id = Objects.requireNonNull(id, "transfer id must not be null");
+        this.request = Objects.requireNonNull(request, "transfer request must not be null");
+        this.status = Objects.requireNonNull(status, "transfer status must not be null");
+        this.createdAt = Objects.requireNonNull(createdAt, "createdAt must not be null");
+        this.updatedAt = Objects.requireNonNull(updatedAt, "updatedAt must not be null");
 
         if (updatedAt.isBefore(createdAt)) {
             throw new IllegalArgumentException("updatedAt must not be before createdAt");
         }
         if (status == TransferStatus.FAILED) {
-            requireText(failureCode, "failure code");
-        } else if (failureCode != null) {
-            throw new IllegalArgumentException("failure code is only valid for FAILED transfers");
+            this.failureCode = requireText(failureCode, "failure code");
+        } else {
+            if (failureCode != null) {
+                throw new IllegalArgumentException("failure code is only valid for FAILED transfers");
+            }
+            this.failureCode = null;
         }
     }
 
@@ -106,4 +116,11 @@ public record Transfer(
         }
         return value;
     }
+
+    public TransferId id() { return id; }
+    public TransferRequest request() { return request; }
+    public TransferStatus status() { return status; }
+    public Instant createdAt() { return createdAt; }
+    public Instant updatedAt() { return updatedAt; }
+    public String failureCode() { return failureCode; }
 }
