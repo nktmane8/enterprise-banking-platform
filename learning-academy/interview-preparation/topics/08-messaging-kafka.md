@@ -1,24 +1,87 @@
-# Messaging and Kafka — Interview Questions and Model Answers
+# Messaging and Apache Kafka — Interview Questions and Model Answers
 
-This is a general-purpose technical interview reference. Questions are technology-focused; answers explain mechanisms, design choices, edge cases and operational implications. Examples use neutral domain terminology and synthetic data.
+Kafka and broker behaviour are configuration- and version-sensitive. Treat delivery guarantees as end-to-end properties of producer, broker, consumer, storage and external side effects—not a single boolean setting.
 
-## Answer quality
+## Kafka topics, partitions and ordering
 
-Substantial answers should naturally explain the concept, internal mechanism, practical implementation, correctness/performance and edge cases, alternatives, and relevant production operations. Tailor depth to the topic and include useful Senior/Staff/Architect-level follow-up questions. Do not expose this editorial guidance as a formula in the answer itself.
+A topic is a named append-only log split into partitions. Each partition is ordered and has a leader that handles reads/writes; replicas provide fault tolerance. A consumer group assigns each partition to at most one consumer in that group at a time. Parallelism within one group is therefore bounded by partition count.
 
-Do not claim a tool, framework feature or production experience unless you can explain and substantiate it.
----
+Kafka guarantees order within a partition, not across a topic's partitions. If events for one account must be processed in order, use a stable account ID as the message key so those events map to the same partition. Increasing partition count can change key-to-partition mapping and affect ordering during migration; plan partition expansion for ordering-sensitive workloads.
 
-## How do you make Kafka consumers idempotent?
+## Producer configuration and acknowledgements
 
-**Model answer**
+For durable production, commonly evaluate:
+- `acks=all`: wait for acknowledgement from the leader and required in-sync replicas according to broker configuration.
+- `enable.idempotence=true`: suppresses duplicates caused by producer retries within the producer's idempotent session and preserves ordering under supported settings.
+- `retries`, `delivery.timeout.ms`, `request.timeout.ms`: bound retry/delivery time; align them with the application deadline.
+- `max.in.flight.requests.per.connection`: ensure compatibility with idempotence and ordering requirements.
+- Replication factor and `min.insync.replicas`: broker-side durability policy.
 
-Use a stable event ID and persist it under a unique constraint in the same database transaction as the business effect. If the ID already exists, skip the duplicate safely. Commit offsets only after durable processing. Design for a crash after database commit but before offset commit.
+`acks=all` is only as strong as ISR and broker configuration. If the ISR falls below min.insync.replicas, writes can fail rather than silently weakening durability. Monitor under-replicated partitions, offline partitions, ISR shrink/expand and produce error rates.
 
----
+## KafkaTemplate and serialization
 
-## At-least-once versus exactly-once delivery?
+Spring Kafka's KafkaTemplate sends a ProducerRecord containing topic, optional key, value, headers and optional partition/timestamp. Serializers convert key/value objects to bytes; consumers use matching deserializers. Use an explicit, versioned event schema (Avro/Protobuf/JSON Schema or carefully governed JSON) and schema compatibility rules. Do not serialize arbitrary Java object graphs as a public event contract.
 
-**Model answer**
+The send operation is asynchronous. Observe its completion/failure callback or returned future; do not assume a successful method return means the broker durably accepted the record. Define timeout and error handling and include trace/correlation identifiers in headers.
 
-At-least-once permits redelivery, so consumers must be idempotent. Kafka transactions can provide exactly-once semantics within Kafka read-process-write workflows, but do not make arbitrary database or external payment side effects exactly once. Use outbox/inbox, idempotency keys and durable state transitions for end-to-end business correctness.
+## Consumer groups, offsets and rebalancing
+
+Consumers poll records and commit offsets. The committed offset represents the next record to consume for a partition. Auto-commit can commit progress before processing has durably completed, causing message loss from the application's perspective after a crash. Manual or container-managed acknowledgements allow commit after successful processing, but duplicates remain possible if a crash occurs after side effect commit and before offset commit.
+
+A rebalance redistributes partitions when group membership or subscription changes. Processing that takes longer than poll interval can trigger rebalances and duplicate work. Tune max.poll.interval, max.poll.records, session/heartbeat settings and processing model together. Keep polling responsive; pause partitions or hand off to bounded workers carefully while preserving per-partition order.
+
+## At-most-once, at-least-once and exactly-once
+
+- At-most-once: commit offset before processing; a crash can lose work.
+- At-least-once: process then commit; a crash between effect and commit can redeliver, so idempotency is required.
+- Kafka transactions can atomically write output records and consumed offsets within Kafka, enabling exactly-once processing semantics for Kafka-to-Kafka pipelines when configured correctly and read with appropriate isolation.
+- A database write or external HTTP/payment side effect is outside Kafka's transaction. Kafka EOS does not make arbitrary external systems exactly once.
+
+For database-backed consumers, use a stable event ID with a unique inbox/deduplication record in the same DB transaction as the business effect. Commit the Kafka offset only after that transaction commits. This yields effectively-once business effects under the defined idempotency boundary, while the transport can still redeliver.
+
+## Idempotent consumer pattern
+
+```sql
+CREATE TABLE processed_event (
+  event_id UUID PRIMARY KEY,
+  processed_at TIMESTAMP NOT NULL
+);
+```
+
+Within one database transaction: insert event ID; if uniqueness conflict indicates it was already processed, skip the effect; otherwise apply the business update; commit. The dedupe record and business mutation must commit atomically. Define retention for dedupe records based on the maximum replay/redelivery horizon; deleting them too early reopens duplicate effects.
+
+For a payment command, use a stable idempotency key, enforce uniqueness in the database and return the previously recorded outcome for a duplicate request. Do not generate a new ID for every retry.
+
+## Retry and Dead Letter Topic (DLT)
+
+Retry transient failures with bounded attempts and backoff. Avoid retrying poison messages forever or blocking an entire partition behind one failing record. A DLT captures records that exhausted retry policy with original topic/partition/offset, exception classification, failure timestamp and correlation data.
+
+A DLT is not automatic recovery. Define who inspects it, how corrected events are replayed, how duplicate effects are prevented, how ordering is restored and how replay is audited. Do not automatically replay every DLT record into production without validation and rate controls.
+
+Distinguish deserialization failures from business processing failures. A deserialization error may occur before a typed listener receives the record; configure an appropriate error-handling deserializer/container strategy.
+
+## Kafka versus RabbitMQ
+
+Kafka is a partitioned retained log: consumers track offsets and can replay within retention. It excels at event streams, fan-out to independent consumer groups and high throughput. RabbitMQ routes messages through exchanges/bindings to queues, supports acknowledgements, per-message routing and work-queue patterns. It is often a good fit for task dispatch and flexible routing.
+
+Neither is universally “faster” or “more reliable.” Compare delivery semantics, ordering scope, replay/retention, routing, queue backpressure, message size, operational model and team expertise.
+
+## Backpressure and consumer lag
+
+Consumer lag is the distance between the log end and the consumer group's committed/current position; it is not by itself proof of a problem. Track lag growth rate, oldest unprocessed event age, processing latency, poll rate, rebalance count and downstream saturation.
+
+Scale consumers only when there are unassigned partitions and downstream capacity. Adding consumers beyond partition count does not increase active partition parallelism. If a database is saturated, more consumers can make lag and failures worse. Use bounded concurrency, pause/resume, rate limits and capacity-aware autoscaling.
+
+## Schema evolution and event contracts
+
+Events are durable contracts that may outlive the producer version. Add optional fields with safe defaults, avoid reinterpreting existing fields, preserve semantic meaning and define compatibility policy. Consumers should tolerate unknown optional fields where the format permits. Use schema registry or equivalent validation for multi-team ecosystems. Include event ID, event type/version, occurred-at, aggregate key/version and correlation/causation metadata where useful.
+
+## Senior/Staff/Architect follow-ups
+
+1. What exactly does Kafka idempotent producer guarantee—and what does it not guarantee?
+2. How can consumer lag rise even when CPU is low?
+3. What happens if processing exceeds max.poll.interval.ms?
+4. Why can a DLT replay violate business ordering?
+5. How would you implement database idempotency and offset commit safely?
+6. How would you change partition count for an ordering-sensitive account event stream?
