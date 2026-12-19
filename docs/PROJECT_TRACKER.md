@@ -36,33 +36,14 @@ A learning document is not the same as executable application functionality. A p
 | Application startup smoke test | Merged in PR #8; Java 17 context test and Actuator HealthEndpoint assertion passed | [PR #8](https://github.com/nktmane8/enterprise-banking-platform/pull/8); [CI run #50445998071](https://github.com/actions/runs/50445998071). HTTP endpoint/deployment checks remain pending |
 | Transfer request domain | Merged in PR #9; Java 17 CI passed | [PR #9](https://github.com/nktmane8/enterprise-banking-platform/pull/9); [CI run #50446455109](https://github.com/actions/runs/50446455109). Request validation and fingerprinting only; durable idempotency remains pending |
 | Transfer lifecycle state machine | Merged in PR #10; Java 17 CI passed | [PR #10](https://github.com/nktmane8/enterprise-banking-platform/pull/10); [CI run #50446736244](https://github.com/actions/runs/50446736244). In-memory lifecycle only; durable persistence and orchestration remain pending |
+| Durable transfer idempotency reservation | Merged in PR #14; Java 17 CI and 67-test local verification passed | [PR #14](https://github.com/nktmane8/enterprise-banking-platform/pull/14); PostgreSQL/Testcontainers validation remains pending |
 
 ## 2. In progress
 
-| Item | Current state | Next action |
+| Item | Evidence / current state | Ownership and next action |
 |---|---|---|
-| Durable transfer idempotency reservation | PR #14 is open on `feature/transfer/postgresql-idempotency`; merge commit `ac8b41e` includes latest `main`; 67-test local verification passes | Final Java 17 CI on the rebased head; merge after CI success; then add PostgreSQL/Testcontainers validation |
-| Ledger chart of accounts foundation | `feature/ledger-chart-of-accounts` exists for a separate ledger-scope owner | Coordinate file ownership before implementation; do not modify this workstream from the idempotency branch |
-| Production observability learning | PR #13 is open on `feature/observability-slo-foundations` | Independent documentation review; merge only after its Java CI result is visible |
-
-## Agent automation handoff
-
-| Agent/workstream | Owned branch | PR | State |
-|---|---|---|---|
-| Transfer idempotency | `feature/transfer/postgresql-idempotency` | [PR #14](https://github.com/nktmane8/enterprise-banking-platform/pull/14) | Merge commit prepared; final CI pending |
-| Ledger foundation | `feature/ledger-chart-of-accounts` | PR not yet opened | New independent branch; inspect scope before assigning implementation |
-| Production observability | `feature/observability-slo-foundations` | [PR #13](https://github.com/nktmane8/enterprise-banking-platform/pull/13) | Open documentation workstream |
-
-Before every automated development session:
-
-1. Fetch all remote references and switch to latest `main`.
-2. Detect open PRs and active branches by file ownership.
-3. Select the highest-priority task whose files are not already owned.
-4. Create a unique `feature/<module>-<feature-name>` branch.
-5. Update this tracker and `PROJECT_PROGRESS.md` in the assigned feature PR.
-6. Run unit tests before integration tests.
-7. Fetch main again, rebase or merge as needed, rerun tests and open a PR.
-8. Record commit SHA, PR URL and actual CI run evidence before changing the item's status.
+| Chart of accounts domain foundation | [PR #15](https://github.com/nktmane8/enterprise-banking-platform/pull/15) on `feature/ledger-chart-of-accounts` | Independent ledger-scope workstream; persistence and posting validation remain pending |
+| Production observability learning | [PR #13](https://github.com/nktmane8/enterprise-banking-platform/pull/13) on `feature/observability-slo-foundations` | Resolve/rebase shared documentation, pass CI and merge after review |
 
 ## 3. Pending / To do — prioritized execution queue
 
@@ -74,7 +55,7 @@ Work from top to bottom unless a dependency or critical defect changes priority.
 - [ ] Inspect full source tree, build and current complete unit-test inventory before the next application-code change.
 - [x] Add and pass a Spring application-context + Actuator HealthEndpoint smoke test in Java 17 CI ([PR #8](https://github.com/nktmane8/enterprise-banking-platform/pull/8), [CI #50445998071](https://github.com/actions/runs/50445998071)). HTTP /actuator/health route verification remains pending until a web runtime is added.
 - [ ] Review domain boundaries and complete missing account/ledger invariants.
-- [ ] Implement durable idempotent transfer application workflow, including atomic reservation, replay/conflict handling and transactional posting. Request validation and fingerprint model are merged; durable persistence is still pending.
+- [ ] Implement durable idempotent transfer application workflow, including atomic reservation, replay/conflict handling and transactional posting. **In progress on `feature/transfer/postgresql-idempotency`, owned by the parallel AI agent; this branch is off-limits to this workstream.**
 - [ ] Persist transfer lifecycle with optimistic locking/conditional updates and coordinate state transitions with idempotency and ledger posting.
 - [ ] Prevent concurrent overspending using a clearly chosen persistence/locking strategy; do not claim correctness until tested.
 - [ ] Add transactional posting design, database constraints and append-only ledger persistence.
@@ -153,7 +134,7 @@ Work from top to bottom unless a dependency or critical defect changes priority.
 - [ ] Add JaCoCo coverage and SonarQube quality checks; distinguish line, branch and business-rule coverage.
 - [ ] Add OWASP-aligned security tests, dependency/SCA checks and secret scanning.
 - [ ] Add authentication, authorization, tenant isolation, audit and data protection.
-- [ ] Add observability: structured logs, metrics, traces, SLOs, dashboards and alerts.
+- [ ] Add observability: structured logs, metrics, traces, SLOs, dashboards and alerts. Learning foundation in progress on `feature/observability-slo-foundations`; executable instrumentation and dashboards remain pending.
 - [ ] Add load/capacity, resilience, backup/restore and disaster recovery evidence.
 - [ ] Add incident runbooks, release/rollback and operational readiness review.
 

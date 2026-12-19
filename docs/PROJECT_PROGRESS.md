@@ -19,7 +19,7 @@ This document distinguishes repository changes from planned work. A feature is n
 | DSA graph lessons | Breadth-First Search and Depth-First Search lessons committed; DFS branch CI passed | learning-academy/dsa/ |
 | Java/JVM learning | JVM runtime memory lesson committed; Java 17 CI passed | learning-academy/java/lesson-03-jvm-runtime-memory.md |
 | Parallel branch workflow | Branching, PR, quality gate and merge policy documented | docs/engineering/PARALLEL_BRANCH_WORKFLOW.md |
-| Durable transfer idempotency reservation | JDBC repository and Liquibase schema on feature branch | Unique `(initiating_customer_id, idempotency_key)` reservation, replay lookup and same-key/different-payload conflict tests |
+| Durable transfer idempotency reservation | Merged to `main` in PR #14 | JDBC repository and Liquibase schema; 67-test local gate and Java 17 CI passed |
 | Production engineering scenario playbook | 20 scenario families committed; PR #5 CI passed and PR merged | [Playbook](learning-academy/production-engineering/README.md) / [PR #5](https://github.com/nktmane8/enterprise-banking-platform/pull/5) |
 | Spring webhook lesson | Merged after PR #6 CI passed | learning-academy/spring/lesson-01-webhooks.md |
 | AWS Lambda/serverless lesson | Merged after PR #6 CI passed | learning-academy/aws/lesson-01-lambda-serverless.md |
@@ -141,8 +141,16 @@ PR #10 merged a generated TransferId, explicit TransferStatus values and an immu
 The aggregate is an in-memory domain model only. It does not persist lifecycle state, execute transfers, authorize balances, perform ledger posting, or protect against concurrent updates across application instances. Marking a transfer REVERSED is permitted only after a compensating ledger journal has been posted by the future application workflow. The 15 lifecycle unit-test methods passed in Java 17 GitHub Actions run [#50446736244](https://github.com/actions/runs/50446736244). Design: docs/architecture/adr/ADR-0003-transfer-lifecycle-state-machine.md. Learning: learning-academy/banking-financial-services/04-transfer-lifecycle-and-payment-outcomes.md.
 
 
+## Production observability learning — in progress
+
+A separate workstream was selected to avoid conflict with the parallel agent's PostgreSQL transfer-idempotency implementation. Branch: `feature/observability-slo-foundations`.
+
+Planned deliverable: a Java 17/Spring Boot lesson covering metrics, structured logs, distributed traces, RED/USE, cardinality, SLIs/SLOs/error budgets, incident triage, alerting and safe instrumentation. It is learning content only; no production telemetry pipeline, dashboard, alert or runtime instrumentation is claimed.
+
+Current repository inspection found PR #12 (technical skills matrix) open and a branch named `feature/transfer/postgresql-idempotency`. Transfer idempotency is reserved for the parallel agent. PR #9 and PR #10 are merged; the tracker must not list those domain slices as active work.
+
 ## Master technical skills matrix
 
 The mandatory topic-level inventory is maintained in [docs/TECHNICAL_SKILLS_MATRIX.md](TECHNICAL_SKILLS_MATRIX.md). It covers Java/JVM, Spring, microservices, system design, SQL and persistence, Redis/caching, messaging, React/TypeScript, testing, Docker/Kubernetes, AWS/Azure/on-prem, CI/CD, security, observability, DSA, Banking and Financial Services, AI engineering and engineering leadership. Each topic has separate Learning, Application and Operations statuses. This prevents a lesson from being mistaken for implemented functionality, or committed code from being mistaken for tested/deployable/operationally validated capability.
 
-The matrix is proposed in PR #12 and will be marked merged only after it lands on main. The next application-code task remains durable PostgreSQL-backed idempotency and transactional transfer/ledger coordination, after inspecting the full current source and test inventory.
+The matrix is maintained on `main` and is not an implementation status. The next application-code task remains durable PostgreSQL-backed idempotency and transactional transfer/ledger coordination, after inspecting the full current source and test inventory.
