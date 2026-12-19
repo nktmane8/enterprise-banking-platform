@@ -3026,8 +3026,9 @@ final class SimpleTokenBucket {
     private long lastRefill;
 
     SimpleTokenBucket(long capacity, double tokensPerSecond) {
-        if (capacity <= 0 || !Double.isFinite(tokensPerSecond) || tokensPerSecond <= 0) {
-            throw new IllegalArgumentException("capacity and finite refill rate must be positive");
+        if (capacity <= 0 || capacity > 9_007_199_254_740_992L
+                || !Double.isFinite(tokensPerSecond) || tokensPerSecond <= 0) {
+            throw new IllegalArgumentException("capacity and finite refill rate must be positive and exactly representable");
         }
         this.capacity = capacity;
         this.refillPerNano = tokensPerSecond / 1_000_000_000.0;
