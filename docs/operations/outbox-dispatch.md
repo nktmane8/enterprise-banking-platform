@@ -35,7 +35,7 @@ The scheduler is registered only when both Kafka and outbox flags are true; sett
 1. The repository claims due rows in a short database transaction using `FOR UPDATE SKIP LOCKED`.
 2. Each claimed row is moved to PROCESSING, its attempt count is incremented, and a lease owner/expiry is written.
 3. The broker publish happens outside the database transaction.
-4. After broker acknowledgement, the repository marks the row PUBLISHED only if the current process still owns the lease.
+4. After broker acknowledgement, the repository marks the row PUBLISHED only if the current process still owns the lease and the claimed attempt count still matches. This fencing prevents an old overlapping attempt from acknowledging a lease reclaimed by a newer attempt, even if the same worker identity is reused.
 5. On a publish failure, the row returns to PENDING with exponential backoff or becomes FAILED after the configured maximum attempts.
 6. Expired PROCESSING leases can be reclaimed after a worker crash.
 
@@ -47,7 +47,7 @@ A successful broker publish followed by a database acknowledgement failure can r
 - Do not set a very large batch with a short lease: events later in the batch may expire before the worker reaches them.
 - The retry delay is exponential and capped. A retry is not proof that the previous publish did not reach Kafka.
 - A FAILED outbox row is a terminal database state. The current learning slice does not provide a safe operator replay API; do not manually reset rows or edit event payloads in SQL.
-- Keep worker IDs unique per process. The UUID suffix prevents a stale process from acknowledging a lease reclaimed by a replacement process with the same hostname.
+- Keep worker IDs unique per process. The UUID suffix distinguishes separate processes with the same hostname, while the attempt-count predicate fences stale attempts within one process.
 
 ## Observability and failure drills
 
