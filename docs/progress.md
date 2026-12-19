@@ -225,7 +225,7 @@ Additional branches reported on 2026-12-19:
 
 ## Technical interview answer standard — 2026-12-19
 
-- Added the canonical [CIMPACT Technical Answer Framework](TECHNICAL_ANSWER_FRAMEWORK.md): Concept, Internal working, Mini implementation, Performance/correctness/complexity, Alternatives/trade-offs and Critical operations/troubleshooting.
+- Added the canonical [Technical Answer Quality Standard](TECHNICAL_ANSWER_FRAMEWORK.md): Concept, Internal working, Mini implementation, Performance/correctness/complexity, Alternatives/trade-offs and Critical operations/troubleshooting.
 - Linked the standard from contributor instructions, the study workflow, interview knowledge-base indexes and all 12 topic-wise interview guides.
 - Added a worked Java 17 ConcurrentHashMap example with scope boundaries, complexity caveats, alternatives, operational considerations and senior follow-ups.
 - This change establishes the standard for new and revised answers. Existing short model answers have **not** all been expanded or independently re-audited; upgrade them topic-by-topic and do not infer full coverage from the framework link alone.
