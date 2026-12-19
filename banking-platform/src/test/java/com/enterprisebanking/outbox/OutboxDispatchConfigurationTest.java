@@ -67,7 +67,7 @@ class OutboxDispatchConfigurationTest {
     }
 
     @Test
-    void registersDispatcherAndDefaultsWhenKafkaTransportIsEnabled() {
+    void registersDispatcherWhenKafkaAndOutboxAreEnabled() {
         contextRunner.withPropertyValues(
                 "banking.messaging.kafka.enabled=true",
                 "banking.messaging.outbox.enabled=true")
