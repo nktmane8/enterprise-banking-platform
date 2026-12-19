@@ -1,0 +1,59 @@
+databaseChangeLog:
+  - changeSet:
+      id: 007-scope-ledger-accounts
+      author: platform
+      dbms: postgresql
+      changes:
+        - addColumn:
+            tableName: ledger_account
+            columns:
+              - column:
+                  name: ledger_id
+                  type: uuid
+        - sql:
+            sql: |
+              UPDATE ledger_account
+              SET ledger_id = '00000000-0000-0000-0000-000000000001'
+              WHERE ledger_id IS NULL;
+        - addNotNullConstraint:
+            tableName: ledger_account
+            columnName: ledger_id
+            columnDataType: uuid
+        - dropUniqueConstraint:
+            tableName: ledger_account
+            constraintName: uk_ledger_account_code
+        - addUniqueConstraint:
+            tableName: ledger_account
+            columnNames: ledger_id, code
+            constraintName: uk_ledger_account_scope_code
+        - sql:
+            sql: |
+              ALTER TABLE ledger_account
+              ADD CONSTRAINT ck_ledger_account_code_upper CHECK (code = upper(code));
+        - sql:
+            splitStatements: false
+            sql: |
+              CREATE OR REPLACE FUNCTION guard_ledger_account_mutation()
+              RETURNS trigger LANGUAGE plpgsql AS $$
+              BEGIN
+                  IF TG_OP = 'DELETE' THEN
+                      RAISE EXCEPTION 'ledger accounts cannot be deleted' USING ERRCODE = '55000';
+                  END IF;
+                  IF OLD.status <> 'ACTIVE'
+                     OR NEW.status <> 'CLOSED'
+                     OR (NEW.id, NEW.ledger_id, NEW.code, NEW.name, NEW.category, NEW.opened_at)
+                        IS DISTINCT FROM
+                        (OLD.id, OLD.ledger_id, OLD.code, OLD.name, OLD.category, OLD.opened_at)
+                     OR NEW.closed_at IS NULL
+                     OR NEW.closed_at < NEW.opened_at THEN
+                      RAISE EXCEPTION 'only an immutable active-to-closed transition is allowed'
+                          USING ERRCODE = '55000';
+                  END IF;
+                  RETURN NEW;
+              END;
+              $$;
+        - sql:
+            sql: |
+              CREATE TRIGGER trg_ledger_account_immutable
+              BEFORE UPDATE OR DELETE ON ledger_account
+              FOR EACH ROW EXECUTE FUNCTION guard_ledger_account_mutation();
