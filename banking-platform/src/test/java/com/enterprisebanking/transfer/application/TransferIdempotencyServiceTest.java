@@ -165,5 +165,28 @@ class TransferIdempotencyServiceTest {
             return Optional.ofNullable(reservations.get(
                     customerId.value() + ":" + idempotencyKey.value()));
         }
+
+        @Override
+        public synchronized void updateStatus(
+                TransferIdempotencyReservation expected,
+                TransferStatus nextStatus,
+                Instant updatedAt) {
+            String key = expected.initiatingCustomer().value()
+                    + ":" + expected.idempotencyKey().value();
+            TransferIdempotencyReservation current = reservations.get(key);
+            if (current == null || current.version() != expected.version()
+                    || current.status() != expected.status()) {
+                throw new IllegalStateException("Stale in-memory idempotency reservation");
+            }
+            reservations.put(key, new TransferIdempotencyReservation(
+                    current.initiatingCustomer(),
+                    current.idempotencyKey(),
+                    current.fingerprint(),
+                    current.transferId(),
+                    nextStatus,
+                    current.version() + 1,
+                    current.createdAt(),
+                    updatedAt));
+        }
     }
 }
