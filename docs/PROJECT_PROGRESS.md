@@ -136,4 +136,11 @@ The aggregate is an in-memory domain model only. It does not persist lifecycle s
 
 The mandatory topic-level inventory is maintained in [docs/TECHNICAL_SKILLS_MATRIX.md](TECHNICAL_SKILLS_MATRIX.md). It covers Java/JVM, Spring, microservices, system design, SQL and persistence, Redis/caching, messaging, React/TypeScript, testing, Docker/Kubernetes, AWS/Azure/on-prem, CI/CD, security, observability, DSA, Banking and Financial Services, AI engineering and engineering leadership. Each topic has separate Learning, Application and Operations statuses. This prevents a lesson from being mistaken for implemented functionality, or committed code from being mistaken for tested/deployable/operationally validated capability.
 
-The matrix is proposed in PR #12 and will be marked merged only after it lands on main. The next application-code task remains durable PostgreSQL-backed idempotency and transactional transfer/ledger coordination, after inspecting the full current source and test inventory.
+The matrix was merged to main in PR #12 after Java 17 CI run #67 passed. The next application-code task remains durable PostgreSQL-backed idempotency and transactional transfer/ledger coordination, after inspecting the full current source and test inventory.
+
+
+## Chart of accounts — domain slice in progress
+
+The independent branch `feature/ledger-chart-of-accounts` adds an immutable `LedgerAccount` model, account categories (ASSET, LIABILITY, EQUITY, INCOME, EXPENSE), category-derived normal balances, normalized/bounded account codes and names, and ACTIVE → CLOSED lifecycle rules. Closed accounts reject new postings at the domain boundary. The JUnit 5 tests were authored before the implementation.
+
+The Academy now includes Lesson 05 on chart of accounts, debit/credit and normal balance, banking journal examples, multi-currency balancing and production controls. ADR-0004 records the domain decision. This is not yet merged or CI-validated. Database account-code uniqueness, account hierarchy, transactional posting validation, journal persistence, balance projections and reconciliation remain pending.
