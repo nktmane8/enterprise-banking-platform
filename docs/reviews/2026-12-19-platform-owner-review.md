@@ -45,6 +45,12 @@ This is a focused owner review of the current mainline architecture and critical
 
 **Disposition:** strengthened on this review branch. The orchestration service now also checks snapshot completeness defensively, and PostgreSQL integration tests cover missing source and missing destination accounts with no idempotency, lifecycle, balance, journal or outbox side effects.
 
+### P2 — Journal reversal accepted a timestamp before the original posting
+
+**Finding:** the journal aggregate prevented reversal-of-reversal and required a posted original, but it did not ensure the compensating journal timestamp was on or after the original journal timestamp.
+
+**Disposition:** fixed on this review branch. `JournalEntry.reverse` now rejects a null or backdated reversal timestamp, with a focused unit test. This is a domain temporal invariant; database-level journal balancing and post-commit immutability remain separate open controls.
+
 ### P1 — Ledger balancing is not enforced by PostgreSQL
 
 **Finding:** `JournalEntry.post()` validates debit/credit equality per currency in Java, and the repository persists a validated aggregate atomically. However, the database schema enforces positive line amounts and append-only UPDATE/DELETE behaviour, but it does not enforce a minimum of two lines or debit/credit equality per currency. The runtime role has direct INSERT privileges on both `journal_entry` and `journal_line`; it can therefore insert an unbalanced journal through a path that bypasses the Java aggregate, or append additional lines to an already committed posted journal.
@@ -149,6 +155,7 @@ Review conditions:
 
 - Align transfer and ledger amount domain limits with `NUMERIC(19,4)`.
 - Add regression tests for accepted and rejected precision boundaries.
+- Reject backdated journal reversals and add a domain regression test.
 - Reject inbox event-ID reuse with a different JSON payload and add PostgreSQL integration coverage.
 - Correct README startup prerequisites and canonical progress link.
 - Reconcile current progress, webhook delivery status and legacy-document banners.
