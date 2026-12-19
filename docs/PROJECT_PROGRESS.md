@@ -2,6 +2,15 @@
 
 This document distinguishes repository changes from planned work. A feature is not considered complete merely because it appears on the roadmap.
 
+## Latest verified delivery snapshot — 2026-12-19
+
+- Inspected `main` at `c533bf9a978abf3355158a02dbee86538c8f9621`; [main CI run #50464333293](https://github.com/actions/runs/50464333293) passed on that exact SHA.
+- Open PR #25 (transfer REST), PR #23 (Kafka adapter) and PR #18 (webhook HMAC) remain unmerged. Their latest inspected heads each have a passing CI check, but all three target base commits older than the inspected main. Synchronize and rerun CI before merge.
+- Parallel P0 branches exist for durable transfer lifecycle persistence, atomic transfer orchestration, transactional ledger posting and append-only ledger persistence. Do not modify these branches from another workstream.
+- The exact branch heads, CI run links, known dependency order and limitations are recorded in [Active Workstreams and Integration Dependencies](engineering/ACTIVE_WORKSTREAMS_2026-12-19.md).
+- This is a documentation/status reconciliation only. No application code, schema, active agent branch or open PR was changed.
+
+
 ## Repository foundation
 
 | Item | Status | Evidence |
