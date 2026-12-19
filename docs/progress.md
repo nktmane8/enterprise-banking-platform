@@ -50,7 +50,7 @@ Statuses below are deliberately conservative: the README establishes the technol
 | #32 | Learning-only policy and isolated Java 17 labs | `learning/java-foundations-sandbox-policy` | Merged | Exact-head CI #50472002585 passed; merge-triggered main CI #50477571777 passed. |
 | #33 | Java 17 OOP fundamentals integration and composition lab | `learning/java-oop-topic-1-1-integration` | Merged | Merged at `d2d38da500304bf48aa6e53906b9eb2d8b06ef9c`; exact-head CI #50477755251 and main CI #50478626330 passed. |
 | #34 | Java 17 Strings, String Pool and Unicode lab | `learning/java-strings-unicode` | Merged | Merged at `df0c2b350a12f109f60365b73bf16e5cc58c4f42`; exact-head CI #50478878378 passed. Main CI #50478997956 passed. |
-| #35 | Java 17 Exceptions and error design lab | `learning/java-exceptions-error-design` | Open — exact-head CI pending | PR #35 opened; first CI run #50479255200 exposed one blank-input cause assertion mismatch. Fixed on current head `c240b3805d2d42e7d3714f59cd22872a68609acd`; latest exact-head CI #50479306892 is running. |
+| #35 | Java 17 Exceptions and error design lab | `learning/java-exceptions-error-design` | Open — exact-head CI passed | Current head `0b4ed199d3d2083b2f77dfa2be99e52f36978d8f`; exact-head CI #50479371929 passed. Review complete; lesson wording corrected for blank-input cause behavior. Main advanced to `72b2e4b000b67a27268ce8f009e20aca5f31db6f` with unrelated security/curriculum commits; PR is two commits behind main. |
 
 PR #29 — [salvaged authenticated internal transfer REST API](https://github.com/nktmane8/enterprise-banking-platform/pull/29) — merged at `907f30691b9e0e39484520d66525e5afb750230f`; exact-head Java CI run [#50470384224](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50470384224) passed. Public deployment remains blocked until trusted authentication and abuse controls are implemented.
 
@@ -87,7 +87,7 @@ Additional branches reported on 2026-12-19:
 - PR #32 merged the learning-only policy, separate Java 17 lab Maven module and equality/hashCode/immutability exercise. Exact-head CI #50472002585 and main CI #50477571777 passed.
 - PR #33 merged the OOP Topic 1.1 lesson and executable composition/polymorphism lab. Exact-head CI #50477755251 and main CI #50478626330 passed.
 - PR #34 merged the Strings/String Pool/Unicode lesson and test-first Java lab at `df0c2b350a12f109f60365b73bf16e5cc58c4f42`; exact-head CI #50478878378 passed. Merge-triggered main CI #50478997956 passed.
-- PR #35 is open for Java Exceptions/error design on `learning/java-exceptions-error-design`; test-first parser/model and try-with-resources examples are implemented. Latest exact-head CI #50479306892 is running after fixing the first run's assertion mismatch.
+- PR #35 is open for Java Exceptions/error design on `learning/java-exceptions-error-design`; exact-head CI #50479371929 passed. PR needs merge against latest main; main CI #50479588643 is `action_required` pending workflow approval.
 - Java OOP source branch `lane-a-java-1-1-oop` remains untouched; its lesson was copied through a dedicated integration branch.
 
 ## Additional work reported on 2026-12-19
@@ -105,7 +105,7 @@ Additional branches reported on 2026-12-19:
 - PR #32: learning-only policy and isolated Java 17 labs merged; exact-head CI #50472002585 and main CI #50477571777 passed.
 - PR #33: OOP fundamentals and executable composition lab merged at `d2d38da500304bf48aa6e53906b9eb2d8b06ef9c`; exact-head CI #50477755251 and main CI #50478626330 passed.
 - PR #34: Java Strings/String Pool/Unicode lesson and tests-first implementation merged at `df0c2b350a12f109f60365b73bf16e5cc58c4f42`; exact-head CI #50478878378 passed. Main CI #50478997956 passed.
-- Java Topic 4 (Exceptions/error design): PR #35 is open on `learning/java-exceptions-error-design`; parser, checked exception and try-with-resources test cases are implemented. First CI run found a test/implementation mismatch; corrected current head `c240b3805d2d42e7d3714f59cd22872a68609acd` is being validated by run #50479306892.
+- Java Topic 4 (Exceptions/error design): PR #35 is open on `learning/java-exceptions-error-design`; parser, checked exception and try-with-resources test cases are implemented. Exact-head CI #50479371929 passed at `0b4ed199d3d2083b2f77dfa2be99e52f36978d8f`; review found and corrected a lesson wording mismatch on the PR branch, so a new exact-head run is required.
 
 ## Owner review — 2026-12-19
 
