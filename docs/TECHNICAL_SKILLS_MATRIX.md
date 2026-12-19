@@ -142,7 +142,7 @@ Every row uses three separate dimensions: **Learning**, **Application**, and **O
 | Topic | Learning | Application | Operations | Evidence / next scope |
 |---|---|---|---|---|
 | JUnit 5 and Mockito unit tests | Learning — partial | Tested — partial | Planned | Existing domain tests and Java 17 CI; expand per feature. |
-| Spring Boot Test and Testcontainers integration tests | Learning — partial | Implementation — partial | Planned | PostgreSQL 16 Testcontainers suite for durable idempotency in progress; expand to ledger persistence and service integration. |
+| Spring Boot Test and Testcontainers integration tests | Learning — partial | Implementation — partial | Planned | Six PostgreSQL 16 Testcontainers idempotency scenarios passed in CI run #50450684843 (88 total tests); final PR head validation and broader ledger integration remain pending. |
 | Black-box and white-box testing | Planned | Planned | Planned | Add test design and coverage strategy. |
 | API testing with REST Assured and MockMvc | Planned | Planned | Planned | HTTP application layer pending. |
 | React component tests and Playwright UI E2E | Planned | Planned | Planned | Frontend pending. |
