@@ -47,9 +47,9 @@ This is a focused owner review of the current mainline architecture and critical
 
 ### P1 — Transfer HTTP boundary needs explicit request constraints and abuse controls
 
-**Finding:** PR #29 has hand-written null/blank parsing and domain validation, but no Bean Validation contract (`@Valid` / constraints), request-size limit, per-customer rate limit, API gateway policy or HTTP-level security filter-chain tests.
+**Finding:** the updated PR #29 now adds Jakarta Bean Validation for idempotency-key length, UUID/currency formats and bounded decimal amount strings, with a stable 400 response and a precision-overflow controller test. Request-body size limits, per-customer rate limits, API gateway policy and HTTP-level security filter-chain tests are still absent.
 
-**Disposition:** remains open. Add bounded field lengths and payload size, validation tests, authenticated HTTP integration tests and rate/velocity controls before public exposure. The current API tests use standalone MockMvc and do not validate a real security chain.
+**Disposition:** partially addressed on the updated PR #29 head; its new CI run is pending. Add payload-size and abuse controls, authenticated HTTP integration tests and rate/velocity controls before public exposure. The current API tests use standalone MockMvc and do not validate a real security chain.
 
 ### P2 — Local runtime instructions were incomplete
 
