@@ -44,6 +44,7 @@ A learning document is not the same as executable application functionality. A p
 |---|---|---|
 | Chart of accounts domain foundation | [PR #15](https://github.com/nktmane8/enterprise-banking-platform/pull/15) on `feature/ledger-chart-of-accounts` | Independent ledger-scope workstream; persistence and posting validation remain pending |
 | Production observability learning | [PR #13](https://github.com/nktmane8/enterprise-banking-platform/pull/13) on `feature/observability-slo-foundations` | Resolve/rebase shared documentation, pass CI and merge after review |
+| Durable transfer lifecycle persistence | `feature/transfer/durable-lifecycle-persistence` is in progress | JDBC/H2 implementation and 72-test local verify gate pass; PostgreSQL/Testcontainers and PR remain pending |
 
 ## 3. Pending / To do — prioritized execution queue
 
@@ -55,8 +56,8 @@ Work from top to bottom unless a dependency or critical defect changes priority.
 - [ ] Inspect full source tree, build and current complete unit-test inventory before the next application-code change.
 - [x] Add and pass a Spring application-context + Actuator HealthEndpoint smoke test in Java 17 CI ([PR #8](https://github.com/nktmane8/enterprise-banking-platform/pull/8), [CI #50445998071](https://github.com/actions/runs/50445998071)). HTTP /actuator/health route verification remains pending until a web runtime is added.
 - [ ] Review domain boundaries and complete missing account/ledger invariants.
-- [ ] Implement durable idempotent transfer application workflow, including atomic reservation, replay/conflict handling and transactional posting. **In progress on `feature/transfer/postgresql-idempotency`, owned by the parallel AI agent; this branch is off-limits to this workstream.**
-- [ ] Persist transfer lifecycle with optimistic locking/conditional updates and coordinate state transitions with idempotency and ledger posting.
+- [x] Implement durable idempotent transfer application reservation with customer-scoped uniqueness, replay/conflict handling and 67-test evidence. PostgreSQL/Testcontainers validation remains pending.
+- [ ] Persist transfer lifecycle with optimistic locking/conditional updates and coordinate state transitions with idempotency and ledger posting. **JDBC/H2 slice in progress on `feature/transfer/durable-lifecycle-persistence`; PostgreSQL coordination remains pending.**
 - [ ] Prevent concurrent overspending using a clearly chosen persistence/locking strategy; do not claim correctness until tested.
 - [ ] Add transactional posting design, database constraints and append-only ledger persistence.
 - [ ] Add outbox/inbox design and duplicate-event protection.

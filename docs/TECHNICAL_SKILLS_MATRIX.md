@@ -83,13 +83,13 @@ Every row uses three separate dimensions: **Learning**, **Application**, and **O
 |---|---|---|---|---|
 | SQL joins, CTEs, window functions, subqueries and aggregation | Planned | Planned | Planned | Add PostgreSQL practical query set. |
 | PostgreSQL ACID, MVCC, WAL, indexes and execution plans | Planned | Planned | Planned | PostgreSQL persistence not yet implemented. |
-| Transactions, isolation, locks, deadlocks and optimistic/pessimistic concurrency | Planned | Planned | Planned | Critical transfer and concurrent-debit exercises pending. |
+| Transactions, isolation, locks, deadlocks and optimistic/pessimistic concurrency | Learning — partial | Implementation — partial | Planned | Durable transfer lifecycle uses conditional JDBC updates and H2 stale-update tests; PostgreSQL lock validation and transactional coordination remain pending. |
 | Partitioning, replication, connection pools and query tuning | Planned | Planned | Planned | Add measured query and capacity labs. |
 | JPA specification, entity lifecycle, persistence context, dirty checking and flush | Planned | Planned | Planned | Add persistence lesson and examples. |
 | Hibernate fetching, N+1, batching and L1/L2 cache | Planned | Planned | Planned | Add query-count and performance tests. |
-| JDBC prepared statements, batching and transaction control | Planned | Planned | Planned | Use where explicit SQL/transaction control is justified. |
+| JDBC prepared statements, batching and transaction control | Learning — partial | Implementation — partial | Planned | Transfer lifecycle and idempotency JDBC repositories use prepared statements; PostgreSQL transaction validation remains pending. |
 | jOOQ type-safe SQL and complex queries | Planned | Planned | Planned | Compare with JDBC and JPA/Hibernate through ADR. |
-| Liquibase migrations, rollback and expand/contract compatibility | Planned | Planned | Planned | Add versioned PostgreSQL schema changes. |
+| Liquibase migrations, rollback and expand/contract compatibility | Learning — partial | Implementation — partial | Planned | Idempotency and transfer-lifecycle H2 migrations exist; PostgreSQL rollback and expand/contract validation remain pending. |
 | MongoDB, DynamoDB, OpenSearch and PostgreSQL full-text search | Planned | Planned | Planned | Select only where justified by workload and ADR. |
 | Banking data integrity, concurrent debits, ledger, reconciliation and history | Planned | Implementation — partial | Planned | In-memory ledger foundation exists; durable constraints and persistence are pending. |
 
