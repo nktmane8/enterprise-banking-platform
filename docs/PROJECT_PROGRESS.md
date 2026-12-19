@@ -151,6 +151,6 @@ The matrix was merged to main in PR #12 after Java 17 CI run #67 passed. The nex
 
 ## Chart of accounts — domain slice in progress
 
-The independent branch `feature/ledger-chart-of-accounts` adds an immutable `LedgerAccount` model, account categories (ASSET, LIABILITY, EQUITY, INCOME, EXPENSE), category-derived normal balances, normalized/bounded account codes and names, and ACTIVE → CLOSED lifecycle rules. Closed accounts reject new postings at the domain boundary. The JUnit 5 tests were authored before the implementation.
+The independent branch `feature/ledger-chart-of-accounts` adds an immutable `LedgerAccount` model, account categories (ASSET, LIABILITY, EQUITY, INCOME, EXPENSE), category-derived normal balances, normalized/bounded account codes and names, and ACTIVE → CLOSED lifecycle rules. Closed accounts reject new postings at the domain boundary. The JUnit 5 tests were authored before the implementation and extended for control-character rejection, null closing timestamps and equal opening/closing instants.
 
 The Academy now includes Lesson 05 on chart of accounts, debit/credit and normal balance, banking journal examples, multi-currency balancing and production controls. ADR-0004 records the domain decision. This is not yet merged or CI-validated. Database account-code uniqueness, account hierarchy, transactional posting validation, journal persistence, balance projections and reconciliation remain pending.
