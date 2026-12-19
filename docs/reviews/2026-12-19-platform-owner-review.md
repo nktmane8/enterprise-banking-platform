@@ -39,11 +39,11 @@ This is a focused owner review of the current mainline architecture and critical
 
 **Disposition:** remains open. Add an explicitly managed worker or scheduled job, bounded batch/lease configuration, shutdown behaviour, metrics, and PostgreSQL integration tests proving multi-worker claim and lease recovery. Until then describe the outbox as persisted, not as end-to-end delivered.
 
-### P1 — Missing transfer accounts produced an unhandled null dereference
+### P2 — Missing-account rollback behaviour lacked orchestration regression tests
 
-**Finding:** the orchestration service looked up source/destination account snapshots and immediately dereferenced them. If either account did not exist, the service raised a `NullPointerException` instead of the intended `TransferAccountNotFoundException`, turning a normal 404 business outcome into an internal server error.
+**Finding:** the account repository already checks that both requested accounts were found and raises a non-disclosing `TransferAccountNotFoundException`; the reviewed implementation did not have PostgreSQL orchestration tests proving that missing source and destination accounts produce this controlled outcome and roll back the idempotency reservation.
 
-**Disposition:** fixed on this review branch. The service now checks both snapshots before authorization and raises a non-disclosing not-found exception. PostgreSQL integration tests cover missing source and missing destination accounts and assert that idempotency, lifecycle, balance, journal and outbox side effects roll back.
+**Disposition:** strengthened on this review branch. The orchestration service now also checks snapshot completeness defensively, and PostgreSQL integration tests cover missing source and missing destination accounts with no idempotency, lifecycle, balance, journal or outbox side effects.
 
 ### P1 — Ledger balancing is not enforced by PostgreSQL
 
