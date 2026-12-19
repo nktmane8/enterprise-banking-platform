@@ -9,6 +9,7 @@ import com.enterprisebanking.ledger.persistence.JdbcJournalEntryRepository;
 import com.enterprisebanking.reconciliation.ReconciliationResult;
 import com.enterprisebanking.reconciliation.ReconciliationService;
 import com.enterprisebanking.inbox.InboxProcessingService;
+import com.enterprisebanking.inbox.InboxMessageConflictException;
 import com.enterprisebanking.outbox.DispatchBatchResult;
 import com.enterprisebanking.outbox.OutboxDispatchService;
 import com.enterprisebanking.outbox.OutboxEvent;
@@ -247,6 +248,28 @@ class PostgresMessagingReconciliationTest {
         assertEquals("PROCESSED", jdbcTemplate.queryForObject(
                 "select status from inbox_message where consumer_name = ? and event_id = ?",
                 String.class, "account-projection", eventId));
+    }
+
+    @Test
+    void inboxRejectsReuseOfAnEventIdWithDifferentPayload() {
+        UUID eventId = UUID.randomUUID();
+        String originalPayload = "{\\"type\\":\\"AccountChanged\\"}";
+
+        boolean first = inboxProcessingService.processOnce(
+                "account-projection", eventId, originalPayload,
+                () -> jdbcTemplate.update(
+                        "insert into inbox_test_effect(event_id) values (?)", eventId));
+        assertTrue(first);
+
+        org.junit.jupiter.api.Assertions.assertThrows(
+                InboxMessageConflictException.class,
+                () -> inboxProcessingService.processOnce(
+                        "account-projection", eventId, "{\\"type\\":\\"AccountDeleted\\"}",
+                        () -> jdbcTemplate.update(
+                                "insert into inbox_test_effect(event_id) values (?)", eventId)));
+
+        assertEquals(1L, count("inbox_message"));
+        assertEquals(1L, count("inbox_test_effect"));
     }
 
     @Test
