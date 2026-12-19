@@ -1,3 +1,5 @@
+> **Historical status snapshot — superseded.** This file contains earlier milestone and PR states and is retained for historical context only. For current delivery status, open PRs, CI evidence and next actions, use [docs/progress.md](progress.md). Do not update this file as a second status tracker.
+
 # Project Progress
 
 This document distinguishes repository changes from planned work. A feature is not considered complete merely because it appears on the roadmap.
