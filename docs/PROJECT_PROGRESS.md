@@ -82,9 +82,13 @@ New lesson files use dedicated track folders and are linked from the Academy ind
 
 The permanent [Project Delivery Tracker](PROJECT_TRACKER.md) was merged to `main` in [PR #7](https://github.com/nktmane8/enterprise-banking-platform/pull/7) after [Java 17 CI run #50381555333](https://github.com/actions/runs/50381555333) passed. It records completed work, in-progress work, prioritized pending/to-do items, planned learning tracks, acceptance criteria and the required end-of-session report. Keep it synchronized with every feature PR.
 
+## Application startup and Actuator smoke test
+
+A Spring Boot context smoke test has been added on the current feature branch. It uses @SpringBootTest, injects Actuator HealthEndpoint and asserts aggregate health is UP. The test and its scope limitations are documented in docs/engineering/APPLICATION_STARTUP_HEALTH_TEST.md. CI is pending. This does not verify the HTTP /actuator/health route or a deployed runtime.
+
 ## Not yet verified
 
-- Application startup and Actuator health response.
+- HTTP /actuator/health response from a running web server and deployed application runtime.
 - PostgreSQL persistence and integration tests.
 - Database-enforced immutability, idempotency and concurrency controls.
 - Executable webhook delivery and Lambda application labs.
