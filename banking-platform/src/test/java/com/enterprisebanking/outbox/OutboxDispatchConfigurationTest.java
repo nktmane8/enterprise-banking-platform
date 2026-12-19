@@ -25,6 +25,14 @@ class OutboxDispatchConfigurationTest {
     }
 
     @Test
+    void doesNotRegisterDispatcherWhenOnlyKafkaOrOnlyOutboxIsEnabled() {
+        contextRunner.withPropertyValues("banking.messaging.kafka.enabled=true")
+                .run(context -> assertFalse(context.containsBean("outboxDispatchService")));
+        contextRunner.withPropertyValues("banking.messaging.outbox.enabled=true")
+                .run(context -> assertFalse(context.containsBean("outboxDispatchService")));
+    }
+
+    @Test
     void doesNotRegisterScheduledWorkerByDefault() {
         new ApplicationContextRunner()
                 .withUserConfiguration(OutboxSchedulingConfiguration.class)
@@ -34,7 +42,9 @@ class OutboxDispatchConfigurationTest {
 
     @Test
     void registersDispatcherAndDefaultsWhenKafkaTransportIsEnabled() {
-        contextRunner.withPropertyValues("banking.messaging.kafka.enabled=true")
+        contextRunner.withPropertyValues(
+                "banking.messaging.kafka.enabled=true",
+                "banking.messaging.outbox.enabled=true")
                 .run(context -> {
                     assertTrue(context.containsBean("outboxDispatchService"));
                     assertNotNull(context.getBean(OutboxDispatchService.class));
