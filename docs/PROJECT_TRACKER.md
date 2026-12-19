@@ -38,7 +38,9 @@ A learning document is not the same as executable application functionality. A p
 
 | Item | Current state | Next action |
 |---|---|---|
-| Transfer request domain | Initial request model, idempotency key and canonical fingerprint implemented; Java 17 CI passed | [PR #9](https://github.com/nktmane8/enterprise-banking-platform/pull/9); [CI run #50446312718](https://github.com/actions/runs/50446312718). Next: durable reservation and transfer orchestration |
+| Transfer request domain | Merged in PR #9; Java 17 CI passed | [PR #9](https://github.com/nktmane8/enterprise-banking-platform/pull/9); [CI run #50446455109](https://github.com/actions/runs/50446455109). Request validation and fingerprinting only; no durable idempotency yet |
+
+| Transfer lifecycle state machine | Immutable in-memory aggregate and unit tests implemented on feature branch; CI pending | Validate state transitions in Java 17 CI; then design durable persistence/versioning and transactional orchestration |
 
 No executable Spring webhook delivery or AWS Lambda business workload should be reported as in progress until an implementation branch exists.
 
@@ -51,7 +53,8 @@ Work from top to bottom unless a dependency or critical defect changes priority.
 - [ ] Inspect current main branch, source tree, build and full existing unit-test inventory.
 - [x] Add and pass a Spring application-context + Actuator HealthEndpoint smoke test in Java 17 CI ([PR #8](https://github.com/nktmane8/enterprise-banking-platform/pull/8), [CI #50445998071](https://github.com/actions/runs/50445998071)). HTTP /actuator/health route verification remains pending until a web runtime is added.
 - [ ] Review domain boundaries and complete missing account/ledger invariants.
-- [ ] Complete durable idempotent transfer application workflow, including atomic reservation, replay/conflict handling and transactional posting. Initial request validation and fingerprint model are implemented on the current feature branch; durable persistence is still pending.
+- [ ] Implement durable idempotent transfer application workflow, including atomic reservation, replay/conflict handling and transactional posting. Request validation and fingerprint model are merged; durable persistence is still pending.
+- [ ] Persist transfer lifecycle with optimistic locking/conditional updates and coordinate state transitions with idempotency and ledger posting.
 - [ ] Prevent concurrent overspending using a clearly chosen persistence/locking strategy; do not claim correctness until tested.
 - [ ] Add transactional posting design, database constraints and append-only ledger persistence.
 - [ ] Add outbox/inbox design and duplicate-event protection.
