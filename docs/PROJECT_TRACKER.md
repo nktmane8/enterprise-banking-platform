@@ -43,7 +43,7 @@ A learning document is not the same as executable application functionality. A p
 
 | Item | Evidence / current state | Ownership and next action |
 |---|---|---|
-| Chart of accounts domain foundation | [PR #15](https://github.com/nktmane8/enterprise-banking-platform/pull/15) on `feature/ledger-chart-of-accounts` | Domain model and unit tests implemented; synchronize with latest main and pass final Java 17 CI before merge. Persistence and posting validation remain pending |
+| Chart of accounts domain foundation | [PR #15](https://github.com/nktmane8/enterprise-banking-platform/pull/15) on `feature/ledger-chart-of-accounts` | Domain model and 17 focused unit tests implemented; synchronized with latest main; Java 17 CI run [#50450312213](https://github.com/actions/runs/50450312213) passed 84 repository tests. Merge pending. Persistence and posting validation remain pending |
 
 ## 3. Pending / To do — prioritized execution queue
 
