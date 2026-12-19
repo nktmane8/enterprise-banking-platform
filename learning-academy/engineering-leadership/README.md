@@ -32,12 +32,12 @@ By completing this track, the learner should be able to:
 
 ## Sequential curriculum
 
-1. **Confidence, ownership, focus and stress management** — prepare, take responsibility, prioritise, manage uncertainty and stay composed.
-2. **Speech clarity and structured technical communication** — explain a complex issue in a clear beginning, middle and conclusion.
-3. **Voice impact, executive presence and presentations** — practise pace, pauses, articulation, emphasis and audience engagement.
-4. **Stakeholder communication, active listening and influencing without authority** — align engineering, product, operations, security and leadership.
-5. **Conflict resolution, decision-making and production incident leadership** — handle disagreement, make decisions with incomplete information and lead incident updates.
-6. **Code reviews, mentoring, technical leadership and delivery planning** — coach others, delegate outcomes, manage technical quality and communicate delivery risk.
+1. **Lesson 02 — Confidence, ownership, focus and stress management** — prepare, take responsibility, prioritise, manage uncertainty and stay composed.
+2. **Lesson 03 — Speech clarity and structured technical communication** — explain a complex issue in a clear beginning, middle and conclusion.
+3. **Lesson 04 — Voice impact, executive presence and presentations** — practise pace, pauses, articulation, emphasis and audience engagement.
+4. **Lesson 05 — Stakeholder communication, active listening and influencing without authority** — align engineering, product, operations, security and leadership.
+5. **Lesson 06 — Conflict resolution, decision-making and production incident leadership** — handle disagreement, make decisions with incomplete information and lead incident updates.
+6. **Lesson 01 — Code reviews, mentoring, technical leadership and delivery planning** — advanced module for coaching, delegation, quality and delivery accountability.
 
 ## Communication frameworks
 
@@ -64,8 +64,8 @@ Record a short practice response when possible and review clarity, structure, pa
 | 1 | Confidence, ownership and executive presence | A concise architecture recommendation with assumptions and trade-offs |
 | 2 | Speech clarity and structured communication | A two-minute explanation of a complex technical issue |
 | 3 | Voice impact and presentations | A recorded five-minute design presentation with deliberate pace and pauses |
-| 4 | Focus, prioritisation and stress management | A prioritised response to a simulated production incident |
-| 5 | Stakeholder management and influencing | A written alignment proposal for a cross-team dependency or disagreement |
+| 4 | Stakeholder management and influencing | A written alignment proposal for a cross-team dependency or disagreement |
+| 5 | Conflict resolution and production incident leadership | A calm, evidence-led incident update and documented decision |
 | 6 | Technical leadership and architecture communication | An architecture review covering decision, alternatives, risks and next steps |
 
 ## Practice scenarios
@@ -96,10 +96,11 @@ The objective is credible, clear and dependable engineering leadership—not per
 
 | Lesson | Focus | Status |
 |---:|---|---|
-| 02 | Confidence, ownership, focus and stress management | Authored via PR #38 |
-| 03 | Speech clarity and structured technical communication | Authored via PR #44 |
-| 04 | Voice impact, executive presence and presentations | Authored for review |
-| 05 | Stakeholder communication, active listening and influencing without authority | Planned |
+| 02 | Confidence, ownership, focus and stress management | Merged via PR #38 |
+| 03 | Speech clarity and structured technical communication | Merged via PR #44 |
+| 04 | Voice impact, executive presence and presentations | Merged via PR #48 |
+| 05 | Stakeholder communication, active listening and influencing without authority | In review via PR #58 |
 | 06 | Conflict resolution, decision-making and production incident leadership | Planned |
+| 01 | Code reviews, mentoring, technical leadership and delivery planning | Existing advanced placeholder; author after Lesson 06 |
 
 The sequential lesson files are maintained in `learning-academy/curriculum/engineering-leadership-and-interview-preparation/`. Complete learner practice and feedback separately from lesson authorship.
