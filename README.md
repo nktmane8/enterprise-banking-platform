@@ -26,9 +26,11 @@ A production-oriented, learning-driven digital banking platform built incrementa
 | Runtime | Docker, Kubernetes |
 | CI/CD | GitHub Actions |
 
-Exact dependency versions and infrastructure choices will be recorded in the relevant build files and Architecture Decision Records (ADRs).
+These rows describe the intended technology baseline, not a claim that every technology is already integrated. The Maven build and [canonical progress tracker](docs/progress.md) are the evidence for what is currently implemented and verified. Exact dependency versions and infrastructure choices are recorded in the relevant build files and Architecture Decision Records (ADRs).
 
-## Banking capabilities
+## Target banking capabilities
+
+The following list defines the intended product scope; it is not a statement that every capability is implemented. Check [canonical project progress](docs/progress.md) for current implementation and validation status.
 
 Identity and access, customer/KYC, accounts, double-entry ledger, beneficiaries, transfers, payment orchestration, BBPS simulation, transaction history, loans, deposits, cards, rewards and loyalty, campaigns/offers, product catalogue, inventory, cart, order management, notifications, fraud controls, reconciliation, reporting, audit and AI-assisted banking capabilities.
 
