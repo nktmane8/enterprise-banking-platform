@@ -84,11 +84,18 @@ The permanent [Project Delivery Tracker](PROJECT_TRACKER.md) was merged to `main
 
 ## Application startup and Actuator smoke test
 
-A Spring Boot context smoke test has been added on the current feature branch. It uses @SpringBootTest, injects Actuator HealthEndpoint and asserts aggregate health is UP. The test and its scope limitations are documented in docs/engineering/APPLICATION_STARTUP_HEALTH_TEST.md. CI is pending. This does not verify the HTTP /actuator/health route or a deployed runtime.
+Merged in [PR #8](https://github.com/nktmane8/enterprise-banking-platform/pull/8); Java 17 CI run [#50445998071](https://github.com/actions/runs/50445998071) passed. The @SpringBootTest test starts the application context, injects Actuator HealthEndpoint and asserts aggregate health is UP. This is not an HTTP /actuator/health test and does not validate a deployed runtime. Scope and follow-up checks are documented in docs/engineering/APPLICATION_STARTUP_HEALTH_TEST.md.
+
+## Transfer request domain — initial implementation
+
+The current feature branch adds an opaque bounded IdempotencyKey, a validated TransferRequest and a deterministic SHA-256 TransferRequestFingerprint. The request requires distinct source/destination accounts, matching source/destination currencies and an amount currency matching the source. Cross-currency transfers are rejected until an explicit FX workflow is designed. Fingerprint canonicalization normalizes equivalent decimal representations and includes the initiating customer, accounts, currencies and amount; the idempotency key is excluded because it identifies the logical operation rather than its payload.
+
+Unit tests cover required fields, same-account rejection, currency mismatch, cross-currency rejection, key validation, stable fingerprints and payload changes. Java 17 GitHub Actions CI run [#50446312718](https://github.com/actions/runs/50446312718) passed. The PR remains open pending merge. No transfer execution, balance check, durable idempotency reservation, debit, ledger posting or concurrency guarantee is implemented yet. Design boundary: docs/architecture/adr/ADR-0002-transfer-idempotency-boundary.md. Learning: learning-academy/banking-financial-services/03-transfer-idempotency-foundations.md.
 
 ## Not yet verified
 
 - HTTP /actuator/health response from a running web server and deployed application runtime.
+- Durable idempotency reservation, transfer execution, ledger posting and concurrent debit protection.
 - PostgreSQL persistence and integration tests.
 - Database-enforced immutability, idempotency and concurrency controls.
 - Executable webhook delivery and Lambda application labs.

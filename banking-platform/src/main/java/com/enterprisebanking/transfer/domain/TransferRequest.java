@@ -1,0 +1,46 @@
+package com.enterprisebanking.transfer.domain;
+
+import com.enterprisebanking.account.domain.AccountId;
+import com.enterprisebanking.account.domain.TransferAmount;
+import com.enterprisebanking.customer.domain.CustomerId;
+
+import java.util.Currency;
+import java.util.Objects;
+
+/**
+ * Validated transfer instruction. This describes a command, not a posted
+ * financial movement. Posting belongs to the transactional transfer/ledger workflow.
+ */
+public record TransferRequest(
+        CustomerId initiatedBy,
+        IdempotencyKey idempotencyKey,
+        AccountId sourceAccountId,
+        Currency sourceCurrency,
+        AccountId destinationAccountId,
+        Currency destinationCurrency,
+        TransferAmount amount) {
+
+    public TransferRequest {
+        Objects.requireNonNull(initiatedBy, "initiating customer must not be null");
+        Objects.requireNonNull(idempotencyKey, "idempotency key must not be null");
+        Objects.requireNonNull(sourceAccountId, "source account id must not be null");
+        Objects.requireNonNull(sourceCurrency, "source currency must not be null");
+        Objects.requireNonNull(destinationAccountId, "destination account id must not be null");
+        Objects.requireNonNull(destinationCurrency, "destination currency must not be null");
+        Objects.requireNonNull(amount, "amount must not be null");
+
+        if (sourceAccountId.equals(destinationAccountId)) {
+            throw new IllegalArgumentException("Source and destination accounts must be different");
+        }
+        if (!sourceCurrency.equals(destinationCurrency)) {
+            throw new IllegalArgumentException("Cross-currency transfers require an explicit FX workflow");
+        }
+        if (!amount.currency().equals(sourceCurrency)) {
+            throw new IllegalArgumentException("Transfer amount currency must match source account currency");
+        }
+    }
+
+    public TransferRequestFingerprint fingerprint() {
+        return TransferRequestFingerprint.from(this);
+    }
+}
