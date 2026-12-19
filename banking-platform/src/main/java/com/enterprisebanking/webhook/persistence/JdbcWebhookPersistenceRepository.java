@@ -87,7 +87,7 @@ public class JdbcWebhookPersistenceRepository {
         if (rows.isEmpty()) {
             return Optional.empty();
         }
-        WebhookSubscription stored = rows.getFirst();
+        WebhookSubscription stored = rows.get(0);
         Set<String> eventTypes = new LinkedHashSet<>(jdbcTemplate.queryForList("""
                 select event_type
                 from webhook_subscription_event_type
