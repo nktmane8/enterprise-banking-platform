@@ -11,6 +11,8 @@ import org.springframework.kafka.listener.DeadLetterPublishingRecoverer;
 import org.springframework.kafka.listener.DefaultErrorHandler;
 import org.springframework.util.backoff.FixedBackOff;
 
+import java.time.Duration;
+
 @Configuration
 @ConditionalOnProperty(prefix = "banking.messaging.kafka", name = "enabled", havingValue = "true")
 public class KafkaMessagingConfiguration {
@@ -18,10 +20,14 @@ public class KafkaMessagingConfiguration {
     @Bean
     DeadLetterPublishingRecoverer bankingDeadLetterPublishingRecoverer(
             KafkaTemplate<Object, Object> kafkaTemplate,
-            @Value("${banking.messaging.kafka.dlt-suffix:.DLT}") String deadLetterSuffix) {
+            @Value("${banking.messaging.kafka.dlt-suffix:.DLT}") String deadLetterSuffix,
+            @Value("${banking.messaging.kafka.dlt-send-timeout:5s}") Duration sendTimeout) {
         if (deadLetterSuffix == null || deadLetterSuffix.isBlank()
                 || deadLetterSuffix.length() > 32 || deadLetterSuffix.contains("/")) {
             throw new IllegalArgumentException("Kafka DLT suffix must contain 1..32 safe characters");
+        }
+        if (sendTimeout == null || sendTimeout.isZero() || sendTimeout.isNegative()) {
+            throw new IllegalArgumentException("Kafka DLT send timeout must be positive");
         }
         DeadLetterPublishingRecoverer recoverer = new DeadLetterPublishingRecoverer(
                 kafkaTemplate,
@@ -30,6 +36,7 @@ public class KafkaMessagingConfiguration {
         // A failed DLT publish must not be treated as successful recovery.
         // The container must retain/retry the original record instead.
         recoverer.setFailIfSendResultIsError(true);
+        recoverer.setWaitForSendResultTimeout(sendTimeout);
         return recoverer;
     }
 
