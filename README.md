@@ -64,11 +64,15 @@ Prerequisites: JDK 17 and Maven 3.9+ (or the Maven Wrapper once added).
 ~~~bash
 # Provision PostgreSQL 16 first, then configure the connection for the application.
 export SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/banking
-export SPRING_DATASOURCE_USERNAME=banking_app
+export SPRING_DATASOURCE_USERNAME=<local-development-schema-owner-login>
 export SPRING_DATASOURCE_PASSWORD=<local-password>
 
 mvn -f banking-platform/pom.xml clean verify
 mvn -f banking-platform/pom.xml spring-boot:run
+
+# Local development only: this login must be allowed to run the Liquibase changelog.
+# Production must run migrations with the schema-owner identity and run the app
+# with a separate least-privilege login that is a member of banking_app_runtime.
 ~~~
 
 ## Learning workflow
