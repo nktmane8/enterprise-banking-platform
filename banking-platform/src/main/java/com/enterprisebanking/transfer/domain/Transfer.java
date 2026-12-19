@@ -77,6 +77,30 @@ public final class Transfer {
         return transitionTo(TransferStatus.REVERSED, at, null);
     }
 
+    /**
+     * Validates that {@code next} is a legitimate successor of this persisted
+     * snapshot. Identity, command data and creation time are immutable.
+     */
+    public void validateSuccessor(Transfer next) {
+        Objects.requireNonNull(next, "next transfer must not be null");
+        if (!id.equals(next.id)) {
+            throw new IllegalArgumentException("Transfer id cannot change during update");
+        }
+        if (!request.isEquivalentTo(next.request)) {
+            throw new IllegalArgumentException("Transfer request cannot change during update");
+        }
+        if (!createdAt.equals(next.createdAt)) {
+            throw new IllegalArgumentException("Transfer creation time cannot change during update");
+        }
+        if (next.updatedAt.isBefore(updatedAt)) {
+            throw new IllegalArgumentException("Transfer update time cannot move backwards");
+        }
+        if (!isAllowed(status, next.status)) {
+            throw new IllegalArgumentException(
+                    "Invalid transfer transition: " + status + " -> " + next.status);
+        }
+    }
+
     private Transfer transitionTo(TransferStatus target, Instant at, String targetFailureCode) {
         Objects.requireNonNull(target, "target status must not be null");
         Objects.requireNonNull(at, "transition time must not be null");
@@ -113,6 +137,9 @@ public final class Transfer {
         Objects.requireNonNull(value, field + " must not be null");
         if (value.isBlank()) {
             throw new IllegalArgumentException(field + " must not be blank");
+        }
+        if (value.length() > 128) {
+            throw new IllegalArgumentException(field + " must not exceed 128 characters");
         }
         return value;
     }

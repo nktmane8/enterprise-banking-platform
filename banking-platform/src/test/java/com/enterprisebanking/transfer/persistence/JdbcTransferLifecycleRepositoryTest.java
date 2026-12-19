@@ -106,6 +106,104 @@ class JdbcTransferLifecycleRepositoryTest {
     }
 
     @Test
+    void rejectsUpdateWhenImmutableTransferRequestChanges() {
+        TransferLifecycleRecord saved = repository.save(transfer());
+        TransferRequest changedRequest = new TransferRequest(
+                CUSTOMER,
+                new IdempotencyKey("different-request"),
+                SOURCE,
+                INR,
+                DESTINATION,
+                INR,
+                new TransferAmount(new BigDecimal("101.00"), INR));
+        Transfer changed = Transfer.initiate(saved.transfer().id(), changedRequest, NOW)
+                .startProcessing(NOW.plusSeconds(1));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> repository.update(saved, changed));
+        assertEquals(TransferStatus.INITIATED,
+                repository.find(saved.transfer().id()).orElseThrow().transfer().status());
+    }
+
+    @Test
+    void rejectsUpdateWhenImmutableCreationTimeChanges() {
+        TransferLifecycleRecord saved = repository.save(transfer());
+        Transfer changed = Transfer.initiate(
+                        saved.transfer().id(),
+                        saved.transfer().request(),
+                        NOW.minusSeconds(1))
+                .startProcessing(NOW.plusSeconds(1));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> repository.update(saved, changed));
+        assertEquals(TransferStatus.INITIATED,
+                repository.find(saved.transfer().id()).orElseThrow().transfer().status());
+    }
+
+    @Test
+    void acceptsNumericallyEquivalentAmountScaleInAValidSnapshot() {
+        TransferLifecycleRecord saved = repository.save(transfer());
+        TransferRequest equivalentRequest = new TransferRequest(
+                CUSTOMER,
+                saved.transfer().request().idempotencyKey(),
+                SOURCE,
+                INR,
+                DESTINATION,
+                INR,
+                new TransferAmount(new BigDecimal("100.0"), INR));
+        Transfer equivalentSnapshot = Transfer.initiate(
+                saved.transfer().id(), equivalentRequest, saved.transfer().createdAt());
+        TransferLifecycleRecord equivalentRecord =
+                new TransferLifecycleRecord(equivalentSnapshot, saved.version());
+
+        TransferLifecycleRecord updated = repository.update(
+                equivalentRecord, equivalentSnapshot.startProcessing(NOW.plusSeconds(1)));
+
+        assertEquals(TransferStatus.PROCESSING, updated.transfer().status());
+    }
+
+    @Test
+    void rejectsUpdateThatDoesNotRepresentAValidLifecycleTransition() {
+        TransferLifecycleRecord saved = repository.save(transfer());
+        Transfer reinitiated = Transfer.initiate(
+                saved.transfer().id(), saved.transfer().request(), saved.transfer().createdAt());
+
+        assertThrows(IllegalArgumentException.class,
+                () -> repository.update(saved, reinitiated));
+    }
+
+    @Test
+    void rejectsAStaleRecordWhoseSnapshotWasFabricatedWithDifferentRequestData() {
+        TransferLifecycleRecord saved = repository.save(transfer());
+        TransferRequest forgedRequest = new TransferRequest(
+                CUSTOMER,
+                new IdempotencyKey("forged-request"),
+                SOURCE,
+                INR,
+                DESTINATION,
+                INR,
+                new TransferAmount(new BigDecimal("100.00"), INR));
+        Transfer forgedSnapshot = Transfer.initiate(
+                saved.transfer().id(), forgedRequest, saved.transfer().createdAt());
+        TransferLifecycleRecord forgedRecord =
+                new TransferLifecycleRecord(forgedSnapshot, saved.version());
+
+        assertThrows(OptimisticLockConflictException.class,
+                () -> repository.update(
+                        forgedRecord, forgedSnapshot.startProcessing(NOW.plusSeconds(1))));
+        assertEquals(TransferStatus.INITIATED,
+                repository.find(saved.transfer().id()).orElseThrow().transfer().status());
+    }
+
+    @Test
+    void rejectsFailureCodesThatExceedTheDatabaseColumnLimit() {
+        TransferLifecycleRecord saved = repository.save(transfer());
+
+        assertThrows(IllegalArgumentException.class,
+                () -> saved.transfer().markFailed("X".repeat(129), NOW.plusSeconds(1)));
+    }
+
+    @Test
     void persistsFailureCodeAndRejectsMissingFailureCode() {
         TransferLifecycleRecord saved = repository.save(transfer());
         Transfer failed = saved.transfer().markFailed("PROVIDER_DECLINED", NOW.plusSeconds(1));

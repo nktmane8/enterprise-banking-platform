@@ -40,6 +40,22 @@ public record TransferRequest(
         }
     }
 
+    /**
+     * Compares the complete transfer instruction using numeric amount
+     * equality, independent of BigDecimal scale.
+     */
+    public boolean isEquivalentTo(TransferRequest other) {
+        return other != null
+                && initiatedBy.equals(other.initiatedBy)
+                && idempotencyKey.equals(other.idempotencyKey)
+                && sourceAccountId.equals(other.sourceAccountId)
+                && sourceCurrency.equals(other.sourceCurrency)
+                && destinationAccountId.equals(other.destinationAccountId)
+                && destinationCurrency.equals(other.destinationCurrency)
+                && amount.currency().equals(other.amount.currency())
+                && amount.value().compareTo(other.amount.value()) == 0;
+    }
+
     public TransferRequestFingerprint fingerprint() {
         return TransferRequestFingerprint.from(this);
     }

@@ -12,6 +12,7 @@ import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.sql.Timestamp;
@@ -58,6 +59,7 @@ public class JdbcTransferLifecycleRepository {
         this.jdbcTemplate = Objects.requireNonNull(jdbcTemplate, "jdbcTemplate must not be null");
     }
 
+    @Transactional
     public TransferLifecycleRecord save(Transfer transfer) {
         Objects.requireNonNull(transfer, "transfer must not be null");
         TransferRequest request = transfer.request();
@@ -88,7 +90,8 @@ public class JdbcTransferLifecycleRepository {
             statement.setTimestamp(14, Timestamp.from(transfer.updatedAt()));
             return statement;
         });
-        return new TransferLifecycleRecord(transfer, 1L);
+        return find(transfer.id()).orElseThrow(() ->
+                new IllegalStateException("Saved transfer lifecycle record could not be reloaded"));
     }
 
     public Optional<TransferLifecycleRecord> find(TransferId transferId) {
@@ -108,14 +111,21 @@ public class JdbcTransferLifecycleRepository {
         }
     }
 
+    @Transactional
     public TransferLifecycleRecord update(
             TransferLifecycleRecord expected,
             Transfer next) {
         Objects.requireNonNull(expected, "expected record must not be null");
         Objects.requireNonNull(next, "next transfer must not be null");
-        if (!expected.transfer().id().equals(next.id())) {
-            throw new IllegalArgumentException("Transfer id cannot change during update");
+        TransferId transferId = expected.transfer().id();
+        TransferLifecycleRecord current = find(transferId)
+                .orElseThrow(() -> new OptimisticLockConflictException(
+                        transferId, expected.version()));
+        if (current.version() != expected.version()
+                || !sameSnapshot(current.transfer(), expected.transfer())) {
+            throw new OptimisticLockConflictException(transferId, expected.version());
         }
+        current.transfer().validateSuccessor(next);
 
         long nextVersion = expected.version() + 1L;
         int updated = jdbcTemplate.update("""
@@ -133,7 +143,17 @@ public class JdbcTransferLifecycleRepository {
             throw new OptimisticLockConflictException(
                     next.id(), expected.version());
         }
-        return new TransferLifecycleRecord(next, nextVersion);
+        return find(next.id()).orElseThrow(() ->
+                new IllegalStateException("Updated transfer lifecycle record could not be reloaded"));
+    }
+
+    private static boolean sameSnapshot(Transfer left, Transfer right) {
+        return left.id().equals(right.id())
+                && left.request().isEquivalentTo(right.request())
+                && left.status() == right.status()
+                && left.createdAt().equals(right.createdAt())
+                && left.updatedAt().equals(right.updatedAt())
+                && Objects.equals(left.failureCode(), right.failureCode());
     }
 
     private static Transfer restoreStatus(
