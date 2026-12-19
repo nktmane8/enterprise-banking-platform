@@ -55,3 +55,13 @@ The outbox publisher still needs polling/lease/retry and a broker adapter. Deliv
 5. How does the transactional outbox address the dual-write problem?
 6. Why is outbox delivery still at-least-once, and how should consumers deduplicate?
 7. How would you reconcile the account projection against liability subledger postings?
+
+### Suggested answers
+
+1. Reserving first lets the database unique constraint arbitrate concurrent same-key submissions before either can debit. A matching retry can return the existing transfer without taking account locks; in this workflow the reservation and effects still commit or roll back together.
+2. Acquiring account locks in a stable ID order avoids opposite-direction transfers each holding one row while waiting for the other, reducing deadlock risk.
+3. The transaction locks the source and uses a versioned conditional update with a sufficient-balance predicate. The database evaluates the predicate at write time, so concurrent requests cannot both spend the same stale available balance.
+4. Writing both in one transaction means either the projection and journal commit together or neither does. The journal remains the financial record; reconciliation detects projection drift.
+5. The business state and event record commit atomically in the database. A separate publisher can retry delivery without losing the fact that the event is due, avoiding a direct database/broker dual-write gap.
+6. A publisher may successfully send to the broker and crash before recording PUBLISHED, so it will send again after lease recovery. Consumers should enforce a unique `(consumer, event_id)` inbox key in the same transaction as their local business effect.
+7. Read the projection and posted journals from a consistent snapshot, aggregate the linked liability subledger using credit-minus-debit per currency, and record differences as reconciliation exceptions. Investigate and correct through controlled compensating entries; do not silently overwrite the projection or ledger.
