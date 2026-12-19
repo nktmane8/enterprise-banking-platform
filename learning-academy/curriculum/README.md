@@ -1,8 +1,8 @@
 # Sequential Learning Curriculum
 
-> Each linked lesson below is an intentionally blank, unstarted placeholder for a topic marked `Learning: Planned` in the [technical skills matrix](../../docs/TECHNICAL_SKILLS_MATRIX.md). Existing lessons are not duplicated. Work through each track in listed order; fill a lesson before marking its learning status partial or complete.
+> This curriculum is the sequential index for requested topics. Some entries are authored lessons and others remain intentionally blank placeholders. Use the technical skills matrix and project tracker to distinguish planned, partial and completed learning.
 
-**Unstarted lesson placeholders:** 108
+**Unstarted lesson placeholders:** 107
 
 ## 1. Java 17, JVM and performance
 
