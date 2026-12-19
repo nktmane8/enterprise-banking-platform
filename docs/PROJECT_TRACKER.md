@@ -41,6 +41,7 @@ A learning document is not the same as executable application functionality. A p
 | Item | Current state | Next action |
 |---|---|---|
 | Transfer request domain | Merged in PR #9; Java 17 CI passed | [PR #9](https://github.com/nktmane8/enterprise-banking-platform/pull/9); [CI run #50446455109](https://github.com/actions/runs/50446455109). Request validation and fingerprinting only; no durable idempotency yet |
+| Durable transfer idempotency reservation | Feature branch implementation and JDBC integration coverage are in progress | `feature/transfer/postgresql-idempotency`; 67 tests pass locally; actual PostgreSQL/Testcontainers validation remains pending |
 
 | Transfer lifecycle state machine | Immutable in-memory aggregate and unit tests implemented on feature branch; CI pending | Validate state transitions in Java 17 CI; then design durable persistence/versioning and transactional orchestration |
 
