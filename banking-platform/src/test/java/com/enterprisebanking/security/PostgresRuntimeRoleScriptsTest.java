@@ -119,20 +119,45 @@ class PostgresRuntimeRoleScriptsTest {
 
     private void verifyRuntimeJournalPrivilegesAndDenials() throws SQLException {
         UUID journalId = UUID.randomUUID();
+        UUID debitAccountId = UUID.randomUUID();
+        UUID creditAccountId = UUID.randomUUID();
+        UUID ledgerId = UUID.fromString("00000000-0000-0000-0000-000000000001");
         try (Connection connection = connection();
              Statement statement = connection.createStatement()) {
             assertFalse(hasSchemaPrivilege(statement, "banking_app_runtime", "CREATE"));
             assertTrue(hasTablePrivilege(statement, "banking_app_runtime", "journal_entry", "SELECT"));
             assertTrue(hasTablePrivilege(statement, "banking_app_runtime", "journal_entry", "INSERT"));
             assertFalse(hasTablePrivilege(statement, "banking_app_runtime", "journal_entry", "UPDATE"));
+            assertTrue(hasColumnPrivilege(statement, "banking_app_runtime", "journal_entry", "status", "UPDATE"));
             assertFalse(hasTablePrivilege(statement, "banking_app_runtime", "journal_entry", "DELETE"));
             assertFalse(hasTablePrivilege(statement, "banking_app_runtime", "journal_entry", "TRUNCATE"));
             assertFalse(hasTablePrivilege(statement, "banking_app_runtime", "journal_entry", "TRIGGER"));
 
+            try (PreparedStatement account = connection.prepareStatement("""
+                    INSERT INTO ledger_account (
+                        id, ledger_id, code, name, category, status, opened_at, closed_at
+                    ) VALUES (?, ?, ?, ?, ?, 'ACTIVE', ?, NULL)
+                    """)) {
+                account.setObject(1, debitAccountId);
+                account.setObject(2, ledgerId);
+                account.setString(3, "ROLE-CASH-" + journalId.toString().substring(0, 8).toUpperCase());
+                account.setString(4, "Runtime role synthetic cash");
+                account.setString(5, "ASSET");
+                account.setTimestamp(6, Timestamp.from(Instant.parse("2026-12-19T00:00:00Z")));
+                assertEquals(1, account.executeUpdate());
+
+                account.setObject(1, creditAccountId);
+                account.setString(3, "ROLE-DEP-" + journalId.toString().substring(0, 8).toUpperCase());
+                account.setString(4, "Runtime role synthetic deposit");
+                account.setString(5, "LIABILITY");
+                assertEquals(1, account.executeUpdate());
+            }
+
+            connection.setAutoCommit(false);
             statement.execute("SET ROLE banking_app_runtime");
             try (PreparedStatement insert = connection.prepareStatement("""
                     INSERT INTO journal_entry(id, reference, description, status, created_at, reversal_of)
-                    VALUES (?, ?, ?, 'POSTED', ?, NULL)
+                    VALUES (?, ?, ?, 'DRAFT', ?, NULL)
                     """)) {
                 insert.setObject(1, journalId);
                 insert.setString(2, "ROLE-TEST-" + journalId);
@@ -140,6 +165,29 @@ class PostgresRuntimeRoleScriptsTest {
                 insert.setTimestamp(4, Timestamp.from(Instant.parse("2026-12-19T00:00:00Z")));
                 assertEquals(1, insert.executeUpdate());
             }
+            try (PreparedStatement line = connection.prepareStatement("""
+                    INSERT INTO journal_line (
+                        id, journal_entry_id, line_number, ledger_account_id, side, amount, currency
+                    ) VALUES (?, ?, ?, ?, ?, 100.00, 'USD')
+                    """)) {
+                line.setObject(1, UUID.randomUUID());
+                line.setObject(2, journalId);
+                line.setInt(3, 1);
+                line.setObject(4, debitAccountId);
+                line.setString(5, "DEBIT");
+                assertEquals(1, line.executeUpdate());
+
+                line.setObject(1, UUID.randomUUID());
+                line.setInt(3, 2);
+                line.setObject(4, creditAccountId);
+                line.setString(5, "CREDIT");
+                assertEquals(1, line.executeUpdate());
+            }
+            assertEquals(1, statement.executeUpdate(
+                    "UPDATE journal_entry SET status = 'POSTED' WHERE id = '" + journalId + "'"));
+            connection.commit();
+            connection.setAutoCommit(true);
+
             try (ResultSet result = statement.executeQuery(
                     "SELECT id FROM journal_entry WHERE id = '" + journalId + "'")) {
                 assertTrue(result.next());
@@ -196,6 +244,18 @@ class PostgresRuntimeRoleScriptsTest {
             Statement statement, String role, String table, String privilege) throws SQLException {
         try (ResultSet result = statement.executeQuery(
                 "SELECT has_table_privilege('" + role + "', '" + table + "', '" + privilege + "')")) {
+            result.next();
+            return result.getBoolean(1);
+        }
+    }
+
+
+    private static boolean hasColumnPrivilege(
+            Statement statement, String role, String table, String column, String privilege)
+            throws SQLException {
+        try (ResultSet result = statement.executeQuery(
+                "SELECT has_column_privilege('" + role + "', '" + table + "', '" + column
+                        + "', '" + privilege + "')")) {
             result.next();
             return result.getBoolean(1);
         }
