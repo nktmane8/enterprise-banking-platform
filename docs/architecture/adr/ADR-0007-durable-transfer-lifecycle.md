@@ -27,6 +27,8 @@ PostgreSQL 16 Testcontainers tests verify Liquibase table creation, save/reload,
 ## Consequences and trade-offs
 
 - The persisted row is checked before applying the state transition, preventing fabricated expected records from changing the returned aggregate without matching stored immutable data.
+- Save and update return a reloaded persisted snapshot so database timestamp precision (for example, PostgreSQL microseconds) is reflected in the next expected version.
+- Save/update participate in Spring transactions; a surrounding application transaction can include them through REQUIRED propagation.
 - The read-before-conditional-update sequence adds a database round trip. The version predicate remains the final race guard if another writer commits between the read and update.
 - PostgreSQL READ COMMITTED is the intended baseline. Stronger isolation can surface serialization failures that require retrying the whole transaction.
 - A stale or mismatched snapshot must be reloaded and reconciled; callers must not blindly retry a financial action.
