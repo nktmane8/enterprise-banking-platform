@@ -69,6 +69,21 @@ class PostgresWebhookPersistenceRepositoryTest {
     }
 
     @Test
+    void persistsDisableTransitionWithOptimisticConcurrencyControl() {
+        WebhookSubscription subscription = subscription(UUID.randomUUID());
+        repository.saveSubscription(subscription);
+
+        WebhookSubscription disabled = subscription.disable(NOW.plusSeconds(5));
+        repository.updateSubscription(disabled);
+
+        WebhookSubscription stored = repository.findSubscription(subscription.id()).orElseThrow();
+        assertEquals(WebhookSubscriptionStatus.DISABLED, stored.status());
+        assertEquals(1L, stored.version());
+        assertThrows(WebhookPersistenceConflictException.class,
+                () -> repository.updateSubscription(subscription.disable(NOW.plusSeconds(6))));
+    }
+
+    @Test
     void persistsAndReadsEventPayloadWithoutChangingSignedBytes() {
         byte[] payload = "{\"id\":\"evt-1\",\"type\":\"payment.succeeded\"}"
                 .getBytes(StandardCharsets.UTF_8);
