@@ -6,9 +6,9 @@ This track is a sequential, hands-on Java curriculum. The primary goal is to und
 
 | Order | Topic | Status | Main outcome |
 |---:|---|---|---|
-| 1 | Classes, objects, encapsulation, abstraction, inheritance, polymorphism and composition | Integrated; learner practice pending | Model behaviour with clear invariants and small contracts |
+| 1 | Classes, objects, encapsulation, abstraction, inheritance, polymorphism and composition | Integrated in PR #33; learner practice pending | Model behaviour with clear invariants and small contracts |
 | 2 | Object equality, hashCode and immutability | Lab merged in PR #32; learner practice pending | Build correct immutable value types and use hash-based collections safely |
-| 3 | Strings, String Pool and text handling | Planned | Understand immutability, interning, concatenation and Unicode concerns |
+| 3 | Strings, String Pool and Unicode text handling | In progress on `learning/java-strings-unicode` | Understand immutability, interning, concatenation and Unicode concerns |
 | 4 | Exceptions and error design | Planned | Design exception hierarchies and preserve failure semantics |
 | 5 | Collections internals | Planned | Understand ArrayList, LinkedList, HashMap, HashSet and ConcurrentHashMap |
 | 6 | Generics and type erasure | Planned | Design type-safe APIs and understand runtime limitations |
