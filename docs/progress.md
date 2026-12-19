@@ -79,6 +79,14 @@ Additional branches reported on 2026-12-19:
 - Ledger chart-of-accounts persistence: `feature/ledger/account-chart-persistence-2026-12-19` — pushed, no PR; 23 focused tests passed, PostgreSQL/Testcontainers pending; migration numbering must be reconciled with merged webhook migrations.
 - Java 17 configuration lesson: reported present on main; no outstanding branch change to merge.
 
+## Interview transcript master — 2026-12-19
+
+- Added `learning-academy/interview-preparation/INTERVIEW_TRANSCRIPTS_MASTER.md` as the central interview-wise and technology-wise question/answer reference.
+- Covers the prior 59-question Senior Java master, SAS L1 (11 Dec), Senior Java/backend sessions (4 and 18 Dec), HSBC Java Developer (19 Dec), and Coforge Technical Lead L2 preparation.
+- Questions are labelled by evidence level; reconstructed/role-preparation prompts are not represented as verbatim interviewer questions.
+- Detailed Academy model answers remain the source for deeper Developer/Lead explanations; this document provides the interview transcript index and consolidated answers.
+- Next maintenance: append new shared transcripts and reconcile exact verbatim wording when source transcripts are available.
+
 ## Execution rules
 
 - One topic = one AI agent = one dedicated branch = explicitly owned files.
