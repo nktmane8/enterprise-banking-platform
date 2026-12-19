@@ -30,8 +30,8 @@ public final class OutboxDispatchScheduler {
         if (workerIdPrefix == null || workerIdPrefix.isBlank() || workerIdPrefix.length() > 80) {
             throw new IllegalArgumentException("workerIdPrefix must contain 1..80 characters");
         }
-        if (batchSize < 1) {
-            throw new IllegalArgumentException("batchSize must be positive");
+        if (batchSize < 1 || batchSize > 1_000) {
+            throw new IllegalArgumentException("batchSize must be between 1 and 1000");
         }
         this.leaseDuration = Objects.requireNonNull(leaseDuration, "leaseDuration must not be null");
         if (leaseDuration.isZero() || leaseDuration.isNegative()) {
