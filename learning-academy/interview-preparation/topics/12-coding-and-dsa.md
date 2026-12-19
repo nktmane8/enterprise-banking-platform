@@ -25,11 +25,11 @@ static String reverseKeepingSpaces(String input) {
     int left = 0, right = codePoints.length - 1;
 
     while (left < right) {
-        if (Character.isWhitespace(codePoints[left])) {
+        if (codePoints[left] == ' ') {
             left++;
             continue;
         }
-        if (Character.isWhitespace(codePoints[right])) {
+        if (codePoints[right] == ' ') {
             right--;
             continue;
         }
@@ -41,7 +41,7 @@ static String reverseKeepingSpaces(String input) {
 }
 ```
 
-Time O(n), auxiliary space O(n) for the code-point array. This handles supplementary code points without splitting surrogate pairs, but it does not preserve full grapheme clusters (for example, a base letter plus combining mark). Character.isWhitespace(int) preserves Java whitespace code points, including tabs/newlines; use a literal space check if only ASCII spaces should stay fixed.
+Time O(n), auxiliary space O(n) for the code-point array. This handles supplementary code points without splitting surrogate pairs, but it does not preserve full grapheme clusters (for example, a base letter plus combining mark). Only literal ASCII spaces remain fixed; tabs/newlines are treated as movable code points, matching the master interview-bank example.
 
 ## Find the largest prime factor
 
