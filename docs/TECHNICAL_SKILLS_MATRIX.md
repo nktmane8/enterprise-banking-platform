@@ -83,7 +83,7 @@ Every row uses three separate dimensions: **Learning**, **Application**, and **O
 |---|---|---|---|---|
 | SQL joins, CTEs, window functions, subqueries and aggregation | Planned | Planned | Planned | Add PostgreSQL practical query set. |
 | PostgreSQL ACID, MVCC, WAL, indexes and execution plans | Learning — partial | Implementation — partial | Planned | PostgreSQL-backed idempotency reservation and Testcontainers verification are implemented; broader persistence and query tuning remain pending. |
-| Transactions, isolation, locks, deadlocks and optimistic/pessimistic concurrency | Learning — partial | Implementation — partial | Planned | Durable transfer lifecycle merged in PR #17. PR #19 adds immutable-snapshot validation and PostgreSQL 16 Testcontainers coverage; transactional coordination and account-level debit concurrency remain pending. |
+| Transactions, isolation, locks, deadlocks and optimistic/pessimistic concurrency | Learning — partial | Implementation — partial | Planned | Durable transfer lifecycle merged in PR #17. PR #19 adds immutable-snapshot validation and PostgreSQL 16 Testcontainers coverage; CI #50453158080 passed 106 tests. Transactional coordination and account-level debit concurrency remain pending. |
 | Partitioning, replication, connection pools and query tuning | Planned | Planned | Planned | Add measured query and capacity labs. |
 | JPA specification, entity lifecycle, persistence context, dirty checking and flush | Planned | Planned | Planned | Add persistence lesson and examples. |
 | Hibernate fetching, N+1, batching and L1/L2 cache | Planned | Planned | Planned | Add query-count and performance tests. |
