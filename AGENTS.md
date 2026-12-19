@@ -58,6 +58,7 @@ Keep scope minimal. Use existing conventions and dependencies. Add a technology 
 
 - Work on an isolated branch from current `main`; never make feature changes directly on `main`.
 - Maximum four parallel lanes. One topic = one AI agent = one dedicated branch = explicitly owned files.
+- Core implementation work is sequential when dependencies require it; documentation, DSA and interview preparation may run in parallel only when they do not touch the same files or violate prerequisites.
 - Never modify another agent's active branch or owned files. If shared documentation is concurrently owned, record a handoff and update it after the owner merges.
 - Use GitHub as the source-control host for this repository.
 - Write focused JUnit 5 unit tests before implementation. Mockito is appropriate at boundaries, not as a substitute for domain tests.
