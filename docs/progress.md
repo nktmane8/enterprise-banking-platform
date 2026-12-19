@@ -223,10 +223,11 @@ Additional branches reported on 2026-12-19:
 - The target of `main` as the only permanent remote branch is therefore **not yet achieved**. Delete safe branches only after branch-delete capability is available; preserve the PR #63 branch until its remaining unique classes are either integrated or explicitly rejected for disposal.
 
 
-## Technical interview answer standard — 2026-12-19
+## Technical interview answer quality — 2026-12-19
 
-- Added the canonical [CIMPACT Technical Answer Framework](TECHNICAL_ANSWER_FRAMEWORK.md): Concept, Internal working, Mini implementation, Performance/correctness/complexity, Alternatives/trade-offs and Critical operations/troubleshooting.
-- Linked the standard from contributor instructions, the study workflow, interview knowledge-base indexes and all 12 topic-wise interview guides.
-- Added a worked Java 17 ConcurrentHashMap example with scope boundaries, complexity caveats, alternatives, operational considerations and senior follow-ups.
-- This change establishes the standard for new and revised answers. Existing short model answers have **not** all been expanded or independently re-audited; upgrade them topic-by-topic and do not infer full coverage from the framework link alone.
-- Branch: `docs/cimpact-technical-answer-standard-2026-12-19`; base main at `aec64ebb2d6fc1a7974a6def089a46c65baf53b7`.
+- Established [Technical Answer Quality Standard](TECHNICAL_ANSWER_FRAMEWORK.md) as internal author/reviewer guidance covering precise concepts, internal mechanisms, practical examples, correctness and performance, alternatives, and relevant production operations.
+- Updated contributor instructions, study workflow, interview knowledge-base indexes and all 12 topic-wise interview guides.
+- Interview answers must read naturally and address the needs of the question. Do not name, recite or expose the editorial standard or a fixed answer formula in user-facing answers.
+- The guidance applies across Java, JVM, Spring, persistence, distributed systems, messaging, caching, security, DevOps/cloud, system design, coding and DSA.
+- Existing short model answers have not all been expanded or independently re-audited. Upgrade them topic-by-topic; do not infer full answer coverage from the guidance links alone.
+- Implementation branch: `docs/technical-answer-quality-standard-2026-12-19`.

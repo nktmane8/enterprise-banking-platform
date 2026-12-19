@@ -35,7 +35,7 @@ These questions provide a structure, checklist and probing prompts—not a ready
 
 ## Technical answer standard
 
-All substantial technical answers follow the [CIMPACT Technical Answer Framework](../../docs/TECHNICAL_ANSWER_FRAMEWORK.md). It defines the six required dimensions, topic-specific expectations, a worked Java example and a review checklist. The short answer structure below is a quick reminder, not a substitute for the canonical guide.
+All substantial technical answers follow the [technical answer quality standard Technical Answer Framework](../../docs/TECHNICAL_ANSWER_FRAMEWORK.md). It defines the six required dimensions, topic-specific expectations, a worked Java example and a review checklist. The short answer structure below is a quick reminder, not a substitute for the canonical guide.
 
 Technical questions receive complete model answers, not just keywords. Where relevant, cover concept and production context, internal working, complexity and edge cases, failure scenarios, architecture trade-offs, security, observability, operational practices and senior-level follow-ups.
 

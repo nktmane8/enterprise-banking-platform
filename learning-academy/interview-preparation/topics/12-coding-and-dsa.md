@@ -1,6 +1,6 @@
 # Coding and Data Structures & Algorithms Interview Guide
 
-> **Answer standard:** Apply [CIMPACT](../../../docs/TECHNICAL_ANSWER_FRAMEWORK.md) to substantial answers. Cover all six dimensions where relevant; tailor complexity, correctness, alternatives and operational depth to this topic. Include a Developer and Lead perspective plus senior follow-ups for important questions.
+> **Answer quality:** Explain the underlying concept and mechanism, demonstrate a practical solution, address correctness/performance and edge cases, compare alternatives, and cover production concerns where relevant. Tailor the depth to the problem and include useful Senior/Staff/Architect-level follow-up questions. Do not expose this editorial guidance as a formula in the answer itself.
 
 For every coding problem, explain the approach before implementation and validate edge cases before optimizing.
 
