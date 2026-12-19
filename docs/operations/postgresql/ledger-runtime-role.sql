@@ -1,15 +1,20 @@
--- Run as a database administrator after Liquibase creates the ledger tables.
--- The Liquibase migration owner must be a separate role named banking_schema_owner.
--- Grant this NOLOGIN role to the service's LOGIN role through your deployment/IAM process.
+-- Run as a database administrator before the first Liquibase migration and again after migrations.
+-- The schema owner and runtime roles are deliberately separate NOLOGIN roles.
+-- Grant banking_app_runtime to the service LOGIN role through deployment/IAM; never give the app schema ownership.
 -- Do not run the application using the schema-owner or database-superuser credentials.
 
-DO $$
+DO $
 BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'banking_schema_owner') THEN
+        CREATE ROLE banking_schema_owner NOLOGIN;
+    END IF;
     IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'banking_app_runtime') THEN
         CREATE ROLE banking_app_runtime NOLOGIN;
     END IF;
 END
-$$;
+$;
+
+GRANT USAGE, CREATE ON SCHEMA public TO banking_schema_owner;
 
 GRANT USAGE ON SCHEMA public TO banking_app_runtime;
 REVOKE ALL PRIVILEGES ON journal_entry, journal_line FROM PUBLIC;
