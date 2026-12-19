@@ -40,7 +40,7 @@ Durable transfer idempotency reservation was merged to `main` in PR #14. Postgre
 
 Production observability learning was merged in PR #13 after Java 17 CI run [#50449997360](https://github.com/actions/runs/50449997360) passed. The lesson is educational content only; no runtime telemetry pipeline, dashboards or alerts are implemented.
 
-Future agents must update this progress report and `docs/PROJECT_TRACKER.md` in their feature PR, never on `main`. They must record exact branch, commit, PR, test count and CI run result. Planned, implemented, tested, merged and deployable statuses remain separate.
+Historical workflow note: at the time of this snapshot, agents were asked to update this report and `docs/PROJECT_TRACKER.md`. Current delivery updates belong only in [`docs/progress.md`](progress.md), with exact branch, commit, PR, test count and CI evidence. Planned, implemented, tested, merged and deployable statuses remain separate.
 
 ## Current milestone: M5 foundation — ledger domain slice
 
@@ -98,7 +98,7 @@ New lesson files use dedicated track folders and are linked from the Academy ind
 
 ## Project delivery tracker
 
-The permanent [Project Delivery Tracker](PROJECT_TRACKER.md) was merged to `main` in [PR #7](https://github.com/nktmane8/enterprise-banking-platform/pull/7) after [Java 17 CI run #50381555333](https://github.com/actions/runs/50381555333) passed. It records completed work, in-progress work, prioritized pending/to-do items, planned learning tracks, acceptance criteria and the required end-of-session report. Keep it synchronized with every feature PR.
+The historical [Project Delivery Tracker](PROJECT_TRACKER.md) was introduced in PR #7. Its earlier milestones remain useful context, but current delivery status is maintained only in [`docs/progress.md`](progress.md).
 
 ## Application startup and Actuator smoke test
 
