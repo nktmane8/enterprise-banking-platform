@@ -7,6 +7,7 @@ This document describes the opt-in local learning runtime. It does not authorize
 Outbox dispatch and Kafka transport are disabled by default:
 
 - `BANKING_KAFKA_ENABLED=false`
+- `BANKING_KAFKA_CONSUMER_ENABLED=false`
 - `BANKING_OUTBOX_DISPATCH_ENABLED=false`
 
 With these defaults, the Spring application does not create the Kafka publisher, outbox dispatch service, scheduler or scheduled polling task.
@@ -19,6 +20,7 @@ Use a disposable local PostgreSQL database and Kafka broker, then set:
 - `BANKING_OUTBOX_DISPATCH_ENABLED=true`
 - `BANKING_KAFKA_TOPIC=banking.events`
 - `BANKING_KAFKA_CONSUMER_GROUP=banking-platform`
+- `BANKING_KAFKA_CONSUMER_ENABLED=false` (keep the consumer off unless a `BankingEventHandler` bean is deliberately supplied)
 - `BANKING_OUTBOX_DISPATCH_BATCH_SIZE=100`
 - `BANKING_OUTBOX_DISPATCH_FIXED_DELAY=1000` (milliseconds)
 - `BANKING_OUTBOX_DISPATCH_LEASE_DURATION=30s`
