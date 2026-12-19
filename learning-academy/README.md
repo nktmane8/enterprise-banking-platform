@@ -90,6 +90,7 @@ BFS means Banking and Financial Services here. It is separate from DSA.
 - [Lesson 06 — Object equality, hashCode and immutability](java/lesson-06-equals-hashcode-immutability.md)
 - [Lesson 07 — Strings, String Pool and Unicode](java/lesson-07-strings-string-pool-unicode.md)
 - [Lesson 08 — Exceptions and error design](java/lesson-08-exceptions-error-design.md)
+- [Lesson 09 — Collections Framework Internals](java/lesson-09-collections-framework-internals.md)
 
 Executable Java labs live in the separate java-learning-labs Maven project. The repository is learning-only; see [the project policy](../docs/LEARNING_ONLY_POLICY.md).
 
