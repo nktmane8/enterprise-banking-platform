@@ -117,6 +117,29 @@ class LedgerAccountTest {
                 () -> closed.close(OPENED_AT.plusSeconds(2)));
     }
 
+    @Test
+    void rejectsControlCharactersInAccountName() {
+        assertThrows(IllegalArgumentException.class, () -> LedgerAccount.open(
+                ID, "CASH-001", "Cash\\nInjected", LedgerAccountCategory.ASSET, OPENED_AT));
+    }
+
+    @Test
+    void rejectsNullClosingTimestamp() {
+        LedgerAccount account = open(LedgerAccountCategory.ASSET);
+
+        assertThrows(NullPointerException.class, () -> account.close(null));
+    }
+
+    @Test
+    void allowsClosingAtTheOpeningInstant() {
+        LedgerAccount account = open(LedgerAccountCategory.ASSET);
+
+        LedgerAccount closed = account.close(OPENED_AT);
+
+        assertEquals(LedgerAccountStatus.CLOSED, closed.status());
+        assertEquals(OPENED_AT, closed.closedAt());
+    }
+
     private static LedgerAccount open(LedgerAccountCategory category) {
         return LedgerAccount.open(ID, "CASH-001", "Cash at bank", category, OPENED_AT);
     }
