@@ -267,6 +267,48 @@ class PostgresTransferOrchestrationTest {
     }
 
     @Test
+    void concurrentSameKeyWithDifferentPayloadAllowsOnlyOneFinancialCommand() throws Exception {
+        ExecutorService executor = Executors.newFixedThreadPool(2);
+        CountDownLatch ready = new CountDownLatch(2);
+        CountDownLatch start = new CountDownLatch(1);
+        try {
+            Future<Boolean> first = executor.submit(() ->
+                    executeConflictingRequestConcurrently("100.00", ready, start));
+            Future<Boolean> second = executor.submit(() ->
+                    executeConflictingRequestConcurrently("125.00", ready, start));
+
+            assertTrue(ready.await(10, TimeUnit.SECONDS));
+            start.countDown();
+
+            boolean firstSucceeded = first.get(20, TimeUnit.SECONDS);
+            boolean secondSucceeded = second.get(20, TimeUnit.SECONDS);
+            assertTrue(firstSucceeded ^ secondSucceeded,
+                    "One payload must win the idempotency key; the other must conflict");
+        } finally {
+            start.countDown();
+            executor.shutdownNow();
+            assertTrue(executor.awaitTermination(10, TimeUnit.SECONDS));
+        }
+
+        BigDecimal destinationBalance = jdbcTemplate.queryForObject(
+                "select available_balance from bank_account where id = ?",
+                BigDecimal.class, DESTINATION_ACCOUNT.value());
+        assertTrue(destinationBalance.compareTo(new BigDecimal("100.00")) == 0
+                        || destinationBalance.compareTo(new BigDecimal("125.00")) == 0,
+                "Only one of the competing payload amounts may be posted");
+        BigDecimal sourceBalance = jdbcTemplate.queryForObject(
+                "select available_balance from bank_account where id = ?",
+                BigDecimal.class, SOURCE_ACCOUNT.value());
+        assertEquals(0, new BigDecimal("500.00").subtract(destinationBalance)
+                .compareTo(sourceBalance));
+        assertEquals(1L, countWhere("journal_entry", "reference like 'TRANSFER:%'"));
+        assertEquals(1L, count("outbox_event"));
+        assertEquals(1L, count("transfer_lifecycle"));
+        assertEquals(1L, count("transfer_idempotency"));
+        assertEquals("SUCCEEDED", idempotencyStatus("atomic-conflicting-key-race"));
+    }
+
+    @Test
     void ledgerInsertFailureRollsBackReservationLifecycleBalancesAndOutbox() {
         jdbcTemplate.execute("""
                 CREATE OR REPLACE FUNCTION fail_transfer_journal_insert()
@@ -311,6 +353,23 @@ class PostgresTransferOrchestrationTest {
             orchestrationService.execute(request(SOURCE_CUSTOMER, key, "300.00"));
             return true;
         } catch (InsufficientFundsException expected) {
+            return false;
+        }
+    }
+
+    private boolean executeConflictingRequestConcurrently(
+            String amount,
+            CountDownLatch ready,
+            CountDownLatch start) throws Exception {
+        ready.countDown();
+        if (!start.await(10, TimeUnit.SECONDS)) {
+            throw new IllegalStateException("Timed out waiting for concurrent transfer start");
+        }
+        try {
+            orchestrationService.execute(
+                    request(SOURCE_CUSTOMER, "atomic-conflicting-key-race", amount));
+            return true;
+        } catch (IdempotencyConflictException expected) {
             return false;
         }
     }
