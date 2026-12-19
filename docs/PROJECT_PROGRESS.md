@@ -19,8 +19,9 @@ This document distinguishes repository changes from planned work. A feature is n
 | DSA graph lessons | Breadth-First Search and Depth-First Search lessons committed; DFS branch CI passed | learning-academy/dsa/ |
 | Java/JVM learning | JVM runtime memory lesson committed; Java 17 CI passed | learning-academy/java/lesson-03-jvm-runtime-memory.md |
 | Parallel branch workflow | Branching, PR, quality gate and merge policy documented | docs/engineering/PARALLEL_BRANCH_WORKFLOW.md |
-| Durable transfer idempotency reservation | Merged to `main` in PR #14 | JDBC repository and Liquibase schema; Java 17 CI passed; PostgreSQL/Testcontainers validation remains pending |
-| Chart of accounts domain foundation | In progress on PR #15 | Immutable ledger account categories, normal-balance rules, validation and ACTIVE → CLOSED lifecycle; persistence and posting integration remain pending |
+| Durable transfer idempotency reservation | Merged to `main` in PR #14 | JDBC repository and Liquibase schema; Java 17 CI passed |
+| PostgreSQL idempotency integration validation | In progress on `test/postgresql-idempotency-integration` | PostgreSQL 16 Testcontainers coverage for migration, replay, conflict, transaction and concurrency behaviour |
+| Chart of accounts domain foundation | Merged to `main` in PR #15 | Immutable ledger account categories, normal-balance rules, validation and ACTIVE → CLOSED lifecycle; persistence and posting integration remain pending |
 | Production engineering scenario playbook | 20 scenario families committed; PR #5 CI passed and PR merged | [Playbook](learning-academy/production-engineering/README.md) / [PR #5](https://github.com/nktmane8/enterprise-banking-platform/pull/5) |
 | Spring webhook lesson | Merged after PR #6 CI passed | learning-academy/spring/lesson-01-webhooks.md |
 | AWS Lambda/serverless lesson | Merged after PR #6 CI passed | learning-academy/aws/lesson-01-lambda-serverless.md |
@@ -42,7 +43,7 @@ Future agents must update this progress report and `docs/PROJECT_TRACKER.md` in 
 
 **Ledger rules documented:** every currency balances independently; posted journals are not edited; corrections use compensating entries; balances are derived from the ledger or rebuildable projections. The ledger remains the source of truth.
 
-**Testing:** The first 15 ledger unit tests passed in Java 17 GitHub Actions run [#19](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50378350187). The 16-test suite, including rejection of reversal-of-reversal, passed in [Java CI run #33](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50378752540) on commit 7a6fad42fc3e2a4f598f9d091b4fb3859e32bc6c. The earlier 18 account/money tests also passed. No integration tests have been started.
+**Testing:** The first 15 ledger unit tests passed in Java 17 GitHub Actions run [#19](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50378350187). The 16-test suite, including rejection of reversal-of-reversal, passed in [Java CI run #33](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50378752540) on commit 7a6fad42fc3e2a4f598f9d091b4fb3859e32bc6c. The earlier 18 account/money tests also passed. PostgreSQL Testcontainers integration tests for durable transfer idempotency are in progress on `test/postgresql-idempotency-integration`; ledger persistence integration tests have not started.
 
 ## Production engineering scenarios
 
@@ -105,7 +106,7 @@ Unit tests cover required fields, same-account rejection, currency mismatch, cro
 ## Not yet verified
 
 - HTTP /actuator/health response from a running web server and deployed application runtime.
-- PostgreSQL/Testcontainers verification of durable idempotency; complete transfer execution, transactional ledger posting and concurrent debit protection.
+- PostgreSQL/Testcontainers idempotency verification is in progress on `test/postgresql-idempotency-integration`; complete transfer execution, transactional ledger posting and concurrent debit protection remain pending.
 - Durable transfer lifecycle persistence and optimistic concurrency control.
 - PostgreSQL persistence and integration tests.
 - Database-enforced immutability, idempotency and concurrency controls.
@@ -119,7 +120,7 @@ Unit tests remain the current focus. Integration testing starts only after the c
 ## Next milestones
 
 1. Implement simulated outbound webhook domain and delivery workflow; unit tests first.
-2. Add PostgreSQL/Testcontainers tests for the merged idempotency reservation, then implement transactional transfer processing and concurrent balance protection; unit tests first.
+2. Complete PostgreSQL/Testcontainers verification of the merged idempotency reservation, then implement transactional transfer processing and concurrent balance protection.
 3. Design durable outbox/inbox and consumer outage/recovery simulations.
 4. Add AML alert and case-management domain design using synthetic data, controlled access and audit trails.
 5. Continue ledger account/chart-of-accounts rules and test boundaries.
@@ -146,7 +147,7 @@ The aggregate is an in-memory domain model only. It does not persist lifecycle s
 
 The Java 17/Spring Boot lesson covering metrics, structured logs, distributed traces, RED/USE, cardinality, SLIs/SLOs/error budgets, incident triage, alerting and safe instrumentation was merged in PR #13 after Java 17 CI run [#50449997360](https://github.com/actions/runs/50449997360) passed. This is learning content only; no production telemetry pipeline, dashboard, alert or runtime instrumentation is claimed.
 
-The technical skills matrix is merged in PR #12, and durable transfer idempotency reservation is merged in PR #14. Transfer execution, PostgreSQL integration verification and transactional ledger coordination remain pending.
+The technical skills matrix is merged in PR #12, durable transfer idempotency reservation in PR #14, chart-of-accounts domain foundation in PR #15, and observability learning in PR #13. PostgreSQL idempotency integration verification is in progress; transfer execution and transactional ledger coordination remain pending.
 
 ## Master technical skills matrix
 
@@ -155,8 +156,8 @@ The mandatory topic-level inventory is maintained in [docs/TECHNICAL_SKILLS_MATR
 The matrix is maintained on `main` and is not an implementation status. The next application-code priorities are PostgreSQL/Testcontainers verification, transactional transfer orchestration, chart-of-accounts persistence and concurrent-safe ledger posting.
 
 
-## Chart of accounts — domain foundation in progress
+## Chart of accounts — domain foundation merged
 
-PR #15 adds an immutable `LedgerAccount` model with ASSET, LIABILITY, EQUITY, INCOME and EXPENSE categories, category-derived normal balances, bounded account-code/name validation, control-character rejection and ACTIVE → CLOSED lifecycle rules. The domain prevents new postings through a closed account when the posting workflow invokes its guard. Seventeen JUnit 5 tests cover category mapping, normalization, invalid inputs, lifecycle and timestamp edge cases. Java 17 GitHub Actions run [#50450312213](https://github.com/actions/runs/50450312213) passed all 84 repository tests on the synchronized PR head; merge remains pending.
+PR #15 adds an immutable `LedgerAccount` model with ASSET, LIABILITY, EQUITY, INCOME and EXPENSE categories, category-derived normal balances, bounded account-code/name validation, control-character rejection and ACTIVE → CLOSED lifecycle rules. The domain prevents new postings through a closed account when the posting workflow invokes its guard. Seventeen JUnit 5 tests cover category mapping, normalization, invalid inputs, lifecycle and timestamp edge cases. PR #15 merged as `ed6cf57eb721814c74918105c4ff4af3c1c3b8e6`; Java 17 CI run [#50450387705](https://github.com/actions/runs/50450387705) passed all 84 repository tests.
 
 ADR-0004 and BFS Lesson 05 document the accounting model, debit/credit semantics, examples, multi-currency balancing and production boundaries. This remains a domain foundation: database uniqueness, legal-entity scoping, hierarchy, transactional posting validation, journal persistence, projections and reconciliation remain pending.
