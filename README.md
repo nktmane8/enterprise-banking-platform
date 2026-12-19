@@ -64,8 +64,8 @@ Prerequisites: JDK 17 and Maven 3.9+ (or the Maven Wrapper once added).
 ~~~bash
 # Provision PostgreSQL 16 first, then configure the connection for the application.
 export SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/banking
-export SPRING_DATASOURCE_USERNAME=<local-development-schema-owner-login>
-export SPRING_DATASOURCE_PASSWORD=<local-password>
+export SPRING_DATASOURCE_USERNAME=local-development-schema-owner-login
+export SPRING_DATASOURCE_PASSWORD=replace-with-local-password
 
 mvn -f banking-platform/pom.xml clean verify
 mvn -f banking-platform/pom.xml spring-boot:run
