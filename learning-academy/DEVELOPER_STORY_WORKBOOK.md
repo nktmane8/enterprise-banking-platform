@@ -356,7 +356,7 @@ Acceptance: retrieved content is treated as untrusted data; answer cites evidenc
 
 ### Acceptance criteria
 
-- Exactly one transfer record and one ledger effect exist for concurrent identical requests.
+- At most one transfer record and one ledger effect exist for concurrent identical requests; a valid successful command produces one effect.
 - The duplicate receives the original stable result.
 - Payload mismatch is rejected.
 - A failed transaction leaves neither transfer effect nor committed idempotency outcome.
