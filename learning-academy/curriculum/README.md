@@ -2,7 +2,7 @@
 
 > Each linked lesson below is an intentionally blank, unstarted placeholder for a topic marked `Learning: Planned` in the [technical skills matrix](../../docs/TECHNICAL_SKILLS_MATRIX.md). Existing lessons are not duplicated. Work through each track in listed order; fill a lesson before marking its learning status partial or complete.
 
-**Unstarted lesson placeholders:** 103
+**Unstarted lesson placeholders:** 108
 
 ## 1. Java 17, JVM and performance
 
