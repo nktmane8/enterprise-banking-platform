@@ -127,6 +127,9 @@ class PostgresRuntimeRoleScriptsTest {
             assertFalse(hasSchemaPrivilege(statement, "banking_app_runtime", "CREATE"));
             assertTrue(hasTablePrivilege(statement, "banking_app_runtime", "journal_entry", "SELECT"));
             assertTrue(hasTablePrivilege(statement, "banking_app_runtime", "journal_entry", "INSERT"));
+            assertTrue(hasTablePrivilege(statement, "banking_app_runtime", "ledger_account", "SELECT"));
+            assertTrue(hasFunctionPrivilege(statement, "banking_app_runtime",
+                    "public.assert_active_ledger_account_for_posting(uuid)", "EXECUTE"));
             assertFalse(hasTablePrivilege(statement, "banking_app_runtime", "journal_entry", "UPDATE"));
             assertTrue(hasColumnPrivilege(statement, "banking_app_runtime", "journal_entry", "status", "UPDATE"));
             assertFalse(hasTablePrivilege(statement, "banking_app_runtime", "journal_entry", "DELETE"));
@@ -249,6 +252,17 @@ class PostgresRuntimeRoleScriptsTest {
         }
     }
 
+
+    private static boolean hasFunctionPrivilege(
+            Statement statement, String role, String functionSignature, String privilege)
+            throws SQLException {
+        try (ResultSet result = statement.executeQuery(
+                "SELECT has_function_privilege('" + role + "', '" + functionSignature
+                        + "', '" + privilege + "')")) {
+            result.next();
+            return result.getBoolean(1);
+        }
+    }
 
     private static boolean hasColumnPrivilege(
             Statement statement, String role, String table, String column, String privilege)
