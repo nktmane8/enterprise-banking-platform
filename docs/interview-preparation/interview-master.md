@@ -194,69 +194,130 @@
 ### Task 1: Employee Service with builder
 ```java
 @Service
-public class EmployeeService{
- private final EmployeeRepository repo;
- public EmployeeService(EmployeeRepository repo){this.repo=repo;}
- public List<EmployeeDto> getAll(){
-  return repo.findAll().stream().map(e->EmployeeDto.builder().id(e.getId()).name(e.getName()).build()).collect(Collectors.toList());
- }
+public class EmployeeService {
+    private final EmployeeRepository repository;
+
+    public EmployeeService(EmployeeRepository repository) {
+        this.repository = repository;
+    }
+
+    public Page<EmployeeDto> findAll(Pageable pageable) {
+        return repository.findAll(pageable)
+                .map(employee -> EmployeeDto.builder()
+                        .id(employee.getId())
+                        .name(employee.getName())
+                        .build());
+    }
 }
 ```
 
+**Production note:** Prefer pagination over unbounded `findAll()` for an endpoint that may grow. The example assumes Spring Data's `JpaRepository`, an `EmployeeDto` builder and a validated non-null `Pageable`.
+
 ### Task 2: PathVariable vs RequestParam
 ```java
-@GetMapping("/{id}") public Employee get(@PathVariable Long id){...}
-@GetMapping() public List<Employee> search(@RequestParam(required=false, defaultValue="") String name){...}
-// /employees?name=Aniket&dept=HR -> use &
+@RestController
+@RequestMapping("/employees")
+class EmployeeController {
+    private final EmployeeService service;
+
+    EmployeeController(EmployeeService service) {
+        this.service = service;
+    }
+
+    @GetMapping("/{id}")
+    EmployeeDto getById(@PathVariable Long id) {
+        return service.getById(id); // resource identity belongs in the path
+    }
+
+    @GetMapping
+    List<EmployeeDto> search(
+            @RequestParam(required = false) String name,
+            @RequestParam(required = false) String department) {
+        return service.search(name, department); // filters belong in query parameters
+    }
+}
 ```
+
+Example: `GET /employees/42` identifies one resource; `GET /employees?name=Aniket&department=HR` filters a collection. Service methods are assumed to be implemented and validate inputs.
 
 ### Task 3: Custom Query LIKE
 ```java
 @Repository
-public interface EmployeeRepo extends JpaRepository<Employee,Long>{
- @Query("SELECT e FROM Employee e WHERE LOWER(e.name) LIKE LOWER(CONCAT('%',:name,'%'))")
- List<Employee> searchByName(@Param("name") String name);
+public interface EmployeeRepository extends JpaRepository<Employee, Long> {
+    @Query("""
+           SELECT e FROM Employee e
+           WHERE LOWER(e.name) LIKE LOWER(CONCAT('%', :name, '%'))
+           """)
+    List<Employee> searchByName(@Param("name") String name, Pageable pageable);
 }
 ```
+
+**Production note:** Bind parameters prevent SQL injection; they do not make `%` and `_` literal. Escape those characters if the API promises literal substring matching. A leading wildcard usually prevents a normal B-tree index from helping; evaluate full-text/trigram indexes for large datasets. Reject or define behavior for null/blank input.
 
 ### Task 4: Stream filter Predicate + map
 ```java
-List<Employee> result = employees.stream()
- .filter(e->e.getName().toLowerCase().startsWith("a")) // Predicate<Employee>
- .map(e->{e.setName("Aniket"); return e;})
- .collect(Collectors.toList());
+List<EmployeeDto> result = employees.stream()
+        .filter(employee -> employee.getName() != null
+                && employee.getName().toLowerCase(Locale.ROOT).startsWith("a"))
+        .map(employee -> new EmployeeDto(employee.getId(), employee.getName()))
+        .toList();
 ```
+
+**Why this is safer:** `filter` uses a Predicate; `map` transforms each accepted employee to a DTO. Do not mutate a managed JPA entity inside a stream merely to demonstrate mapping. This assumes a matching DTO constructor.
 
 ### Task 5: Factory HR vs IT salary
 ```java
-interface SalaryCalculator{double calc(Employee e);}
-class HrCalculator implements SalaryCalculator{...}
-class ItCalculator implements SalaryCalculator{...}
-@Component class SalaryFactory{ Map<String,SalaryCalculator> map; SalaryCalculator get(String dept){return map.get(dept.toLowerCase());}}
+interface SalaryCalculator {
+    BigDecimal calculate(Employee employee);
+}
+
+@Component
+class SalaryCalculatorFactory {
+    private final Map<String, SalaryCalculator> calculators;
+
+    SalaryCalculatorFactory(HrSalaryCalculator hr, ItSalaryCalculator it) {
+        this.calculators = Map.of("hr", hr, "it", it);
+    }
+
+    SalaryCalculator get(String department) {
+        if (department == null) throw new IllegalArgumentException("department is required");
+        SalaryCalculator calculator = calculators.get(department.toLowerCase(Locale.ROOT));
+        if (calculator == null) throw new IllegalArgumentException("Unsupported department");
+        return calculator;
+    }
+}
 ```
+
+Each calculator is a Spring bean implementing the interface. Use `BigDecimal` for monetary values; define scale and rounding in the business rule.
 
 ### Task 6: RestTemplate
 ```java
-RestTemplate rest = new RestTemplate();
-String url="http://id-service/ids";
-List<String> ids = rest.getForObject(url, List.class);
-// with headers
-HttpHeaders h=new HttpHeaders(); h.setBearerAuth(token);
-HttpEntity<Void> entity=new HttpEntity<>(h);
-ResponseEntity<List> resp=rest.exchange(url, HttpMethod.GET, entity, List.class);
-// execute low-level
-rest.execute(url, HttpMethod.GET, null, responseExtractor);
+String url = "http://id-service/ids";
+HttpHeaders headers = new HttpHeaders();
+headers.setBearerAuth(token);
+HttpEntity<Void> request = new HttpEntity<>(headers);
+
+ResponseEntity<List<String>> response = restTemplate.exchange(
+        url,
+        HttpMethod.GET,
+        request,
+        new ParameterizedTypeReference<List<String>>() {}
+);
+List<String> ids = response.getBody();
 ```
+
+Inject a centrally configured `RestTemplate` rather than constructing one per call. Configure connect/read timeouts, TLS, connection pooling, error handling and observability. `ParameterizedTypeReference` preserves the generic response type; raw `List.class` loses that type information. For new Spring applications, evaluate `RestClient` or `WebClient` according to the required execution model.
 
 ### Task 7: Feign Client
 ```java
-@FeignClient(name="id-service", url="${id.service.url}")
-public interface IdServiceClient{
- @GetMapping("/ids")
- List<String> getIds();
+@FeignClient(name = "id-service", url = "${id.service.url}")
+interface IdServiceClient {
+    @GetMapping("/ids")
+    List<String> getIds();
 }
-// + @EnableFeignClients in main
 ```
+
+Enable scanning with `@EnableFeignClients`. Configure connection/read timeouts, authentication, error decoding, bounded retries only for safe operations, circuit breaking and metrics. Keep the client interface as a transport contract; do not put business logic in it.
 
 ### Task 8: Reverse String Keeping Spaces - TODAY Q
 ```java
