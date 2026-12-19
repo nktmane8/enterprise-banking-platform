@@ -20,8 +20,10 @@ This document distinguishes repository changes from planned work. A feature is n
 | DSA graph lessons | Breadth-First Search and Depth-First Search lessons committed; DFS branch CI passed | learning-academy/dsa/ |
 | Java/JVM learning | JVM runtime memory lesson committed; Java 17 CI passed | learning-academy/java/lesson-03-jvm-runtime-memory.md |
 | Parallel branch workflow | Branching, PR, quality gate and merge policy documented | docs/engineering/PARALLEL_BRANCH_WORKFLOW.md |
-| Durable transfer lifecycle persistence | In progress on feature branch | JDBC/H2 lifecycle repository persists request/status/version and rejects stale updates; PostgreSQL/Testcontainers validation remains pending |
+| Durable transfer lifecycle persistence | Merged in PR #17; Java 17 CI run [#50451951201](https://github.com/actions/runs/50451951201) passed | JDBC repository, Liquibase migration and optimistic-version update; H2-only repository tests. PostgreSQL/Testcontainers lifecycle validation, immutable request consistency hardening and transfer/ledger orchestration remain pending |
 | Durable transfer idempotency reservation | Merged to `main` in PR #14 | JDBC repository and Liquibase schema; Java 17 CI passed |
+| Durable transfer lifecycle persistence | Merged to `main` in PR #17 | JDBC repository, Liquibase schema and optimistic version update; [Java 17 CI run #50451951201](https://github.com/actions/runs/50451951201) passed. Current repository tests use H2; PostgreSQL lifecycle validation and financial transaction orchestration remain pending |
+| Webhook HMAC signing foundation | Open PR #18; [Java 17 CI run #50452038430](https://github.com/actions/runs/50452038430) passed before synchronization with latest main | HMAC-SHA256 over timestamp + exact body bytes; timestamp window, strict header parsing and constant-time comparison. No delivery worker, durable replay protection, key rotation or endpoint security yet |
 | PostgreSQL idempotency integration validation | Merged to `main` | Six PostgreSQL 16 Testcontainers tests and Java 17 CI passed |
 | Chart of accounts domain foundation | Merged to `main` in PR #15 | Immutable ledger account categories, normal-balance rules, validation and ACTIVE → CLOSED lifecycle; persistence and posting integration remain pending |
 | Production engineering scenario playbook | 20 scenario families committed; PR #5 CI passed and PR merged | [Playbook](learning-academy/production-engineering/README.md) / [PR #5](https://github.com/nktmane8/enterprise-banking-platform/pull/5) |
@@ -31,7 +33,7 @@ This document distinguishes repository changes from planned work. A feature is n
 
 ## Agent handoff and parallel-work automation
 
-Durable transfer idempotency reservation was merged to `main` in PR #14. Its Java 17 CI passed. The branch is no longer an active unmerged workstream; PostgreSQL Testcontainers coverage passed on PR #16's initial head, while final synchronized-head CI, merge and complete transfer orchestration remain pending.
+Durable transfer idempotency reservation was merged to `main` in PR #14. PostgreSQL 16 Testcontainers validation was merged in PR #16. Durable transfer lifecycle persistence was merged in PR #17; Java 17 CI run [#50451951201](https://github.com/actions/runs/50451951201) passed. The lifecycle repository currently has H2-only tests; PostgreSQL lifecycle integration, immutable request consistency hardening and transactional transfer/ledger orchestration remain pending.
 
 Production observability learning was merged in PR #13 after Java 17 CI run [#50449997360](https://github.com/actions/runs/50449997360) passed. The lesson is educational content only; no runtime telemetry pipeline, dashboards or alerts are implemented.
 
@@ -58,7 +60,7 @@ Two sequential learning lessons were authored on branch `feature/spring-webhooks
 - Spring webhooks: inbound/outbound contracts, event envelope/versioning, outbox-backed delivery, retry classification, at-least-once delivery, idempotent receivers, ordering, HMAC signatures, replay defence, SSRF controls, Spring MVC/WebClient responsibilities, persistence model, tests and operational metrics.
 - AWS Lambda: Java 17 execution model, synchronous/asynchronous/event-source invocation, cold starts, concurrency, event source mappings and partial batch failures, API Gateway, SQS, SNS, EventBridge, Step Functions, S3, DynamoDB, Kinesis/MSK, IAM, VPC, KMS, observability, IaC, testing, cost and Lambda-versus-container trade-offs.
 
-**Status boundary:** these are merged learning documents, not executable webhook or Lambda application code. The CI workflow passed; it validates the repository's configured Java build/tests, not live AWS deployment or full webhook behaviour. The next implementation stage should add a simulated outbound webhook delivery slice using outbox, durable delivery attempts, signature verification and unit tests before integration testing. AWS labs should use a sandbox account or local mocks and must not connect to live banking systems.
+**Status boundary:** the original webhook and Lambda lessons are learning documents, not executable delivery or AWS workloads. An executable HMAC-SHA256 foundation is in open [PR #18](https://github.com/nktmane8/enterprise-banking-platform/pull/18); Java 17 CI run [#50452038430](https://github.com/actions/runs/50452038430) passed before synchronization with the PR #17 merge, so a fresh CI run is required. The utility is not wired to Spring MVC/WebClient and does not provide durable event-ID deduplication, key rotation, subscriptions, outbox delivery, retries or SSRF protections. AWS labs remain unimplemented. AWS labs should use a sandbox account or local mocks and must not connect to live banking systems.
 
 ## Banking and Financial Services (BFS) track
 
