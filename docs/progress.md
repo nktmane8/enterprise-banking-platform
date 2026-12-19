@@ -9,7 +9,7 @@ Rule: a topic is eligible to start only when every dependency is marked **Done**
 | Item | Current value |
 |---|---|
 | Default branch | `main` |
-| Verified main commit at latest reconciliation | `df0c2b350a12f109f60365b73bf16e5cc58c4f42` |
+| Verified main commit at latest reconciliation | `72b2e4b000b67a27268ce8f009e20aca5f31db6f` |
 | Java baseline | Java 17 |
 | Backend baseline | Spring Boot / Maven |
 | Test baseline | JUnit 5, Mockito; Testcontainers for integration tests |
@@ -50,7 +50,7 @@ Statuses below are deliberately conservative: the README establishes the technol
 | #32 | Learning-only policy and isolated Java 17 labs | `learning/java-foundations-sandbox-policy` | Merged | Exact-head CI #50472002585 passed; merge-triggered main CI #50477571777 passed. |
 | #33 | Java 17 OOP fundamentals integration and composition lab | `learning/java-oop-topic-1-1-integration` | Merged | Merged at `d2d38da500304bf48aa6e53906b9eb2d8b06ef9c`; exact-head CI #50477755251 and main CI #50478626330 passed. |
 | #34 | Java 17 Strings, String Pool and Unicode lab | `learning/java-strings-unicode` | Merged | Merged at `df0c2b350a12f109f60365b73bf16e5cc58c4f42`; exact-head CI #50478878378 passed. Main CI #50478997956 passed. |
-| #35 | Java 17 Exceptions and error design lab | `learning/java-exceptions-error-design` | Open — exact-head CI passed | Current head `0b4ed199d3d2083b2f77dfa2be99e52f36978d8f`; exact-head CI #50479371929 passed. Review complete; lesson wording corrected for blank-input cause behavior. Main advanced to `72b2e4b000b67a27268ce8f009e20aca5f31db6f` with unrelated security/curriculum commits; PR is two commits behind main. |
+| #35 | Java 17 Exceptions and error design lab | `learning/java-exceptions-error-design` | Open — exact-head CI passed | Current head `0b4ed199d3d2083b2f77dfa2be99e52f36978d8f`; exact-head CI #50479371929 passed. Review complete; lesson wording corrected for blank-input cause behavior. Main advanced to `72b2e4b000b67a27268ce8f009e20aca5f31db6f` with unrelated security/curriculum commits; PR base is `df0c2b350a12f109f60365b73bf16e5cc58c4f42`, and GitHub currently reports mergeable with unstable state while latest exact-head CI #50479738865 is queued. |
 
 PR #29 — [salvaged authenticated internal transfer REST API](https://github.com/nktmane8/enterprise-banking-platform/pull/29) — merged at `907f30691b9e0e39484520d66525e5afb750230f`; exact-head Java CI run [#50470384224](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50470384224) passed. Public deployment remains blocked until trusted authentication and abuse controls are implemented.
 
