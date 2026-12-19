@@ -33,6 +33,10 @@ These questions provide a structure, checklist and probing prompts—not a ready
 | System design | [11 — System design](topics/11-system-design.md) — banking, notification, scheduler, cache and capacity design |
 | Coding and DSA | [12 — Coding and DSA](topics/12-coding-and-dsa.md) — worked Java algorithms, invariants and complexity |
 
+## Interview revision priorities
+
+Use the [frequency priorities and production scenarios](../../docs/interview-preparation/interview-frequency-and-scenarios.md) alongside these topic guides. The linked guide classifies the 12 major topics and provides two production scenarios per topic.
+
 ## Technical answer standard
 
 Use the [internal author and reviewer guidance](../../docs/TECHNICAL_ANSWER_FRAMEWORK.md) to keep answers accurate and appropriately deep. Do not name or recite that guidance in user-facing interview answers. Write naturally for the question: explain mechanisms, implementation, correctness, trade-offs and operational implications where they matter. Avoid forcing irrelevant headings or artificial complexity analysis.

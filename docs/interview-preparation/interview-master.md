@@ -194,84 +194,149 @@
 ### Task 1: Employee Service with builder
 ```java
 @Service
-public class EmployeeService{
- private final EmployeeRepository repo;
- public EmployeeService(EmployeeRepository repo){this.repo=repo;}
- public List<EmployeeDto> getAll(){
-  return repo.findAll().stream().map(e->EmployeeDto.builder().id(e.getId()).name(e.getName()).build()).collect(Collectors.toList());
- }
+public class EmployeeService {
+    private final EmployeeRepository repository;
+
+    public EmployeeService(EmployeeRepository repository) {
+        this.repository = repository;
+    }
+
+    public Page<EmployeeDto> findAll(Pageable pageable) {
+        return repository.findAll(pageable)
+                .map(employee -> EmployeeDto.builder()
+                        .id(employee.getId())
+                        .name(employee.getName())
+                        .build());
+    }
 }
 ```
 
+**Production note:** Prefer pagination over unbounded `findAll()` for an endpoint that may grow. The example assumes Spring Data's `JpaRepository`, an `EmployeeDto` builder and a validated non-null `Pageable`.
+
 ### Task 2: PathVariable vs RequestParam
 ```java
-@GetMapping("/{id}") public Employee get(@PathVariable Long id){...}
-@GetMapping() public List<Employee> search(@RequestParam(required=false, defaultValue="") String name){...}
-// /employees?name=Aniket&dept=HR -> use &
+@RestController
+@RequestMapping("/employees")
+class EmployeeController {
+    private final EmployeeService service;
+
+    EmployeeController(EmployeeService service) {
+        this.service = service;
+    }
+
+    @GetMapping("/{id}")
+    EmployeeDto getById(@PathVariable Long id) {
+        return service.getById(id); // resource identity belongs in the path
+    }
+
+    @GetMapping
+    List<EmployeeDto> search(
+            @RequestParam(required = false) String name,
+            @RequestParam(required = false) String department) {
+        return service.search(name, department); // filters belong in query parameters
+    }
+}
 ```
+
+Example: `GET /employees/42` identifies one resource; `GET /employees?name=Aniket&department=HR` filters a collection. Service methods are assumed to be implemented and validate inputs.
 
 ### Task 3: Custom Query LIKE
 ```java
 @Repository
-public interface EmployeeRepo extends JpaRepository<Employee,Long>{
- @Query("SELECT e FROM Employee e WHERE LOWER(e.name) LIKE LOWER(CONCAT('%',:name,'%'))")
- List<Employee> searchByName(@Param("name") String name);
+public interface EmployeeRepository extends JpaRepository<Employee, Long> {
+    @Query("""
+           SELECT e FROM Employee e
+           WHERE LOWER(e.name) LIKE LOWER(CONCAT('%', :name, '%'))
+           """)
+    List<Employee> searchByName(@Param("name") String name, Pageable pageable);
 }
 ```
+
+**Production note:** Bind parameters prevent SQL injection; they do not make `%` and `_` literal. Escape those characters if the API promises literal substring matching. A leading wildcard usually prevents a normal B-tree index from helping; evaluate full-text/trigram indexes for large datasets. Reject or define behavior for null/blank input.
 
 ### Task 4: Stream filter Predicate + map
 ```java
-List<Employee> result = employees.stream()
- .filter(e->e.getName().toLowerCase().startsWith("a")) // Predicate<Employee>
- .map(e->{e.setName("Aniket"); return e;})
- .collect(Collectors.toList());
+List<EmployeeDto> result = employees.stream()
+        .filter(employee -> employee.getName() != null
+                && employee.getName().toLowerCase(Locale.ROOT).startsWith("a"))
+        .map(employee -> new EmployeeDto(employee.getId(), employee.getName()))
+        .toList();
 ```
+
+**Why this is safer:** `filter` uses a Predicate; `map` transforms each accepted employee to a DTO. Do not mutate a managed JPA entity inside a stream merely to demonstrate mapping. This assumes a matching DTO constructor.
 
 ### Task 5: Factory HR vs IT salary
 ```java
-interface SalaryCalculator{double calc(Employee e);}
-class HrCalculator implements SalaryCalculator{...}
-class ItCalculator implements SalaryCalculator{...}
-@Component class SalaryFactory{ Map<String,SalaryCalculator> map; SalaryCalculator get(String dept){return map.get(dept.toLowerCase());}}
+interface SalaryCalculator {
+    BigDecimal calculate(Employee employee);
+}
+
+@Component
+class SalaryCalculatorFactory {
+    private final Map<String, SalaryCalculator> calculators;
+
+    SalaryCalculatorFactory(HrSalaryCalculator hr, ItSalaryCalculator it) {
+        this.calculators = Map.of("hr", hr, "it", it);
+    }
+
+    SalaryCalculator get(String department) {
+        if (department == null) throw new IllegalArgumentException("department is required");
+        SalaryCalculator calculator = calculators.get(department.toLowerCase(Locale.ROOT));
+        if (calculator == null) throw new IllegalArgumentException("Unsupported department");
+        return calculator;
+    }
+}
 ```
+
+Each calculator is a Spring bean implementing the interface. Use `BigDecimal` for monetary values; define scale and rounding in the business rule.
 
 ### Task 6: RestTemplate
 ```java
-RestTemplate rest = new RestTemplate();
-String url="http://id-service/ids";
-List<String> ids = rest.getForObject(url, List.class);
-// with headers
-HttpHeaders h=new HttpHeaders(); h.setBearerAuth(token);
-HttpEntity<Void> entity=new HttpEntity<>(h);
-ResponseEntity<List> resp=rest.exchange(url, HttpMethod.GET, entity, List.class);
-// execute low-level
-rest.execute(url, HttpMethod.GET, null, responseExtractor);
+String url = "http://id-service/ids";
+HttpHeaders headers = new HttpHeaders();
+headers.setBearerAuth(token);
+HttpEntity<Void> request = new HttpEntity<>(headers);
+
+ResponseEntity<List<String>> response = restTemplate.exchange(
+        url,
+        HttpMethod.GET,
+        request,
+        new ParameterizedTypeReference<List<String>>() {}
+);
+List<String> ids = response.getBody();
 ```
+
+Inject a centrally configured `RestTemplate` rather than constructing one per call. Configure connect/read timeouts, TLS, connection pooling, error handling and observability. `ParameterizedTypeReference` preserves the generic response type; raw `List.class` loses that type information. For new Spring applications, evaluate `RestClient` or `WebClient` according to the required execution model.
 
 ### Task 7: Feign Client
 ```java
-@FeignClient(name="id-service", url="${id.service.url}")
-public interface IdServiceClient{
- @GetMapping("/ids")
- List<String> getIds();
+@FeignClient(name = "id-service", url = "${id.service.url}")
+interface IdServiceClient {
+    @GetMapping("/ids")
+    List<String> getIds();
 }
-// + @EnableFeignClients in main
 ```
+
+Enable scanning with `@EnableFeignClients`. Configure connection/read timeouts, authentication, error decoding, bounded retries only for safe operations, circuit breaking and metrics. Keep the client interface as a transport contract; do not put business logic in it.
 
 ### Task 8: Reverse String Keeping Spaces - TODAY Q
 ```java
-public static String reverseKeepSpaces(String s){
- char[] arr=s.toCharArray();
- int l=0, r=arr.length-1;
- while(l<r){
-  if(arr[l]==' '){l++; continue;} // NOT break, use continue
-  if(arr[r]==' '){r--; continue;}
-  char tmp=arr[l]; arr[l]=arr[r]; arr[r]=tmp;
-  l++; r--;
- }
- return new String(arr);
+static String reverseKeepSpaces(String input) {
+    Objects.requireNonNull(input, "input");
+    int[] codePoints = input.codePoints().toArray();
+    int left = 0, right = codePoints.length - 1;
+    while (left < right) {
+        if (codePoints[left] == ' ') { left++; continue; }
+        if (codePoints[right] == ' ') { right--; continue; }
+        int temp = codePoints[left];
+        codePoints[left] = codePoints[right];
+        codePoints[right] = temp;
+        left++;
+        right--;
+    }
+    return new String(codePoints, 0, codePoints.length);
 }
-// Input "I Am Aniket" keep spaces at 1,3
+// Input "I Am Aniket": preserve ASCII spaces at zero-based indexes 1 and 4
 ```
 
 ---
@@ -305,11 +370,15 @@ public static String reverseKeepSpaces(String s){
 
 **Numbering note:** Original questions remain 1–101. The 30 JD-based expected questions remain separately numbered inside their respective interview sections. New master questions below continue at 102.
 
+**Question-level frequency note:** The labels below are qualitative preparation priorities based on common Senior Java/Lead/Architect interview patterns and the topics represented in the available interview material. Questions 102–151 are the additional senior-level gap-analysis bank, not verbatim transcript questions. These labels are not measured probabilities; see the [frequency and scenario guide](interview-frequency-and-scenarios.md) for topic-level priorities and scenario practice.
+
 ---
 
 ## 5.1 API Gateway, Load Balancing and Traffic Management
 
 ### 102. What is an API Gateway, and why is it used in a microservices architecture?
+
+**Preparation priority:** Very frequently asked.
 
 🎯 **Answer**
 
@@ -367,6 +436,8 @@ Production configuration must also define authentication, timeouts, safe retry r
 
 ### 103. API Gateway vs Load Balancer: what is the difference?
 
+**Preparation priority:** Very frequently asked.
+
 🎯 **Answer**
 
 A load balancer distributes traffic across multiple targets. An API Gateway understands API-level concerns such as routes, authentication, quotas, transformations and policies. They can be deployed together.
@@ -407,6 +478,8 @@ Do not assume every cloud load balancer is L4. Many providers offer both L4 and 
 
 ### 104. Explain load-balancing algorithms and how you would select one.
 
+**Preparation priority:** Frequently asked.
+
 🎯 **Answer**
 
 Common algorithms include round robin, weighted round robin, least connections, weighted least connections, random, IP hash and consistent hashing. Selection depends on request cost, connection duration, session requirements and target capacity.
@@ -427,13 +500,23 @@ Health checks must remove unhealthy targets. Readiness should indicate whether a
 A simplified weighted selection illustration:
 
 ```java
-record Target(String name, int weight) {}
+record Target(String name, int weight) {
+    Target {
+        Objects.requireNonNull(name, "name");
+        if (weight <= 0) throw new IllegalArgumentException("weight must be positive");
+    }
+}
 
-static Target select(List<Target> targets, int ticket) {
-    int total = targets.stream().mapToInt(Target::weight).sum();
-    if (total <= 0) throw new IllegalArgumentException("No positive weight");
-
-    int slot = Math.floorMod(ticket, total);
+static Target select(List<Target> targets, long ticket) {
+    if (targets == null || targets.isEmpty()) {
+        throw new IllegalArgumentException("targets must not be empty");
+    }
+    long total = 0;
+    for (Target target : targets) {
+        Objects.requireNonNull(target, "target");
+        total = Math.addExact(total, target.weight());
+    }
+    long slot = Math.floorMod(ticket, total);
     for (Target target : targets) {
         slot -= target.weight();
         if (slot < 0) return target;
@@ -442,7 +525,7 @@ static Target select(List<Target> targets, int ticket) {
 }
 ```
 
-This demonstrates weighted selection only. A production balancer also needs health state, concurrency safety, dynamic membership and metrics.
+This demonstrates weighted selection only. It validates positive weights and uses long arithmetic to avoid int overflow. A production balancer also needs health state, concurrency safety, dynamic membership, unbiased/randomized ticket generation and metrics.
 
 ⚠️ **Trap**
 
@@ -453,6 +536,8 @@ Sticky sessions can hide poor stateless design and make scaling/failover harder.
 ▶ **Follow-up:** How do you prevent a newly recovered instance from receiving a sudden traffic spike?
 
 ### 105. Explain rate limiting, throttling, quotas and concurrency limiting.
+
+**Preparation priority:** Very frequently asked.
 
 🎯 **Answer**
 
@@ -488,8 +573,9 @@ final class TokenBucket {
     private long lastRefillNanos;
 
     TokenBucket(long capacity, double tokensPerSecond) {
-        if (capacity <= 0 || tokensPerSecond <= 0) {
-            throw new IllegalArgumentException();
+        if (capacity <= 0 || capacity > 9_007_199_254_740_992L
+                || !Double.isFinite(tokensPerSecond) || tokensPerSecond <= 0) {
+            throw new IllegalArgumentException("capacity and finite refill rate must be positive and exactly representable");
         }
         this.capacity = capacity;
         this.tokensPerNano = tokensPerSecond / 1_000_000_000.0;
@@ -519,6 +605,8 @@ A synchronized in-memory limiter is per JVM. With 10 replicas, each replica can 
 ▶ **Follow-up:** How would you make a Redis token bucket atomic and resilient to Redis failure?
 
 ### 106. How do you design caching in a Spring Boot microservice?
+
+**Preparation priority:** Very frequently asked.
 
 🎯 **Answer**
 
@@ -561,7 +649,7 @@ class ProductService {
 }
 ```
 
-Enable caching with `@EnableCaching` and configure the cache provider, TTL, serialization and metrics explicitly. In production, consider transaction timing: evict/update only when the database write succeeds.
+Enable caching with `@EnableCaching` and configure the cache provider, TTL, serialization and metrics explicitly. In production, consider transaction timing: method-level cache advice may evict before the surrounding database transaction commits, depending on advisor ordering. For strict after-commit invalidation, publish an event in the transaction and handle it with `@TransactionalEventListener(phase = AFTER_COMMIT)`, or use an outbox when invalidation must survive process failure. The consumer must be retryable and idempotent.
 
 ⚠️ **Trap**
 
@@ -572,6 +660,8 @@ Spring cache annotations are proxy-based by default. Self-invocation within the 
 ▶ **Follow-up:** What happens when 50,000 requests simultaneously miss the same cache key?
 
 ### 107. What are cache stampede, cache penetration and hot-key problems?
+
+**Preparation priority:** Frequently asked.
 
 🎯 **Answer**
 
@@ -602,6 +692,8 @@ A distributed lock is not automatically safe because it exists in Redis. Use uni
 ▶ **Follow-up:** Would you serve stale data when Redis or the database is unavailable? Explain by data criticality.
 
 ### 108. How do you handle cache consistency and invalidation?
+
+**Preparation priority:** Frequently asked.
 
 🎯 **Answer**
 
@@ -642,6 +734,8 @@ consumer evicts product cache if event version is newer
 
 ### 109. Explain JVM runtime memory areas.
 
+**Preparation priority:** Very frequently asked.
+
 🎯 **Answer**
 
 The JVM specification describes runtime data areas including the heap, per-thread JVM stacks, method area, run-time constant pools, native method stacks and the program counter register. HotSpot implements these concepts using concrete structures such as heap generations/regions and Metaspace.
@@ -679,6 +773,8 @@ Do not say “all objects are on stack” or “static variables live in Metaspa
 ▶ **Follow-up:** How would you investigate an OutOfMemoryError when heap usage is normal?
 
 ### 110. Heap vs stack vs Metaspace vs direct memory.
+
+**Preparation priority:** Very frequently asked.
 
 🎯 **Answer**
 
@@ -718,6 +814,8 @@ Increasing `-Xmx` can make a container exceed its memory limit because total pro
 
 ### 111. Explain garbage collection and generational hypothesis.
 
+**Preparation priority:** Very frequently asked.
+
 🎯 **Answer**
 
 Garbage collection reclaims memory occupied by objects that are no longer reachable from GC roots. Generational collectors exploit the observation that many objects become unreachable young, while a smaller fraction survive longer.
@@ -749,6 +847,8 @@ Calling `System.gc()` is only a request/hint and is not a reliable production me
 ▶ **Follow-up:** What is the difference between minor, mixed and full GC in G1?
 
 ### 112. Compare Serial, Parallel, G1, ZGC and Shenandoah collectors.
+
+**Preparation priority:** Frequently asked.
 
 🎯 **Answer**
 
@@ -786,6 +886,8 @@ A pause-time target is not a hard real-time guarantee. Do not switch collectors 
 ▶ **Follow-up:** Which GC metrics would you alert on?
 
 ### 113. How do you troubleshoot a Java memory leak?
+
+**Preparation priority:** Very frequently asked.
 
 🎯 **Answer**
 
@@ -831,6 +933,8 @@ High allocation rate is not necessarily a leak. A leak is about unintended reten
 
 ### 114. What are common OutOfMemoryError types and how do you diagnose them?
 
+**Preparation priority:** Very frequently asked.
+
 🎯 **Answer**
 
 `OutOfMemoryError` has multiple causes: heap exhaustion, Metaspace exhaustion, inability to create native threads, direct-buffer exhaustion or GC overhead limit.
@@ -865,6 +969,8 @@ Do not automatically increase heap. First identify which memory pool or OS resou
 ▶ **Follow-up:** How do you diagnose a pod killed with exit code 137?
 
 ### 115. Explain the Java Memory Model (JMM).
+
+**Preparation priority:** Very frequently asked.
 
 🎯 **Answer**
 
@@ -917,6 +1023,8 @@ class Config {
 
 ### 116. What is safe publication? How do you make an object visible safely to other threads?
 
+**Preparation priority:** Frequently asked.
+
 🎯 **Answer**
 
 Safe publication ensures another thread cannot observe a partially constructed object or stale state. Use final fields correctly, static initialization, volatile references, synchronized handoff, or concurrency utilities.
@@ -964,6 +1072,8 @@ A final reference does not make the referenced mutable object immutable. Deep im
 
 ### 117. Explain deadlock, livelock and starvation. How do you investigate them?
 
+**Preparation priority:** Very frequently asked.
+
 🎯 **Answer**
 
 - Deadlock: threads wait permanently for locks held by each other.
@@ -977,21 +1087,33 @@ Prevent deadlocks with global lock ordering, smaller critical sections, timed lo
 💻 **Code**
 
 ```java
-// Establish a consistent order before acquiring both locks.
-static void transfer(Object first, Object second) {
-    Object a = System.identityHashCode(first) < System.identityHashCode(second)
-            ? first : second;
-    Object b = (a == first) ? second : first;
+private static final Object TIE_LOCK = new Object();
 
-    synchronized (a) {
-        synchronized (b) {
-            // perform operation
+static void withBothLocks(Object first, Object second, Runnable action) {
+    Objects.requireNonNull(first);
+    Objects.requireNonNull(second);
+    Objects.requireNonNull(action);
+
+    if (first == second) {
+        synchronized (first) { action.run(); }
+        return;
+    }
+
+    int firstHash = System.identityHashCode(first);
+    int secondHash = System.identityHashCode(second);
+    if (firstHash < secondHash) {
+        synchronized (first) { synchronized (second) { action.run(); } }
+    } else if (firstHash > secondHash) {
+        synchronized (second) { synchronized (first) { action.run(); } }
+    } else {
+        synchronized (TIE_LOCK) {
+            synchronized (first) { synchronized (second) { action.run(); } }
         }
     }
 }
 ```
 
-For identity-hash collisions, production code needs a tie-break lock or stable domain ordering. The example illustrates ordering, not a complete transfer implementation.
+All callers acquiring the same object pairs must follow this convention. A stable, unique domain lock-order key is usually easier to reason about. This is an illustration, not a substitute for transaction-level concurrency control.
 
 ⚠️ **Trap**
 
@@ -1002,6 +1124,8 @@ Adding more threads often worsens contention and does not fix deadlock. Do not d
 ▶ **Follow-up:** What is the difference between `BLOCKED`, `WAITING` and `TIMED_WAITING`?
 
 ### 118. What are ThreadLocal leaks, and how do you prevent them?
+
+**Preparation priority:** Frequently asked.
 
 🎯 **Answer**
 
@@ -1036,6 +1160,8 @@ ThreadLocal is not automatically propagated to asynchronous tasks or virtual thr
 
 ### 119. Explain false sharing and how to reduce it.
 
+**Preparation priority:** Role/depth dependent.
+
 🎯 **Answer**
 
 False sharing occurs when independent variables used by different CPU cores occupy the same cache line. Cache-coherence traffic causes performance degradation even though threads do not logically share the variables.
@@ -1061,6 +1187,8 @@ Do not add padding without evidence. It increases memory footprint and can make 
 ## 5.3 Java Runtime, Threads and Performance
 
 ### 120. How do platform threads differ from virtual threads in Java 21?
+
+**Preparation priority:** Very frequently asked.
 
 🎯 **Answer**
 
@@ -1101,6 +1229,8 @@ Virtual threads do not replace connection-pool limits, downstream concurrency li
 
 ### 121. What is structured concurrency, and what is its status across JDK versions?
 
+**Preparation priority:** Role/depth dependent.
+
 🎯 **Answer**
 
 Structured concurrency treats related concurrent tasks as one logical unit with a clear lifetime, cancellation and error-handling boundary. It makes parent/child task relationships easier to reason about.
@@ -1122,6 +1252,8 @@ Do not confuse structured concurrency with `CompletableFuture`; they address rel
 ▶ **Follow-up:** How should sibling tasks be cancelled when one critical task fails?
 
 ### 122. How do you size thread pools and database connection pools?
+
+**Preparation priority:** Very frequently asked.
 
 🎯 **Answer**
 
@@ -1163,6 +1295,8 @@ A 20-connection pool on 10 replicas can create 200 DB connections. Always calcul
 
 ### 123. Explain JIT compilation, warm-up and escape analysis.
 
+**Preparation priority:** Role/depth dependent.
+
 🎯 **Answer**
 
 The JVM starts by interpreting bytecode and may compile hot code paths into optimized machine code. The JIT uses runtime profiling to optimize frequently executed methods. Escape analysis can enable optimizations such as scalar replacement and lock elimination.
@@ -1188,6 +1322,8 @@ Do not claim an object is always allocated on the stack because escape analysis 
 ▶ **Follow-up:** Why can dead-code elimination invalidate a benchmark?
 
 ### 124. What is the difference between `equals()` and `hashCode()` contracts?
+
+**Preparation priority:** Very frequently asked.
 
 🎯 **Answer**
 
@@ -1227,6 +1363,8 @@ The earlier transcript question about implementing only `hashCode()` is incomple
 
 ### 125. How do you choose between `synchronized`, `Lock`, atomics and concurrent collections?
 
+**Preparation priority:** Very frequently asked.
+
 🎯 **Answer**
 
 Use the simplest primitive that correctly models the operation. `synchronized` is appropriate for simple critical sections; `Lock` offers timed/interruptible acquisition and conditions; atomics support lock-free single-variable operations; concurrent collections provide compound data-structure concurrency.
@@ -1263,6 +1401,8 @@ void record(String key) {
 
 ### 126. What is structured logging, and how would you design production logs?
 
+**Preparation priority:** Frequently asked.
+
 🎯 **Answer**
 
 Structured logging emits machine-readable fields (typically JSON) rather than relying only on free-form strings. It makes logs searchable and supports aggregation, alerting and correlation.
@@ -1296,6 +1436,8 @@ A correlation ID is not necessarily a distributed trace ID. Do not trust an arbi
 ▶ **Follow-up:** How would you correlate a request across Kafka and REST calls?
 
 ### 127. Explain the difference between logs, metrics and distributed traces.
+
+**Preparation priority:** Very frequently asked.
 
 🎯 **Answer**
 
@@ -1331,6 +1473,8 @@ Sampling means not every request has a retained trace. Keep metrics and logs use
 
 ### 128. What are RED and USE metrics? What is a service-level objective?
 
+**Preparation priority:** Frequently asked.
+
 🎯 **Answer**
 
 RED focuses on Rate, Errors and Duration for request-driven services. USE focuses on Utilization, Saturation and Errors for resources. An SLI is a measured indicator; an SLO is the target for that indicator over a defined window.
@@ -1357,6 +1501,8 @@ Averages hide tail latency. A service can have excellent average latency and poo
 ▶ **Follow-up:** How would you define an SLO for an asynchronous Kafka workflow?
 
 ### 129. How do you troubleshoot a production latency spike?
+
+**Preparation priority:** Very frequently asked.
 
 🎯 **Answer**
 
@@ -1398,6 +1544,8 @@ Do not restart every pod immediately; that can destroy evidence and amplify load
 
 ### 130. Explain service discovery and client-side vs server-side load balancing.
 
+**Preparation priority:** Frequently asked.
+
 🎯 **Answer**
 
 Service discovery maps a logical service name to healthy instances. Client-side balancing selects an instance in the caller; server-side balancing sends traffic to a load balancer that selects the target.
@@ -1425,6 +1573,8 @@ Service discovery does not guarantee that an instance is ready to serve. Combine
 ▶ **Follow-up:** How does Kubernetes Service discovery work inside a cluster?
 
 ### 131. How should retries, timeouts, circuit breakers and bulkheads work together?
+
+**Preparation priority:** Very frequently asked.
 
 🎯 **Answer**
 
@@ -1469,6 +1619,8 @@ A retry around a non-idempotent payment operation can charge twice. A circuit br
 
 ### 132. Explain the transactional outbox pattern.
 
+**Preparation priority:** Very frequently asked.
+
 🎯 **Answer**
 
 The outbox pattern atomically stores a business change and an event record in the same database transaction. A separate publisher reads the outbox and publishes events to a broker.
@@ -1492,7 +1644,7 @@ VALUES (:event_id, :order_id, 'OrderConfirmed', :payload, CURRENT_TIMESTAMP);
 COMMIT;
 ```
 
-A publisher marks events as published or relies on CDC offsets. Design indexes, retention, retries, poison-event handling and ordering explicitly.
+A publisher marks events as published or relies on CDC offsets. In the business transaction, verify that the expected aggregate update affected the intended row before inserting the outbox record; do not publish an event for a no-op or failed conditional update. Design indexes, retention, retries, poison-event handling and per-aggregate ordering explicitly.
 
 ⚠️ **Trap**
 
@@ -1503,6 +1655,8 @@ Outbox provides atomic persistence of state and event intent; it does not magica
 ▶ **Follow-up:** How would you partition and clean a high-volume outbox table?
 
 ### 133. Explain CQRS and when you would use it.
+
+**Preparation priority:** Role/depth dependent.
 
 🎯 **Answer**
 
@@ -1536,6 +1690,8 @@ CQRS does not require event sourcing. Do not introduce separate stores and async
 
 ### 134. Explain CAP theorem and its practical implications.
 
+**Preparation priority:** Frequently asked.
+
 🎯 **Answer**
 
 During a network partition, a distributed system must choose between consistency and availability for a given operation. CAP is specifically about behavior when partitions occur; it is not a simple permanent choice of any two letters.
@@ -1562,6 +1718,8 @@ Do not label a database simply “CP” or “AP” without describing configura
 
 ### 135. Explain eventual consistency and how you design for it.
 
+**Preparation priority:** Frequently asked.
+
 🎯 **Answer**
 
 Eventual consistency means replicas or projections may temporarily differ but converge if updates stop and propagation succeeds. The application must define what users can observe during that window.
@@ -1572,15 +1730,20 @@ Techniques include version numbers, monotonic reads, read-your-writes routing, c
 
 💻 **Code**
 
-A consumer can reject stale events by comparing aggregate versions:
+A consumer can reject stale events by comparing aggregate versions. For delta events, require the next expected version; for full-state snapshots, a newer version may safely replace an older projection:
 
 ```java
-if (event.version() > projection.currentVersion()) {
-    projection.apply(event);
+long current = projection.currentVersion();
+if (event.version() == current + 1) {
+    projection.applyDelta(event);       // update state and version atomically
+} else if (event.version() <= current) {
+    // duplicate or stale event: ignore
+} else {
+    // version gap: defer/retry, buffer, or rebuild from an authoritative snapshot
 }
 ```
 
-The actual update and version check must be atomic in the database.
+The version check and projection update must be atomic in the database. Do not silently apply a later delta when earlier deltas are missing.
 
 ⚠️ **Trap**
 
@@ -1591,6 +1754,8 @@ The actual update and version check must be atomic in the database.
 ▶ **Follow-up:** How do you deal with out-of-order Kafka events?
 
 ### 136. Explain idempotency for REST APIs and message consumers.
+
+**Preparation priority:** Very frequently asked.
 
 🎯 **Answer**
 
@@ -1628,6 +1793,8 @@ Checking for a key and then inserting in separate non-atomic steps creates a rac
 ▶ **Follow-up:** How do you handle a duplicate arriving while the first request is still processing?
 
 ### 137. How do you handle distributed transactions across microservices?
+
+**Preparation priority:** Frequently asked.
 
 🎯 **Answer**
 
@@ -1668,6 +1835,8 @@ A compensation may fail too. Sagas need retryable compensations, reconciliation 
 ## 5.6 Database, API and Security Architecture
 
 ### 138. Explain database connection pooling and common production failures.
+
+**Preparation priority:** Very frequently asked.
 
 🎯 **Answer**
 
@@ -1712,6 +1881,8 @@ Increasing the pool can reduce application-side waiting while overloading the da
 
 ### 139. Explain transaction isolation levels and common anomalies.
 
+**Preparation priority:** Very frequently asked.
+
 🎯 **Answer**
 
 Isolation controls how concurrent transactions observe each other's changes. Standard anomalies include dirty reads, non-repeatable reads, phantom reads and lost updates. Actual behavior depends on the database implementation and MVCC model.
@@ -1744,6 +1915,8 @@ Do not assume the same isolation label has identical implementation semantics ac
 ▶ **Follow-up:** How would you prevent overselling inventory under concurrent requests?
 
 ### 140. How do you design pagination for large datasets?
+
+**Preparation priority:** Frequently asked.
 
 🎯 **Answer**
 
@@ -1780,6 +1953,8 @@ Keyset pagination needs a stable ordering key and a matching index. Nullable sor
 
 ### 141. Explain database indexing and how indexes affect writes.
 
+**Preparation priority:** Very frequently asked.
+
 🎯 **Answer**
 
 An index is an auxiliary data structure that accelerates selected reads by allowing the database to locate rows without scanning the entire table. Indexes consume storage and add work to inserts, updates and deletes.
@@ -1811,6 +1986,8 @@ An index is not guaranteed to be used. The optimizer may prefer a scan for small
 ▶ **Follow-up:** What is the difference between clustered and nonclustered indexes?
 
 ### 142. Explain OAuth2, OpenID Connect, JWT and opaque tokens.
+
+**Preparation priority:** Very frequently asked.
 
 🎯 **Answer**
 
@@ -1848,6 +2025,8 @@ JWT payloads are Base64URL-encoded, not encrypted by default. Never place secret
 
 ### 143. Explain CORS and CSRF. Are they the same?
 
+**Preparation priority:** Very frequently asked.
+
 🎯 **Answer**
 
 CORS is a browser-enforced cross-origin access policy. CSRF is an attack that tricks a browser into sending an authenticated request to a site where the browser automatically attaches credentials. They solve different problems.
@@ -1874,6 +2053,8 @@ CORS does not stop a malicious site from causing every kind of request; it mainl
 ▶ **Follow-up:** Would you disable CSRF for a REST API using cookie authentication?
 
 ### 144. How do you secure service-to-service communication?
+
+**Preparation priority:** Frequently asked.
 
 🎯 **Answer**
 
@@ -1908,6 +2089,8 @@ mTLS proves workload identity at the connection layer; it does not automatically
 ▶ **Follow-up:** How do you rotate certificates without downtime?
 
 ### 145. How do you version REST APIs and maintain backward compatibility?
+
+**Preparation priority:** Frequently asked.
 
 🎯 **Answer**
 
@@ -1946,6 +2129,8 @@ A new optional response field is often compatible for JSON clients, but strict s
 
 ### 146. Explain modular monolith vs microservices. When would you choose each?
 
+**Preparation priority:** Very frequently asked (Senior/Lead).
+
 🎯 **Answer**
 
 A modular monolith is one deployable application with strong internal module boundaries. Microservices are independently deployable services with separately owned runtime and data boundaries. Start with the simplest architecture that meets organizational and scaling needs.
@@ -1981,6 +2166,8 @@ Do not split services by database table or technical layer. Split around busines
 
 ### 147. Explain DDD bounded contexts and hexagonal architecture.
 
+**Preparation priority:** Frequently asked.
+
 🎯 **Answer**
 
 A bounded context defines the boundary within which a domain model and its language have a consistent meaning. Hexagonal architecture separates domain/application logic from external adapters such as databases, REST APIs and messaging.
@@ -2012,6 +2199,8 @@ DDD is not a requirement to create dozens of classes or repositories. Use tactic
 ▶ **Follow-up:** How do you decide aggregate boundaries in a high-throughput order system?
 
 ### 148. Explain Kubernetes readiness, liveness and startup probes.
+
+**Preparation priority:** Frequently asked.
 
 🎯 **Answer**
 
@@ -2060,6 +2249,8 @@ Do not use a deep database query as a liveness check; a temporary DB outage can 
 
 ### 149. How do you perform zero-downtime deployments and database migrations?
 
+**Preparation priority:** Frequently asked.
+
 🎯 **Answer**
 
 Use backward-compatible expand-and-contract changes, rolling/canary deployment, readiness checks, graceful shutdown and observability. Application and schema versions must coexist during rollout.
@@ -2095,6 +2286,8 @@ Application rollback may fail if the schema change is destructive. “Rolling de
 
 ### 150. How do you design graceful shutdown for a Spring Boot service?
 
+**Preparation priority:** Frequently asked.
+
 🎯 **Answer**
 
 Stop accepting new work, allow in-flight requests to finish within a bounded grace period, stop consumers safely, commit/acknowledge only completed work, close resources and exit before the orchestrator's termination deadline.
@@ -2128,6 +2321,8 @@ Do not acknowledge a Kafka message before its business transaction is durable. A
 ▶ **Follow-up:** How do you prevent duplicate processing when a consumer restarts during shutdown?
 
 ### 151. How do you approach capacity planning for a high-volume API?
+
+**Preparation priority:** Very frequently asked (Senior/Lead).
 
 🎯 **Answer**
 
@@ -2178,35 +2373,25 @@ Do not size only for average traffic. A system must survive bursts, slow depende
 
 ```java
 static String reverseKeepingSpaces(String input) {
-    if (input == null) return null;
-
-    char[] chars = input.toCharArray();
-    int left = 0;
-    int right = chars.length - 1;
-
+    Objects.requireNonNull(input, "input");
+    int[] codePoints = input.codePoints().toArray();
+    int left = 0, right = codePoints.length - 1;
     while (left < right) {
-        if (chars[left] == ' ') {
-            left++;
-            continue;
-        }
-        if (chars[right] == ' ') {
-            right--;
-            continue;
-        }
-
-        char temp = chars[left];
-        chars[left] = chars[right];
-        chars[right] = temp;
+        if (codePoints[left] == ' ') { left++; continue; }
+        if (codePoints[right] == ' ') { right--; continue; }
+        int temp = codePoints[left];
+        codePoints[left] = codePoints[right];
+        codePoints[right] = temp;
         left++;
         right--;
     }
-    return new String(chars);
+    return new String(codePoints, 0, codePoints.length);
 }
 ```
 
 🎯 **Explanation:** Move two pointers inward. Skip a space without moving it; swap only non-space characters. Use `continue`, not `break`.
 
-⚠️ **Edge cases:** null, empty string, one character, all spaces, leading/trailing spaces, repeated spaces. This implementation treats ASCII space only; use `Character.isWhitespace` if tabs/newlines should also remain fixed.
+⚠️ **Edge cases:** null is rejected; empty string, one code point, supplementary Unicode characters, all spaces, leading/trailing spaces and repeated spaces are supported. This implementation preserves literal ASCII spaces only; tabs/newlines are treated as movable characters.
 
 **Complexity:** O(n) time, O(n) extra space for the mutable character array.
 
@@ -2217,7 +2402,7 @@ static String reverseKeepingSpaces(String input) {
 ```java
 static String reverseWords(String input) {
     if (input == null || input.isBlank()) return "";
-    String[] words = input.trim().split("\\s+");
+    String[] words = input.strip().split("(?U)\\s+");
     Collections.reverse(Arrays.asList(words));
     return String.join(" ", words);
 }
@@ -2236,12 +2421,10 @@ static String reverseWords(String input) {
 ```java
 static boolean isPalindrome(String value) {
     if (value == null) return false;
-
-    int left = 0, right = value.length() - 1;
+    int[] codePoints = value.codePoints().toArray();
+    int left = 0, right = codePoints.length - 1;
     while (left < right) {
-        if (value.charAt(left++) != value.charAt(right--)) {
-            return false;
-        }
+        if (codePoints[left++] != codePoints[right--]) return false;
     }
     return true;
 }
@@ -2249,7 +2432,7 @@ static boolean isPalindrome(String value) {
 
 🎯 **Explanation:** Compare symmetric characters while moving two pointers inward.
 
-⚠️ **Edge cases:** Empty string returns true; null returns false by this contract. This is case-sensitive and does not ignore punctuation or Unicode normalization.
+⚠️ **Edge cases:** Empty string returns true; null returns false by this contract. This compares Unicode code points and is case-sensitive; it does not ignore punctuation or normalize canonically equivalent text.
 
 **Complexity:** O(n) time, O(1) extra space.
 
@@ -2258,24 +2441,21 @@ static boolean isPalindrome(String value) {
 💻 **Code**
 
 ```java
-static Character firstNonRepeating(String input) {
-    if (input == null) return null;
+static OptionalInt firstNonRepeatingCodePoint(String input) {
+    if (input == null || input.isEmpty()) return OptionalInt.empty();
 
-    Map<Character, Integer> counts = new LinkedHashMap<>();
-    for (char c : input.toCharArray()) {
-        counts.merge(c, 1, Integer::sum);
-    }
-
-    for (var entry : counts.entrySet()) {
-        if (entry.getValue() == 1) return entry.getKey();
-    }
-    return null;
+    Map<Integer, Integer> counts = new LinkedHashMap<>();
+    input.codePoints().forEach(cp -> counts.merge(cp, 1, Integer::sum));
+    return counts.entrySet().stream()
+            .filter(entry -> entry.getValue() == 1)
+            .mapToInt(Map.Entry::getKey)
+            .findFirst();
 }
 ```
 
 🎯 **Explanation:** `LinkedHashMap` preserves insertion order while counting frequencies.
 
-⚠️ **Edge cases:** null, empty, all repeated. `char` works on UTF-16 code units; full Unicode code-point handling requires `codePoints()`.
+⚠️ **Edge cases:** null, empty and all repeated. The implementation counts Unicode code points (not UTF-16 surrogate halves); canonically equivalent but differently normalized text still requires Unicode normalization if the requirement treats it as equivalent.
 
 **Complexity:** O(n) time, O(k) space where k is distinct characters.
 
@@ -2284,11 +2464,10 @@ static Character firstNonRepeating(String input) {
 💻 **Code**
 
 ```java
-static Map<Character, Long> characterFrequency(String input) {
+static Map<Integer, Long> characterFrequency(String input) {
     if (input == null) return Map.of();
 
-    return input.chars()
-            .mapToObj(c -> (char) c)
+    return input.codePoints().boxed()
             .collect(Collectors.groupingBy(
                     Function.identity(),
                     LinkedHashMap::new,
@@ -2298,7 +2477,7 @@ static Map<Character, Long> characterFrequency(String input) {
 
 🎯 **Explanation:** Convert the `IntStream` to characters and group by identity.
 
-⚠️ **Edge cases:** null returns empty map by this contract. For supplementary Unicode characters, use `input.codePoints()` and `Map<Integer, Long>`.
+⚠️ **Edge cases:** null returns an empty map by contract. Keys are Unicode code points represented as integers, so supplementary characters are counted as one code point.
 
 **Complexity:** O(n) expected time, O(k) space.
 
@@ -2309,16 +2488,17 @@ static Map<Character, Long> characterFrequency(String input) {
 ```java
 static boolean areAnagrams(String first, String second) {
     if (first == null || second == null) return false;
-    if (first.length() != second.length()) return false;
+    int[] left = first.codePoints().toArray();
+    int[] right = second.codePoints().toArray();
+    if (left.length != right.length) return false;
 
-    Map<Character, Integer> counts = new HashMap<>();
-    for (char c : first.toCharArray()) counts.merge(c, 1, Integer::sum);
-
-    for (char c : second.toCharArray()) {
-        Integer count = counts.get(c);
+    Map<Integer, Integer> counts = new HashMap<>();
+    for (int cp : left) counts.merge(cp, 1, Integer::sum);
+    for (int cp : right) {
+        Integer count = counts.get(cp);
         if (count == null) return false;
-        if (count == 1) counts.remove(c);
-        else counts.put(c, count - 1);
+        if (count == 1) counts.remove(cp);
+        else counts.put(cp, count - 1);
     }
     return counts.isEmpty();
 }
@@ -2326,7 +2506,7 @@ static boolean areAnagrams(String first, String second) {
 
 🎯 **Explanation:** Count characters in the first string and decrement using the second.
 
-⚠️ **Edge cases:** null, empty, case sensitivity, spaces and punctuation. Normalize first if the requirement says to ignore case/whitespace.
+⚠️ **Edge cases:** null, empty, case sensitivity, spaces and punctuation. This compares exact Unicode code points; normalize Unicode (for example NFC) and case-fold/strip according to the business requirement before comparing if needed.
 
 **Complexity:** O(n) expected time, O(k) space.
 
@@ -2342,10 +2522,9 @@ static List<List<String>> groupAnagrams(String[] words) {
     for (String word : words) {
         if (word == null) continue;
 
-        char[] chars = word.toCharArray();
-        Arrays.sort(chars);
-        String key = new String(chars);
-
+        int[] codePoints = word.codePoints().toArray();
+        Arrays.sort(codePoints);
+        String key = Arrays.toString(codePoints);
         groups.computeIfAbsent(key, ignored -> new ArrayList<>()).add(word);
     }
     return new ArrayList<>(groups.values());
@@ -2354,7 +2533,7 @@ static List<List<String>> groupAnagrams(String[] words) {
 
 🎯 **Explanation:** Anagrams share the same sorted-character signature.
 
-⚠️ **Edge cases:** null array, null elements, empty strings, duplicates, case sensitivity. Sorting each word costs O(m log m), where m is word length.
+⚠️ **Edge cases:** null array, null elements (ignored), empty strings, duplicates and case sensitivity. The key uses sorted Unicode code points; normalize/case-fold first only if the requirement says canonically equivalent or case-insensitive strings are anagrams.
 
 **Complexity:** O(n × m log m) time; O(n × m) space for stored output/signatures.
 
@@ -2421,11 +2600,15 @@ static int missingNumber1ToN(int[] values, int n) {
         throw new IllegalArgumentException("Expected n-1 values");
     }
 
-    long expected = (long) n * (n + 1) / 2;
+    long expected = (long) n * (n + 1L) / 2;
     long actual = 0;
+    Set<Integer> seen = new HashSet<>();
     for (int value : values) {
         if (value < 1 || value > n) {
             throw new IllegalArgumentException("Out-of-range value: " + value);
+        }
+        if (!seen.add(value)) {
+            throw new IllegalArgumentException("Duplicate value: " + value);
         }
         actual += value;
     }
@@ -2437,7 +2620,7 @@ static int missingNumber1ToN(int[] values, int n) {
 
 ⚠️ **Edge cases:** n=1, invalid range, duplicate values (this contract does not detect every duplicate/missing combination), overflow. For untrusted input, validate uniqueness too.
 
-**Complexity:** O(n) time, O(1) space.
+**Complexity:** O(n) expected time, O(n) space for duplicate validation.
 
 ## Coding task 19: Two Sum
 
@@ -2449,9 +2632,11 @@ static int[] twoSum(int[] values, int target) {
 
     Map<Integer, Integer> indexByValue = new HashMap<>();
     for (int i = 0; i < values.length; i++) {
-        int complement = target - values[i];
-        Integer previous = indexByValue.get(complement);
-        if (previous != null) return new int[]{previous, i};
+        long complement = (long) target - values[i];
+        if (complement >= Integer.MIN_VALUE && complement <= Integer.MAX_VALUE) {
+            Integer previous = indexByValue.get((int) complement);
+            if (previous != null) return new int[]{previous, i};
+        }
         indexByValue.putIfAbsent(values[i], i);
     }
     return new int[0];
@@ -2460,7 +2645,7 @@ static int[] twoSum(int[] values, int target) {
 
 🎯 **Explanation:** Store previously seen values and check whether the complement exists.
 
-⚠️ **Edge cases:** no solution, duplicates, negative numbers, integer overflow in subtraction. For arbitrary int values, use `long` for complement and compare safely.
+⚠️ **Edge cases:** no solution, duplicates, negative numbers and integer-boundary values. The implementation widens subtraction to `long` before checking whether the complement can be represented as an `int`.
 
 **Complexity:** O(n) expected time, O(n) space.
 
@@ -2500,7 +2685,7 @@ static int[] mergeSorted(int[] first, int[] second) {
     if (first == null) first = new int[0];
     if (second == null) second = new int[0];
 
-    int[] result = new int[first.length + second.length];
+    int[] result = new int[Math.addExact(first.length, second.length)];
     int i = 0, j = 0, k = 0;
 
     while (i < first.length && j < second.length) {
@@ -2571,7 +2756,7 @@ static int longestUniqueSubstringLength(String input) {
 
 🎯 **Explanation:** Sliding window maintains a substring with unique characters. `lastSeen` lets the left boundary jump past a duplicate.
 
-⚠️ **Edge cases:** null, empty, all same characters, spaces and punctuation. This uses UTF-16 `char` units; code-point support requires a code-point-aware index strategy.
+⚠️ **Edge cases:** null, empty, all same characters, spaces and punctuation. The implementation indexes Unicode code points, so the returned length is in code points rather than UTF-16 code units.
 
 **Complexity:** O(n) expected time, O(k) space.
 
@@ -2617,9 +2802,15 @@ static final class LruCache<K, V> extends LinkedHashMap<K, V> {
     private final int capacity;
 
     LruCache(int capacity) {
-        super(capacity + 1, 0.75f, true); // access-order
-        if (capacity <= 0) throw new IllegalArgumentException("capacity must be positive");
+        super(initialCapacity(capacity), 0.75f, true); // access-order
         this.capacity = capacity;
+    }
+
+    private static int initialCapacity(int capacity) {
+        if (capacity <= 0 || capacity >= (1 << 30)) {
+            throw new IllegalArgumentException("capacity must be positive and below HashMap's maximum capacity");
+        }
+        return capacity + 1;
     }
 
     @Override
@@ -2631,7 +2822,7 @@ static final class LruCache<K, V> extends LinkedHashMap<K, V> {
 
 🎯 **Explanation:** Access-order `LinkedHashMap` moves recently accessed entries to the end. The eldest entry is removed when capacity is exceeded.
 
-⚠️ **Edge cases:** capacity <= 0, null keys/values, concurrent access. This implementation is not thread-safe. Use a production cache such as Caffeine for expiry, concurrency and metrics.
+⚠️ **Edge cases:** capacity <= 0 or beyond the supported map capacity, null keys/values, concurrent access. This implementation is not thread-safe. Use a production cache such as Caffeine for expiry, concurrency and metrics.
 
 **Complexity:** O(1) average `get`/`put`; O(capacity) storage.
 
@@ -2640,36 +2831,44 @@ static final class LruCache<K, V> extends LinkedHashMap<K, V> {
 💻 **Code**
 
 ```java
-record Employee(String name, String department, double salary) {}
+record Employee(String name, String department, BigDecimal salary) {
+    Employee {
+        Objects.requireNonNull(name, "name");
+        Objects.requireNonNull(department, "department");
+        Objects.requireNonNull(salary, "salary");
+    }
+}
 
 static Map<String, List<Employee>> employeesByDepartment(List<Employee> employees) {
     if (employees == null) return Map.of();
-
-    return employees.stream()
-            .collect(Collectors.groupingBy(
-                    Employee::department,
-                    TreeMap::new,
-                    Collectors.collectingAndThen(
-                            Collectors.toList(),
-                            list -> list.stream()
-                                    .sorted(Comparator.comparingDouble(Employee::salary)
-                                            .reversed())
-                                    .toList())));
-}
-
-static Map<String, Double> averageSalaryByDepartment(List<Employee> employees) {
-    if (employees == null) return Map.of();
-
+    employees.forEach(Objects::requireNonNull);
     return employees.stream().collect(Collectors.groupingBy(
             Employee::department,
             TreeMap::new,
-            Collectors.averagingDouble(Employee::salary)));
+            Collectors.collectingAndThen(Collectors.toList(), list -> list.stream()
+                    .sorted(Comparator.comparing(Employee::salary).reversed())
+                    .toList())));
+}
+
+static Map<String, BigDecimal> averageSalaryByDepartment(List<Employee> employees) {
+    if (employees == null) return Map.of();
+    employees.forEach(Objects::requireNonNull);
+    Map<String, List<Employee>> grouped = employees.stream()
+            .collect(Collectors.groupingBy(Employee::department, TreeMap::new, Collectors.toList()));
+    Map<String, BigDecimal> averages = new TreeMap<>();
+    grouped.forEach((department, group) -> {
+        BigDecimal total = group.stream().map(Employee::salary)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        averages.put(department, total.divide(
+                BigDecimal.valueOf(group.size()), 2, RoundingMode.HALF_UP));
+    });
+    return averages;
 }
 ```
 
 🎯 **Explanation:** `groupingBy` groups by department; downstream collectors sort or average each group.
 
-⚠️ **Edge cases:** null list, null department, empty list, NaN/infinite salary and duplicate employees. `TreeMap` does not accept null keys; validate domain fields.
+⚠️ **Edge cases:** null list, null employee, null department/name/salary and empty list. The record and methods reject null domain fields; `TreeMap` requires non-null department keys. Salary uses `BigDecimal` rather than binary floating point. Duplicate employees remain separate observations in the average.
 
 **Complexity:** grouping O(n); sorting groups totals O(Σ nᵢ log nᵢ); output O(n).
 
@@ -2852,7 +3051,9 @@ static List<Integer> topKFrequent(int[] values, int k) {
     for (int value : values) frequency.merge(value, 1, Integer::sum);
 
     PriorityQueue<Map.Entry<Integer, Integer>> minHeap =
-            new PriorityQueue<>(Comparator.comparingInt(Map.Entry::getValue));
+            new PriorityQueue<>(Comparator
+                    .comparingInt((Map.Entry<Integer, Integer> e) -> e.getValue())
+                    .thenComparing((a, b) -> Integer.compare(b.getKey(), a.getKey())));
 
     for (var entry : frequency.entrySet()) {
         minHeap.offer(entry);
@@ -2868,9 +3069,9 @@ static List<Integer> topKFrequent(int[] values, int k) {
 
 🎯 **Explanation:** Count frequencies, then maintain a min-heap of size k.
 
-⚠️ **Edge cases:** null, k <= 0, k larger than distinct count, tie ordering. Add a deterministic tie-breaker if the interviewer requires stable ordering.
+⚠️ **Edge cases:** null, k <= 0, k larger than distinct count and ties. This implementation breaks ties deterministically by preferring the lower numeric value.
 
-**Complexity:** O(n + u log k) time, O(u+k) space, where u is the number of unique values.
+**Complexity:** O(n + u log k) time, O(u+k) space, where u is the number of unique values. Ties are deterministic: lower numeric values win when frequencies are equal.
 
 ## Coding task 35: Merge overlapping intervals
 
@@ -2927,8 +3128,9 @@ final class SimpleTokenBucket {
     private long lastRefill;
 
     SimpleTokenBucket(long capacity, double tokensPerSecond) {
-        if (capacity <= 0 || tokensPerSecond <= 0) {
-            throw new IllegalArgumentException();
+        if (capacity <= 0 || capacity > 9_007_199_254_740_992L
+                || !Double.isFinite(tokensPerSecond) || tokensPerSecond <= 0) {
+            throw new IllegalArgumentException("capacity and finite refill rate must be positive and exactly representable");
         }
         this.capacity = capacity;
         this.refillPerNano = tokensPerSecond / 1_000_000_000.0;
@@ -2959,7 +3161,7 @@ final class SimpleTokenBucket {
 
 # SECTION 7: MASTER TOPIC INDEX
 
-**How to use:** Search by topic, then revise the listed question numbers. The original 1–101 questions are retained; JD-specific expected questions are referenced as `Synechron E1–E15` or `Globant E1–E15` because their numbering restarts within each interview section.
+**How to use:** Search by topic, then revise the listed question numbers. The [Interview Frequency Priorities and Production Scenarios](interview-frequency-and-scenarios.md) guide classifies the 12 main topics and adds two production scenarios per topic. The original 1–101 questions are retained; JD-specific expected questions are referenced as `Synechron E1–E15` or `Globant E1–E15` because their numbering restarts within each interview section.
 
 | Topic | Question numbers |
 |---|---|

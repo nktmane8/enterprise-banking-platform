@@ -233,12 +233,27 @@ Additional branches reported on 2026-12-19:
 - The guides now contain detailed mechanisms, Java examples or design flows, correctness constraints, edge cases, complexity where relevant, alternatives/trade-offs, production operations and senior-level follow-ups.
 - Updated the Academy index to describe topic coverage and keep author/reviewer guidance internal. Technical answers should read naturally; do not expose a fixed formula.
 - Added `docs/interview-preparation/transcript-derived-model-answers.md`, a topic-organized answer companion covering every numbered transcript-derived question 1–101. It references the expanded Academy guides for deeper technical explanations and avoids inventing missing transcript questions or candidate-specific experience.
-- The consolidated master still contains 151+ senior/architect model answers and 36 coding tasks. Those appendix answers and coding solutions remain to be cross-checked for accuracy, version alignment, edge cases and consistency with the expanded guides.
+- The consolidated master contains 50 Senior/Lead/Architect appendix answers (Questions 102–151) and 36 coding tasks (Tasks 1–36). Their systematic audit is recorded in docs/interview-preparation/master-bank-audit-2026-12-20.md.
 
 ## Interview frequency and scenario coverage — 2026-12-20
 
 - Added interview-preparation/interview-frequency-and-scenarios.md with qualitative Very frequently asked / Frequently asked / Role-depth dependent priorities across all 12 technical topics.
 - Added two production-style scenario prompts with model-answer guidance for every main topic: Java Core/OOP, Collections, Concurrency/JVM, Streams, Spring, JPA/SQL, Microservices, Kafka/Messaging, Security, DevOps/Cloud, System Design, and Coding/DSA.
+- Added individual qualitative preparation-priority labels to all 50 senior-level gap-analysis questions (102–151); they are expected interview prompts, not verbatim transcript questions.
 - Frequency labels are qualitative preparation guidance, not statistical probabilities. Transcript-backed references are distinguished from general industry patterns; unavailable historical transcripts are not used to infer frequency.
-- PR #74 merged transcript-derived model answers for Questions 1–101 at merge commit 191c50edafbcda3b61ca8ed5bca97af3adbb3886; exact-head PR CI run #50523687848 passed. Main push CI verification requires a fresh status check.
-- The systematic audit of master appendix Questions 102–151 and Coding Tasks 1–36 remains open; do not mark it complete until reviewed and validated.
+- PR #74 merged transcript-derived model answers for Questions 1–101 at merge commit 191c50edafbcda3b61ca8ed5bca97af3adbb3886; exact-head PR CI run #50523687848 passed.
+- PR #75 merged the frequency-priority and scenario guide at merge commit 38eceea0ba047dd2a72a30b17864920270c4f3cb; exact-head PR CI run #50524208695 passed and main push CI run #50524398220 passed.
+- Completed the systematic audit of all 50 master appendix answers (Questions 102–151) and all 36 coding tasks (Tasks 1–36). Corrections, topic-guide reconciliation, limitations and validation evidence are recorded in docs/interview-preparation/master-bank-audit-2026-12-20.md.
+- The frequency/scenario guide is cross-linked from both the consolidated master index and the Academy interview-preparation index.
+
+
+## Master interview bank audit — 2026-12-20
+
+- Audited all 50 Senior/Lead/Architect model answers (Questions 102–151) against the 12 Academy technical topic guides.
+- Reviewed all 36 coding tasks (Tasks 1–36) for correctness, overflow, null handling, complexity, edge cases and production suitability.
+- Corrected weighted-selection and token-bucket validation, transaction-aware cache invalidation, deadlock lock-order guidance, outbox row validation, event-version gap handling, Unicode code-point processing, integer overflow, LRU capacity validation, monetary precision, and deterministic top-K tie behavior.
+- Added docs/interview-preparation/master-bank-audit-2026-12-20.md with question-range coverage, task-by-task audit summary, cross-guide alignment and validation limitations.
+- Linked the frequency/scenario guide from the Academy index and the master question index; reconciled the Academy Coding/DSA guide's Unicode reversal and top-K tie-order examples with the master bank.
+- Added the master-bank audit report to the interview-preparation index.
+- A standalone Java 17 harness compiled with javac --release 17 and passed targeted tests for the corrected algorithm examples. Framework-dependent snippets remain illustrative and are not represented as a single independently compiled application.
+- Audit branch: docs/audit-senior-answers-coding-2026-12-20. Exact-head CI and merge verification are pending.
