@@ -6,9 +6,11 @@ import java.time.Duration;
 
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 class OutboxDispatchSchedulerTest {
 
@@ -19,6 +21,8 @@ class OutboxDispatchSchedulerTest {
                 service, "worker-pod", 25, Duration.ofSeconds(30));
         OutboxDispatchScheduler second = new OutboxDispatchScheduler(
                 service, "worker-pod", 25, Duration.ofSeconds(30));
+        when(service.dispatchBatch(anyString(), eq(25), eq(Duration.ofSeconds(30))))
+                .thenReturn(new DispatchBatchResult(0, 0, 0, 0));
 
         first.dispatchDueEvents();
         second.dispatchDueEvents();
