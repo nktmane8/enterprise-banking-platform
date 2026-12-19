@@ -2751,7 +2751,7 @@ static Map<String, BigDecimal> averageSalaryByDepartment(List<Employee> employee
     if (employees == null) return Map.of();
     employees.forEach(Objects::requireNonNull);
     Map<String, List<Employee>> grouped = employees.stream()
-            .collect(Collectors.groupingBy(Employee::department, TreeMap::new));
+            .collect(Collectors.groupingBy(Employee::department, TreeMap::new, Collectors.toList()));
     Map<String, BigDecimal> averages = new TreeMap<>();
     grouped.forEach((department, group) -> {
         BigDecimal total = group.stream().map(Employee::salary)
