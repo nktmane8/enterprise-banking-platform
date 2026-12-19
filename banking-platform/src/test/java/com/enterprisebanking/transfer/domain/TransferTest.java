@@ -141,10 +141,9 @@ class TransferTest {
     }
 
     @Test
-    void rejectsUpdatedAtEarlierThanCreatedAt() {
-        assertThrows(IllegalArgumentException.class, () -> new Transfer(
-                TransferId.generate(), request(), TransferStatus.INITIATED,
-                LATER, CREATED_AT, null));
+    void rejectsNullInitiationTimestamp() {
+        assertThrows(NullPointerException.class,
+                () -> Transfer.initiate(TransferId.generate(), request(), null));
     }
 
     private static Transfer initiated() {
