@@ -1,6 +1,6 @@
 # Project Progress Tracker
 
-Last reconciled: 2026-12-19 (main at `72b6149a63d9d43598a5ad2a09f84b5426fe107f`; PRs #67–#70 merged; main CI after PR #69 [#50513215016](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50513215016) passed; main CI after PR #70 [#50513563428](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50513563428) was pending at this update)
+Last reconciled: 2026-12-20 (main at `476db4fb11032f009684f64d61bfe155a9ed2efb`; PRs #74–#76 merged; PR #76 exact-head CI [#50525191817](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50525191817) passed; post-merge main CI [#50526164547](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50526164547) passed)
 Source of truth: this file on `main`. Legacy `docs/PROJECT_PROGRESS.md` and `docs/PROJECT_TRACKER.md` are historical snapshots; do not use them to infer current PR status. Update it in the same PR as meaningful project work.
 Rule: a topic is eligible to start only when every dependency is marked **Done**. **Unverified** is not Done.
 
@@ -9,11 +9,11 @@ Rule: a topic is eligible to start only when every dependency is marked **Done**
 | Item | Current value |
 |---|---|
 | Default branch | `main` |
-| Verified main commit at latest reconciliation | `72b6149a63d9d43598a5ad2a09f84b5426fe107f` |
+| Verified main commit at latest reconciliation | `476db4fb11032f009684f64d61bfe155a9ed2efb` |
 | Java baseline | Java 17 |
 | Backend baseline | Spring Boot / Maven |
 | Test baseline | JUnit 5, Mockito; Testcontainers for integration tests |
-| Main CI at recorded commit | Java CI run [#50513563428](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50513563428) was triggered for `72b6149`; verify completion before declaring latest main green |
+| Main CI at recorded commit | Java CI run [#50526164547](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50526164547) for `476db4fb` completed successfully |
 | Project purpose | Learning platform only; no production deployment, real integrations or live financial activity |
 | Financial safety | Synthetic data only; disposable local/test infrastructure; no secrets or real PII |
 
@@ -256,4 +256,13 @@ Additional branches reported on 2026-12-19:
 - Linked the frequency/scenario guide from the Academy index and the master question index; reconciled the Academy Coding/DSA guide's Unicode reversal and top-K tie-order examples with the master bank.
 - Added the master-bank audit report to the interview-preparation index.
 - A standalone Java 17 harness compiled with javac --release 17 and passed targeted tests for the corrected algorithm examples. Framework-dependent snippets remain illustrative and are not represented as a single independently compiled application.
-- Audit branch: docs/audit-senior-answers-coding-2026-12-20. Exact-head CI and merge verification are pending.
+- Audit branch: `docs/audit-senior-answers-coding-2026-12-20`; PR #76 merged at `476db4fb11032f009684f64d61bfe155a9ed2efb`. Exact-head CI #50525191817 and post-merge main CI #50526164547 both passed.
+
+
+## Concept-to-code workbook and scenario follow-ups — 2026-12-20
+
+- Added [Developer Story Workbook](../learning-academy/DEVELOPER_STORY_WORKBOOK.md), a Jira-style learning backlog spanning Java/JVM, Collections, Concurrency, Streams, Spring, SQL, Microservices, Messaging, Redis, Security, Testing, Observability, Platform, Cloud, System Design, BFS, DSA, Frontend and AI.
+- Each epic includes feature/story scope, implementation tasks and subtasks, acceptance criteria and links to the corresponding Academy track. The workbook defines local clone/build/branch/test workflow, Definition of Ready/Done, progress evidence rules and a fully worked transfer-idempotency story.
+- Added [Production Scenario Model Answers and Follow-ups](interview-preparation/production-scenario-model-answers-and-follow-ups.md): 24 scenario model answers and 24 answered follow-up questions across the 12 interview topics.
+- Updated repository, Academy and interview-preparation indexes to expose both learning resources.
+- Current branch: `docs/concept-to-code-story-workbook-2026-12-20`. Documentation changes are authored; exact PR-head CI and post-merge main CI remain pending. No implementation or runtime validation is claimed for the planned stories in the workbook.
