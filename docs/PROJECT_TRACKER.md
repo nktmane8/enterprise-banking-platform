@@ -38,7 +38,7 @@ A learning document is not the same as executable application functionality. A p
 
 | Item | Current state | Next action |
 |---|---|---|
-| Transfer request domain | Initial request model, idempotency key and canonical fingerprint implemented on feature branch; CI pending | Validate with Java 17 CI, then implement durable reservation and transfer orchestration |
+| Transfer request domain | Initial request model, idempotency key and canonical fingerprint implemented; Java 17 CI passed | [PR #9](https://github.com/nktmane8/enterprise-banking-platform/pull/9); [CI run #50446312718](https://github.com/actions/runs/50446312718). Next: durable reservation and transfer orchestration |
 
 No executable Spring webhook delivery or AWS Lambda business workload should be reported as in progress until an implementation branch exists.
 
