@@ -134,7 +134,7 @@ Do not interpret these as exact allocation guarantees for every JDK implementati
 
 Parser tests verify:
 1. A valid synthetic line produces an immutable record.
-2. Blank input produces a checked exception with line context and cause.
+2. Blank input produces a checked exception with line context and no artificial cause.
 3. Extra or missing fields are rejected.
 4. Invalid numeric input preserves `NumberFormatException` as the cause.
 5. Zero/negative amounts are rejected.
