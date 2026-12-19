@@ -2287,7 +2287,7 @@ static String reverseKeepingSpaces(String input) {
 ```java
 static String reverseWords(String input) {
     if (input == null || input.isBlank()) return "";
-    String[] words = input.strip().split("\\s+", Pattern.UNICODE_CHARACTER_CLASS);
+    String[] words = input.strip().split("(?U)\\s+");
     Collections.reverse(Arrays.asList(words));
     return String.join(" ", words);
 }
@@ -2342,7 +2342,7 @@ static OptionalInt firstNonRepeatingCodePoint(String input) {
 
 🎯 **Explanation:** `LinkedHashMap` preserves insertion order while counting frequencies.
 
-⚠️ **Edge cases:** null, empty, all repeated. `char` works on UTF-16 code units; full Unicode code-point handling requires `codePoints()`.
+⚠️ **Edge cases:** null, empty and all repeated. The implementation counts Unicode code points (not UTF-16 surrogate halves); canonically equivalent but differently normalized text still requires Unicode normalization if the requirement treats it as equivalent.
 
 **Complexity:** O(n) time, O(k) space where k is distinct characters.
 
@@ -2364,7 +2364,7 @@ static Map<Integer, Long> characterFrequency(String input) {
 
 🎯 **Explanation:** Convert the `IntStream` to characters and group by identity.
 
-⚠️ **Edge cases:** null returns empty map by this contract. For supplementary Unicode characters, use `input.codePoints()` and `Map<Integer, Long>`.
+⚠️ **Edge cases:** null returns an empty map by contract. Keys are Unicode code points represented as integers, so supplementary characters are counted as one code point.
 
 **Complexity:** O(n) expected time, O(k) space.
 
@@ -2393,7 +2393,7 @@ static boolean areAnagrams(String first, String second) {
 
 🎯 **Explanation:** Count characters in the first string and decrement using the second.
 
-⚠️ **Edge cases:** null, empty, case sensitivity, spaces and punctuation. Normalize first if the requirement says to ignore case/whitespace.
+⚠️ **Edge cases:** null, empty, case sensitivity, spaces and punctuation. This compares exact Unicode code points; normalize Unicode (for example NFC) and case-fold/strip according to the business requirement before comparing if needed.
 
 **Complexity:** O(n) expected time, O(k) space.
 
@@ -2508,7 +2508,7 @@ static int missingNumber1ToN(int[] values, int n) {
 
 ⚠️ **Edge cases:** n=1, invalid range, duplicate values (this contract does not detect every duplicate/missing combination), overflow. For untrusted input, validate uniqueness too.
 
-**Complexity:** O(n) time, O(1) space.
+**Complexity:** O(n) expected time, O(n) space for duplicate validation.
 
 ## Coding task 19: Two Sum
 
@@ -2573,7 +2573,7 @@ static int[] mergeSorted(int[] first, int[] second) {
     if (first == null) first = new int[0];
     if (second == null) second = new int[0];
 
-    int[] result = new int[first.length + second.length];
+    int[] result = new int[Math.addExact(first.length, second.length)];
     int i = 0, j = 0, k = 0;
 
     while (i < first.length && j < second.length) {
@@ -2644,7 +2644,7 @@ static int longestUniqueSubstringLength(String input) {
 
 🎯 **Explanation:** Sliding window maintains a substring with unique characters. `lastSeen` lets the left boundary jump past a duplicate.
 
-⚠️ **Edge cases:** null, empty, all same characters, spaces and punctuation. This uses UTF-16 `char` units; code-point support requires a code-point-aware index strategy.
+⚠️ **Edge cases:** null, empty, all same characters, spaces and punctuation. The implementation indexes Unicode code points, so the returned length is in code points rather than UTF-16 code units.
 
 **Complexity:** O(n) expected time, O(k) space.
 
@@ -2690,9 +2690,15 @@ static final class LruCache<K, V> extends LinkedHashMap<K, V> {
     private final int capacity;
 
     LruCache(int capacity) {
-        super(capacity + 1, 0.75f, true); // access-order
-        if (capacity <= 0) throw new IllegalArgumentException("capacity must be positive");
+        super(initialCapacity(capacity), 0.75f, true); // access-order
         this.capacity = capacity;
+    }
+
+    private static int initialCapacity(int capacity) {
+        if (capacity <= 0 || capacity >= (1 << 30)) {
+            throw new IllegalArgumentException("capacity must be positive and below HashMap's maximum capacity");
+        }
+        return capacity + 1;
     }
 
     @Override
@@ -2704,7 +2710,7 @@ static final class LruCache<K, V> extends LinkedHashMap<K, V> {
 
 🎯 **Explanation:** Access-order `LinkedHashMap` moves recently accessed entries to the end. The eldest entry is removed when capacity is exceeded.
 
-⚠️ **Edge cases:** capacity <= 0, null keys/values, concurrent access. This implementation is not thread-safe. Use a production cache such as Caffeine for expiry, concurrency and metrics.
+⚠️ **Edge cases:** capacity <= 0 or beyond the supported map capacity, null keys/values, concurrent access. This implementation is not thread-safe. Use a production cache such as Caffeine for expiry, concurrency and metrics.
 
 **Complexity:** O(1) average `get`/`put`; O(capacity) storage.
 
@@ -2713,36 +2719,44 @@ static final class LruCache<K, V> extends LinkedHashMap<K, V> {
 💻 **Code**
 
 ```java
-record Employee(String name, String department, double salary) {}
+record Employee(String name, String department, BigDecimal salary) {
+    Employee {
+        Objects.requireNonNull(name, "name");
+        Objects.requireNonNull(department, "department");
+        Objects.requireNonNull(salary, "salary");
+    }
+}
 
 static Map<String, List<Employee>> employeesByDepartment(List<Employee> employees) {
     if (employees == null) return Map.of();
-
-    return employees.stream()
-            .collect(Collectors.groupingBy(
-                    Employee::department,
-                    TreeMap::new,
-                    Collectors.collectingAndThen(
-                            Collectors.toList(),
-                            list -> list.stream()
-                                    .sorted(Comparator.comparingDouble(Employee::salary)
-                                            .reversed())
-                                    .toList())));
-}
-
-static Map<String, Double> averageSalaryByDepartment(List<Employee> employees) {
-    if (employees == null) return Map.of();
-
+    employees.forEach(Objects::requireNonNull);
     return employees.stream().collect(Collectors.groupingBy(
             Employee::department,
             TreeMap::new,
-            Collectors.averagingDouble(Employee::salary)));
+            Collectors.collectingAndThen(Collectors.toList(), list -> list.stream()
+                    .sorted(Comparator.comparing(Employee::salary).reversed())
+                    .toList())));
+}
+
+static Map<String, BigDecimal> averageSalaryByDepartment(List<Employee> employees) {
+    if (employees == null) return Map.of();
+    employees.forEach(Objects::requireNonNull);
+    Map<String, List<Employee>> grouped = employees.stream()
+            .collect(Collectors.groupingBy(Employee::department, TreeMap::new));
+    Map<String, BigDecimal> averages = new TreeMap<>();
+    grouped.forEach((department, group) -> {
+        BigDecimal total = group.stream().map(Employee::salary)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        averages.put(department, total.divide(
+                BigDecimal.valueOf(group.size()), 2, RoundingMode.HALF_UP));
+    });
+    return averages;
 }
 ```
 
 🎯 **Explanation:** `groupingBy` groups by department; downstream collectors sort or average each group.
 
-⚠️ **Edge cases:** null list, null department, empty list, NaN/infinite salary and duplicate employees. `TreeMap` does not accept null keys; validate domain fields.
+⚠️ **Edge cases:** null list, null employee, null department/name/salary and empty list. The record and methods reject null domain fields; `TreeMap` requires non-null department keys. Salary uses `BigDecimal` rather than binary floating point. Duplicate employees remain separate observations in the average.
 
 **Complexity:** grouping O(n); sorting groups totals O(Σ nᵢ log nᵢ); output O(n).
 
@@ -2925,7 +2939,9 @@ static List<Integer> topKFrequent(int[] values, int k) {
     for (int value : values) frequency.merge(value, 1, Integer::sum);
 
     PriorityQueue<Map.Entry<Integer, Integer>> minHeap =
-            new PriorityQueue<>(Comparator.comparingInt(Map.Entry::getValue));
+            new PriorityQueue<>(Comparator
+                    .comparingInt((Map.Entry<Integer, Integer> e) -> e.getValue())
+                    .thenComparing((a, b) -> Integer.compare(b.getKey(), a.getKey())));
 
     for (var entry : frequency.entrySet()) {
         minHeap.offer(entry);
@@ -3000,8 +3016,8 @@ final class SimpleTokenBucket {
     private long lastRefill;
 
     SimpleTokenBucket(long capacity, double tokensPerSecond) {
-        if (capacity <= 0 || tokensPerSecond <= 0) {
-            throw new IllegalArgumentException();
+        if (capacity <= 0 || !Double.isFinite(tokensPerSecond) || tokensPerSecond <= 0) {
+            throw new IllegalArgumentException("capacity and finite refill rate must be positive");
         }
         this.capacity = capacity;
         this.refillPerNano = tokensPerSecond / 1_000_000_000.0;
