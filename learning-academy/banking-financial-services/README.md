@@ -25,7 +25,8 @@ Each concept page must link to authoritative source material. Regulatory require
 - [02. Customer onboarding and KYC](02-customer-onboarding-and-kyc.md)
 - [03. Transfer requests and idempotency foundations](03-transfer-idempotency-foundations.md)
 - [04. Transfer lifecycle and payment outcomes](04-transfer-lifecycle-and-payment-outcomes.md)
-- [05. Durable transfer lifecycle persistence](05-durable-transfer-lifecycle.md)
+- [05. Chart of accounts and double-entry ledger posting](05-chart-of-accounts-and-ledger-posting.md)
+- [06. Durable transfer lifecycle persistence](06-durable-transfer-lifecycle.md)
 - Banking history, evolution, purpose and economic role
 - Financial system: institutions, markets, instruments, infrastructure and regulators
 - Commercial banks, small finance banks, payments banks, cooperative banks, RRBs, NBFCs and fintechs
