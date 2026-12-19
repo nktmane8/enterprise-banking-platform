@@ -1,0 +1,30 @@
+# Example only. Supply KAFKA_BOOTSTRAP_SERVERS and credentials from a secret manager.
+spring:
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS}
+    producer:
+      acks: all
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      properties:
+        enable.idempotence: true
+    consumer:
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    listener:
+      ack-mode: record
+
+banking:
+  messaging:
+    kafka:
+      enabled: true
+      topic: banking.events
+      consumer-group: banking-platform
+      consumer-name: transfer-projection
+      send-timeout: 5s
+      retry-interval: 1000
+      max-retries: 3
+
+# Provision banking.events.DLT with an appropriate partition count, replication,
+# retention policy and ACLs before enabling the consumer listener.

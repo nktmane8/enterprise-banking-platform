@@ -42,7 +42,15 @@ Use a REPEATABLE READ snapshot so a transfer's account projection and journal ar
 - Route differences to an investigation/correction workflow; use compensating journals for authorized corrections.
 - Protect replay operations with authorization, audit trail and stable event IDs.
 
-## 6. Senior interview questions
+## 6. Kafka transport implementation
+
+The platform's follow-on transport adapter is documented in [Kafka Outbox Publisher and Inbox Consumer Integration](../messaging/lesson-01-kafka-outbox-inbox-integration.md). It publishes the outbox event with the aggregate ID as Kafka key and stable event ID/type headers. The publisher waits for a bounded broker acknowledgement before the dispatcher marks the row PUBLISHED.
+
+A Kafka acknowledgement timeout is an unknown publish outcome: the broker may have accepted the event while the acknowledgement was lost. The outbox retries with the same event ID, and the durable inbox suppresses duplicate local effects. Kafka producer idempotence helps with producer retries but does not create a distributed transaction across PostgreSQL and Kafka.
+
+The consumer validates the event envelope and key/header relationship, processes local database work through the inbox transaction, and returns only after commit. Kafka offset acknowledgement follows listener completion. Retryable errors use bounded retry; malformed or exhausted records go to a provisioned dead-letter topic for controlled, audited replay.
+
+## 7. Senior interview questions
 
 1. Why is outbox delivery at-least-once rather than exactly-once?
 2. How does SKIP LOCKED improve throughput across multiple workers?
@@ -50,3 +58,4 @@ Use a REPEATABLE READ snapshot so a transfer's account projection and journal ar
 4. Why must inbox registration and consumer database changes share a transaction?
 5. How does REPEATABLE READ prevent false reconciliation differences during concurrent transfers?
 6. Why should reconciliation create an exception rather than update the account balance automatically?
+7. Why is a Kafka acknowledgement timeout an unknown outcome rather than proof that publication failed?

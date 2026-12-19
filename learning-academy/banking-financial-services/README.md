@@ -27,6 +27,9 @@ Each concept page must link to authoritative source material. Regulatory require
 - [04. Transfer lifecycle and payment outcomes](04-transfer-lifecycle-and-payment-outcomes.md)
 - [05. Chart of accounts and double-entry ledger posting](05-chart-of-accounts-and-ledger-posting.md)
 - [06. Durable transfer lifecycle persistence](06-durable-transfer-lifecycle.md)
+- [07. Append-only ledger journal persistence](07-append-only-ledger-persistence.md)
+- [08. Atomic internal transfer orchestration](08-atomic-transfer-orchestration.md)
+- [09. Outbox, inbox and ledger reconciliation](09-outbox-inbox-reconciliation.md)
 - Banking history, evolution, purpose and economic role
 - Financial system: institutions, markets, instruments, infrastructure and regulators
 - Commercial banks, small finance banks, payments banks, cooperative banks, RRBs, NBFCs and fintechs
@@ -128,6 +131,7 @@ Each concept page must link to authoritative source material. Regulatory require
 - Real-time vs batch, online vs offline, synchronous vs asynchronous processing
 - ISO 8583, ISO 20022, file-based integration, APIs and message contracts
 - Idempotency, ledger posting, outbox/inbox, saga and reconciliation
+- [Kafka outbox/inbox transport implementation](../messaging/lesson-01-kafka-outbox-inbox-integration.md)
 - Data warehouse, regulatory reporting, MIS, audit and data lineage
 - Core modernization, modular monolith, microservices and legacy integration
 
