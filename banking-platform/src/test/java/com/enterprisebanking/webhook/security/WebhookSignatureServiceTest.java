@@ -8,6 +8,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -26,8 +27,9 @@ class WebhookSignatureServiceTest {
 
     @Test
     void createsDeterministicVersionOneSignatureOverTimestampAndExactBodyBytes() {
-        assertTrue(service.sign(SECRET, NOW, BODY).equals(
-                "v1=45c9e72db45853c3866df0fa029ccbd5f2b0f47da431e6b7b687a89b4907a0cf"));
+        assertEquals(
+                "v1=45c9e72db45853c3866df0fa029ccbd5f2b0f47da431e6b7b687a89b4907a0cf",
+                service.sign(SECRET, NOW, BODY));
     }
 
     @Test
@@ -90,6 +92,20 @@ class WebhookSignatureServiceTest {
         assertThrows(IllegalArgumentException.class, () -> service.sign(weakSecret, NOW, BODY));
         assertThrows(IllegalArgumentException.class,
                 () -> service.verify(weakSecret, Long.toString(NOW.getEpochSecond()), BODY, "v1=abcd"));
+    }
+
+    @Test
+    void rejectsAValidSignatureWhenTheTimestampHeaderIsChanged() {
+        String signature = service.sign(SECRET, NOW, BODY);
+
+        assertFalse(service.verify(
+                SECRET, Long.toString(NOW.plusSeconds(1).getEpochSecond()), BODY, signature));
+    }
+
+    @Test
+    void rejectsPreEpochTimestampsWhenSigning() {
+        assertThrows(IllegalArgumentException.class,
+                () -> service.sign(SECRET, Instant.ofEpochSecond(-1), BODY));
     }
 
     @Test
