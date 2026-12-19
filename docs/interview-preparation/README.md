@@ -8,7 +8,7 @@ This section consolidates interview questions and senior-level preparation answe
 
 ## Technical answer standard
 
-Technical model answers follow the [CIMPACT Technical Answer Framework](../TECHNICAL_ANSWER_FRAMEWORK.md), covering the concept, internal mechanism, implementation, performance/correctness, trade-offs and production operations.
+Technical model answers should naturally explain concepts, internal mechanisms, practical implementation, correctness and performance, alternatives, and relevant production operations. The linked editorial guidance is for authors and reviewers only; do not mention it or present it as a formula in interview answers.
 
 ## How to use this material
 
