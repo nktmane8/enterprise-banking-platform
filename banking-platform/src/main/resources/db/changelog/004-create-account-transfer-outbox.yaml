@@ -1,0 +1,237 @@
+databaseChangeLog:
+  - changeSet:
+      id: 004-create-account-transfer-outbox
+      author: platform
+      dbms: postgresql
+      changes:
+        - createTable:
+            tableName: ledger_account
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints: {primaryKey: true, nullable: false}
+              - column:
+                  name: code
+                  type: varchar(32)
+                  constraints: {nullable: false}
+              - column:
+                  name: name
+                  type: varchar(120)
+                  constraints: {nullable: false}
+              - column:
+                  name: category
+                  type: varchar(16)
+                  constraints: {nullable: false}
+              - column:
+                  name: status
+                  type: varchar(16)
+                  defaultValue: ACTIVE
+                  constraints: {nullable: false}
+              - column:
+                  name: opened_at
+                  type: timestamp with time zone
+                  constraints: {nullable: false}
+              - column:
+                  name: closed_at
+                  type: timestamp with time zone
+        - addUniqueConstraint:
+            tableName: ledger_account
+            columnNames: code
+            constraintName: uk_ledger_account_code
+        - sql:
+            splitStatements: false
+            sql: |
+              ALTER TABLE ledger_account
+              ADD CONSTRAINT ck_ledger_account_category
+              CHECK (category IN ('ASSET', 'LIABILITY', 'EQUITY', 'INCOME', 'EXPENSE'));
+        - sql:
+            splitStatements: false
+            sql: |
+              ALTER TABLE ledger_account
+              ADD CONSTRAINT ck_ledger_account_status
+              CHECK ((status = 'ACTIVE' AND closed_at IS NULL)
+                  OR (status = 'CLOSED' AND closed_at IS NOT NULL));
+        - addForeignKeyConstraint:
+            baseTableName: journal_line
+            baseColumnNames: ledger_account_id
+            referencedTableName: ledger_account
+            referencedColumnNames: id
+            constraintName: fk_journal_line_ledger_account
+        - sql:
+            splitStatements: false
+            sql: |
+              CREATE OR REPLACE FUNCTION reject_closed_ledger_account_posting()
+              RETURNS trigger LANGUAGE plpgsql AS $$
+              DECLARE account_status varchar(16);
+              BEGIN
+                  SELECT status INTO account_status
+                  FROM ledger_account WHERE id = NEW.ledger_account_id FOR SHARE;
+                  IF account_status IS NULL OR account_status <> 'ACTIVE' THEN
+                      RAISE EXCEPTION 'journal lines require an active ledger account'
+                          USING ERRCODE = '23514';
+                  END IF;
+                  RETURN NEW;
+              END;
+              $$;
+        - sql:
+            splitStatements: false
+            sql: |
+              CREATE TRIGGER trg_journal_line_active_ledger_account
+              BEFORE INSERT ON journal_line
+              FOR EACH ROW EXECUTE FUNCTION reject_closed_ledger_account_posting();
+        - createTable:
+            tableName: bank_account
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints: {primaryKey: true, nullable: false}
+              - column:
+                  name: customer_id
+                  type: uuid
+                  constraints: {nullable: false}
+              - column:
+                  name: account_type
+                  type: varchar(16)
+                  constraints: {nullable: false}
+              - column:
+                  name: currency
+                  type: varchar(3)
+                  constraints: {nullable: false}
+              - column:
+                  name: status
+                  type: varchar(16)
+                  constraints: {nullable: false}
+              - column:
+                  name: ledger_account_id
+                  type: uuid
+                  constraints: {nullable: false}
+              - column:
+                  name: available_balance
+                  type: numeric(19,4)
+                  defaultValueNumeric: 0
+                  constraints: {nullable: false}
+              - column:
+                  name: version
+                  type: bigint
+                  defaultValueNumeric: 1
+                  constraints: {nullable: false}
+              - column:
+                  name: opened_at
+                  type: timestamp with time zone
+                  constraints: {nullable: false}
+        - addUniqueConstraint:
+            tableName: bank_account
+            columnNames: ledger_account_id
+            constraintName: uk_bank_account_ledger_account
+        - addForeignKeyConstraint:
+            baseTableName: bank_account
+            baseColumnNames: ledger_account_id
+            referencedTableName: ledger_account
+            referencedColumnNames: id
+            constraintName: fk_bank_account_ledger_account
+        - createIndex:
+            tableName: bank_account
+            indexName: ix_bank_account_customer
+            columns:
+              - column: {name: customer_id}
+        - sql:
+            splitStatements: false
+            sql: |
+              ALTER TABLE bank_account
+              ADD CONSTRAINT ck_bank_account_type CHECK (account_type IN ('SAVINGS', 'CURRENT'));
+        - sql:
+            splitStatements: false
+            sql: |
+              ALTER TABLE bank_account
+              ADD CONSTRAINT ck_bank_account_status CHECK (status IN ('ACTIVE', 'FROZEN', 'CLOSED'));
+        - sql:
+            splitStatements: false
+            sql: |
+              ALTER TABLE bank_account
+              ADD CONSTRAINT ck_bank_account_currency CHECK (currency ~ '^[A-Z]{3}$');
+        - sql:
+            splitStatements: false
+            sql: |
+              ALTER TABLE bank_account
+              ADD CONSTRAINT ck_bank_account_available_balance CHECK (available_balance >= 0);
+        - sql:
+            splitStatements: false
+            sql: |
+              ALTER TABLE bank_account
+              ADD CONSTRAINT ck_bank_account_version CHECK (version > 0);
+        - createTable:
+            tableName: outbox_event
+            columns:
+              - column:
+                  name: event_id
+                  type: uuid
+                  constraints: {primaryKey: true, nullable: false}
+              - column:
+                  name: aggregate_type
+                  type: varchar(64)
+                  constraints: {nullable: false}
+              - column:
+                  name: aggregate_id
+                  type: uuid
+                  constraints: {nullable: false}
+              - column:
+                  name: event_type
+                  type: varchar(128)
+                  constraints: {nullable: false}
+              - column:
+                  name: payload
+                  type: jsonb
+                  constraints: {nullable: false}
+              - column:
+                  name: status
+                  type: varchar(16)
+                  defaultValue: PENDING
+                  constraints: {nullable: false}
+              - column:
+                  name: attempt_count
+                  type: int
+                  defaultValueNumeric: 0
+                  constraints: {nullable: false}
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints: {nullable: false}
+              - column:
+                  name: next_attempt_at
+                  type: timestamp with time zone
+                  constraints: {nullable: false}
+              - column:
+                  name: published_at
+                  type: timestamp with time zone
+              - column:
+                  name: lock_owner
+                  type: varchar(128)
+              - column:
+                  name: locked_until
+                  type: timestamp with time zone
+              - column:
+                  name: last_error
+                  type: varchar(1000)
+        - addUniqueConstraint:
+            tableName: outbox_event
+            columnNames: aggregate_type, aggregate_id, event_type
+            constraintName: uk_outbox_aggregate_event
+        - sql:
+            splitStatements: false
+            sql: |
+              ALTER TABLE outbox_event
+              ADD CONSTRAINT ck_outbox_status
+              CHECK (status IN ('PENDING', 'PROCESSING', 'PUBLISHED', 'FAILED'));
+        - sql:
+            splitStatements: false
+            sql: |
+              ALTER TABLE outbox_event
+              ADD CONSTRAINT ck_outbox_attempt_count CHECK (attempt_count >= 0);
+        - createIndex:
+            tableName: outbox_event
+            indexName: ix_outbox_due
+            columns:
+              - column: {name: status}
+              - column: {name: next_attempt_at}

@@ -122,7 +122,7 @@ class PostgresTransferOrchestrationTest {
         assertBalance(DESTINATION_ACCOUNT, "100.00");
         assertEquals(2L, count("journal_entry"));
         assertEquals(1L, countWhere("journal_entry", "reference like 'TRANSFER:%'"));
-        assertEquals(2L, count("outbox_event"));
+        assertEquals(1L, count("outbox_event"));
         assertEquals("SUCCEEDED", idempotencyStatus("atomic-success"));
         assertEquals(2L, jdbcTemplate.queryForObject("""
                 select count(*)
