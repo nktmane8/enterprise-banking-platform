@@ -1,7 +1,7 @@
 # Project Progress Tracker
 
-Last reconciled: 2026-12-19
-Source of truth: this file on `main`. Update it in the same PR as meaningful project work.
+Last reconciled: 2026-12-19 (owner review pass)
+Source of truth: this file on `main`. Legacy `docs/PROJECT_PROGRESS.md` and `docs/PROJECT_TRACKER.md` are historical snapshots; do not use them to infer current PR status. Update it in the same PR as meaningful project work.
 Rule: a topic is eligible to start only when every dependency is marked **Done**. **Unverified** is not Done.
 
 ## Project baseline
@@ -9,7 +9,7 @@ Rule: a topic is eligible to start only when every dependency is marked **Done**
 | Item | Current value |
 |---|---|
 | Default branch | `main` |
-| Verified main commit at latest reconciliation | `4e860fff66dd802f3011301e4cf2b53b12d99b9b` |
+| Verified main commit at latest reconciliation | `c46e6350fdf97fa1dbb7eb0ac95614cf29b5d5c2` |
 | Java baseline | Java 17 |
 | Backend baseline | Spring Boot / Maven |
 | Test baseline | JUnit 5, Mockito; Testcontainers for integration tests |
@@ -44,7 +44,7 @@ Statuses below are deliberately conservative: the README establishes the technol
 | #26 | Workstream reconciliation | `docs/reconcile-active-workstreams-2026-12-19` | Closed — stale documentation superseded | No executable application code; its dated status snapshot was not copied. Canonical `docs/progress.md` remains authoritative. |
 | #27 | Webhook subscription and event persistence | `feature/webhook/subscription-event-persistence` | Merged | Merged to main; delivery/security integration remains subject to its own validation. |
 
-Replacement integration PR: [#29 — salvaged authenticated internal transfer REST API](https://github.com/nktmane8/enterprise-banking-platform/pull/29) — open; fresh CI and review required.
+Replacement integration PR: [#29 — salvaged authenticated internal transfer REST API](https://github.com/nktmane8/enterprise-banking-platform/pull/29) — open; exact-head Java CI run [#50469555618](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50469555618) passed; owner review and security boundary checks remain open.
 
 Additional branches reported on 2026-12-19:
 - Java OOP Topic 1.1: `lane-a-java-1-1-oop` — pushed, no PR; preserve this canonical tracker when integrating.
@@ -78,3 +78,13 @@ Additional branches reported on 2026-12-19:
 | Java OOP Topic 1.1 | `lane-a-java-1-1-oop` | Pushed; no PR | Documentation checks passed; reconcile duplicate `docs/progress.md` and preserve this canonical tracker before opening/merging a PR. |
 | Interview answer audit | `docs/interview-answer-audit` | Pushed; no PR | 111 Q&A pairs across 15 sections; six Lesson 09 answers await PR #23 owner (now merged) and need follow-up integration/review. |
 | Ledger chart-of-accounts persistence | `feature/ledger/account-chart-persistence-2026-12-19` | Pushed; no PR | 23 focused Java 17 tests passed; migration numbering conflicts with webhook migration 006; rename to 007 and run PostgreSQL/Testcontainers before PR. |
+
+
+## Owner review — 2026-12-19
+
+- PR #29 exact-head CI passed (run #50469555618). It remains open pending owner code/document review; CI success alone is not merge approval.
+- Review found monetary domain values could exceed PostgreSQL `NUMERIC(19,4)`; a dedicated hardening branch adds a 15-integer-digit guard to transfer and ledger amounts with boundary tests.
+- Public API deployment remains blocked: no Spring Security/OAuth2 resource-server integration currently establishes a trusted customer principal.
+- Outbox dispatch is not yet a verified running worker; the dispatch service has no discovered Spring bean/scheduler registration. Kafka malformed-message retry/DLQ policy also needs explicit implementation and tests.
+- README startup instructions now state the PostgreSQL prerequisite. The application has no committed local PostgreSQL Compose environment yet.
+- Redis, RabbitMQ, React, Kubernetes deployment, API security, performance testing and operational validation remain unverified/planned; do not describe the whole platform as production-ready.
