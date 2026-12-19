@@ -1,6 +1,6 @@
 # Project Progress Tracker
 
-Last reconciled: 2026-12-19 (PRs #41, #43, #44, #45, #48, #51, #52, #53, #54, #55 and #57 merged; Leadership Lesson 05 PR #59 under validation)
+Last reconciled: 2026-12-19 (PRs #41, #43, #44, #45, #48, #51, #52, #53, #54, #55, #57 and #59 merged; BFS Lesson 09 answer completion PR #60 in progress)
 Source of truth: this file on `main`. Legacy `docs/PROJECT_PROGRESS.md` and `docs/PROJECT_TRACKER.md` are historical snapshots; do not use them to infer current PR status. Update it in the same PR as meaningful project work.
 Rule: a topic is eligible to start only when every dependency is marked **Done**. **Unverified** is not Done.
 
@@ -9,11 +9,11 @@ Rule: a topic is eligible to start only when every dependency is marked **Done**
 | Item | Current value |
 |---|---|
 | Default branch | `main` |
-| Verified main commit at latest reconciliation | `f952958ccf9ecb730839420148ed2b14649996b8` |
+| Verified main commit at latest reconciliation | `3a1fe470d9eb263a2c533c41de08488f0bd6271a` |
 | Java baseline | Java 17 |
 | Backend baseline | Spring Boot / Maven |
 | Test baseline | JUnit 5, Mockito; Testcontainers for integration tests |
-| Main CI at recorded commit | Java CI run [#50491945266](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50491945266) passed on `f952958`; PR #52 main CI #50490418637 is pending |
+| Main CI at recorded commit | Java CI run [#50492365054](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50492365054) is queued on `3a1fe47`; PR #52 main CI #50490418637 is pending |
 | Project purpose | Learning platform only; no production deployment, real integrations or live financial activity |
 | Financial safety | Synthetic data only; disposable local/test infrastructure; no secrets or real PII |
 
@@ -74,7 +74,8 @@ Statuses below are deliberately conservative: the README establishes the technol
 | #56 | Leadership Lesson 05 — Stakeholder communication and influence (first rebase) | `learning/leadership-stakeholder-influence-clean-rebase-2026-12-19` | Closed — superseded by PR #59 | Exact-head CI #50491491499 passed, but branch became one commit behind main after PR #55 merged. Content rebased into PR #59. |
 | #57 | Consolidated interview transcript master and senior model answers | `docs/interview-transcripts-master-final-rebase-2026-12-19` | Merged | Merged at `f952958ccf9ecb730839420148ed2b14649996b8`; exact-head Java CI #50491761646 passed. Merge-triggered main CI #50491945266 passed. |
 | #58 | Leadership Lesson 05 — Stakeholder communication and influence (interview-master rebase) | `learning/leadership-stakeholder-influence-final-rebase-2026-12-19` | Closed — superseded by PR #59 | Rebased after PR #57 merged; final current-main version and tracker reconciliation are in PR #59. |
-| #59 | Leadership Lesson 05 — Stakeholder communication and influence (final rebase) | `learning/leadership-stakeholder-influence-after-interview-rebase-2026-12-19` | In progress — exact-head CI pending | Lesson 05, corrected leadership sequence/statuses, Java Collections status and progress tracker including PR #57 interview master evidence; adds stakeholder mapping, HEAR active listening, RACI/DRI, evidence-led influence, FACT disagreement handling, cross-team database-capacity scenario, practice rubric and senior interview answer. |
+| #59 | Leadership Lesson 05 — Stakeholder communication and influence (final rebase) | `learning/leadership-stakeholder-influence-after-interview-rebase-2026-12-19` | Merged | Merged at `3a1fe470d9eb263a2c533c41de08488f0bd6271a`; exact-head Java CI #50492175647 passed. Merge-triggered main CI #50492365054 is queued. |
+| #60 | BFS Lesson 09 — Outbox, Inbox and Reconciliation Developer/Lead answers | `docs/bfs-outbox-inbox-interview-answers-2026-12-19` | In progress — exact-head CI pending | Adds Developer and Lead model answers to all seven Lesson 09 questions and interview follow-ups; fixes Academy BFS lesson navigation for lessons 06–10. Resolves the six-answer follow-up noted in the stale workstream audit. |
 
 PR #29 — [salvaged authenticated internal transfer REST API](https://github.com/nktmane8/enterprise-banking-platform/pull/29) — merged at `907f30691b9e0e39484520d66525e5afb750230f`; exact-head Java CI run [#50470384224](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50470384224) passed. JWT resource-server controls have since been added; public deployment remains blocked pending a real trusted issuer/JWKS, production policy and abuse-control validation.
 
@@ -107,11 +108,11 @@ Additional branches reported on 2026-12-19:
 ## Current learning priorities
 
 1. Java Exceptions and Collections are authored and merged through PRs #41 and #55. Learner practice remains; Generics is the next Java topic.
-2. Consolidated interview transcript master merged through PR #57; evidence labels distinguish transcript-backed, normalized, reconstructed and preparation-only content.
-3. Leadership Lessons 02–04 are merged. Lesson 05 is under review in PR #59; Lesson 06 and learner practice remain.
+2. Consolidated interview transcript master is merged through PR #57; evidence labels distinguish transcript-backed, normalized, reconstructed and preparation-only content.
+3. Leadership Lessons 02–05 are authored and merged through PRs #38, #44, #48 and #59. Lesson 06 and learner practice remain.
 4. Outbox dispatch and Kafka DLT reliability are merged through PRs #51 and #53. Consumer activation remains disabled until a concrete BankingEventHandler is supplied; automatic DLT replay is not implemented.
 5. Transactional ledger posting is merged through PR #52. Transfer overspending protection, balance projections and reconciliation remain separate.
-6. Repository guide, contributor instructions and deployment-configuration learning are merged through PR #54.
+6. Repository guide, contributor instructions and deployment-configuration learning are merged through PR #54. BFS Lesson 09 Developer/Lead answers are being completed in PR #60.
 7. Keep the learning-only boundary: synthetic data, local/disposable test infrastructure, no production deployments or live financial integrations.
 
 ## Learning-only scope update — 2026-12-19

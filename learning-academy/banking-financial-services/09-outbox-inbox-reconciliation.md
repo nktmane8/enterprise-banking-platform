@@ -50,12 +50,56 @@ A Kafka acknowledgement timeout is an unknown publish outcome: the broker may ha
 
 The consumer validates the event envelope and key/header relationship, processes local database work through the inbox transaction, and returns only after commit. Kafka offset acknowledgement follows listener completion. Retryable errors use bounded retry; malformed or exhausted records go to a provisioned dead-letter topic for controlled, audited replay.
 
-## 7. Senior interview questions
+## 7. Senior interview questions — Developer and Lead model answers
 
-1. Why is outbox delivery at-least-once rather than exactly-once?
-2. How does SKIP LOCKED improve throughput across multiple workers?
-3. What happens when a worker crashes after publishing but before marking the event PUBLISHED?
-4. Why must inbox registration and consumer database changes share a transaction?
-5. How does REPEATABLE READ prevent false reconciliation differences during concurrent transfers?
-6. Why should reconciliation create an exception rather than update the account balance automatically?
-7. Why is a Kafka acknowledgement timeout an unknown outcome rather than proof that publication failed?
+### Q1. Why is outbox delivery at-least-once rather than exactly-once?
+
+**Developer answer:** The business transaction commits the outbox row in PostgreSQL. A separate worker publishes it to Kafka and then marks the row PUBLISHED. If Kafka accepts the record but the worker crashes or loses the acknowledgement before the database update, the lease expires and another worker publishes the same event again. The stable event ID remains unchanged, and the consumer's durable inbox deduplicates it. Kafka producer idempotence reduces duplicates from producer retries within its producer identity/sequence, but it does not create one atomic transaction across PostgreSQL and Kafka.
+
+**Lead answer:** I design for at-least-once delivery and idempotent effects instead of claiming end-to-end exactly-once semantics. The outbox closes the database/broker dual-write gap; the inbox closes the duplicate-consumer-effect gap. We also need bounded retries, lease fencing, lag/age alerts, reconciliation and a documented response to unknown outcomes. The acceptance criterion is no lost committed event and no duplicate business effect, not "the broker delivered exactly once."
+
+### Q2. How does SKIP LOCKED improve throughput across multiple workers?
+
+**Developer answer:** Each worker starts a short database transaction, selects eligible rows in deterministic order with FOR UPDATE SKIP LOCKED, marks them PROCESSING with a unique lock owner and lease expiry, increments the attempt count, and commits. SKIP LOCKED means a second worker skips rows already claimed instead of waiting behind the first worker. The network publish happens after the claim transaction commits, so a slow broker does not hold database row locks.
+
+**Lead answer:** This supports horizontal workers without a single global dispatcher lock. I would pair it with a selective index for due events, bounded batch size, lease duration based on observed publish latency, worker identity fencing and metrics for oldest pending age, lease expiry and claim contention. SKIP LOCKED can create starvation if ordering and batch policy are poor, so fairness and operational visibility still matter.
+
+### Q3. What happens when a worker crashes after publishing but before marking the event PUBLISHED?
+
+**Developer answer:** The broker may already contain the record, while the outbox row remains PROCESSING. When the lease expires, another worker reclaims the row and republishes the same event ID. The new worker may mark it PUBLISHED only if its lock owner and attempt identity still match. The consumer inbox uses (consumer_name, event_id) as a unique key, so the duplicate record does not execute the local handler twice.
+
+**Lead answer:** This is an expected at-least-once failure window, not an exceptional edge case. I preserve the event identity, fence stale acknowledgements, monitor lease churn and duplicate delivery, and ensure replay does not create a new business event ID. If the publish outcome is uncertain, I never mark the event permanently failed merely because the acknowledgement was lost.
+
+### Q4. Why must inbox registration and consumer database changes share a transaction?
+
+**Developer answer:** The consumer inserts the inbox identity, applies its local database changes and marks the inbox record PROCESSED in one transaction. If the handler fails before commit, the inbox insert and local writes roll back together, so redelivery can retry the work. If the transaction commits but the process crashes before Kafka offset acknowledgement, Kafka may redeliver; the unique inbox key then identifies the duplicate and skips the handler.
+
+**Lead answer:** The transaction creates one local atomic boundary between deduplication and the business effect. Kafka offset commit remains outside the database transaction, so a crash can cause redelivery, but not a second committed local effect. External calls must not be performed inside this transaction; write another outbox event or use an idempotent external contract.
+
+### Q5. How does REPEATABLE READ prevent false reconciliation differences during concurrent transfers?
+
+**Developer answer:** Reconciliation reads the account projection and the posted journal from one PostgreSQL REPEATABLE READ snapshot. If a concurrent transfer commits while the reconciliation is running, both reads continue to observe the same snapshot rather than reading the projection before the commit and the journal after it (or vice versa). This avoids reporting a temporary difference caused solely by observing two sides of one transaction at different times.
+
+**Lead answer:** I use a consistent snapshot for correctness, then keep the reconciliation transaction bounded and observable. Large runs should be partitioned or checkpointed carefully so they do not create long-lived snapshots, retain dead tuples or overload the database. Every discrepancy records the expected balance, projection balance, difference, snapshot/run identity and evidence; it becomes an investigation case, not an automatic balance mutation.
+
+### Q6. Why should reconciliation create an exception rather than update the account balance automatically?
+
+**Developer answer:** A difference can indicate a missing journal, duplicate event, incorrect mapping, projection bug, unauthorized manual change or a timing/consistency problem. Automatically overwriting the balance hides the cause and can create a second accounting error. Record the discrepancy and resolve it through an authorized correction, usually a new compensating journal entry that preserves the original history.
+
+**Lead answer:** Reconciliation is a control, not a self-healing write path. I preserve immutable evidence, require investigation and approval, separate duties between investigation and correction, and audit the decision. A correction must be traceable to the original discrepancy and must not rewrite a posted journal or silently alter a customer balance.
+
+### Q7. Why is a Kafka acknowledgement timeout an unknown outcome rather than proof that publication failed?
+
+**Developer answer:** The broker may have appended the record but the acknowledgement may have been delayed or lost before the producer's bounded wait expired. The producer therefore cannot infer that no record exists. The outbox remains retryable and republishes with the same event ID; a consumer may see the event more than once, and the durable inbox suppresses duplicate local effects.
+
+**Lead answer:** I treat timeout as an uncertain outcome, preserve the same event identity and use bounded retry plus idempotent consumers. I monitor publish timeout rate, outbox age and duplicate inbox hits. I do not generate a new event ID or claim delivery failure without evidence. This is the same principle used for uncertain payment outcomes: query/reconcile by stable identity before deciding whether to retry a business command.
+
+## 8. Interview follow-ups
+
+1. Which database index and ordering strategy would you use for a high-volume outbox claim query, and how would you verify it with EXPLAIN ANALYZE?
+2. How do you size a lease when Kafka publish latency has a long tail?
+3. What prevents a stale worker from marking a reclaimed event as PUBLISHED?
+4. How do you handle poison messages and DLT replay without changing event identity?
+5. What metrics distinguish a slow consumer from a broker outage or database bottleneck?
+6. How would you reconcile a missing journal against a committed transfer lifecycle record?
+

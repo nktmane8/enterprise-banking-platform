@@ -52,6 +52,11 @@ The Academy teaches the engineering concepts needed to build this application. L
 - [Lesson 03 — Transfer Requests and Idempotency Foundations](banking-financial-services/03-transfer-idempotency-foundations.md)
 - [Lesson 04 — Transfer Lifecycle and Payment Outcomes](banking-financial-services/04-transfer-lifecycle-and-payment-outcomes.md)
 - [Lesson 05 — Chart of Accounts and Double-Entry Ledger Posting](banking-financial-services/05-chart-of-accounts-and-ledger-posting.md)
+- [Lesson 06 — Durable Transfer Lifecycle Persistence](banking-financial-services/06-durable-transfer-lifecycle.md)
+- [Lesson 07 — Append-Only Ledger Journal Persistence](banking-financial-services/07-append-only-ledger-persistence.md)
+- [Lesson 08 — Atomic Internal Transfer Orchestration](banking-financial-services/08-atomic-transfer-orchestration.md)
+- [Lesson 09 — Outbox, Inbox and Reconciliation](banking-financial-services/09-outbox-inbox-reconciliation.md)
+- [Lesson 10 — Internal Transfer REST API](banking-financial-services/10-internal-transfer-rest-api.md)
 - [Lesson 11 — Transactional, Append-Only Ledger Posting](banking-financial-services/11-transactional-ledger-posting.md)
 
 BFS means Banking and Financial Services here. It is separate from DSA.
