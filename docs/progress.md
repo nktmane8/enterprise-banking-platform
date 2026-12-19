@@ -46,6 +46,7 @@ Statuses below are deliberately conservative: the README establishes the technol
 | #29 | Authenticated internal transfer REST API | `integration/salvaged-internal-transfer-api` | Merged | Exact-head Java CI run #50470384224 passed; request validation, ADR, sequence diagram and BFS lesson merged. Public deployment remains blocked pending trusted authentication integration. |
 | #30 | Owner review: money precision, inbox identity integrity and documentation reconciliation | `review/platform-quality-hardening-2026-12-19` | Open — exact-head CI pending | Review report: `docs/reviews/2026-12-19-platform-owner-review.md`; merge only after the final branch head passes Java CI. |
 | #31 | Safe, scoped transfer API error contract | `fix/transfer-api-safe-error-contract` | Merged | Exact-head Java CI run #50470991552 passed; advice is scoped to TransferController and returns generic non-sensitive messages. |
+| #31 | Safe, scoped transfer API error contract | `fix/transfer-api-safe-error-contract` | Merged | Exact-head Java CI run #50470991552 passed; advice is scoped to TransferController and returns generic non-sensitive messages. |
 
 PR #29 — [salvaged authenticated internal transfer REST API](https://github.com/nktmane8/enterprise-banking-platform/pull/29) — merged at `907f30691b9e0e39484520d66525e5afb750230f`; exact-head Java CI run [#50470384224](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50470384224) passed. Public deployment remains blocked until trusted authentication and abuse controls are implemented.
 
@@ -66,11 +67,13 @@ Additional branches reported on 2026-12-19:
 - Use synthetic data only. Never commit secrets, credentials, tokens, card PIN/CVV or customer PII.
 - Every lane reports: Done / Files / Tests / Blocked / Next. Update this tracker when work is merged, not merely when a branch is pushed.
 
-## Initial next actions
+## Current owner priorities
 
-1. Resolve PR #25's shared-file conflicts; preserve the latest `main` versions of project tracker documents and integrate only the API-specific additions.
-2. Rebuild PR #26's dated workstream snapshot against current `main`; do not replace the canonical `docs/progress.md`.
-3. Reconcile Java OOP, interview-answer and ledger-persistence branches; require PostgreSQL/Testcontainers evidence for ledger persistence before marking it complete.
+1. Keep the transfer API deployment blocked until trusted Spring Security/OAuth2 identity validation and request-abuse controls are implemented.
+2. Implement a managed outbox dispatcher and complete Kafka DLT provisioning, replay controls and operational monitoring.
+3. Add database-enforced journal balancing and prevent post-commit insertion into posted journals; coordinate the migration with the active ledger-persistence branch.
+4. Complete the remaining PostgreSQL/Testcontainers review for the ledger-persistence workstream without editing its active branch.
+5. Continue Java OOP and interview-answer integration as separate documentation workstreams; do not treat their pushed branches as merged.
 
 
 ## Additional work reported on 2026-12-19
@@ -79,13 +82,14 @@ Additional branches reported on 2026-12-19:
 |---|---|---|---|
 | Java 17 configuration fundamentals | `docs/java-configuration-fundamentals` | Present on main | Lesson verified on main; reported uncommitted ledger changes in original worktree are not part of this branch. |
 | Java OOP Topic 1.1 | `lane-a-java-1-1-oop` | Pushed; no PR | Documentation checks passed; reconcile duplicate `docs/progress.md` and preserve this canonical tracker before opening/merging a PR. |
-| Interview answer audit | `docs/interview-answer-audit` | Pushed; no PR | 111 Q&A pairs across 15 sections; six Lesson 09 answers await PR #23 owner (now merged) and need follow-up integration/review. |
+| Interview answer audit | `docs/interview-answer-audit` | Pushed; no PR | 111 Q&A pairs across 15 sections; PR #23 is merged, while six Lesson 09 answers still need follow-up integration and review. |
 | Ledger chart-of-accounts persistence | `feature/ledger/account-chart-persistence-2026-12-19` | Pushed; no PR | 23 focused Java 17 tests passed; migration numbering conflicts with webhook migration 006; rename to 007 and run PostgreSQL/Testcontainers before PR. |
 
 
 ## Owner review — 2026-12-19
 
 - PR #29 merged at `907f30691b9e0e39484520d66525e5afb750230f` after updated exact-head CI run #50470384224 passed and owner review was recorded. It is a controlled integration slice, not public-deployment approval.
+- PR #31 merged at `2e8b7fb65020f866a55c89d2142a063e1ac4d401` after exact-head CI run #50470991552 passed; transfer API error responses are now scoped and non-sensitive.
 - Review found monetary domain values could exceed PostgreSQL `NUMERIC(19,4)`; a dedicated hardening branch adds a 15-integer-digit guard to transfer and ledger amounts with boundary tests.
 - Public API deployment remains blocked: no Spring Security/OAuth2 resource-server integration currently establishes a trusted customer principal.
 - Outbox dispatch is not yet a verified running worker; the dispatch service has no discovered Spring bean/scheduler registration. Kafka malformed-message retry/DLQ policy also needs explicit implementation and tests.
