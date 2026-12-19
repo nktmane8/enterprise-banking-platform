@@ -1,6 +1,6 @@
 # Deployment Configuration, JNDI and Secrets
 
-> **Track:** deployment operations, Java/Spring, CI/CD and security
+> **Track:** [Deployment Operations and Configuration](README.md), Java/Spring, CI/CD and security
 > **Status:** learning guidance; the examples below are not deployed configuration
 > **Safety:** use synthetic values only. Never commit credentials, tokens, private keys or real customer data.
 
