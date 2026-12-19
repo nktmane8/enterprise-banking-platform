@@ -171,3 +171,12 @@ This is a small instrumentation example, not a complete production metrics desig
 - [Spring Boot Actuator documentation](https://docs.spring.io/spring-boot/reference/actuator/)
 - [Google SRE Workbook — Implementing SLOs](https://sre.google/workbook/implementing-slos/)
 
+### Suggested answers
+
+1. Low CPU with high p99 often points to waiting: database locks/pool exhaustion, network or downstream latency, thread-pool starvation or queueing. Trace slow requests and compare dependency latency, pool/queue saturation and thread states before changing capacity.
+2. A customer ID label creates a time series per customer and can multiply cardinality, memory, storage and query cost. Keep metric labels bounded; put identifiers in access-controlled logs/traces when justified.
+3. Propagate trace context in Kafka headers and create producer/consumer spans, while sampling and redacting appropriately. Keep the financial audit record as a separate durable business record with its own retention, access and completeness guarantees.
+4. An SLI is a measured indicator of service behaviour; an SLO is the target for that indicator over a window; an SLA is an external commitment that may carry remedies or consequences.
+5. HTTP 200 can mean only that a request was accepted or a status query succeeded. Transfer success must reflect the durable business outcome, including required ledger posting and reconciliation state.
+6. Use multi-window burn-rate alerts against the defined SLO so fast, sustained error-budget consumption pages promptly while slower burns route actionable work. Include impact, dashboard, runbook and owner; do not alert on an isolated noisy sample.
+7. Keep export asynchronous and bounded so exporter/network failure cannot block or roll back the financial transaction. Drop or buffer telemetry within limits and report exporter health separately; never make audit or ledger durability depend on a metrics backend.
