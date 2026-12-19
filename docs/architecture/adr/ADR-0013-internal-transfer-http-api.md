@@ -15,6 +15,7 @@ The platform has a transactional application service for internal same-currency 
 - Keep transfer authorization, idempotency reservation, account locking, balance projection updates, journal posting and outbox insertion inside `TransferOrchestrationService` and its database transaction.
 - Return HTTP 201 for a newly executed transfer and HTTP 200 for a replay of the same idempotent command.
 - Validate request fields at the HTTP boundary with Jakarta Bean Validation: bounded idempotency key, canonical UUIDs, three-letter uppercase currency codes and a decimal amount bounded to 15 integral digits. Domain validation remains authoritative for currency-specific fraction digits and positive amounts.
+- Scope the transfer exception advice to this controller and return stable, non-sensitive messages; never return internal exception text, account identifiers or ledger state.
 - Return stable machine-readable error codes: 400 invalid request, 401 missing/invalid principal, 403 source-account authorization failure, 404 account missing, 409 idempotency/account-state conflict and 422 insufficient funds.
 - Keep this API limited to internal same-currency transfers. FX, fees, external payment rails and provider uncertainty are separate workflows.
 
