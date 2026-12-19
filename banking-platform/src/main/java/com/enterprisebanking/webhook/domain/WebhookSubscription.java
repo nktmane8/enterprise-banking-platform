@@ -16,6 +16,7 @@ public record WebhookSubscription(
         Set<String> eventTypes,
         String secretReference,
         WebhookSubscriptionStatus status,
+        long version,
         Instant createdAt,
         Instant updatedAt) {
 
@@ -48,6 +49,9 @@ public record WebhookSubscription(
             throw new IllegalArgumentException("secretReference must be a valid secret-store reference");
         }
         Objects.requireNonNull(status, "status must not be null");
+        if (version < 0) {
+            throw new IllegalArgumentException("version must not be negative");
+        }
         Objects.requireNonNull(createdAt, "createdAt must not be null");
         Objects.requireNonNull(updatedAt, "updatedAt must not be null");
         if (updatedAt.isBefore(createdAt)) {
@@ -63,7 +67,7 @@ public record WebhookSubscription(
             String secretReference,
             Instant createdAt) {
         return new WebhookSubscription(id, ownerId, endpoint, eventTypes, secretReference,
-                WebhookSubscriptionStatus.ACTIVE, createdAt, createdAt);
+                WebhookSubscriptionStatus.ACTIVE, 0L, createdAt, createdAt);
     }
 
     public boolean accepts(String eventType) {
@@ -79,7 +83,7 @@ public record WebhookSubscription(
             throw new IllegalArgumentException("disabledAt must not be before updatedAt");
         }
         return new WebhookSubscription(id, ownerId, endpoint, eventTypes, secretReference,
-                WebhookSubscriptionStatus.DISABLED, createdAt, disabledAt);
+                WebhookSubscriptionStatus.DISABLED, version + 1, createdAt, disabledAt);
     }
 
     private static void validateEndpoint(URI endpoint) {
