@@ -4,7 +4,7 @@ This is a general-purpose technical interview reference. Questions are technolog
 
 ## CIMPACT answer standard
 
-> **Answer standard:** Apply [CIMPACT](../../../../docs/TECHNICAL_ANSWER_FRAMEWORK.md) to substantial answers. Cover all six dimensions where relevant; tailor complexity, correctness, alternatives and operational depth to this topic. Include a Developer and Lead perspective plus senior follow-ups for important questions.
+> **Answer standard:** Apply [CIMPACT](../../../docs/TECHNICAL_ANSWER_FRAMEWORK.md) to substantial answers. Cover all six dimensions where relevant; tailor complexity, correctness, alternatives and operational depth to this topic. Include a Developer and Lead perspective plus senior follow-ups for important questions.
 
 Do not claim a tool, framework feature or production experience unless you can explain and substantiate it.
 ---
