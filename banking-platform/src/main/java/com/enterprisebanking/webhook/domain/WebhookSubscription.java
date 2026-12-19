@@ -20,7 +20,7 @@ public record WebhookSubscription(
         Instant createdAt,
         Instant updatedAt) {
 
-    private static final Pattern SECRET_REFERENCE = Pattern.compile("(?:secret|vault)://[^\\\\s]+|arn:aws:secretsmanager:[^\\\\s]+");
+    private static final Pattern SECRET_REFERENCE = Pattern.compile("(?:secret|vault)://[^\\s]+|arn:aws:secretsmanager:[^\\s]+");
     private static final Pattern EVENT_TYPE =
             Pattern.compile("[a-z][a-z0-9]*(?:[._-][a-z0-9]+)+");
     private static final int MAX_EVENT_TYPES = 50;
