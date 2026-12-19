@@ -1,0 +1,41 @@
+package com.enterprisebanking.outbox;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+import java.time.Clock;
+import java.time.Duration;
+
+@Configuration(proxyBeanMethods = false)
+@ConditionalOnProperty(prefix = "banking.messaging.kafka", name = "enabled", havingValue = "true")
+public class OutboxDispatchConfiguration {
+
+    @Bean
+    @ConditionalOnMissingBean(Clock.class)
+    Clock outboxClock() {
+        return Clock.systemUTC();
+    }
+
+    @Bean
+    @ConditionalOnMissingBean(OutboxRetryPolicy.class)
+    OutboxRetryPolicy outboxRetryPolicy(
+            @Value("${banking.outbox.retry.initial-delay:1s}") Duration initialDelay,
+            @Value("${banking.outbox.retry.maximum-delay:1m}") Duration maximumDelay) {
+        return new OutboxRetryPolicy(initialDelay, maximumDelay);
+    }
+
+    @Bean
+    @ConditionalOnMissingBean(OutboxDispatchService.class)
+    OutboxDispatchService outboxDispatchService(
+            JdbcOutboxRepository repository,
+            OutboxEventPublisher publisher,
+            Clock clock,
+            OutboxRetryPolicy retryPolicy,
+            @Value("${banking.outbox.retry.maximum-attempts:5}") int maximumAttempts) {
+        return new OutboxDispatchService(
+                repository, publisher, clock, retryPolicy, maximumAttempts);
+    }
+}
