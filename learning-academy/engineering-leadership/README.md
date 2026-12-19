@@ -90,3 +90,17 @@ A lesson is complete only when the learner can:
 - Reflect on feedback and improve a second attempt.
 
 The objective is credible, clear and dependable engineering leadership—not performative confidence.
+
+
+## Lesson implementation status
+
+| Lesson | Focus | Status |
+|---:|---|---|
+| 01 | Confidence, ownership, focus and stress management | Authored |
+| 02 | Speech clarity and structured technical communication | Authored |
+| 03 | Voice impact, executive presence and presentations (foundational sequence) | Authored |
+| 04 | Voice impact, executive presence and presentations (practice and presentation delivery) | Authored for review |
+| 05 | Stakeholder communication, active listening and influencing without authority | Planned |
+| 06 | Conflict resolution, decision-making and production incident leadership | Planned |
+
+The sequential lesson files are maintained in `learning-academy/curriculum/engineering-leadership-and-interview-preparation/`. Complete learner practice and feedback separately from lesson authorship.
