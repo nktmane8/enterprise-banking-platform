@@ -151,6 +151,37 @@ class JdbcTransferLifecycleRepositoryTest {
     }
 
     @Test
+    void rejectsAStaleRecordWhoseSnapshotWasFabricatedWithDifferentRequestData() {
+        TransferLifecycleRecord saved = repository.save(transfer());
+        TransferRequest forgedRequest = new TransferRequest(
+                CUSTOMER,
+                new IdempotencyKey("forged-request"),
+                SOURCE,
+                INR,
+                DESTINATION,
+                INR,
+                new TransferAmount(new BigDecimal("100.00"), INR));
+        Transfer forgedSnapshot = Transfer.initiate(
+                saved.transfer().id(), forgedRequest, saved.transfer().createdAt());
+        TransferLifecycleRecord forgedRecord =
+                new TransferLifecycleRecord(forgedSnapshot, saved.version());
+
+        assertThrows(OptimisticLockConflictException.class,
+                () -> repository.update(
+                        forgedRecord, forgedSnapshot.startProcessing(NOW.plusSeconds(1))));
+        assertEquals(TransferStatus.INITIATED,
+                repository.find(saved.transfer().id()).orElseThrow().transfer().status());
+    }
+
+    @Test
+    void rejectsFailureCodesThatExceedTheDatabaseColumnLimit() {
+        TransferLifecycleRecord saved = repository.save(transfer());
+
+        assertThrows(IllegalArgumentException.class,
+                () -> saved.transfer().markFailed("X".repeat(129), NOW.plusSeconds(1)));
+    }
+
+    @Test
     void persistsFailureCodeAndRejectsMissingFailureCode() {
         TransferLifecycleRecord saved = repository.save(transfer());
         Transfer failed = saved.transfer().markFailed("PROVIDER_DECLINED", NOW.plusSeconds(1));
