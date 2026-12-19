@@ -15,10 +15,12 @@ Prevent a retried transfer request from creating multiple transfer lifecycles. T
 ## Request flow
 
 1. Validate the transfer request and compute its versioned SHA-256 fingerprint.
-2. Insert a reservation using the customer and idempotency key.
-3. If insert succeeds, return the new reservation.
-4. If insert conflicts, load the existing reservation.
+2. Execute PostgreSQL `INSERT ... ON CONFLICT (initiating_customer_id, idempotency_key) DO NOTHING`.
+3. If one row was inserted, return the newly created reservation.
+4. If zero rows were inserted, load the existing reservation.
 5. Compare fingerprints. Same payload returns the original transfer identity; different payload returns conflict.
+
+The conflict path does not raise/catch a uniqueness exception. This keeps a caller's PostgreSQL transaction usable after an idempotent replay.
 
 The database constraint remains the concurrency authority. Application read/write behavior alone does not provide uniqueness.
 
@@ -30,4 +32,4 @@ External payment-provider side effects must remain outside the database transact
 
 ## Testing boundary
 
-Unit tests cover creation, replay, payload conflict and concurrent service calls. JDBC integration tests cover replay and database uniqueness behavior using H2. PostgreSQL, lock contention and real PostgreSQL constraint behavior require Testcontainers or a dedicated PostgreSQL environment.
+PostgreSQL 16 Testcontainers integration tests verify Liquibase schema creation, customer-scoped uniqueness, replay, payload conflict, transaction-safe replay and concurrent first submissions. H2 remains available for the lightweight application-context smoke test; it is not used as evidence of PostgreSQL constraint semantics.
