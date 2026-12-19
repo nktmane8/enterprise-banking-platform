@@ -253,7 +253,7 @@ class PostgresMessagingReconciliationTest {
     @Test
     void inboxRejectsReuseOfAnEventIdWithDifferentPayload() {
         UUID eventId = UUID.randomUUID();
-        String originalPayload = "{\\"type\\":\\"AccountChanged\\"}";
+        String originalPayload = "{\"type\":\"AccountChanged\"}";
 
         boolean first = inboxProcessingService.processOnce(
                 "account-projection", eventId, originalPayload,
@@ -264,7 +264,7 @@ class PostgresMessagingReconciliationTest {
         org.junit.jupiter.api.Assertions.assertThrows(
                 InboxMessageConflictException.class,
                 () -> inboxProcessingService.processOnce(
-                        "account-projection", eventId, "{\\"type\\":\\"AccountDeleted\\"}",
+                        "account-projection", eventId, "{\"type\":\"AccountDeleted\"}",
                         () -> jdbcTemplate.update(
                                 "insert into inbox_test_effect(event_id) values (?)", eventId)));
 
