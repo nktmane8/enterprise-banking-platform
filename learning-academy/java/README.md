@@ -10,7 +10,7 @@ This track is a sequential, hands-on Java curriculum. The primary goal is to und
 | 2 | Object equality, hashCode and immutability | Lab merged in PR #32; learner practice pending | Build correct immutable value types and use hash-based collections safely |
 | 3 | Strings, String Pool and Unicode text handling | Merged in PR #34; learner practice pending | Understand immutability, interning, concatenation and Unicode concerns |
 | 4 | Exceptions and error design | Merged in PR #41; learner practice pending | Design exception hierarchies and preserve failure semantics |
-| 5 | Collections internals | In progress on `learning/java-collections-internals-2026-12-19` | Understand ArrayList, LinkedList, HashMap, HashSet and ConcurrentHashMap |
+| 5 | Collections internals | In progress on `learning/java-collections-clean-rebase-2026-12-19` | Understand ArrayList, LinkedList, HashMap, HashSet and ConcurrentHashMap |
 | 6 | Generics and type erasure | Planned | Design type-safe APIs and understand runtime limitations |
 | 7 | Lambdas, functional interfaces and method references | Planned | Use functional composition without obscuring control flow |
 | 8 | Stream API and collectors | Planned | Understand pipelines, laziness, parallelism and collector contracts |
