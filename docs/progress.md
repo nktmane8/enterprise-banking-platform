@@ -25,7 +25,7 @@ Statuses below are deliberately conservative: the README establishes the technol
 | 1 | Java 17 / JVM / Core Java | Unverified | None | Sequential lessons, Java implementation, unit tests, failure cases and interview notes reviewed |
 | 2 | Spring Boot | Unverified | Java 17 / JVM / Core Java | Production-oriented module, configuration/security/validation tests and operational notes |
 | 3 | Microservices | Unverified | Spring Boot | Service boundaries, API contracts, resilience, consistency, observability and integration tests |
-| 4 | Kafka | In Progress — PR #23 open | Microservices | Durable outbox/inbox, duplicate handling, ordering/retry/DLQ semantics, integration tests and docs |
+| 4 | Kafka | Merged — PR #23 | Microservices | Kafka adapter merged; exact-head Java CI passed before merge. Verify broker-backed integration profile before claiming runtime readiness |
 | 5 | SQL / PostgreSQL | Unverified | Spring Boot | Schema/migrations, transaction and locking examples, query tuning, integration tests |
 | 6 | Redis / RabbitMQ | Unverified | Microservices | Cache correctness/TTL/eviction and broker reliability patterns, tests and operational guidance |
 | 7 | Docker / Kubernetes / CI-CD | Unverified | Spring Boot | Reproducible container build, deployment manifests, probes, resource limits and pipeline validation |
@@ -59,6 +59,16 @@ Do not edit another lane's branch or owned files. Reconcile each item only after
 
 ## Initial next actions
 
-1. Reconcile PRs #18, #23, #25, #26 and #27 independently; do not modify their branches.
-2. Validate each PR's latest head SHA and CI before merge decisions.
-3. After those dependencies are resolved, verify Java topic completion from its owned lesson, code and tests; then assign the next eligible core topic.
+1. Resolve PR #25's shared-file conflicts; preserve the latest `main` versions of project tracker documents and integrate only the API-specific additions.
+2. Rebuild PR #26's dated workstream snapshot against current `main`; do not replace the canonical `docs/progress.md`.
+3. Reconcile Java OOP, interview-answer and ledger-persistence branches; require PostgreSQL/Testcontainers evidence for ledger persistence before marking it complete.
+
+
+## Additional work reported on 2026-12-19
+
+| Workstream | Branch | Status | Evidence / next action |
+|---|---|---|---|
+| Java 17 configuration fundamentals | `docs/java-configuration-fundamentals` | Present on main | Lesson verified on main; reported uncommitted ledger changes in original worktree are not part of this branch. |
+| Java OOP Topic 1.1 | `lane-a-java-1-1-oop` | Pushed; no PR | Documentation checks passed; reconcile duplicate `docs/progress.md` and preserve this canonical tracker before opening/merging a PR. |
+| Interview answer audit | `docs/interview-answer-audit` | Pushed; no PR | 111 Q&A pairs across 15 sections; six Lesson 09 answers await PR #23 owner (now merged) and need follow-up integration/review. |
+| Ledger chart-of-accounts persistence | `feature/ledger/account-chart-persistence-2026-12-19` | Pushed; no PR | 23 focused Java 17 tests passed; migration numbering conflicts with webhook migration 006; rename to 007 and run PostgreSQL/Testcontainers before PR. |
