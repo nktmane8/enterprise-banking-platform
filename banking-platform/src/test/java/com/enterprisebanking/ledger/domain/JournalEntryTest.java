@@ -34,6 +34,41 @@ class JournalEntryTest {
     }
 
     @Test
+    void createsAPostedCopyWithoutChangingTheDraft() {
+        JournalEntry draft = balancedEntry("TX-1-COPY");
+
+        JournalEntry posted = draft.postedCopy();
+
+        assertEquals(JournalEntryStatus.DRAFT, draft.status());
+        assertEquals(JournalEntryStatus.POSTED, posted.status());
+        assertEquals(draft.id(), posted.id());
+        assertEquals(draft.lines(), posted.lines());
+    }
+
+    @Test
+    void restoresOnlyBalancedPersistedJournalEntriesAsPosted() {
+        JournalEntry draft = balancedEntry("TX-1-RESTORE");
+
+        JournalEntry restored = JournalEntry.restorePosted(
+                draft.id(), draft.reference(), draft.description(), draft.createdAt(),
+                draft.lines(), draft.reversalOf());
+
+        assertEquals(JournalEntryStatus.POSTED, restored.status());
+        assertEquals(draft.id(), restored.id());
+        assertThrows(IllegalStateException.class, restored::post);
+    }
+
+    @Test
+    void refusesToCreateAPostedCopyOfAnUnbalancedDraft() {
+        JournalEntry draft = JournalEntry.draft(
+                "TX-1-UNBALANCED-COPY", "Unbalanced",
+                NOW, List.of(debit("10.00", USD), credit("9.00", USD)));
+
+        assertThrows(IllegalStateException.class, draft::postedCopy);
+        assertEquals(JournalEntryStatus.DRAFT, draft.status());
+    }
+
+    @Test
     void rejectsUnbalancedJournal() {
         JournalEntry entry = JournalEntry.draft("TX-2", "Incorrect deposit", NOW,
                 List.of(debit("100.00", USD), credit("99.00", USD)));
@@ -142,6 +177,16 @@ class JournalEntryTest {
         assertThrows(IllegalArgumentException.class,
                 () -> JournalEntry.draft(" ", "Deposit", NOW,
                         List.of(debit("1.00", USD), credit("1.00", USD))));
+    }
+
+    @Test
+    void enforcesReferenceAndDescriptionStorageLimits() {
+        List<JournalLine> lines = List.of(debit("1.00", USD), credit("1.00", USD));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> JournalEntry.draft("R".repeat(129), "Deposit", NOW, lines));
+        assertThrows(IllegalArgumentException.class,
+                () -> JournalEntry.draft("TX-LIMIT", "D".repeat(513), NOW, lines));
     }
 
     private JournalEntry balancedEntry(String reference) {

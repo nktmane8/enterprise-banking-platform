@@ -3,3 +3,5 @@ databaseChangeLog:
       file: db/changelog/001-create-transfer-idempotency.yaml
   - include:
       file: db/changelog/002-create-transfer-lifecycle.yaml
+  - include:
+      file: db/changelog/003-create-ledger-posting.yaml

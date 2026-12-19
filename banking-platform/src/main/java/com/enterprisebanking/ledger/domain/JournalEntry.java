@@ -16,6 +16,9 @@ import java.util.Objects;
  * Persistence must enforce unique references and append-only posted rows.
  */
 public final class JournalEntry {
+    private static final int MAX_REFERENCE_LENGTH = 128;
+    private static final int MAX_DESCRIPTION_LENGTH = 512;
+
     private final JournalEntryId id;
     private final String reference;
     private final String description;
@@ -32,8 +35,8 @@ public final class JournalEntry {
             List<JournalLine> lines,
             JournalEntryId reversalOf) {
         this.id = Objects.requireNonNull(id, "journal entry id must not be null");
-        this.reference = requireText(reference, "reference");
-        this.description = requireText(description, "description");
+        this.reference = requireText(reference, "reference", MAX_REFERENCE_LENGTH);
+        this.description = requireText(description, "description", MAX_DESCRIPTION_LENGTH);
         this.createdAt = Objects.requireNonNull(createdAt, "createdAt must not be null");
         this.lines = List.copyOf(Objects.requireNonNull(lines, "lines must not be null"));
         this.reversalOf = reversalOf;
@@ -52,6 +55,34 @@ public final class JournalEntry {
         }
         validateBalanced();
         status = JournalEntryStatus.POSTED;
+    }
+
+    /**
+     * Returns a validated posted copy without changing this draft. Persistence
+     * can therefore fail without making the caller's draft appear posted.
+     */
+    public JournalEntry postedCopy() {
+        JournalEntry copy = new JournalEntry(
+                id, reference, description, createdAt, lines, reversalOf);
+        copy.post();
+        return copy;
+    }
+
+    /**
+     * Reconstitutes a posted journal from durable storage and rechecks its
+     * financial invariants before exposing it to callers.
+     */
+    public static JournalEntry restorePosted(
+            JournalEntryId id,
+            String reference,
+            String description,
+            Instant createdAt,
+            List<JournalLine> lines,
+            JournalEntryId reversalOf) {
+        JournalEntry restored = new JournalEntry(
+                id, reference, description, createdAt, lines, reversalOf);
+        restored.post();
+        return restored;
     }
 
     /**
@@ -107,10 +138,11 @@ public final class JournalEntry {
         }
     }
 
-    private static String requireText(String value, String field) {
+    private static String requireText(String value, String field, int maximumLength) {
         Objects.requireNonNull(value, field + " must not be null");
-        if (value.isBlank()) {
-            throw new IllegalArgumentException(field + " must not be blank");
+        if (value.isBlank() || value.length() > maximumLength) {
+            throw new IllegalArgumentException(
+                    field + " must contain between 1 and " + maximumLength + " characters");
         }
         return value;
     }

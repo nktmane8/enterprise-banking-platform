@@ -1,0 +1,403 @@
+databaseChangeLog:
+  - changeSet:
+      id: 003-create-ledger-posting
+      author: copilot
+      changes:
+        - createTable:
+            tableName: ledger_account
+            columns:
+              - column:
+                  name: ledger_account_id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: code
+                  type: varchar(32)
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: name
+                  type: varchar(120)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: category
+                  type: varchar(16)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: varchar(16)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: opened_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: closed_at
+                  type: timestamp with time zone
+        - sql:
+            sql: |
+              ALTER TABLE ledger_account
+              ADD CONSTRAINT ck_ledger_account_lifecycle
+              CHECK (
+                (status = 'ACTIVE' AND closed_at IS NULL)
+                OR (status = 'CLOSED' AND closed_at IS NOT NULL AND closed_at >= opened_at)
+              )
+        - sql:
+            sql: |
+              ALTER TABLE ledger_account
+              ADD CONSTRAINT ck_ledger_account_category
+              CHECK (category IN ('ASSET', 'LIABILITY', 'EQUITY', 'INCOME', 'EXPENSE'))
+        - sql:
+            sql: |
+              ALTER TABLE ledger_account
+              ADD CONSTRAINT ck_ledger_account_text
+              CHECK (length(trim(code)) > 0 AND length(trim(name)) > 0)
+        - createTable:
+            tableName: journal_entry
+            columns:
+              - column:
+                  name: journal_entry_id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: reference
+                  type: varchar(128)
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: description
+                  type: varchar(512)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: varchar(16)
+                  defaultValue: DRAFT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: reversal_of
+                  type: uuid
+              - column:
+                  name: posted_at
+                  type: timestamp with time zone
+        - addForeignKeyConstraint:
+            baseTableName: journal_entry
+            baseColumnNames: reversal_of
+            referencedTableName: journal_entry
+            referencedColumnNames: journal_entry_id
+            constraintName: fk_journal_entry_reversal
+        - addUniqueConstraint:
+            tableName: journal_entry
+            columnNames: reversal_of
+            constraintName: uk_journal_entry_reversal_of
+        - sql:
+            sql: |
+              ALTER TABLE journal_entry
+              ADD CONSTRAINT ck_journal_entry_post_state
+              CHECK (
+                (status = 'DRAFT' AND posted_at IS NULL)
+                OR (status = 'POSTED' AND posted_at IS NOT NULL AND posted_at >= created_at)
+              )
+        - sql:
+            sql: |
+              ALTER TABLE journal_entry
+              ADD CONSTRAINT ck_journal_entry_not_self_reversal
+              CHECK (reversal_of IS NULL OR reversal_of <> journal_entry_id)
+        - sql:
+            sql: |
+              ALTER TABLE journal_entry
+              ADD CONSTRAINT ck_journal_entry_text
+              CHECK (length(trim(reference)) > 0 AND length(trim(description)) > 0)
+        - createTable:
+            tableName: journal_line
+            columns:
+              - column:
+                  name: journal_entry_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: line_number
+                  type: int
+                  constraints:
+                    nullable: false
+              - column:
+                  name: ledger_account_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: side
+                  type: varchar(8)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: amount
+                  type: numeric(19,4)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: currency
+                  type: varchar(3)
+                  constraints:
+                    nullable: false
+        - addPrimaryKey:
+            tableName: journal_line
+            columnNames: journal_entry_id, line_number
+            constraintName: pk_journal_line
+        - addForeignKeyConstraint:
+            baseTableName: journal_line
+            baseColumnNames: journal_entry_id
+            referencedTableName: journal_entry
+            referencedColumnNames: journal_entry_id
+            constraintName: fk_journal_line_entry
+        - addForeignKeyConstraint:
+            baseTableName: journal_line
+            baseColumnNames: ledger_account_id
+            referencedTableName: ledger_account
+            referencedColumnNames: ledger_account_id
+            constraintName: fk_journal_line_ledger_account
+        - sql:
+            sql: |
+              ALTER TABLE journal_line
+              ADD CONSTRAINT ck_journal_line_amount CHECK (amount > 0)
+        - sql:
+            sql: |
+              ALTER TABLE journal_line
+              ADD CONSTRAINT ck_journal_line_side CHECK (side IN ('DEBIT', 'CREDIT'))
+        - sql:
+            dbms: postgresql
+            sql: |
+              ALTER TABLE journal_line
+              ADD CONSTRAINT ck_journal_line_currency CHECK (currency ~ '^[A-Z]{3}$')
+  - changeSet:
+      id: 003-postgresql-ledger-guards
+      author: copilot
+      dbms: postgresql
+      changes:
+        - sql:
+            splitStatements: false
+            sql: |
+              CREATE FUNCTION guard_ledger_account_insert() RETURNS trigger AS $function$
+              BEGIN
+                IF NEW.status <> 'ACTIVE' OR NEW.closed_at IS NOT NULL THEN
+                  RAISE EXCEPTION 'ledger accounts must be created active';
+                END IF;
+                RETURN NEW;
+              END;
+              $function$ LANGUAGE plpgsql
+        - sql:
+            sql: |
+              CREATE TRIGGER trg_ledger_account_insert
+              BEFORE INSERT ON ledger_account
+              FOR EACH ROW EXECUTE FUNCTION guard_ledger_account_insert()
+        - sql:
+            splitStatements: false
+            sql: |
+              CREATE FUNCTION guard_ledger_account_mutation() RETURNS trigger AS $function$
+              BEGIN
+                IF TG_OP = 'DELETE' THEN
+                  RAISE EXCEPTION 'ledger accounts cannot be deleted';
+                END IF;
+                IF OLD.status <> 'ACTIVE'
+                   OR NEW.status <> 'CLOSED'
+                   OR (NEW.ledger_account_id, NEW.code, NEW.name, NEW.category, NEW.opened_at)
+                      IS DISTINCT FROM
+                      (OLD.ledger_account_id, OLD.code, OLD.name, OLD.category, OLD.opened_at)
+                   OR NEW.closed_at IS NULL
+                   OR NEW.closed_at < NEW.opened_at THEN
+                  RAISE EXCEPTION 'only an immutable active-to-closed transition is allowed';
+                END IF;
+                RETURN NEW;
+              END;
+              $function$ LANGUAGE plpgsql
+        - sql:
+            sql: |
+              CREATE TRIGGER trg_ledger_account_immutable
+              BEFORE UPDATE OR DELETE ON ledger_account
+              FOR EACH ROW EXECUTE FUNCTION guard_ledger_account_mutation()
+        - sql:
+            splitStatements: false
+            sql: |
+              CREATE FUNCTION guard_journal_entry_insert() RETURNS trigger AS $function$
+              DECLARE
+                original_status varchar(16);
+                original_reversal_of uuid;
+              BEGIN
+                IF NEW.status <> 'DRAFT' OR NEW.posted_at IS NOT NULL THEN
+                  RAISE EXCEPTION 'journal entries must be created as drafts';
+                END IF;
+                IF NEW.reversal_of IS NOT NULL THEN
+                  SELECT status, reversal_of
+                  INTO original_status, original_reversal_of
+                  FROM journal_entry
+                  WHERE journal_entry_id = NEW.reversal_of
+                  FOR UPDATE;
+                  IF NOT FOUND OR original_status <> 'POSTED'
+                     OR original_reversal_of IS NOT NULL THEN
+                    RAISE EXCEPTION 'a reversal must reference an original posted entry';
+                  END IF;
+                END IF;
+                RETURN NEW;
+              END;
+              $function$ LANGUAGE plpgsql
+        - sql:
+            splitStatements: false
+            sql: |
+              CREATE FUNCTION guard_journal_entry_mutation() RETURNS trigger AS $function$
+              BEGIN
+                IF TG_OP = 'DELETE' THEN
+                  RAISE EXCEPTION 'journal entries are append-only';
+                END IF;
+                IF OLD.status <> 'DRAFT'
+                   OR NEW.status <> 'POSTED'
+                   OR (NEW.journal_entry_id, NEW.reference, NEW.description, NEW.created_at, NEW.reversal_of)
+                      IS DISTINCT FROM
+                      (OLD.journal_entry_id, OLD.reference, OLD.description, OLD.created_at, OLD.reversal_of)
+                   OR NEW.posted_at IS NULL
+                   OR NEW.posted_at < NEW.created_at THEN
+                  RAISE EXCEPTION 'only an immutable draft-to-posted transition is allowed';
+                END IF;
+                RETURN NEW;
+              END;
+              $function$ LANGUAGE plpgsql
+        - sql:
+            splitStatements: false
+            sql: |
+              CREATE FUNCTION guard_journal_line_insert() RETURNS trigger AS $function$
+              DECLARE
+                entry_status varchar(16);
+                account_status varchar(16);
+              BEGIN
+                SELECT status INTO entry_status
+                FROM journal_entry
+                WHERE journal_entry_id = NEW.journal_entry_id
+                FOR UPDATE;
+                IF NOT FOUND OR entry_status <> 'DRAFT' THEN
+                  RAISE EXCEPTION 'journal lines may only be added to a draft entry';
+                END IF;
+                SELECT status INTO account_status
+                FROM ledger_account
+                WHERE ledger_account_id = NEW.ledger_account_id
+                FOR UPDATE;
+                IF NOT FOUND OR account_status <> 'ACTIVE' THEN
+                  RAISE EXCEPTION 'journal lines require an active ledger account';
+                END IF;
+                RETURN NEW;
+              END;
+              $function$ LANGUAGE plpgsql
+        - sql:
+            splitStatements: false
+            sql: |
+              CREATE FUNCTION reject_journal_line_mutation() RETURNS trigger AS $function$
+              BEGIN
+                RAISE EXCEPTION 'journal lines are append-only';
+              END;
+              $function$ LANGUAGE plpgsql
+        - sql:
+            splitStatements: false
+            sql: |
+              CREATE FUNCTION validate_posted_journal() RETURNS trigger AS $function$
+              DECLARE
+                entry_status varchar(16);
+                line_count bigint;
+                debit_count bigint;
+                credit_count bigint;
+                original_id uuid;
+                original_line_count bigint;
+              BEGIN
+                SELECT status, reversal_of INTO entry_status, original_id
+                FROM journal_entry
+                WHERE journal_entry_id = NEW.journal_entry_id;
+                IF NOT FOUND THEN
+                  RETURN NULL;
+                END IF;
+                IF entry_status <> 'POSTED' THEN
+                  RAISE EXCEPTION 'journal entry must be posted before commit';
+                END IF;
+                SELECT count(*),
+                       count(*) FILTER (WHERE side = 'DEBIT'),
+                       count(*) FILTER (WHERE side = 'CREDIT')
+                INTO line_count, debit_count, credit_count
+                FROM journal_line
+                WHERE journal_entry_id = NEW.journal_entry_id;
+                IF line_count < 2 OR debit_count = 0 OR credit_count = 0 THEN
+                  RAISE EXCEPTION 'posted journal requires at least two lines and both sides';
+                END IF;
+                IF EXISTS (
+                  SELECT currency
+                  FROM journal_line
+                  WHERE journal_entry_id = NEW.journal_entry_id
+                  GROUP BY currency
+                  HAVING sum(CASE WHEN side = 'DEBIT' THEN amount ELSE 0 END)
+                      <> sum(CASE WHEN side = 'CREDIT' THEN amount ELSE 0 END)
+                ) THEN
+                  RAISE EXCEPTION 'posted journal must balance independently for every currency';
+                END IF;
+                IF original_id IS NOT NULL THEN
+                  SELECT count(*) INTO original_line_count
+                  FROM journal_line
+                  WHERE journal_entry_id = original_id;
+                  IF original_line_count <> line_count OR EXISTS (
+                    SELECT 1
+                    FROM journal_line reversal_line
+                    LEFT JOIN journal_line original_line
+                      ON original_line.journal_entry_id = original_id
+                     AND original_line.line_number = reversal_line.line_number
+                    WHERE reversal_line.journal_entry_id = NEW.journal_entry_id
+                      AND (
+                        original_line.journal_entry_id IS NULL
+                        OR reversal_line.ledger_account_id <> original_line.ledger_account_id
+                        OR reversal_line.side = original_line.side
+                        OR reversal_line.amount <> original_line.amount
+                        OR reversal_line.currency <> original_line.currency
+                      )
+                  ) THEN
+                    RAISE EXCEPTION 'a reversal must exactly compensate its original journal lines';
+                  END IF;
+                END IF;
+                RETURN NULL;
+              END;
+              $function$ LANGUAGE plpgsql
+        - sql:
+            sql: |
+              CREATE TRIGGER trg_journal_entry_insert
+              BEFORE INSERT ON journal_entry
+              FOR EACH ROW EXECUTE FUNCTION guard_journal_entry_insert()
+        - sql:
+            sql: |
+              CREATE TRIGGER trg_journal_entry_immutable
+              BEFORE UPDATE OR DELETE ON journal_entry
+              FOR EACH ROW EXECUTE FUNCTION guard_journal_entry_mutation()
+        - sql:
+            sql: |
+              CREATE TRIGGER trg_journal_line_insert
+              BEFORE INSERT ON journal_line
+              FOR EACH ROW EXECUTE FUNCTION guard_journal_line_insert()
+        - sql:
+            sql: |
+              CREATE TRIGGER trg_journal_line_immutable
+              BEFORE UPDATE OR DELETE ON journal_line
+              FOR EACH ROW EXECUTE FUNCTION reject_journal_line_mutation()
+        - sql:
+            sql: |
+              CREATE CONSTRAINT TRIGGER trg_journal_entry_balanced
+              AFTER INSERT OR UPDATE ON journal_entry
+              DEFERRABLE INITIALLY DEFERRED
+              FOR EACH ROW EXECUTE FUNCTION validate_posted_journal()
