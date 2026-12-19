@@ -13,7 +13,7 @@ Rule: a topic is eligible to start only when every dependency is marked **Done**
 | Java baseline | Java 17 |
 | Backend baseline | Spring Boot / Maven |
 | Test baseline | JUnit 5, Mockito; Testcontainers for integration tests |
-| Main CI at recorded commit | Java CI run [#50489601203](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50489601203) passed on `b7ba637`; PR #52 main CI #50490418637 is pending |
+| Main CI at recorded commit | Java CI run [#50490940464](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50490940464) passed on `62f1985`; PR #52 main CI #50490418637 is pending |
 | Project purpose | Learning platform only; no production deployment, real integrations or live financial activity |
 | Financial safety | Synthetic data only; disposable local/test infrastructure; no secrets or real PII |
 
@@ -66,9 +66,10 @@ Statuses below are deliberately conservative: the README establishes the technol
 | #48 | Leadership Lesson 04 — Voice Impact, Executive Presence and Presentations | `learning/leadership-voice-impact-lesson-04-2026-12-19` | Merged | Merged at `c28e856906ca965b22bd4e47352aa5c445b83d4e`; exact-head Java CI #50488617162 and main CI #50488988367 passed. |
 | #49 | Transactional, append-only journal posting invariants (first recovery) | `feature/ledger-deferred-posting-invariants-final-2026-12-19` | Closed — superseded by PR #52 | Exact-head runs #50489222344, #50489546180 failed on translated exceptions and runtime-role privileges; changes were corrected and rebased on current main in PR #52. |
 | #50 | Outbox dispatcher with fenced lease acknowledgements (duplicate recovery) | `feature/outbox-dispatch-runtime-ci-reopened-2026-12-19` | Closed — superseded by PR #51 | Duplicate recovery branch; its functionality is merged through PR #51. |
-| #51 | Opt-in outbox dispatcher, scheduled worker and fenced lease acknowledgements | `feature/outbox-dispatch-runtime-clean-rebase-2026-12-19` | Merged | Merged at `b7ba6371c60144248ce7d652985251f5ba0a6bab`; exact-head CI #50489423447 and merge-triggered main CI #50489601203 passed. |
-| #52 | Final rebase: transactional, append-only journal posting invariants | `feature/ledger-deferred-posting-clean-rebase-2026-12-19` | Merged | Merged at `30127b98c7ed233d1edf9d04d04e9aa573313aef`; exact-head Java CI #50490106538 passed. Merge-triggered main CI #50490418637 is pending. |
-| #53 | Kafka DLT reliability, bounded retries and controlled replay | `feature/kafka-dlt-reliability-clean-rebase-2026-12-19` | In progress — exact-head CI pending | Configurable DLT suffix, bounded acknowledgement wait, fail-closed DLT publishing, default-off Kafka error handler, configuration/routing/failure tests and operator replay runbook. |
+| #51 | Opt-in outbox dispatcher, scheduled worker and fenced lease acknowledgements | `feature/outbox-dispatch-runtime-clean-rebase-2026-12-19` | Merged | Merged at `62f1985c6a0cf597affd8ff96fa965ef4924b0d4`; exact-head CI #50489423447 and merge-triggered main CI #50489601203 passed. |
+| #52 | Final rebase: transactional, append-only journal posting invariants | `feature/ledger-deferred-posting-clean-rebase-2026-12-19` | Merged | Merged at `30127b98c7ed233d1edf9d04d04e9aa573313aef`; exact-head Java CI #50490106538 and main CI #50490418637 passed. |
+| #53 | Kafka DLT reliability, bounded retries and controlled replay | `feature/kafka-dlt-reliability-clean-rebase-2026-12-19` | Merged | Merged at `62f1985c6a0cf597affd8ff96fa965ef4924b0d4`; exact-head Java CI #50490666206 and merge-triggered main CI #50490940464 passed. |
+| #54 | Repository guide, contributor instructions and deployment configuration lesson | `docs/repository-guide-agent-instructions-deployment-operations-2026-12-19` | In progress — exact-head CI pending | Recovers AGENTS.md, role-based repository guide and JNDI/LDAP/Vault deployment-operations learning track; links and canonical tracker reconciled. |
 
 PR #29 — [salvaged authenticated internal transfer REST API](https://github.com/nktmane8/enterprise-banking-platform/pull/29) — merged at `907f30691b9e0e39484520d66525e5afb750230f`; exact-head Java CI run [#50470384224](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50470384224) passed. JWT resource-server controls have since been added; public deployment remains blocked pending a real trusted issuer/JWKS, production policy and abuse-control validation.
 
@@ -91,11 +92,11 @@ Additional branches reported on 2026-12-19:
 
 ## Current learning priorities
 
-1. Java Exceptions/error design is complete through PR #41. Collections is the next Java lesson; keep it sequential and test-first in java-learning-labs.
+1. Java Exceptions/error design is complete through PR #41. Collections is the next Java lesson and is in progress on a dedicated branch with JUnit 5 tests committed before implementation.
 2. Leadership Lessons 02–04 are authored and merged (PRs #38, #44, #48). Lessons 05–06 and learner practice remain.
-3. Outbox dispatch runtime is merged through PR #51. Kafka DLT recovery and controlled replay are being completed in PR #53. The consumer remains disabled until a concrete BankingEventHandler implementation is supplied.
+3. Outbox dispatch runtime and Kafka DLT reliability are merged through PRs #51 and #53. Consumer activation remains disabled until a concrete BankingEventHandler is supplied; automatic DLT replay is not implemented.
 4. Transactional ledger posting is merged through PR #52. Transfer overspending protection, balance projections and reconciliation remain separate.
-5. Recover the unmerged repository guide, contributor instructions and deployment-configuration lesson into current-main documentation without copying stale tracker references.
+5. Repository guide, contributor instructions and deployment-configuration learning are being recovered in PR #54.
 6. Keep the learning-only boundary: synthetic data, local/disposable test infrastructure, no production deployments or live financial integrations.
 
 ## Learning-only scope update — 2026-12-19
