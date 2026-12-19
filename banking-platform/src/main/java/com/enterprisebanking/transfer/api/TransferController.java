@@ -3,6 +3,7 @@ package com.enterprisebanking.transfer.api;
 import com.enterprisebanking.customer.domain.CustomerId;
 import com.enterprisebanking.transfer.application.TransferExecutionResult;
 import com.enterprisebanking.transfer.application.TransferOrchestrationService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -29,7 +30,7 @@ public class TransferController {
     @PostMapping
     public ResponseEntity<TransferResponse> create(
             Principal principal,
-            @RequestBody CreateTransferRequest request) {
+            @Valid @RequestBody CreateTransferRequest request) {
         if (principal == null) {
             throw new UnauthenticatedRequestException();
         }
