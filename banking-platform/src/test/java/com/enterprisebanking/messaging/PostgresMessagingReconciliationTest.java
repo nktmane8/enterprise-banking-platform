@@ -353,9 +353,9 @@ class PostgresMessagingReconciliationTest {
 
     private void insertLedgerAccount(LedgerAccountId id, String code, String category) {
         jdbcTemplate.update("""
-                insert into ledger_account (id, code, name, category, status, opened_at)
-                values (?, ?, ?, ?, 'ACTIVE', ?)
-                """, id.value(), code, code, category, Timestamp.from(NOW));
+                insert into ledger_account (id, ledger_id, code, name, category, status, opened_at)
+                values (?, ?, ?, ?, ?, 'ACTIVE', ?)
+                """, id.value(), UUID.fromString("00000000-0000-0000-0000-000000000001"), code, code, category, Timestamp.from(NOW));
     }
 
     private String outboxStatus(UUID eventId) {
