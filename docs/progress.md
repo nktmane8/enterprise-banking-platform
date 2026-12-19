@@ -1,6 +1,6 @@
 # Project Progress Tracker
 
-Last reconciled: 2026-12-19 (PR #41 merged; interview-answer recovery rebased on current main)
+Last reconciled: 2026-12-19 (PRs #41, #43, #44 and #45 merged; opt-in outbox worker under review)
 Source of truth: this file on `main`. Legacy `docs/PROJECT_PROGRESS.md` and `docs/PROJECT_TRACKER.md` are historical snapshots; do not use them to infer current PR status. Update it in the same PR as meaningful project work.
 Rule: a topic is eligible to start only when every dependency is marked **Done**. **Unverified** is not Done.
 
@@ -9,11 +9,11 @@ Rule: a topic is eligible to start only when every dependency is marked **Done**
 | Item | Current value |
 |---|---|
 | Default branch | `main` |
-| Verified main commit at latest reconciliation | `9595cf82c50491bfdb9e2af6dc28d9d8b3ec8719` |
+| Verified main commit at latest reconciliation | `b1db6b7a082e817267bc17bc5c6e1d372cfa5880` |
 | Java baseline | Java 17 |
 | Backend baseline | Spring Boot / Maven |
 | Test baseline | JUnit 5, Mockito; Testcontainers for integration tests |
-| Main CI at recorded commit | Java CI run [#50486496897](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50486496897) passed on `9595cf8` |
+| Main CI at recorded commit | Java CI run [#504889…](https://github.com/nktmane8/enterprise-banking-platform/actions) pending verification after PR #45 merge |
 | Project purpose | Learning platform only; no production deployment, real integrations or live financial activity |
 | Financial safety | Synthetic data only; disposable local/test infrastructure; no secrets or real PII |
 
@@ -56,6 +56,10 @@ Statuses below are deliberately conservative: the README establishes the technol
 | #39 | Rebased servlet-only security configuration fix | `fix/security-nonweb-context-rebased-2026-12-19` | Merged | Merged to main at `585de0e3c1766c6a7b4d9f30ad7e89e151e0d6ac`; exact-head CI #50483019593 passed. |
 | #40 | Rebased Java 17 exceptions and error design lab | `learning/java-exceptions-error-design-test-first-2026-12-19` | Closed — superseded by PR #41 | Exact-head CI #50483513594 passed, but main advanced two commits; content is rebased again in PR #41 with a fresh exact-head CI run. |
 | #41 | Final rebase: Java 17 exceptions and error design lab | `learning/java-exceptions-error-design-final-rebase-2026-12-19` | Merged | Merged at `9595cf82c50491bfdb9e2af6dc28d9d8b3ec8719`; exact-head Java CI #50486209246 and merge-triggered main CI #50486496897 passed. |
+| #43 | Academy interview model answer recovery | `docs/interview-answer-audit-final-rebase-2026-12-19` | Merged | Merged at `aaa28f15160ddf079c4f203688ae40c92ec98961`; includes Developer and Lead answers in BFS foundations and substantive answers across 17 Academy files. |
+| #44 | Leadership Lesson 03 — Speech Clarity | `learning/leadership-speech-clarity-final-rebase-2026-12-19` | Merged | Merged at `2f9dc06820e5b9a7a25723d446a3ab18c6c547e9`; sequential Lesson 03 complete. |
+| #45 | Ledger-scoped Chart of Accounts persistence | `feature/ledger-account-scope-persistence-clean-2026-12-19` | Merged | Merged at `b1db6b7a082e817267bc17bc5c6e1d372cfa5880`; exact-head Java CI #50488210094 passed including PostgreSQL Testcontainers. |
+| #46 | Opt-in scheduled outbox dispatch worker | `feature/outbox-opt-in-worker-2026-12-19` | In progress — CI pending | Worker requires both Kafka and outbox flags; both disabled by default. Unit/context tests cover default-off and explicit opt-in wiring. |
 
 PR #29 — [salvaged authenticated internal transfer REST API](https://github.com/nktmane8/enterprise-banking-platform/pull/29) — merged at `907f30691b9e0e39484520d66525e5afb750230f`; exact-head Java CI run [#50470384224](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50470384224) passed. JWT resource-server controls have since been added; public deployment remains blocked pending a real trusted issuer/JWKS, production policy and abuse-control validation.
 
@@ -78,10 +82,11 @@ Additional branches reported on 2026-12-19:
 
 ## Current learning priorities
 
-1. Merge Java Exceptions/error design in PR #41 only after exact-head CI passes. Continue Collections after Exceptions is Done.
-2. Leadership & Communication runs as an independent practice track; confidence lesson merged in PR #38, remaining lessons are tracked separately.
-3. Keep Java exercises in the isolated java-learning-labs Maven module with JUnit tests; do not mix teaching examples into runtime banking modules.
-4. Preserve the learning-only boundary: no production deployments, real customer data, live financial integrations or production credentials.
+1. Java Exceptions/error design is Done via PR #41. Continue Collections next in the Java sequence.
+2. Finish PR #46 exact-head CI before merge; then address Kafka DLQ listener/replay integration and transactional ledger posting on top of scoped chart-of-accounts persistence.
+3. Leadership & Communication runs as an independent practice track; Lesson 03 speech clarity merged via PR #44; Lessons 04–06 remain planned.
+4. Keep Java exercises in the isolated java-learning-labs Maven module with JUnit tests; do not mix teaching examples into runtime banking modules.
+5. Preserve the learning-only boundary: no production deployments, real customer data, live financial integrations or production credentials.
 5. Preserve `lane-a-java-1-1-oop`; its reviewed lesson was integrated through PR #33 without modifying its source branch or importing its duplicate tracker.
 6. Continue BFS, DSA, Spring and distributed-systems lessons only as educational simulations.
 
