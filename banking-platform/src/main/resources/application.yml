@@ -38,6 +38,10 @@ banking:
       consumer:
         enabled: ${BANKING_KAFKA_CONSUMER_ENABLED:false}
       send-timeout: ${BANKING_KAFKA_SEND_TIMEOUT:5s}
+      dlt-suffix: ${BANKING_KAFKA_DLT_SUFFIX:.DLT}
+      retry-interval: ${BANKING_KAFKA_RETRY_INTERVAL:1000}
+      max-retries: ${BANKING_KAFKA_MAX_RETRIES:3}
+      dlt-send-timeout: ${BANKING_KAFKA_DLT_SEND_TIMEOUT:5s}
     outbox:
       enabled: ${BANKING_OUTBOX_ENABLED:false}
       worker-id: ${HOSTNAME:local-outbox-worker}
