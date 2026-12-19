@@ -33,6 +33,8 @@ A learning document is not the same as executable application functionality. A p
 | AWS Lambda learning | Java 17 execution model, triggers, concurrency, API Gateway, SQS/SNS/EventBridge, Step Functions, S3, DynamoDB, Kinesis, IAM, VPC, security, IaC, tests and cost | [Lesson](../learning-academy/aws/lesson-01-lambda-serverless.md); PR #6 merged after CI passed |
 | Engineering workflow | Parallel branch/PR workflow and scope separation documented | `docs/engineering/PARALLEL_BRANCH_WORKFLOW.md` |
 | Application startup smoke test | Merged in PR #8; Java 17 context test and Actuator HealthEndpoint assertion passed | [PR #8](https://github.com/nktmane8/enterprise-banking-platform/pull/8); [CI run #50445998071](https://github.com/actions/runs/50445998071). HTTP endpoint/deployment checks remain pending |
+| Transfer request domain | Merged in PR #9; Java 17 CI passed | [PR #9](https://github.com/nktmane8/enterprise-banking-platform/pull/9); [CI run #50446455109](https://github.com/actions/runs/50446455109). Request validation and fingerprinting only; durable idempotency remains pending |
+| Transfer lifecycle state machine | Merged in PR #10; Java 17 CI passed | [PR #10](https://github.com/nktmane8/enterprise-banking-platform/pull/10); [CI run #50446736244](https://github.com/actions/runs/50446736244). In-memory lifecycle only; durable persistence and orchestration remain pending |
 
 ## 2. In progress
 
