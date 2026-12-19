@@ -239,6 +239,7 @@ Additional branches reported on 2026-12-19:
 
 - Added interview-preparation/interview-frequency-and-scenarios.md with qualitative Very frequently asked / Frequently asked / Role-depth dependent priorities across all 12 technical topics.
 - Added two production-style scenario prompts with model-answer guidance for every main topic: Java Core/OOP, Collections, Concurrency/JVM, Streams, Spring, JPA/SQL, Microservices, Kafka/Messaging, Security, DevOps/Cloud, System Design, and Coding/DSA.
+- Added individual qualitative preparation-priority labels to all 50 senior-level gap-analysis questions (102–151); they are expected interview prompts, not verbatim transcript questions.
 - Frequency labels are qualitative preparation guidance, not statistical probabilities. Transcript-backed references are distinguished from general industry patterns; unavailable historical transcripts are not used to infer frequency.
 - PR #74 merged transcript-derived model answers for Questions 1–101 at merge commit 191c50edafbcda3b61ca8ed5bca97af3adbb3886; exact-head PR CI run #50523687848 passed.
 - PR #75 merged the frequency-priority and scenario guide at merge commit 38eceea0ba047dd2a72a30b17864920270c4f3cb; exact-head PR CI run #50524208695 passed and main push CI run #50524398220 passed.
@@ -252,6 +253,7 @@ Additional branches reported on 2026-12-19:
 - Reviewed all 36 coding tasks (Tasks 1–36) for correctness, overflow, null handling, complexity, edge cases and production suitability.
 - Corrected weighted-selection and token-bucket validation, transaction-aware cache invalidation, deadlock lock-order guidance, outbox row validation, event-version gap handling, Unicode code-point processing, integer overflow, LRU capacity validation, monetary precision, and deterministic top-K tie behavior.
 - Added docs/interview-preparation/master-bank-audit-2026-12-20.md with question-range coverage, task-by-task audit summary, cross-guide alignment and validation limitations.
-- Linked the frequency/scenario guide from the Academy index and the master question index.
+- Linked the frequency/scenario guide from the Academy index and the master question index; reconciled the Academy Coding/DSA guide's Unicode reversal and top-K tie-order examples with the master bank.
+- Added the master-bank audit report to the interview-preparation index.
 - A standalone Java 17 harness compiled with javac --release 17 and passed targeted tests for the corrected algorithm examples. Framework-dependent snippets remain illustrative and are not represented as a single independently compiled application.
 - Audit branch: docs/audit-senior-answers-coding-2026-12-20. Exact-head CI and merge verification are pending.
