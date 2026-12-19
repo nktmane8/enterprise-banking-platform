@@ -20,14 +20,24 @@ import java.util.UUID;
 
 @Repository
 public class JdbcWebhookPersistenceRepository {
-    private static final RowMapper<WebhookSubscription> SUBSCRIPTION_MAPPER = (rs, row) ->
-            new WebhookSubscription(
+    private record SubscriptionRow(
+            UUID id,
+            UUID ownerId,
+            URI endpoint,
+            String secretReference,
+            WebhookSubscriptionStatus status,
+            long version,
+            java.time.Instant createdAt,
+            java.time.Instant updatedAt) { }
+
+    private static final RowMapper<SubscriptionRow> SUBSCRIPTION_MAPPER = (rs, row) ->
+            new SubscriptionRow(
                     rs.getObject("subscription_id", UUID.class),
                     rs.getObject("owner_id", UUID.class),
                     URI.create(rs.getString("endpoint_url")),
-                    Set.of(),
                     rs.getString("secret_reference"),
                     WebhookSubscriptionStatus.valueOf(rs.getString("status")),
+                    rs.getLong("version"),
                     rs.getTimestamp("created_at").toInstant(),
                     rs.getTimestamp("updated_at").toInstant());
 
@@ -50,16 +60,20 @@ public class JdbcWebhookPersistenceRepository {
     @Transactional
     public void saveSubscription(WebhookSubscription subscription) {
         Objects.requireNonNull(subscription, "subscription must not be null");
+        if (subscription.version() != 0) {
+            throw new IllegalArgumentException("A new webhook subscription must start at version zero");
+        }
         try {
             jdbcTemplate.update("""
                     insert into webhook_subscription (
                         subscription_id, owner_id, endpoint_url, secret_reference,
                         status, created_at, updated_at, version
-                    ) values (?, ?, ?, ?, ?, ?, ?, 0)
+                    ) values (?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     subscription.id(), subscription.ownerId(), subscription.endpoint().toString(),
                     subscription.secretReference(), subscription.status().name(),
-                    Timestamp.from(subscription.createdAt()), Timestamp.from(subscription.updatedAt()));
+                    Timestamp.from(subscription.createdAt()), Timestamp.from(subscription.updatedAt()),
+                    subscription.version());
 
             jdbcTemplate.batchUpdate("""
                     insert into webhook_subscription_event_type (subscription_id, event_type)
@@ -75,19 +89,38 @@ public class JdbcWebhookPersistenceRepository {
         }
     }
 
+    @Transactional
+    public void updateSubscription(WebhookSubscription subscription) {
+        Objects.requireNonNull(subscription, "subscription must not be null");
+        if (subscription.status() != WebhookSubscriptionStatus.DISABLED || subscription.version() < 1) {
+            throw new IllegalArgumentException("Only a versioned disable transition can be persisted");
+        }
+        int updated = jdbcTemplate.update("""
+                update webhook_subscription
+                set status = ?, updated_at = ?, version = ?
+                where subscription_id = ? and version = ?
+                """,
+                subscription.status().name(), Timestamp.from(subscription.updatedAt()),
+                subscription.version(), subscription.id(), subscription.version() - 1);
+        if (updated != 1) {
+            throw new WebhookPersistenceConflictException(
+                    "Webhook subscription was concurrently changed or does not exist", null);
+        }
+    }
+
     @Transactional(readOnly = true)
     public Optional<WebhookSubscription> findSubscription(UUID subscriptionId) {
         Objects.requireNonNull(subscriptionId, "subscriptionId must not be null");
-        List<WebhookSubscription> rows = jdbcTemplate.query("""
+        List<SubscriptionRow> rows = jdbcTemplate.query("""
                 select subscription_id, owner_id, endpoint_url, secret_reference,
-                       status, created_at, updated_at
+                       status, version, created_at, updated_at
                 from webhook_subscription
                 where subscription_id = ?
                 """, SUBSCRIPTION_MAPPER, subscriptionId);
         if (rows.isEmpty()) {
             return Optional.empty();
         }
-        WebhookSubscription stored = rows.get(0);
+        SubscriptionRow stored = rows.get(0);
         Set<String> eventTypes = new LinkedHashSet<>(jdbcTemplate.queryForList("""
                 select event_type
                 from webhook_subscription_event_type
@@ -96,7 +129,7 @@ public class JdbcWebhookPersistenceRepository {
                 """, String.class, subscriptionId));
         return Optional.of(new WebhookSubscription(
                 stored.id(), stored.ownerId(), stored.endpoint(), eventTypes, stored.secretReference(),
-                stored.status(), stored.createdAt(), stored.updatedAt()));
+                stored.status(), stored.version(), stored.createdAt(), stored.updatedAt()));
     }
 
     @Transactional
