@@ -1,0 +1,29 @@
+sequenceDiagram
+    autonumber
+    participant TX as Transfer Transaction
+    participant DB as PostgreSQL
+    participant W as Outbox Worker
+    participant MQ as Message Broker
+    participant C as Consumer
+    participant REC as Reconciliation Job
+
+    TX->>DB: Commit transfer, journal and outbox row atomically
+    W->>DB: Claim due rows (FOR UPDATE SKIP LOCKED)
+    DB-->>W: Claimed rows with worker lease
+    W->>MQ: Publish outside DB transaction
+    alt publish succeeds
+        W->>DB: Mark PUBLISHED if lease owner matches
+    else publish fails
+        W->>DB: Schedule retry or terminal FAILED
+    end
+    MQ->>C: Deliver event (at least once)
+    C->>DB: Insert inbox key (consumer, event ID)
+    alt first delivery
+        C->>DB: Apply local effects and mark PROCESSED
+        C->>DB: Commit inbox and effects together
+    else duplicate delivery
+        C-->>MQ: Acknowledge without repeating effects
+    end
+    REC->>DB: REPEATABLE READ snapshot of account projections and posted ledger
+    REC->>DB: Insert reconciliation run and discrepancy records
+    REC-->>REC: Report differences; never auto-correct

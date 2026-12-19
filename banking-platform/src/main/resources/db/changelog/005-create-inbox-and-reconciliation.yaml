@@ -1,0 +1,158 @@
+databaseChangeLog:
+  - changeSet:
+      id: 005-create-inbox-and-reconciliation
+      author: platform
+      dbms: postgresql
+      changes:
+        - createTable:
+            tableName: inbox_message
+            columns:
+              - column:
+                  name: consumer_name
+                  type: varchar(128)
+                  constraints: {nullable: false}
+              - column:
+                  name: event_id
+                  type: uuid
+                  constraints: {nullable: false}
+              - column:
+                  name: payload
+                  type: jsonb
+                  constraints: {nullable: false}
+              - column:
+                  name: status
+                  type: varchar(16)
+                  defaultValue: RECEIVED
+                  constraints: {nullable: false}
+              - column:
+                  name: received_at
+                  type: timestamp with time zone
+                  constraints: {nullable: false}
+              - column:
+                  name: processed_at
+                  type: timestamp with time zone
+        - addPrimaryKey:
+            tableName: inbox_message
+            columnNames: consumer_name, event_id
+            constraintName: pk_inbox_message
+        - sql:
+            splitStatements: false
+            sql: |
+              ALTER TABLE inbox_message
+              ADD CONSTRAINT ck_inbox_message_status
+              CHECK ((status = 'RECEIVED' AND processed_at IS NULL)
+                  OR (status = 'PROCESSED' AND processed_at IS NOT NULL));
+        - createIndex:
+            tableName: inbox_message
+            indexName: ix_inbox_message_received
+            columns:
+              - column: {name: status}
+              - column: {name: received_at}
+        - createTable:
+            tableName: reconciliation_run
+            columns:
+              - column:
+                  name: run_id
+                  type: uuid
+                  constraints: {primaryKey: true, nullable: false}
+              - column:
+                  name: status
+                  type: varchar(16)
+                  defaultValue: RUNNING
+                  constraints: {nullable: false}
+              - column:
+                  name: started_at
+                  type: timestamp with time zone
+                  constraints: {nullable: false}
+              - column:
+                  name: completed_at
+                  type: timestamp with time zone
+              - column:
+                  name: account_count
+                  type: int
+                  defaultValueNumeric: 0
+                  constraints: {nullable: false}
+              - column:
+                  name: discrepancy_count
+                  type: int
+                  defaultValueNumeric: 0
+                  constraints: {nullable: false}
+        - sql:
+            splitStatements: false
+            sql: |
+              ALTER TABLE reconciliation_run
+              ADD CONSTRAINT ck_reconciliation_run_status
+              CHECK ((status = 'RUNNING' AND completed_at IS NULL)
+                  OR (status = 'COMPLETED' AND completed_at IS NOT NULL));
+        - sql:
+            splitStatements: false
+            sql: |
+              ALTER TABLE reconciliation_run
+              ADD CONSTRAINT ck_reconciliation_counts
+              CHECK (account_count >= 0 AND discrepancy_count >= 0);
+        - createTable:
+            tableName: reconciliation_exception
+            columns:
+              - column:
+                  name: exception_id
+                  type: uuid
+                  constraints: {primaryKey: true, nullable: false}
+              - column:
+                  name: run_id
+                  type: uuid
+                  constraints: {nullable: false}
+              - column:
+                  name: bank_account_id
+                  type: uuid
+                  constraints: {nullable: false}
+              - column:
+                  name: ledger_account_id
+                  type: uuid
+                  constraints: {nullable: false}
+              - column:
+                  name: currency
+                  type: varchar(3)
+                  constraints: {nullable: false}
+              - column:
+                  name: projection_balance
+                  type: numeric(19,4)
+                  constraints: {nullable: false}
+              - column:
+                  name: ledger_balance
+                  type: numeric(19,4)
+                  constraints: {nullable: false}
+              - column:
+                  name: difference
+                  type: numeric(19,4)
+                  constraints: {nullable: false}
+              - column:
+                  name: detected_at
+                  type: timestamp with time zone
+                  constraints: {nullable: false}
+        - addForeignKeyConstraint:
+            baseTableName: reconciliation_exception
+            baseColumnNames: run_id
+            referencedTableName: reconciliation_run
+            referencedColumnNames: run_id
+            constraintName: fk_reconciliation_exception_run
+        - addForeignKeyConstraint:
+            baseTableName: reconciliation_exception
+            baseColumnNames: bank_account_id
+            referencedTableName: bank_account
+            referencedColumnNames: id
+            constraintName: fk_reconciliation_exception_bank_account
+        - addForeignKeyConstraint:
+            baseTableName: reconciliation_exception
+            baseColumnNames: ledger_account_id
+            referencedTableName: ledger_account
+            referencedColumnNames: id
+            constraintName: fk_reconciliation_exception_ledger_account
+        - addUniqueConstraint:
+            tableName: reconciliation_exception
+            columnNames: run_id, bank_account_id
+            constraintName: uk_reconciliation_run_account
+        - createIndex:
+            tableName: reconciliation_exception
+            indexName: ix_reconciliation_exception_run
+            columns:
+              - column: {name: run_id}
