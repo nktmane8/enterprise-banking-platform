@@ -1052,21 +1052,33 @@ Prevent deadlocks with global lock ordering, smaller critical sections, timed lo
 💻 **Code**
 
 ```java
-// Establish a consistent order before acquiring both locks.
-static void transfer(Object first, Object second) {
-    Object a = System.identityHashCode(first) < System.identityHashCode(second)
-            ? first : second;
-    Object b = (a == first) ? second : first;
+private static final Object TIE_LOCK = new Object();
 
-    synchronized (a) {
-        synchronized (b) {
-            // perform operation
+static void withBothLocks(Object first, Object second, Runnable action) {
+    Objects.requireNonNull(first);
+    Objects.requireNonNull(second);
+    Objects.requireNonNull(action);
+
+    if (first == second) {
+        synchronized (first) { action.run(); }
+        return;
+    }
+
+    int firstHash = System.identityHashCode(first);
+    int secondHash = System.identityHashCode(second);
+    if (firstHash < secondHash) {
+        synchronized (first) { synchronized (second) { action.run(); } }
+    } else if (firstHash > secondHash) {
+        synchronized (second) { synchronized (first) { action.run(); } }
+    } else {
+        synchronized (TIE_LOCK) {
+            synchronized (first) { synchronized (second) { action.run(); } }
         }
     }
 }
 ```
 
-For identity-hash collisions, use a shared tie-break lock or stable domain ordering. In domain code, a stable unique lock-order key is easier to reason about than identity hash codes. If identity hashes are used, all callers must use the same collision tie-lock convention. This is an illustration, not a substitute for transaction-level concurrency control.
+All callers acquiring the same object pairs must follow this convention. A stable, unique domain lock-order key is usually easier to reason about. This is an illustration, not a substitute for transaction-level concurrency control.
 
 ⚠️ **Trap**
 
@@ -2306,12 +2318,10 @@ static String reverseWords(String input) {
 ```java
 static boolean isPalindrome(String value) {
     if (value == null) return false;
-
-    int left = 0, right = value.length() - 1;
+    int[] codePoints = value.codePoints().toArray();
+    int left = 0, right = codePoints.length - 1;
     while (left < right) {
-        if (value.charAt(left++) != value.charAt(right--)) {
-            return false;
-        }
+        if (codePoints[left++] != codePoints[right--]) return false;
     }
     return true;
 }
@@ -2319,7 +2329,7 @@ static boolean isPalindrome(String value) {
 
 🎯 **Explanation:** Compare symmetric characters while moving two pointers inward.
 
-⚠️ **Edge cases:** Empty string returns true; null returns false by this contract. This is case-sensitive and does not ignore punctuation or Unicode normalization.
+⚠️ **Edge cases:** Empty string returns true; null returns false by this contract. This compares Unicode code points and is case-sensitive; it does not ignore punctuation or normalize canonically equivalent text.
 
 **Complexity:** O(n) time, O(1) extra space.
 
@@ -2409,10 +2419,9 @@ static List<List<String>> groupAnagrams(String[] words) {
     for (String word : words) {
         if (word == null) continue;
 
-        char[] chars = word.toCharArray();
-        Arrays.sort(chars);
-        String key = new String(chars);
-
+        int[] codePoints = word.codePoints().toArray();
+        Arrays.sort(codePoints);
+        String key = Arrays.toString(codePoints);
         groups.computeIfAbsent(key, ignored -> new ArrayList<>()).add(word);
     }
     return new ArrayList<>(groups.values());
@@ -2421,7 +2430,7 @@ static List<List<String>> groupAnagrams(String[] words) {
 
 🎯 **Explanation:** Anagrams share the same sorted-character signature.
 
-⚠️ **Edge cases:** null array, null elements, empty strings, duplicates, case sensitivity. Sorting each word costs O(m log m), where m is word length.
+⚠️ **Edge cases:** null array, null elements (ignored), empty strings, duplicates and case sensitivity. The key uses sorted Unicode code points; normalize/case-fold first only if the requirement says canonically equivalent or case-insensitive strings are anagrams.
 
 **Complexity:** O(n × m log m) time; O(n × m) space for stored output/signatures.
 
