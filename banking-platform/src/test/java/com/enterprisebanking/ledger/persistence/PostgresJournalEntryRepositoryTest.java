@@ -192,12 +192,18 @@ class PostgresJournalEntryRepositoryTest {
 
     @Test
     void runtimeRoleCannotUpdateDeleteOrTruncateJournalRecords() {
+        JournalEntry entry = postedJournal("JRN-RUNTIME-ROLE-IMMUTABLE");
+        repository.savePosted(entry);
         jdbcTemplate.execute((ConnectionCallback<Void>) connection -> {
             try (Statement statement = connection.createStatement()) {
                 statement.execute("SET ROLE banking_app_runtime");
                 try {
                     assertThrows(SQLException.class,
-                            () -> statement.execute("UPDATE journal_entry SET description = 'tampered'"));
+                            () -> statement.execute("UPDATE journal_entry SET description = 'tampered' WHERE id = '"
+                                    + entry.id().value() + "'"));
+                    assertThrows(SQLException.class,
+                            () -> statement.execute("UPDATE journal_entry SET status = 'DRAFT' WHERE id = '"
+                                    + entry.id().value() + "'"));
                     assertThrows(SQLException.class,
                             () -> statement.execute("DELETE FROM journal_line"));
                     assertThrows(SQLException.class,
@@ -211,6 +217,27 @@ class PostgresJournalEntryRepositoryTest {
         });
     }
 
+
+    @Test
+    void runtimeRoleCanPostUsingOnlyTheJournalStatusColumnGrant() {
+        JournalEntry entry = postedJournal("JRN-RUNTIME-POST");
+
+        new TransactionTemplate(transactionManager).executeWithoutResult(status -> {
+            jdbcTemplate.execute("SET ROLE banking_app_runtime");
+            try {
+                repository.savePosted(entry);
+            } finally {
+                jdbcTemplate.execute("RESET ROLE");
+            }
+        });
+
+        assertEquals(1L, jdbcTemplate.queryForObject(
+                "select count(*) from journal_entry where id = ? and status = 'POSTED'",
+                Long.class, entry.id().value()));
+        assertEquals(2L, jdbcTemplate.queryForObject(
+                "select count(*) from journal_line where journal_entry_id = ?",
+                Long.class, entry.id().value()));
+    }
 
     @Test
     void databaseRejectsUnbalancedJournalAtCommitEvenWhenDomainValidationIsBypassed() {
