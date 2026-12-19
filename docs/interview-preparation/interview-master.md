@@ -336,7 +336,7 @@ static String reverseKeepSpaces(String input) {
     }
     return new String(codePoints, 0, codePoints.length);
 }
-// Input "I Am Aniket" keep spaces at 1,3
+// Input "I Am Aniket": preserve ASCII spaces at zero-based indexes 1 and 4
 ```
 
 ---
@@ -563,8 +563,9 @@ final class TokenBucket {
     private long lastRefillNanos;
 
     TokenBucket(long capacity, double tokensPerSecond) {
-        if (capacity <= 0 || tokensPerSecond <= 0) {
-            throw new IllegalArgumentException();
+        if (capacity <= 0 || capacity > 9_007_199_254_740_992L
+                || !Double.isFinite(tokensPerSecond) || tokensPerSecond <= 0) {
+            throw new IllegalArgumentException("capacity and finite refill rate must be positive and exactly representable");
         }
         this.capacity = capacity;
         this.tokensPerNano = tokensPerSecond / 1_000_000_000.0;
@@ -2968,7 +2969,7 @@ static List<Integer> topKFrequent(int[] values, int k) {
 
 ⚠️ **Edge cases:** null, k <= 0, k larger than distinct count, tie ordering. Add a deterministic tie-breaker if the interviewer requires stable ordering.
 
-**Complexity:** O(n + u log k) time, O(u+k) space, where u is the number of unique values.
+**Complexity:** O(n + u log k) time, O(u+k) space, where u is the number of unique values. Ties are deterministic: lower numeric values win when frequencies are equal.
 
 ## Coding task 35: Merge overlapping intervals
 
