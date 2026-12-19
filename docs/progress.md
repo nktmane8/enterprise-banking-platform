@@ -1,6 +1,6 @@
 # Project Progress Tracker
 
-Last reconciled: 2026-12-19 (Java OOP integration and Strings lab in progress)
+Last reconciled: 2026-12-19 (Java Exceptions PR open; Engineering Leadership & Communication track added)
 Source of truth: this file on `main`. Legacy `docs/PROJECT_PROGRESS.md` and `docs/PROJECT_TRACKER.md` are historical snapshots; do not use them to infer current PR status. Update it in the same PR as meaningful project work.
 Rule: a topic is eligible to start only when every dependency is marked **Done**. **Unverified** is not Done.
 
@@ -9,7 +9,7 @@ Rule: a topic is eligible to start only when every dependency is marked **Done**
 | Item | Current value |
 |---|---|
 | Default branch | `main` |
-| Verified main commit at latest reconciliation | `d2d38da500304bf48aa6e53906b9eb2d8b06ef9c` |
+| Verified main commit at latest reconciliation | `72b2e4b000b67a27268ce8f009e20aca5f31db6f` |
 | Java baseline | Java 17 |
 | Backend baseline | Spring Boot / Maven |
 | Test baseline | JUnit 5, Mockito; Testcontainers for integration tests |
@@ -49,7 +49,8 @@ Statuses below are deliberately conservative: the README establishes the technol
 | #31 | Safe, scoped transfer API error contract | `fix/transfer-api-safe-error-contract` | Merged | Exact-head Java CI run #50470991552 passed; advice is scoped to TransferController and returns generic non-sensitive messages. |
 | #32 | Learning-only policy and isolated Java 17 labs | `learning/java-foundations-sandbox-policy` | Merged | Exact-head CI #50472002585 passed; merge-triggered main CI #50477571777 passed. |
 | #33 | Java 17 OOP fundamentals integration and composition lab | `learning/java-oop-topic-1-1-integration` | Merged | Merged at `d2d38da500304bf48aa6e53906b9eb2d8b06ef9c`; exact-head CI #50477755251 and main CI #50478626330 passed. |
-| #34 | Java 17 Strings, String Pool and Unicode lab | `learning/java-strings-unicode` | Open — CI in progress | Exact PR head `53d7dfd6dfed437b4bd492a91333e08fc19b75b`; Java lab CI step passed; simulated banking application verification was still running at last check. |
+| #34 | Java 17 Strings, String Pool and Unicode lab | `learning/java-strings-unicode` | Merged | Merged to main before the current reconciliation; see PR history for exact-head and merge-triggered CI evidence. |
+| #35 | Java 17 Exceptions and error design lab | `learning/java-exceptions-error-design` | Open — exact-head CI failed | Exact PR head `553c12d42f90a131f58e2a671712ab9f62e55262`; CI run #50479788108 failed in simulated banking application tests because `HttpSecurity` is unavailable with `spring.main.web-application-type=none`. This is a security test-context issue, not a Java lesson failure. Resolve with the security code owner; do not bypass CI or edit their active branch. |
 
 PR #29 — [salvaged authenticated internal transfer REST API](https://github.com/nktmane8/enterprise-banking-platform/pull/29) — merged at `907f30691b9e0e39484520d66525e5afb750230f`; exact-head Java CI run [#50470384224](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50470384224) passed. Public deployment remains blocked until trusted authentication and abuse controls are implemented.
 
@@ -72,7 +73,7 @@ Additional branches reported on 2026-12-19:
 
 ## Current learning priorities
 
-1. Continue the sequential Java 17 curriculum: OOP and equality/immutability are integrated; Strings/String Pool/Unicode is the active lab; exceptions are next.
+1. Continue the sequential Java 17 curriculum: OOP and Strings are merged; Exceptions is open in PR #35 and blocked by the documented application security test-context failure.
 2. Keep Java exercises in the isolated java-learning-labs Maven module with JUnit tests; do not mix teaching examples into runtime banking modules.
 3. Preserve the learning-only boundary: no production deployments, real customer data, live financial integrations or production credentials.
 4. Preserve `lane-a-java-1-1-oop`; its reviewed lesson was integrated through PR #33 without modifying its source branch or importing its duplicate tracker.
@@ -114,3 +115,4 @@ Additional branches reported on 2026-12-19:
 - Outbox dispatch is not yet a verified running worker; the dispatch service has no discovered Spring bean/scheduler registration. Kafka malformed-message retry/DLQ policy also needs explicit implementation and tests.
 - README startup instructions now state the PostgreSQL prerequisite. The application has no committed local PostgreSQL Compose environment yet.
 - Redis, RabbitMQ, React, Kubernetes deployment, API security, performance testing and operational validation remain unverified/planned; do not describe the whole platform as production-ready.
+\n\n## Engineering leadership and communication track — 2026-12-19\n\n- Added a formal learning track to develop from technical credibility toward engineering leadership: Technical Skills → Personal Effectiveness → Communication → Leadership.\n- Mandatory capabilities: confidence and ownership; speech clarity and structured explanations; voice impact and presentation presence; focus, prioritisation and stress management.\n- Extended topics: active listening, concise executive updates, storytelling with evidence, stakeholder alignment, influencing without authority, mentoring, conflict resolution, delegation, decision-making and production incident leadership.\n- The track uses practical engineering scenarios (architecture reviews, design disagreements, delivery risks, production incidents and stakeholder updates), one exercise at a time, with feedback and a stronger example response.\n- Communication frameworks include PREP for concise opinions, BLUF for executive updates, SBAR for incident communication and STAR for behavioural evidence.\n- Learning status: Planned. No application code or runtime capability is implied. See `learning-academy/engineering-leadership/README.md` and the Academy curriculum.\n
