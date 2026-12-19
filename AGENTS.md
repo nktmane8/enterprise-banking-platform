@@ -71,12 +71,13 @@ Keep scope minimal. Use existing conventions and dependencies. Add a technology 
 
 Every new lesson should follow `learning-academy/STUDY_WORKFLOW.md`, explain the concept in plain language, map it to a synthetic banking example and existing code, and describe failure handling and tests. Do not silently drop requested topics from the skills matrix.
 
-Interview sections must include **model answers**, not just question lists. For each important question, provide:
+Interview sections must include **model answers**, not just question lists. Apply the canonical [CIMPACT Technical Answer Framework](docs/TECHNICAL_ANSWER_FRAMEWORK.md) to substantial technical questions: Concept, Internal working, Mini implementation, Performance/correctness/complexity, Alternatives/trade-offs and Critical operations/troubleshooting.
 
-- a **Developer answer** describing concrete code, data, transaction and test choices; and
-- a **Lead answer** explaining system boundaries, trade-offs, ownership, failure recovery, risk and rollout.
+For important questions, provide both:
+- a **Developer perspective** describing concrete code, data, transaction and test choices; and
+- a **Lead perspective** explaining system boundaries, trade-offs, ownership, failure recovery, risk and rollout.
 
-Answers must fit the actual implementation. Label hypothetical or planned designs as such. Avoid memorized slogans and unsupported claims.
+Scale depth to the topic; do not force irrelevant complexity analysis or code into conceptual questions. Answers must fit the actual implementation. Label hypothetical or planned designs as such. Distinguish API/JDK guarantees from implementation details and application recommendations. Include meaningful edge cases, operational signals and senior follow-ups where relevant. Avoid memorized slogans and unsupported claims.
 
 ## Status, documentation and completion report
 
