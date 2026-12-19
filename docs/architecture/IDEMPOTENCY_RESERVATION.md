@@ -30,6 +30,8 @@ The current implementation reserves idempotency state. It does not yet coordinat
 
 External payment-provider side effects must remain outside the database transaction and use a durable workflow, outbox and reconciliation.
 
+**Decision record:** [ADR-0006 — PostgreSQL conflict-safe idempotency reservation](adr/ADR-0006-postgresql-idempotency-conflict-handling.md).
+
 ## Testing boundary
 
 PostgreSQL 16 Testcontainers integration tests verify Liquibase schema creation, customer-scoped uniqueness, replay, payload conflict, transaction-safe replay and concurrent first submissions. H2 remains available for the lightweight application-context smoke test; it is not used as evidence of PostgreSQL constraint semantics.
