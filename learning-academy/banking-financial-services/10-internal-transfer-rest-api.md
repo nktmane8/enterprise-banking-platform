@@ -59,7 +59,7 @@ The API returns a transfer resource identity; it does not expose persistence ent
 - **Idempotency:** the durable database reservation is authoritative. A client retry after a lost response must reuse the same key and exact command.
 - **Atomicity:** the HTTP layer has no transaction. The application service owns the single transaction spanning idempotency, account projections, journal and outbox.
 - **Timeout:** a client timeout does not prove failure. The client should query transfer status or retry with the same idempotency key; it must not generate a new key blindly.
-- **Validation:** amounts use decimal strings, never binary floating point. The domain enforces positive value and currency fraction precision. Cross-currency requests are rejected until an explicit FX workflow exists.
+- **Validation:** Jakarta Bean Validation bounds the idempotency key, UUID and currency formats, and amount string length/integral digits before command creation. The domain remains authoritative for positivity, currency-specific fraction precision and the PostgreSQL NUMERIC(19,4) maximum. Amounts use decimal strings, never binary floating point. Cross-currency requests are rejected until an explicit FX workflow exists.
 - **Error hygiene:** return stable error codes and safe messages. Never return SQL, stack traces, credentials or internal account details.
 - **Abuse controls:** rate limiting, request-size limits, audit correlation, API gateway policies and per-customer velocity controls remain required deployment capabilities.
 
