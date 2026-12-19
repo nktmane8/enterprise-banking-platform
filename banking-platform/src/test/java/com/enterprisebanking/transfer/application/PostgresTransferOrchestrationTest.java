@@ -267,6 +267,85 @@ class PostgresTransferOrchestrationTest {
     }
 
     @Test
+    void concurrentRequestsWithSameIdempotencyKeyPostOnlyOnce() throws Exception {
+        ExecutorService executor = Executors.newFixedThreadPool(2);
+        CountDownLatch ready = new CountDownLatch(2);
+        CountDownLatch start = new CountDownLatch(1);
+        try {
+            Future<TransferExecutionResult> first = executor.submit(() ->
+                    executeSameKeyConcurrently("atomic-same-key-race", ready, start));
+            Future<TransferExecutionResult> second = executor.submit(() ->
+                    executeSameKeyConcurrently("atomic-same-key-race", ready, start));
+
+            assertTrue(ready.await(10, TimeUnit.SECONDS));
+            start.countDown();
+
+            TransferExecutionResult firstResult = first.get(20, TimeUnit.SECONDS);
+            TransferExecutionResult secondResult = second.get(20, TimeUnit.SECONDS);
+            assertEquals(firstResult.transfer().id(), secondResult.transfer().id());
+            assertTrue(firstResult.replayed() ^ secondResult.replayed(),
+                    "Exactly one request creates the transfer and the other replays it");
+        } finally {
+            start.countDown();
+            executor.shutdownNow();
+            assertTrue(executor.awaitTermination(10, TimeUnit.SECONDS));
+        }
+
+        assertBalance(SOURCE_ACCOUNT, "400.00");
+        assertBalance(DESTINATION_ACCOUNT, "100.00");
+        assertEquals(1L, countWhere("journal_entry", "reference like 'TRANSFER:%'"));
+        assertEquals(1L, count("outbox_event"));
+        assertEquals(1L, count("transfer_lifecycle"));
+        assertEquals(1L, count("transfer_idempotency"));
+    }
+
+    @Test
+    void oppositeDirectionTransfersAcquireAccountLocksInStableOrder() throws Exception {
+        jdbcTemplate.update("update bank_account set available_balance = ? where id = ?",
+                new BigDecimal("500.00"), DESTINATION_ACCOUNT.value());
+        JournalEntry destinationOpening = JournalEntry.draft(
+                "OPENING-" + DESTINATION_ACCOUNT.value(),
+                "Opening destination customer deposit balance",
+                OPENED_AT,
+                List.of(
+                        new JournalLine(CASH_LEDGER, EntrySide.DEBIT,
+                                new LedgerAmount(new BigDecimal("500.00"), INR)),
+                        new JournalLine(DESTINATION_LEDGER, EntrySide.CREDIT,
+                                new LedgerAmount(new BigDecimal("500.00"), INR))));
+        destinationOpening.post();
+        journalRepository.savePosted(destinationOpening);
+
+        ExecutorService executor = Executors.newFixedThreadPool(2);
+        CountDownLatch ready = new CountDownLatch(2);
+        CountDownLatch start = new CountDownLatch(1);
+        try {
+            Future<Boolean> forward = executor.submit(() -> executeConcurrently(
+                    request(SOURCE_CUSTOMER, "atomic-opposite-forward",
+                            SOURCE_ACCOUNT, DESTINATION_ACCOUNT, "100.00"), ready, start));
+            Future<Boolean> reverse = executor.submit(() -> executeConcurrently(
+                    request(DESTINATION_CUSTOMER, "atomic-opposite-reverse",
+                            DESTINATION_ACCOUNT, SOURCE_ACCOUNT, "100.00"), ready, start));
+
+            assertTrue(ready.await(10, TimeUnit.SECONDS));
+            start.countDown();
+
+            assertTrue(forward.get(20, TimeUnit.SECONDS));
+            assertTrue(reverse.get(20, TimeUnit.SECONDS));
+        } finally {
+            start.countDown();
+            executor.shutdownNow();
+            assertTrue(executor.awaitTermination(10, TimeUnit.SECONDS));
+        }
+
+        assertBalance(SOURCE_ACCOUNT, "500.00");
+        assertBalance(DESTINATION_ACCOUNT, "500.00");
+        assertEquals(2L, countWhere("journal_entry", "reference like 'TRANSFER:%'"));
+        assertEquals(2L, count("outbox_event"));
+        assertEquals(2L, count("transfer_lifecycle"));
+        assertEquals(2L, count("transfer_idempotency"));
+    }
+
+    @Test
     void ledgerInsertFailureRollsBackReservationLifecycleBalancesAndOutbox() {
         jdbcTemplate.execute("""
                 CREATE OR REPLACE FUNCTION fail_transfer_journal_insert()
@@ -303,16 +382,35 @@ class PostgresTransferOrchestrationTest {
             String key,
             CountDownLatch ready,
             CountDownLatch start) throws Exception {
+        return executeConcurrently(
+                request(SOURCE_CUSTOMER, key, "300.00"), ready, start);
+    }
+
+    private boolean executeConcurrently(
+            TransferRequest request,
+            CountDownLatch ready,
+            CountDownLatch start) throws Exception {
         ready.countDown();
         if (!start.await(10, TimeUnit.SECONDS)) {
             throw new IllegalStateException("Timed out waiting for concurrent transfer start");
         }
         try {
-            orchestrationService.execute(request(SOURCE_CUSTOMER, key, "300.00"));
+            orchestrationService.execute(request);
             return true;
         } catch (InsufficientFundsException expected) {
             return false;
         }
+    }
+
+    private TransferExecutionResult executeSameKeyConcurrently(
+            String key,
+            CountDownLatch ready,
+            CountDownLatch start) throws Exception {
+        ready.countDown();
+        if (!start.await(10, TimeUnit.SECONDS)) {
+            throw new IllegalStateException("Timed out waiting for concurrent transfer start");
+        }
+        return orchestrationService.execute(request(SOURCE_CUSTOMER, key, "100.00"));
     }
 
     private void insertLedgerAccount(LedgerAccountId id, String code, String category) {
@@ -337,12 +435,21 @@ class PostgresTransferOrchestrationTest {
     }
 
     private TransferRequest request(CustomerId customer, String key, String amount) {
+        return request(customer, key, SOURCE_ACCOUNT, DESTINATION_ACCOUNT, amount);
+    }
+
+    private TransferRequest request(
+            CustomerId customer,
+            String key,
+            AccountId sourceAccount,
+            AccountId destinationAccount,
+            String amount) {
         return new TransferRequest(
                 customer,
                 new IdempotencyKey(key),
-                SOURCE_ACCOUNT,
+                sourceAccount,
                 INR,
-                DESTINATION_ACCOUNT,
+                destinationAccount,
                 INR,
                 new TransferAmount(new BigDecimal(amount), INR));
     }
