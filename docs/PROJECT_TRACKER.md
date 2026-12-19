@@ -37,7 +37,7 @@ A learning document is not the same as executable application functionality. A p
 
 | Item | Current state | Next action |
 |---|---|---|
-| Project-wide delivery tracking | Completed and merged to `main` in PR #7 | [PR #7](https://github.com/nktmane8/enterprise-banking-platform/pull/7); Java 17 CI run [#50381555333](https://github.com/actions/runs/50381555333) passed |
+| Project-wide delivery tracking | Completed and merged to `main` in PR #7 | [PR #7](https://github.com/nktmane8/enterprise-banking-platform/pull/7); Java 17 CI run [#50381555333](https://github.com/actions/runs/50381555333) passed |\n| Application startup smoke test | Implemented on feature branch; CI pending | BankingPlatformApplicationTest starts the Spring context and asserts Actuator HealthEndpoint status is UP; this is not an HTTP or deployment test |
 
 No executable Spring webhook delivery or AWS Lambda business workload should be reported as in progress until an implementation branch exists.
 
@@ -48,7 +48,7 @@ Work from top to bottom unless a dependency or critical defect changes priority.
 ### P0 — Foundation and financial correctness
 
 - [ ] Inspect current main branch, source tree, build and full existing unit-test inventory.
-- [ ] Verify application startup and Actuator health endpoint; document actual result.
+- [ ] Add and pass a Spring application-context + Actuator HealthEndpoint smoke test in Java 17 CI; separately verify the HTTP /actuator/health route when a web runtime is added.
 - [ ] Review domain boundaries and complete missing account/ledger invariants.
 - [ ] Add an idempotent transfer application/domain slice using synthetic accounts and amounts.
 - [ ] Prevent concurrent overspending using a clearly chosen persistence/locking strategy; do not claim correctness until tested.
