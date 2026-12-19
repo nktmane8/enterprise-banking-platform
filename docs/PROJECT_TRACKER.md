@@ -39,13 +39,7 @@ A learning document is not the same as executable application functionality. A p
 
 ## 2. In progress
 
-| Item | Current state | Next action |
-|---|---|---|
-| Transfer request domain | Merged in PR #9; Java 17 CI passed | [PR #9](https://github.com/nktmane8/enterprise-banking-platform/pull/9); [CI run #50446455109](https://github.com/actions/runs/50446455109). Request validation and fingerprinting only; no durable idempotency yet |
-
-| Transfer lifecycle state machine | Immutable in-memory aggregate and unit tests implemented on feature branch; CI pending | Validate state transitions in Java 17 CI; then design durable persistence/versioning and transactional orchestration |
-
-No executable Spring webhook delivery or AWS Lambda business workload should be reported as in progress until an implementation branch exists.
+No feature pull requests are currently open. The transfer request and lifecycle domain work is merged (PRs #9 and #10); durable persistence and orchestration remain pending.
 
 ## 3. Pending / To do — prioritized execution queue
 
@@ -53,7 +47,8 @@ Work from top to bottom unless a dependency or critical defect changes priority.
 
 ### P0 — Foundation and financial correctness
 
-- [x] Inspect current main branch, source tree, project tracker, recent commits and open pull requests before this documentation update.\n- [ ] Inspect full source tree, build and current complete unit-test inventory before the next application-code change.
+- [x] Inspect current main branch, source tree, project tracker, recent commits and open pull requests before this documentation update.
+- [ ] Inspect full source tree, build and current complete unit-test inventory before the next application-code change.
 - [x] Add and pass a Spring application-context + Actuator HealthEndpoint smoke test in Java 17 CI ([PR #8](https://github.com/nktmane8/enterprise-banking-platform/pull/8), [CI #50445998071](https://github.com/actions/runs/50445998071)). HTTP /actuator/health route verification remains pending until a web runtime is added.
 - [ ] Review domain boundaries and complete missing account/ledger invariants.
 - [ ] Implement durable idempotent transfer application workflow, including atomic reservation, replay/conflict handling and transactional posting. Request validation and fingerprint model are merged; durable persistence is still pending.
@@ -148,7 +143,11 @@ Work from top to bottom unless a dependency or critical defect changes priority.
 - [ ] AI evaluation, prompt injection defence, data governance and audit.
 - [ ] AI gateway and safe banking assistant using synthetic data.
 
-## 4. Master technical skills inventory\n\nThe full topic-level matrix is maintained in [docs/TECHNICAL_SKILLS_MATRIX.md](TECHNICAL_SKILLS_MATRIX.md). It explicitly tracks Java/JVM, Spring, microservices, HLD/LLD/system design, SQL/databases, Redis/caching, messaging, React/TypeScript, testing, Docker/Kubernetes, AWS/Azure/on-prem, CI/CD, security, observability, DSA, BFS, AI engineering and engineering leadership. Learning coverage, executable application implementation and operational validation are separate status dimensions. The matrix is mandatory scope and must be updated with evidence; planned topics must not be represented as implemented.\n\n## 5. Planned learning tracks
+## 4. Master technical skills inventory
+
+The full topic-level matrix is maintained in [docs/TECHNICAL_SKILLS_MATRIX.md](TECHNICAL_SKILLS_MATRIX.md). It explicitly tracks Java/JVM, Spring, microservices, HLD/LLD/system design, SQL/databases, Redis/caching, messaging, React/TypeScript, testing, Docker/Kubernetes, AWS/Azure/on-prem, CI/CD, security, observability, DSA, BFS, AI engineering and engineering leadership. Learning coverage, executable application implementation and operational validation are separate status dimensions. The matrix is mandatory scope and must be updated with evidence; planned topics must not be represented as implemented.
+
+## 5. Planned learning tracks
 
 These are curriculum commitments, not completed application features.
 
