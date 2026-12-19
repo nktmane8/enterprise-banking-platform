@@ -96,7 +96,7 @@ Never edit or delete a posted financial journal to correct history. Create a new
 
 Code: `LedgerAccount`, `LedgerId` and `JdbcLedgerAccountRepository` under `banking-platform/src/main/java/com/enterprisebanking/ledger/`.
 
-Liquibase migration `007-scope-ledger-accounts.yaml` evolves the existing `ledger_account` table instead of recreating it, preserving the foreign keys used by journal lines, bank accounts and reconciliation. It adds a ledger scope, backfills existing rows into one synthetic default ledger, replaces global account-code uniqueness with `(ledger_id, code)` uniqueness, and adds a database guard that permits only an immutable ACTIVE-to-CLOSED transition.
+Liquibase migration `007-scope-ledger-accounts.yaml` evolves the existing `ledger_account` table instead of recreating it, preserving the foreign keys used by journal lines, bank accounts and reconciliation. It adds a ledger scope, backfills existing rows into one synthetic default ledger, replaces global account-code uniqueness with `(ledger_id, code)` uniqueness, and adds database guards that require ACTIVE inserts and permit only an immutable ACTIVE-to-CLOSED transition.
 
 JUnit 5 tests cover domain invariants, scoped code uniqueness, persistence/reload, case normalization, stale-snapshot compare-and-set close, and database rejection of mutation/deletion. The PostgreSQL Testcontainers test validates the actual Liquibase migration and database trigger; the H2 JDBC test is a faster repository-focused check.
 
