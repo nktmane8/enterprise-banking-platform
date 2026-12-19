@@ -11,7 +11,7 @@ The Academy teaches the engineering concepts needed to build this application. L
 
 ## Interview preparation
 
-- [Interview transcript master — questions and model answers](interview-preparation/INTERVIEW_TRANSCRIPTS_MASTER.md) — interview-wise sessions and technology-wise index. Entries are labelled transcript-backed, normalized or reconstructed; preparation prompts are not presented as verbatim questions.
+- [General interview preparation](interview-preparation/README.md) — topic-wise technical model answers, general/behavioural answer frameworks and project-discussion guidance. No personal profiles or interview-session transcripts.
 
 ## How to study
 
