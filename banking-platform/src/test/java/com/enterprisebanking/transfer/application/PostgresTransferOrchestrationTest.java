@@ -279,7 +279,7 @@ class PostgresTransferOrchestrationTest {
         jdbcTemplate.update("""
                 insert into ledger_account (id, code, name, category, status, opened_at)
                 values (?, ?, ?, ?, 'ACTIVE', ?)
-                """, id.value(), code, code, category, OPENED_AT);
+                """, id.value(), code, code, category, java.sql.Timestamp.from(OPENED_AT));
     }
 
     private void insertBankAccount(
@@ -293,7 +293,7 @@ class PostgresTransferOrchestrationTest {
                     ledger_account_id, available_balance, version, opened_at
                 ) values (?, ?, 'SAVINGS', 'INR', 'ACTIVE', ?, ?, 1, ?)
                 """, id.value(), customer.value(), ledgerAccount.value(),
-                new BigDecimal(balance), OPENED_AT);
+                new BigDecimal(balance), java.sql.Timestamp.from(OPENED_AT));
     }
 
     private TransferRequest request(CustomerId customer, String key, String amount) {
