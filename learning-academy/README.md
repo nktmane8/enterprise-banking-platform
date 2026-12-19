@@ -7,6 +7,7 @@ The Academy teaches the engineering concepts needed to build this application. L
 - [Canonical progress tracker](../docs/progress.md) — current learning topics, implementation status and validation evidence.
 - [Repository learning guide](../docs/REPOSITORY_LEARNING_GUIDE.md) — role-based navigation, learning workflow and evidence boundaries.
 - [Master Technical Skills Matrix](../docs/TECHNICAL_SKILLS_MATRIX.md) — topic-level coverage across Java, Spring, microservices, system design, SQL, Redis, messaging, React, testing, DevOps, cloud, security, observability, BFS, DSA and AI; separates learning, application and operational status.
+- [Academy and Repository Consistency Audit](../docs/engineering/academy-repository-audit-2026-12-20.md) — inspected repository baseline, track coverage, Java 17/CI contract, documentation gaps and validation boundaries.
 - [Sequential lesson curriculum](curriculum/README.md) — ordered track-by-track placeholders for every matrix topic still marked `Learning: Planned`. These files are intentionally blank and do not count as completed learning.
 
 ## Concept-to-code developer backlog
