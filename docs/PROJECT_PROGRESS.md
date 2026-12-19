@@ -139,3 +139,9 @@ A separate workstream was selected to avoid conflict with the parallel agent's P
 Planned deliverable: a Java 17/Spring Boot lesson covering metrics, structured logs, distributed traces, RED/USE, cardinality, SLIs/SLOs/error budgets, incident triage, alerting and safe instrumentation. It is learning content only; no production telemetry pipeline, dashboard, alert or runtime instrumentation is claimed.
 
 Current repository inspection found PR #12 (technical skills matrix) open and a branch named `feature/transfer/postgresql-idempotency`. Transfer idempotency is reserved for the parallel agent. PR #9 and PR #10 are merged; the tracker must not list those domain slices as active work.
+
+## Master technical skills matrix
+
+The mandatory topic-level inventory is maintained in [docs/TECHNICAL_SKILLS_MATRIX.md](TECHNICAL_SKILLS_MATRIX.md). It covers Java/JVM, Spring, microservices, system design, SQL and persistence, Redis/caching, messaging, React/TypeScript, testing, Docker/Kubernetes, AWS/Azure/on-prem, CI/CD, security, observability, DSA, Banking and Financial Services, AI engineering and engineering leadership. Each topic has separate Learning, Application and Operations statuses. This prevents a lesson from being mistaken for implemented functionality, or committed code from being mistaken for tested/deployable/operationally validated capability.
+
+The matrix is maintained on `main` and is not an implementation status. The next application-code task remains durable PostgreSQL-backed idempotency and transactional transfer/ledger coordination, after inspecting the full current source and test inventory.

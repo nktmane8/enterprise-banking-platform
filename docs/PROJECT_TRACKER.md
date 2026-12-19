@@ -6,6 +6,7 @@
 **Default branch:** `main`  
 **Baseline:** Java 17  
 **Last verified update:** 2026-12-19  
+**Master skills inventory:** [Technical Skills Matrix](TECHNICAL_SKILLS_MATRIX.md) — tracks curriculum, application and operational status independently.  
 **Current delivery state:** Foundation and learning tracks are underway; the complete banking application is not yet implemented or production-ready.
 
 ## Status definitions
@@ -40,11 +41,11 @@ A learning document is not the same as executable application functionality. A p
 
 | Item | Evidence / current state | Ownership and next action |
 |---|---|---|
-| Durable PostgreSQL transfer idempotency | Branch `feature/transfer/postgresql-idempotency` exists; no open PR for it was visible during this inspection. | Exclusively owned by the parallel AI agent. Do not modify its code, tests, migrations or design. Await its PR and review evidence. |
-| Master technical skills matrix | [PR #12](https://github.com/nktmane8/enterprise-banking-platform/pull/12) is open and not merged. | Review required checks and merge only after CI and review are satisfactory. |
-| Production observability learning | New isolated branch `feature/observability-slo-foundations` created from current `main`. | Add the observability lesson and keep tracker/progress synchronized in this branch. |
+| Durable PostgreSQL transfer idempotency | [PR #14](https://github.com/nktmane8/enterprise-banking-platform/pull/14) on `feature/transfer/postgresql-idempotency`; rebased head and 67-test local verification are recorded | Final CI, review and merge; PostgreSQL/Testcontainers validation remains pending |
+| Chart of accounts domain foundation | [PR #15](https://github.com/nktmane8/enterprise-banking-platform/pull/15) on `feature/ledger-chart-of-accounts` | Independent ledger-scope workstream; persistence and posting validation remain pending |
+| Production observability learning | [PR #13](https://github.com/nktmane8/enterprise-banking-platform/pull/13) on `feature/observability-slo-foundations` | Resolve/rebase shared documentation, pass CI and merge after review |
 
-Transfer request domain (PR #9) and transfer lifecycle state machine (PR #10) are merged. They are not in progress. Their persistence, orchestration and concurrency guarantees remain unfinished.
+Transfer request domain (PR #9) and transfer lifecycle state machine (PR #10) are merged. Their persistence, orchestration and concurrency guarantees remain unfinished.
 
 ## 3. Pending / To do — prioritized execution queue
 
@@ -52,7 +53,8 @@ Work from top to bottom unless a dependency or critical defect changes priority.
 
 ### P0 — Foundation and financial correctness
 
-- [x] Inspect current main branch, source tree, tracker, open PRs and active branches for this session; full source/build/test inventory remains pending.
+- [x] Inspect current main branch, source tree, project tracker, recent commits and open pull requests before this documentation update.
+- [ ] Inspect full source tree, build and current complete unit-test inventory before the next application-code change.
 - [x] Add and pass a Spring application-context + Actuator HealthEndpoint smoke test in Java 17 CI ([PR #8](https://github.com/nktmane8/enterprise-banking-platform/pull/8), [CI #50445998071](https://github.com/actions/runs/50445998071)). HTTP /actuator/health route verification remains pending until a web runtime is added.
 - [ ] Review domain boundaries and complete missing account/ledger invariants.
 - [ ] Implement durable idempotent transfer application workflow, including atomic reservation, replay/conflict handling and transactional posting. **In progress on `feature/transfer/postgresql-idempotency`, owned by the parallel AI agent; this branch is off-limits to this workstream.**
@@ -147,7 +149,11 @@ Work from top to bottom unless a dependency or critical defect changes priority.
 - [ ] AI evaluation, prompt injection defence, data governance and audit.
 - [ ] AI gateway and safe banking assistant using synthetic data.
 
-## 4. Planned learning tracks
+## 4. Master technical skills inventory
+
+The full topic-level matrix is maintained in [docs/TECHNICAL_SKILLS_MATRIX.md](TECHNICAL_SKILLS_MATRIX.md). It explicitly tracks Java/JVM, Spring, microservices, HLD/LLD/system design, SQL/databases, Redis/caching, messaging, React/TypeScript, testing, Docker/Kubernetes, AWS/Azure/on-prem, CI/CD, security, observability, DSA, BFS, AI engineering and engineering leadership. Learning coverage, executable application implementation and operational validation are separate status dimensions. The matrix is mandatory scope and must be updated with evidence; planned topics must not be represented as implemented.
+
+## 5. Planned learning tracks
 
 These are curriculum commitments, not completed application features.
 
@@ -162,7 +168,7 @@ These are curriculum commitments, not completed application features.
 - [ ] Distributed systems: consistency, CAP/PACELC, partitioning, ordering, retries, consensus, locks/fencing, backpressure and failure detection.
 - [ ] Frontend, containers, Kubernetes, CI/CD, Linux, cloud, observability and AI engineering.
 
-## 5. Architecture and delivery rules
+## 6. Architecture and delivery rules
 
 1. Build one integrated digital banking application, not disconnected sample repositories.
 2. Keep Java 17 as the baseline unless an explicit upgrade decision is recorded.
@@ -179,7 +185,7 @@ These are curriculum commitments, not completed application features.
 13. Report what is actually implemented, tested, merged, deployable and operationally ready as separate statuses.
 14. No claims of background/continuous development between scheduled sessions.
 
-## 6. End-of-session report template
+## 7. End-of-session report template
 
 Every development session must end with:
 
@@ -202,7 +208,7 @@ Every development session must end with:
 ### Risks / not verified
 - Runtime, integration, security, performance or cloud items not yet tested.
 
-## 7. Acceptance criteria for a completed application feature
+## 8. Acceptance criteria for a completed application feature
 
 A feature is complete only when applicable criteria are satisfied:
 - Business requirements and acceptance criteria documented.
