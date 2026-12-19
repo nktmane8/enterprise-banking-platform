@@ -113,9 +113,15 @@ public class JdbcTransferLifecycleRepository {
             Transfer next) {
         Objects.requireNonNull(expected, "expected record must not be null");
         Objects.requireNonNull(next, "next transfer must not be null");
-        if (!expected.transfer().id().equals(next.id())) {
-            throw new IllegalArgumentException("Transfer id cannot change during update");
+        TransferId transferId = expected.transfer().id();
+        TransferLifecycleRecord current = find(transferId)
+                .orElseThrow(() -> new OptimisticLockConflictException(
+                        transferId, expected.version()));
+        if (current.version() != expected.version()
+                || !sameSnapshot(current.transfer(), expected.transfer())) {
+            throw new OptimisticLockConflictException(transferId, expected.version());
         }
+        current.transfer().validateSuccessor(next);
 
         long nextVersion = expected.version() + 1L;
         int updated = jdbcTemplate.update("""
@@ -134,6 +140,15 @@ public class JdbcTransferLifecycleRepository {
                     next.id(), expected.version());
         }
         return new TransferLifecycleRecord(next, nextVersion);
+    }
+
+    private static boolean sameSnapshot(Transfer left, Transfer right) {
+        return left.id().equals(right.id())
+                && left.request().equals(right.request())
+                && left.status() == right.status()
+                && left.createdAt().equals(right.createdAt())
+                && left.updatedAt().equals(right.updatedAt())
+                && Objects.equals(left.failureCode(), right.failureCode());
     }
 
     private static Transfer restoreStatus(
