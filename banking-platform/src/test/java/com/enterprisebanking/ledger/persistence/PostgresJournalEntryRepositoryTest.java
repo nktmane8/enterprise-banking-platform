@@ -2,6 +2,7 @@ package com.enterprisebanking.ledger.persistence;
 
 import com.enterprisebanking.ledger.domain.EntrySide;
 import com.enterprisebanking.ledger.domain.JournalEntry;
+import com.enterprisebanking.ledger.domain.JournalEntryId;
 import com.enterprisebanking.ledger.domain.JournalLine;
 import com.enterprisebanking.ledger.domain.LedgerAccountId;
 import com.enterprisebanking.ledger.domain.LedgerAmount;
@@ -12,6 +13,9 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.ConnectionCallback;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionException;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.PostgreSQLContainer;
@@ -53,6 +57,9 @@ class PostgresJournalEntryRepositoryTest {
 
     @Autowired
     private JdbcJournalEntryRepository repository;
+
+    @Autowired
+    private PlatformTransactionManager transactionManager;
 
     @BeforeEach
     void clearJournalAndConfigureRuntimeRole() {
@@ -203,6 +210,143 @@ class PostgresJournalEntryRepositoryTest {
             }
             return null;
         });
+    }
+
+
+    @Test
+    void databaseRejectsUnbalancedJournalAtCommitEvenWhenDomainValidationIsBypassed() {
+        LedgerAccountId debitAccount = insertLedgerAccount("DIRECT-DEBIT", "ASSET",
+                UUID.fromString("00000000-0000-0000-0000-000000000001"));
+        LedgerAccountId creditAccount = insertLedgerAccount("DIRECT-CREDIT", "LIABILITY",
+                UUID.fromString("00000000-0000-0000-0000-000000000001"));
+        JournalEntryId entryId = JournalEntryId.generate();
+
+        assertThrows(TransactionException.class, () -> new TransactionTemplate(transactionManager)
+                .executeWithoutResult(status -> {
+                    insertDraftHeader(entryId, "DIRECT-UNBALANCED-" + UUID.randomUUID());
+                    insertLine(entryId, 1, debitAccount, EntrySide.DEBIT, "10.00", "USD");
+                    insertLine(entryId, 2, creditAccount, EntrySide.CREDIT, "9.00", "USD");
+                    jdbcTemplate.update(
+                            "update journal_entry set status = 'POSTED' where id = ?",
+                            entryId.value());
+                }));
+
+        assertEquals(0L, count("journal_entry"));
+        assertEquals(0L, count("journal_line"));
+    }
+
+    @Test
+    void databaseRejectsPostedJournalHeaderWithoutLines() {
+        JournalEntryId entryId = JournalEntryId.generate();
+
+        assertThrows(TransactionException.class, () -> new TransactionTemplate(transactionManager)
+                .executeWithoutResult(status -> {
+                    insertDraftHeader(entryId, "DIRECT-EMPTY-" + UUID.randomUUID());
+                    jdbcTemplate.update(
+                            "update journal_entry set status = 'POSTED' where id = ?",
+                            entryId.value());
+                }));
+
+        assertEquals(0L, count("journal_entry"));
+    }
+
+    @Test
+    void databaseRejectsJournalThatMixesLedgerScopes() {
+        LedgerAccountId debitAccount = insertLedgerAccount("SCOPE-DEBIT", "ASSET",
+                UUID.fromString("00000000-0000-0000-0000-000000000001"));
+        LedgerAccountId creditAccount = insertLedgerAccount("SCOPE-CREDIT", "LIABILITY",
+                UUID.fromString("00000000-0000-0000-0000-000000000002"));
+        JournalEntryId entryId = JournalEntryId.generate();
+
+        assertThrows(TransactionException.class, () -> new TransactionTemplate(transactionManager)
+                .executeWithoutResult(status -> {
+                    insertDraftHeader(entryId, "DIRECT-CROSS-LEDGER-" + UUID.randomUUID());
+                    insertLine(entryId, 1, debitAccount, EntrySide.DEBIT, "10.00", "USD");
+                    insertLine(entryId, 2, creditAccount, EntrySide.CREDIT, "10.00", "USD");
+                    jdbcTemplate.update(
+                            "update journal_entry set status = 'POSTED' where id = ?",
+                            entryId.value());
+                }));
+
+        assertEquals(0L, count("journal_entry"));
+        assertEquals(0L, count("journal_line"));
+    }
+
+    @Test
+    void databaseRejectsAddingLinesAfterJournalHasBeenPosted() {
+        JournalEntry posted = postedJournal("JRN-NO-LATE-LINES");
+        repository.savePosted(posted);
+        LedgerAccountId existingAccount = new LedgerAccountId(jdbcTemplate.queryForObject(
+                "select ledger_account_id from journal_line where journal_entry_id = ? limit 1",
+                UUID.class, posted.id().value()));
+
+        assertThrows(DataAccessException.class, () -> jdbcTemplate.update("""
+                insert into journal_line (
+                    id, journal_entry_id, line_number, ledger_account_id, side, amount, currency
+                ) values (?, ?, 3, ?, 'DEBIT', 1.00, 'INR')
+                """, UUID.randomUUID(), posted.id().value(), existingAccount.value()));
+
+        assertEquals(2L, jdbcTemplate.queryForObject(
+                "select count(*) from journal_line where journal_entry_id = ?",
+                Long.class, posted.id().value()));
+    }
+
+    @Test
+    void permitsMultiCurrencyJournalWhenEachCurrencyBalancesIndependently() {
+        LedgerAccountId debitAccount = insertLedgerAccount("MULTI-DEBIT", "ASSET",
+                UUID.fromString("00000000-0000-0000-0000-000000000001"));
+        LedgerAccountId creditAccount = insertLedgerAccount("MULTI-CREDIT", "LIABILITY",
+                UUID.fromString("00000000-0000-0000-0000-000000000001"));
+        JournalEntry entry = JournalEntry.draft(
+                "JRN-MULTI-CURRENCY-" + UUID.randomUUID(),
+                "Independent currency balancing",
+                NOW,
+                List.of(
+                        new JournalLine(debitAccount, EntrySide.DEBIT,
+                                new LedgerAmount(new BigDecimal("10.00"), Currency.getInstance("INR"))),
+                        new JournalLine(creditAccount, EntrySide.CREDIT,
+                                new LedgerAmount(new BigDecimal("10.00"), Currency.getInstance("INR"))),
+                        new JournalLine(debitAccount, EntrySide.DEBIT,
+                                new LedgerAmount(new BigDecimal("5.00"), Currency.getInstance("USD"))),
+                        new JournalLine(creditAccount, EntrySide.CREDIT,
+                                new LedgerAmount(new BigDecimal("5.00"), Currency.getInstance("USD")))));
+        entry.post();
+
+        repository.savePosted(entry);
+
+        assertEquals(4L, jdbcTemplate.queryForObject(
+                "select count(*) from journal_line where journal_entry_id = ?",
+                Long.class, entry.id().value()));
+    }
+
+    private void insertDraftHeader(JournalEntryId entryId, String reference) {
+        jdbcTemplate.update("""
+                insert into journal_entry (id, reference, description, status, created_at, reversal_of)
+                values (?, ?, 'Direct SQL invariant test', 'DRAFT', ?, null)
+                """, entryId.value(), reference, java.sql.Timestamp.from(NOW));
+    }
+
+    private LedgerAccountId insertLedgerAccount(String prefix, String category, UUID ledgerId) {
+        LedgerAccountId accountId = LedgerAccountId.generate();
+        String code = prefix + "-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
+        jdbcTemplate.update("""
+                insert into ledger_account (
+                    id, ledger_id, code, name, category, status, opened_at, closed_at
+                ) values (?, ?, ?, ?, ?, 'ACTIVE', ?, null)
+                """, accountId.value(), ledgerId, code, prefix, category,
+                java.sql.Timestamp.from(NOW));
+        return accountId;
+    }
+
+    private void insertLine(
+            JournalEntryId entryId, int lineNumber, LedgerAccountId accountId,
+            EntrySide side, String amount, String currency) {
+        jdbcTemplate.update("""
+                insert into journal_line (
+                    id, journal_entry_id, line_number, ledger_account_id, side, amount, currency
+                ) values (?, ?, ?, ?, ?, ?, ?)
+                """, UUID.randomUUID(), entryId.value(), lineNumber, accountId.value(),
+                side.name(), new BigDecimal(amount), currency);
     }
 
     private long count(String table) {
