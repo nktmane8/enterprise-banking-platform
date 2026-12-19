@@ -67,12 +67,12 @@ class PostgresOutboxRepositoryLeaseTest {
         var firstClaim = repository.claimDue(
                 "same-worker", NOW, Duration.ofSeconds(10), 1);
         assertEquals(1, firstClaim.size());
-        assertEquals(1, firstClaim.getFirst().attemptCount());
+        assertEquals(1, firstClaim.get(0).attemptCount());
 
         var reclaimed = repository.claimDue(
                 "same-worker", NOW.plusSeconds(11), Duration.ofSeconds(10), 1);
         assertEquals(1, reclaimed.size());
-        assertEquals(2, reclaimed.getFirst().attemptCount());
+        assertEquals(2, reclaimed.get(0).attemptCount());
 
         assertThrows(OutboxLeaseLostException.class,
                 () -> repository.markPublished(
