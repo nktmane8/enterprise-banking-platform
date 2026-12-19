@@ -47,3 +47,14 @@ banking:
       maximum-attempts: ${BANKING_OUTBOX_MAXIMUM_ATTEMPTS:5}
       initial-retry-delay: ${BANKING_OUTBOX_INITIAL_RETRY_DELAY:1s}
       maximum-retry-delay: ${BANKING_OUTBOX_MAXIMUM_RETRY_DELAY:1m}
+
+# Consumer processing remains opt-in until a concrete local BankingEventHandler
+# is provided. The DLT error handler is configured only when Kafka is enabled.
+banking:
+  messaging:
+    kafka:
+      dlt-suffix: .DLT
+      retry-interval: 1000
+      max-retries: 3
+      consumer:
+        enabled: false
