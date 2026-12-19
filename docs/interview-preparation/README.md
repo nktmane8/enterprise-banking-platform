@@ -1,0 +1,23 @@
+# Interview Preparation Knowledge Base
+
+This section consolidates interview questions and senior-level preparation answers for the Enterprise Banking Platform learning repository.
+
+## Main question bank
+
+- [Interview Master — Questions and Answers](interview-master.md): the source question bank, grouped by interview and technology, with coding exercises and senior/lead/architect gap-analysis questions.
+
+## How to use this material
+
+1. Start with the interview-wise sections to understand what was asked in each interview or what was expected from a specific job description.
+2. Use the technology-wise master questions for systematic preparation.
+3. Practise the coding tasks without looking at the solutions, then explain complexity and edge cases.
+4. Treat transcript-derived questions, job-description-based expected questions, and general preparation additions as different evidence categories. Expected questions are not confirmed interview questions.
+5. Verify version-sensitive details against the exact Java, Spring Boot, Spring Cloud, database and messaging versions used by the target project.
+
+## Learning-only boundary
+
+This is interview and engineering education material. Examples must use synthetic data only. Do not add customer data, credentials, secrets, production logs, or confidential employer information.
+
+## Source completeness
+
+The source document records that seven interviews from 26 November to 9 December 2026 did not have transcripts available. Those questions are not fabricated. Add new confirmed questions with the interview date and source context when available.
