@@ -20,7 +20,7 @@ Account codes also need a defined uniqueness boundary. A code may be reused in s
 - Use immutable `LedgerAccount` values and `LedgerId` as an explicit scope value object.
 - Persist and look up accounts through `JdbcLedgerAccountRepository`.
 - Close an account with compare-and-set semantics using the complete expected snapshot; a stale snapshot raises `LedgerAccountConflictException`.
-- Add a PostgreSQL trigger that prevents deletion and permits only the ACTIVE-to-CLOSED transition without changing account identity or descriptive fields.
+- Add PostgreSQL triggers that require accounts to be inserted ACTIVE, prevent deletion, and permit only the ACTIVE-to-CLOSED transition without changing account identity or descriptive fields.
 
 ## Consequences
 
