@@ -45,7 +45,8 @@ A learning document is not the same as executable application functionality. A p
 
 | Item | Evidence / current state | Ownership and next action |
 |---|---|---|
-| Durable transfer lifecycle persistence | `feature/transfer/durable-lifecycle-persistence` is in progress | JDBC/H2 implementation and 90-test synchronized verify gate pass; PostgreSQL/Testcontainers and PR remain pending |
+| Durable transfer lifecycle persistence | Merged in PR #17; Java 17 CI run [#50451951201](https://github.com/actions/runs/50451951201) passed | JDBC repository, Liquibase migration and optimistic-version update are present. Repository tests use H2 only; PostgreSQL/Testcontainers lifecycle validation and transfer/ledger transaction orchestration remain pending |
+| Webhook HMAC signature foundation | Open PR #18; Java 17 CI run [#50452038430](https://github.com/actions/runs/50452038430) passed before synchronization with PR #17 merge | HMAC-SHA256 utility signs exact body bytes and enforces timestamp window; rerun CI after branch synchronization. Delivery, durable event deduplication, key rotation and endpoint protections remain pending |
 
 ## 3. Pending / To do — prioritized execution queue
 
@@ -58,7 +59,7 @@ Work from top to bottom unless a dependency or critical defect changes priority.
 - [x] Add and pass a Spring application-context + Actuator HealthEndpoint smoke test in Java 17 CI ([PR #8](https://github.com/nktmane8/enterprise-banking-platform/pull/8), [CI #50445998071](https://github.com/actions/runs/50445998071)). HTTP /actuator/health route verification remains pending until a web runtime is added.
 - [ ] Review domain boundaries and complete missing account/ledger invariants.
 - [x] Implement durable idempotent transfer application reservation with customer-scoped uniqueness, replay/conflict handling and PostgreSQL 16 Testcontainers evidence.
-- [ ] Persist transfer lifecycle with optimistic locking/conditional updates and coordinate state transitions with idempotency and ledger posting. **JDBC/H2 slice in progress on `feature/transfer/durable-lifecycle-persistence`; PostgreSQL coordination remains pending.**
+- [x] Persist transfer lifecycle with optimistic locking/conditional updates (PR #17 merged; Java 17 CI run #50451951201 passed). **PostgreSQL/Testcontainers lifecycle validation, immutable request/createdAt consistency hardening, and coordination with idempotency/ledger posting remain pending.**
 - [ ] Prevent concurrent overspending using a clearly chosen persistence/locking strategy; do not claim correctness until tested.
 - [ ] Add transactional posting design, database constraints and append-only ledger persistence.
 - [ ] Add outbox/inbox design and duplicate-event protection.
@@ -67,7 +68,7 @@ Work from top to bottom unless a dependency or critical defect changes priority.
 ### P1 — Spring webhook executable implementation
 
 - [ ] Define webhook subscription and event domain model.
-- [ ] Implement HMAC signing and verification with timestamp/replay protection.
+- [x] Implement HMAC-SHA256 signing and timestamp-window verification foundation (PR #18; CI run #50452038430 passed before main synchronization). **Durable event-ID replay protection remains pending; timestamp freshness alone is not idempotency.**
 - [ ] Implement outbound delivery attempt lifecycle and bounded retry/backoff.
 - [ ] Persist durable delivery state; do not use in-memory async as the only queue.
 - [ ] Implement receiver idempotency using a durable unique event ID.
