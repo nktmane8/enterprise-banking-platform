@@ -14,13 +14,15 @@ This document distinguishes repository changes from planned work. A feature is n
 | BankAccount lifecycle aggregate and tests | Committed; tests passed in earlier Java 17 CI | account/domain/ |
 | Double-entry ledger domain | Committed; domain invariants covered by unit tests | banking-platform/src/main/java/com/enterprisebanking/ledger/domain/ |
 | Ledger unit tests | 16 test cases; Java 17 CI passed in run #33 | [JournalEntryTest.java](https://github.com/nktmane8/enterprise-banking-platform/blob/main/banking-platform/src/test/java/com/enterprisebanking/ledger/domain/JournalEntryTest.java) / [CI run #33](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50378752540) |
+| Chart of accounts domain foundation | Merged in PR #15 | Immutable ledger account categories, normal-balance rules, validation and ACTIVE → CLOSED lifecycle; 17 focused unit tests |
 | Ledger architecture decision and state diagram | Committed | docs/architecture/adr/ and docs/architecture/diagrams/ |
 | Banking and Financial Services (BFS) curriculum | Curriculum, foundation lesson and customer onboarding/KYC lesson committed | learning-academy/banking-financial-services/ |
 | DSA graph lessons | Breadth-First Search and Depth-First Search lessons committed; DFS branch CI passed | learning-academy/dsa/ |
 | Java/JVM learning | JVM runtime memory lesson committed; Java 17 CI passed | learning-academy/java/lesson-03-jvm-runtime-memory.md |
 | Parallel branch workflow | Branching, PR, quality gate and merge policy documented | docs/engineering/PARALLEL_BRANCH_WORKFLOW.md |
+| Durable transfer lifecycle persistence | In progress on feature branch | JDBC/H2 lifecycle repository persists request/status/version and rejects stale updates; PostgreSQL/Testcontainers validation remains pending |
 | Durable transfer idempotency reservation | Merged to `main` in PR #14 | JDBC repository and Liquibase schema; Java 17 CI passed |
-| PostgreSQL idempotency integration validation | In progress on PR #16 | Six PostgreSQL 16 Testcontainers tests; CI run [#50450684843](https://github.com/actions/runs/50450684843) passed all 88 repository tests on commit `d57a8b7`; final CI after ADR numbering sync remains pending |
+| PostgreSQL idempotency integration validation | Merged to `main` | Six PostgreSQL 16 Testcontainers tests and Java 17 CI passed |
 | Chart of accounts domain foundation | Merged to `main` in PR #15 | Immutable ledger account categories, normal-balance rules, validation and ACTIVE → CLOSED lifecycle; persistence and posting integration remain pending |
 | Production engineering scenario playbook | 20 scenario families committed; PR #5 CI passed and PR merged | [Playbook](learning-academy/production-engineering/README.md) / [PR #5](https://github.com/nktmane8/enterprise-banking-platform/pull/5) |
 | Spring webhook lesson | Merged after PR #6 CI passed | learning-academy/spring/lesson-01-webhooks.md |

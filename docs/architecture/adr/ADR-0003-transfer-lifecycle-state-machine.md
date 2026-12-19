@@ -1,6 +1,6 @@
 # ADR-0003: Transfer lifecycle state machine
 
-- **Status:** Accepted for the in-memory domain model
+- **Status:** Accepted for the in-memory aggregate and JDBC persistence slice
 - **Date:** 2026-12-19
 - **Scope:** Legal state transitions for a transfer instruction
 
@@ -38,6 +38,8 @@ UNKNOWN is resolved only when authoritative provider status or reconciliation ev
 
 ## Consequences and boundaries
 
-The immutable Java aggregate enforces state transition rules in memory. It does not persist state, enforce optimistic locking, coordinate multiple processes, authorize balances, execute a payment, or post ledger entries.
+The immutable Java aggregate enforces state transition rules in memory.
+
+The durable JDBC slice now persists the full lifecycle and request fields in `transfer_lifecycle` with a positive version. Updates use `UPDATE ... WHERE transfer_id = ? AND version = ?`; a changed row count rejects stale writers as `OptimisticLockConflictException`. H2 integration tests verify persistence, resolution and stale-update rejection. PostgreSQL lock semantics and transaction coordination remain to be validated with Testcontainers.
 
 The persistence/application layer must later enforce version-based concurrency (for example, optimistic locking or conditional updates) and transactional coordination with idempotency records and ledger posting. External payment-provider calls remain outside the local database transaction and require durable workflow state plus reconciliation.

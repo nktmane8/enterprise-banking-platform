@@ -39,12 +39,13 @@ A learning document is not the same as executable application functionality. A p
 | Durable transfer idempotency reservation | Merged in PR #14; Java 17 CI passed | [PR #14](https://github.com/nktmane8/enterprise-banking-platform/pull/14); PostgreSQL/Testcontainers validation tracked separately below |
 | Production observability learning | Merged in PR #13; Java 17 CI passed | [Lesson](../learning-academy/production-engineering/lesson-observability-slos.md); [PR #13](https://github.com/nktmane8/enterprise-banking-platform/pull/13); runtime instrumentation and dashboards remain pending |
 | Chart of accounts domain foundation | Merged in PR #15; 17 focused tests passed in Java 17 CI | [PR #15](https://github.com/nktmane8/enterprise-banking-platform/pull/15); [CI run #50450387705](https://github.com/actions/runs/50450387705); persistence and transactional posting remain pending |
+| PostgreSQL idempotency integration | Merged in PR #16; PostgreSQL 16 Testcontainers scenarios passed | [PR #16](https://github.com/nktmane8/enterprise-banking-platform/pull/16); CI run [#50450684843](https://github.com/actions/runs/50450684843) passed |
 
 ## 2. In progress
 
 | Item | Evidence / current state | Ownership and next action |
 |---|---|---|
-| PostgreSQL idempotency integration validation | [PR #16](https://github.com/nktmane8/enterprise-banking-platform/pull/16) | Six PostgreSQL 16 Testcontainers tests passed; CI run [#50450684843](https://github.com/actions/runs/50450684843) passed all 88 repository tests on initial PR head. ADR renumbering requires one final CI run before merge |
+| Durable transfer lifecycle persistence | `feature/transfer/durable-lifecycle-persistence` is in progress | JDBC/H2 implementation and 90-test synchronized verify gate pass; PostgreSQL/Testcontainers and PR remain pending |
 
 ## 3. Pending / To do — prioritized execution queue
 
@@ -56,8 +57,8 @@ Work from top to bottom unless a dependency or critical defect changes priority.
 - [x] Inspect latest main source tree, build definition, unit-test inventory, tracker, architecture, branches and open PRs for this development session.
 - [x] Add and pass a Spring application-context + Actuator HealthEndpoint smoke test in Java 17 CI ([PR #8](https://github.com/nktmane8/enterprise-banking-platform/pull/8), [CI #50445998071](https://github.com/actions/runs/50445998071)). HTTP /actuator/health route verification remains pending until a web runtime is added.
 - [ ] Review domain boundaries and complete missing account/ledger invariants.
-- [ ] Merge the PostgreSQL 16 Testcontainers verification after final-head Java 17 CI passes; six integration scenarios already passed on the initial PR head. Then implement complete transactional transfer orchestration, ledger posting and recovery.
-- [ ] Persist transfer lifecycle with optimistic locking/conditional updates and coordinate state transitions with idempotency and ledger posting.
+- [x] Implement durable idempotent transfer application reservation with customer-scoped uniqueness, replay/conflict handling and PostgreSQL 16 Testcontainers evidence.
+- [ ] Persist transfer lifecycle with optimistic locking/conditional updates and coordinate state transitions with idempotency and ledger posting. **JDBC/H2 slice in progress on `feature/transfer/durable-lifecycle-persistence`; PostgreSQL coordination remains pending.**
 - [ ] Prevent concurrent overspending using a clearly chosen persistence/locking strategy; do not claim correctness until tested.
 - [ ] Add transactional posting design, database constraints and append-only ledger persistence.
 - [ ] Add outbox/inbox design and duplicate-event protection.
