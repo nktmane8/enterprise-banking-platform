@@ -44,6 +44,7 @@ The Academy teaches the engineering concepts needed to build this application. L
 - [Lesson 02 — Customer Onboarding and KYC](banking-financial-services/02-customer-onboarding-and-kyc.md)
 - [Lesson 03 — Transfer Requests and Idempotency Foundations](banking-financial-services/03-transfer-idempotency-foundations.md)
 - [Lesson 04 — Transfer Lifecycle and Payment Outcomes](banking-financial-services/04-transfer-lifecycle-and-payment-outcomes.md)
+- [Lesson 05 — Chart of Accounts and Double-Entry Ledger Posting](banking-financial-services/05-chart-of-accounts-and-ledger-posting.md)
 
 BFS means Banking and Financial Services here. It is separate from DSA.
 
