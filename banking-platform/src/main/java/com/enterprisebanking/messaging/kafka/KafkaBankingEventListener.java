@@ -16,6 +16,7 @@ import java.util.UUID;
 
 @Component
 @ConditionalOnProperty(prefix = "banking.messaging.kafka", name = "enabled", havingValue = "true")
+@ConditionalOnProperty(prefix = "banking.messaging.kafka.consumer", name = "enabled", havingValue = "true")
 public class KafkaBankingEventListener {
     private final InboxProcessingService inbox;
     private final BankingEventHandler handler;
