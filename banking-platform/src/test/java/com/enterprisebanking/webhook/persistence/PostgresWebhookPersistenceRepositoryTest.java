@@ -65,6 +65,7 @@ class PostgresWebhookPersistenceRepositoryTest {
         assertEquals(subscription.eventTypes(), stored.eventTypes());
         assertEquals(subscription.secretReference(), stored.secretReference());
         assertEquals(WebhookSubscriptionStatus.ACTIVE, stored.status());
+        assertEquals(0L, stored.version());
     }
 
     @Test
