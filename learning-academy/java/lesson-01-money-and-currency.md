@@ -74,3 +74,7 @@ Design a money type for a multi-currency ledger. Explain precision, scale, round
 - [ ] Read the TransferAmount implementation.
 - [ ] Run all unit tests and record the actual result.
 - [ ] Explain the production caveats without confusing amount validation with balance validation.
+
+### Suggested answer
+
+Use an immutable value containing `BigDecimal` and a required currency, constructed from decimal text or exact decimal input. Validate positivity and permitted scale without silent rounding; make rounding mode and point explicit for operations that require it. Reject arithmetic/comparison across currencies unless an explicit FX operation supplies the rate and policy. Serialize the decimal as a canonical string plus currency code, and persist it in a fixed-precision `NUMERIC` column rather than floating point. Test nulls, signs, scale (including trailing zeroes), supported currency precision, currency mismatch, serialization round trips and boundary values.
