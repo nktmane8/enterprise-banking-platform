@@ -1,0 +1,133 @@
+databaseChangeLog:
+  - changeSet:
+      id: 003-create-append-only-ledger
+      author: platform
+      dbms: postgresql
+      changes:
+        - createTable:
+            tableName: journal_entry
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints: {primaryKey: true, nullable: false}
+              - column:
+                  name: reference
+                  type: varchar(128)
+                  constraints: {nullable: false}
+              - column:
+                  name: description
+                  type: varchar(500)
+                  constraints: {nullable: false}
+              - column:
+                  name: status
+                  type: varchar(16)
+                  defaultValue: POSTED
+                  constraints: {nullable: false}
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints: {nullable: false}
+              - column:
+                  name: reversal_of
+                  type: uuid
+        - addUniqueConstraint:
+            tableName: journal_entry
+            columnNames: reference
+            constraintName: uk_journal_entry_reference
+        - addForeignKeyConstraint:
+            baseTableName: journal_entry
+            baseColumnNames: reversal_of
+            referencedTableName: journal_entry
+            referencedColumnNames: id
+            constraintName: fk_journal_entry_reversal
+        - sql:
+            splitStatements: false
+            sql: |
+              ALTER TABLE journal_entry ADD CONSTRAINT ck_journal_entry_posted_only CHECK (status = 'POSTED');
+        - createIndex:
+            tableName: journal_entry
+            indexName: ux_journal_entry_reversal_of
+            unique: true
+            columns:
+              - column: {name: reversal_of}
+        - createTable:
+            tableName: journal_line
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints: {primaryKey: true, nullable: false}
+              - column:
+                  name: journal_entry_id
+                  type: uuid
+                  constraints: {nullable: false}
+              - column:
+                  name: line_number
+                  type: int
+                  constraints: {nullable: false}
+              - column:
+                  name: ledger_account_id
+                  type: uuid
+                  constraints: {nullable: false}
+              - column:
+                  name: side
+                  type: varchar(6)
+                  constraints: {nullable: false}
+              - column:
+                  name: amount
+                  type: numeric(19,4)
+                  constraints: {nullable: false}
+              - column:
+                  name: currency
+                  type: varchar(3)
+                  constraints: {nullable: false}
+        - addForeignKeyConstraint:
+            baseTableName: journal_line
+            baseColumnNames: journal_entry_id
+            referencedTableName: journal_entry
+            referencedColumnNames: id
+            constraintName: fk_journal_line_entry
+            onDelete: RESTRICT
+        - addUniqueConstraint:
+            tableName: journal_line
+            columnNames: journal_entry_id, line_number
+            constraintName: uk_journal_line_entry_number
+        - createIndex:
+            tableName: journal_line
+            indexName: ix_journal_line_ledger_account
+            columns:
+              - column: {name: ledger_account_id}
+        - sql:
+            splitStatements: false
+            sql: |
+              ALTER TABLE journal_line ADD CONSTRAINT ck_journal_line_side CHECK (side IN ('DEBIT', 'CREDIT'));
+        - sql:
+            splitStatements: false
+            sql: |
+              ALTER TABLE journal_line ADD CONSTRAINT ck_journal_line_positive_amount CHECK (amount > 0);
+        - sql:
+            splitStatements: false
+            sql: |
+              ALTER TABLE journal_line ADD CONSTRAINT ck_journal_line_currency CHECK (currency ~ '^[A-Z]{3}$');
+        - sql:
+            splitStatements: false
+            sql: |
+              CREATE OR REPLACE FUNCTION reject_posted_journal_mutation()
+              RETURNS trigger LANGUAGE plpgsql AS $$
+              BEGIN
+                  RAISE EXCEPTION 'posted journal records are append-only' USING ERRCODE = '55000';
+              END;
+              $$;
+        - sql:
+            splitStatements: false
+            sql: |
+              CREATE TRIGGER trg_journal_entry_append_only
+              BEFORE UPDATE OR DELETE ON journal_entry
+              FOR EACH ROW EXECUTE FUNCTION reject_posted_journal_mutation();
+        - sql:
+            splitStatements: false
+            sql: |
+              CREATE TRIGGER trg_journal_line_append_only
+              BEFORE UPDATE OR DELETE ON journal_line
+              FOR EACH ROW EXECUTE FUNCTION reject_posted_journal_mutation();

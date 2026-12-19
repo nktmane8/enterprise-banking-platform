@@ -1,0 +1,228 @@
+package com.enterprisebanking.ledger.persistence;
+
+import com.enterprisebanking.ledger.domain.EntrySide;
+import com.enterprisebanking.ledger.domain.JournalEntry;
+import com.enterprisebanking.ledger.domain.JournalLine;
+import com.enterprisebanking.ledger.domain.LedgerAccountId;
+import com.enterprisebanking.ledger.domain.LedgerAmount;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.dao.DataAccessException;
+import org.springframework.jdbc.core.ConnectionCallback;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+
+import java.math.BigDecimal;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.time.Instant;
+import java.util.Currency;
+import java.util.List;
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+@Testcontainers
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
+class PostgresJournalEntryRepositoryTest {
+    private static final Currency INR = Currency.getInstance("INR");
+    private static final Instant NOW = Instant.parse("2026-12-19T06:00:00Z");
+
+    @Container
+    static final PostgreSQLContainer<?> POSTGRES =
+            new PostgreSQLContainer<>("postgres:16-alpine");
+
+    @DynamicPropertySource
+    static void configurePostgres(DynamicPropertyRegistry registry) {
+        registry.add("spring.datasource.url", POSTGRES::getJdbcUrl);
+        registry.add("spring.datasource.username", POSTGRES::getUsername);
+        registry.add("spring.datasource.password", POSTGRES::getPassword);
+        registry.add("spring.datasource.driver-class-name", POSTGRES::getDriverClassName);
+        registry.add("spring.liquibase.enabled", () -> true);
+    }
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
+    @Autowired
+    private JdbcJournalEntryRepository repository;
+
+    @BeforeEach
+    void clearJournalAndConfigureRuntimeRole() {
+        jdbcTemplate.execute("truncate table journal_line, journal_entry cascade");
+        jdbcTemplate.execute("""
+                DO $$
+                BEGIN
+                    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'banking_app_runtime') THEN
+                        CREATE ROLE banking_app_runtime NOLOGIN;
+                    END IF;
+                END
+                $$;
+                """);
+        jdbcTemplate.execute("GRANT USAGE ON SCHEMA public TO banking_app_runtime");
+        jdbcTemplate.execute("GRANT SELECT, INSERT ON journal_entry, journal_line TO banking_app_runtime");
+        jdbcTemplate.execute("""
+                REVOKE UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER
+                ON journal_entry, journal_line FROM banking_app_runtime
+                """);
+    }
+
+    @Test
+    void persistsPostedJournalHeaderAndAllLines() {
+        JournalEntry entry = postedJournal("JRN-1001");
+
+        repository.savePosted(entry);
+
+        assertEquals(1L, count("journal_entry"));
+        assertEquals(2L, count("journal_line"));
+        assertEquals("POSTED", jdbcTemplate.queryForObject(
+                "select status from journal_entry where id = ?", String.class, entry.id().value()));
+        assertEquals(2, jdbcTemplate.queryForObject(
+                "select count(*) from journal_line where journal_entry_id = ?",
+                Integer.class, entry.id().value()));
+        assertEquals(20000L, jdbcTemplate.queryForObject(
+                "select cast(sum(amount * 100) as bigint) from journal_line where journal_entry_id = ?",
+                Long.class, entry.id().value()));
+    }
+
+    @Test
+    void rejectsDraftJournalBeforeWritingAnything() {
+        JournalEntry draft = draftJournal("JRN-DRAFT");
+
+        assertThrows(IllegalArgumentException.class, () -> repository.savePosted(draft));
+        assertEquals(0L, count("journal_entry"));
+        assertEquals(0L, count("journal_line"));
+    }
+
+    @Test
+    void rejectsDuplicateJournalReference() {
+        repository.savePosted(postedJournal("JRN-DUPLICATE"));
+
+        assertThrows(JournalEntryConflictException.class,
+                () -> repository.savePosted(postedJournal("JRN-DUPLICATE")));
+        assertEquals(1L, count("journal_entry"));
+    }
+
+    @Test
+    void allowsOnlyOnePostedReversalForAnOriginalJournal() {
+        JournalEntry original = postedJournal("JRN-ORIGINAL");
+        repository.savePosted(original);
+
+        JournalEntry firstReversal = original.reverse("JRN-REVERSAL-1", NOW.plusSeconds(1));
+        repository.savePosted(firstReversal);
+
+        JournalEntry secondReversal = original.reverse("JRN-REVERSAL-2", NOW.plusSeconds(2));
+        assertThrows(JournalEntryConflictException.class,
+                () -> repository.savePosted(secondReversal));
+
+        assertEquals(2L, count("journal_entry"));
+    }
+
+    @Test
+    void rollsBackJournalHeaderWhenALineInsertFails() {
+        JournalEntry entry = postedJournal("JRN-ROLLBACK");
+        jdbcTemplate.execute("""
+                CREATE OR REPLACE FUNCTION fail_second_journal_line()
+                RETURNS trigger LANGUAGE plpgsql AS $$
+                BEGIN
+                    IF NEW.line_number = 2 THEN
+                        RAISE EXCEPTION 'simulated journal line persistence failure';
+                    END IF;
+                    RETURN NEW;
+                END;
+                $$;
+                """);
+        jdbcTemplate.execute("""
+                CREATE TRIGGER trg_test_fail_second_journal_line
+                BEFORE INSERT ON journal_line
+                FOR EACH ROW EXECUTE FUNCTION fail_second_journal_line();
+                """);
+
+        try {
+            assertThrows(DataAccessException.class, () -> repository.savePosted(entry));
+        } finally {
+            jdbcTemplate.execute("DROP TRIGGER IF EXISTS trg_test_fail_second_journal_line ON journal_line");
+            jdbcTemplate.execute("DROP FUNCTION IF EXISTS fail_second_journal_line()");
+        }
+
+        assertEquals(0L, count("journal_entry"),
+                "The journal header must roll back when any line insert fails");
+        assertEquals(0L, count("journal_line"),
+                "No partial journal lines may remain after rollback");
+    }
+
+    @Test
+    void databaseRejectsUpdatesAndDeletesOfPostedJournalHeaders() {
+        JournalEntry entry = postedJournal("JRN-IMMUTABLE");
+        repository.savePosted(entry);
+
+        assertThrows(DataAccessException.class, () -> jdbcTemplate.update(
+                "update journal_entry set description = ? where id = ?",
+                "tampered", entry.id().value()));
+        assertThrows(DataAccessException.class, () -> jdbcTemplate.update(
+                "delete from journal_entry where id = ?", entry.id().value()));
+    }
+
+    @Test
+    void databaseRejectsUpdatesAndDeletesOfPostedJournalLines() {
+        JournalEntry entry = postedJournal("JRN-LINE-IMMUTABLE");
+        repository.savePosted(entry);
+        UUID lineId = jdbcTemplate.queryForObject(
+                "select id from journal_line where journal_entry_id = ? limit 1",
+                UUID.class, entry.id().value());
+
+        assertThrows(DataAccessException.class, () -> jdbcTemplate.update(
+                "update journal_line set amount = 1 where id = ?", lineId));
+        assertThrows(DataAccessException.class, () -> jdbcTemplate.update(
+                "delete from journal_line where id = ?", lineId));
+    }
+
+    @Test
+    void runtimeRoleCannotUpdateDeleteOrTruncateJournalRecords() {
+        jdbcTemplate.execute((ConnectionCallback<Void>) connection -> {
+            try (Statement statement = connection.createStatement()) {
+                statement.execute("SET ROLE banking_app_runtime");
+                try {
+                    assertThrows(SQLException.class,
+                            () -> statement.execute("UPDATE journal_entry SET description = 'tampered'"));
+                    assertThrows(SQLException.class,
+                            () -> statement.execute("DELETE FROM journal_line"));
+                    assertThrows(SQLException.class,
+                            () -> statement.execute("TRUNCATE TABLE journal_entry"));
+                    statement.execute("SELECT count(*) FROM journal_entry");
+                } finally {
+                    statement.execute("RESET ROLE");
+                }
+            }
+            return null;
+        });
+    }
+
+    private long count(String table) {
+        return jdbcTemplate.queryForObject("select count(*) from " + table, Long.class);
+    }
+
+    private JournalEntry postedJournal(String reference) {
+        JournalEntry entry = draftJournal(reference);
+        entry.post();
+        return entry;
+    }
+
+    private JournalEntry draftJournal(String reference) {
+        LedgerAccountId cash = LedgerAccountId.generate();
+        LedgerAccountId deposits = LedgerAccountId.generate();
+        return JournalEntry.draft(reference, "Customer deposit", NOW,
+                List.of(
+                        new JournalLine(cash, EntrySide.DEBIT,
+                                new LedgerAmount(new BigDecimal("100.00"), INR)),
+                        new JournalLine(deposits, EntrySide.CREDIT,
+                                new LedgerAmount(new BigDecimal("100.00"), INR))));
+    }
+}
