@@ -149,7 +149,7 @@ public class JdbcTransferLifecycleRepository {
 
     private static boolean sameSnapshot(Transfer left, Transfer right) {
         return left.id().equals(right.id())
-                && left.request().equals(right.request())
+                && left.request().isEquivalentTo(right.request())
                 && left.status() == right.status()
                 && left.createdAt().equals(right.createdAt())
                 && left.updatedAt().equals(right.updatedAt())
