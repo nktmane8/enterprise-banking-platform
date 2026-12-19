@@ -21,12 +21,12 @@ public class KafkaMessagingConfiguration {
     DeadLetterPublishingRecoverer bankingDeadLetterPublishingRecoverer(
             KafkaTemplate<Object, Object> kafkaTemplate,
             @Value("${banking.messaging.kafka.dlt-suffix:.DLT}") String deadLetterSuffix,
-            @Value("${banking.messaging.kafka.dlt-send-timeout:5s}") Duration sendTimeout) {
+            @Value("${banking.messaging.kafka.dlt-send-timeout-ms:5000}") long sendTimeoutMillis) {
         if (deadLetterSuffix == null || deadLetterSuffix.isBlank()
                 || deadLetterSuffix.length() > 32 || deadLetterSuffix.contains("/")) {
             throw new IllegalArgumentException("Kafka DLT suffix must contain 1..32 safe characters");
         }
-        if (sendTimeout == null || sendTimeout.isZero() || sendTimeout.isNegative()) {
+        if (sendTimeoutMillis < 1) {
             throw new IllegalArgumentException("Kafka DLT send timeout must be positive");
         }
         DeadLetterPublishingRecoverer recoverer = new DeadLetterPublishingRecoverer(
@@ -36,7 +36,7 @@ public class KafkaMessagingConfiguration {
         // A failed DLT publish must not be treated as successful recovery.
         // The container must retain/retry the original record instead.
         recoverer.setFailIfSendResultIsError(true);
-        recoverer.setWaitForSendResultTimeout(sendTimeout);
+        recoverer.setWaitForSendResultTimeout(Duration.ofMillis(sendTimeoutMillis));
         return recoverer;
     }
 
