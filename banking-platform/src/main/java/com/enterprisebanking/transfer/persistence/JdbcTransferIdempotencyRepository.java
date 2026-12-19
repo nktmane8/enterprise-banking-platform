@@ -6,7 +6,6 @@ import com.enterprisebanking.transfer.domain.TransferId;
 import com.enterprisebanking.transfer.domain.TransferRequest;
 import com.enterprisebanking.transfer.domain.TransferRequestFingerprint;
 import com.enterprisebanking.transfer.domain.TransferStatus;
-import org.springframework.dao.DuplicateKeyException;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -43,40 +42,39 @@ public class JdbcTransferIdempotencyRepository
             TransferRequest request,
             TransferId transferId,
             Instant reservedAt) {
-        try {
-            jdbcTemplate.update(connection -> {
-                java.sql.PreparedStatement statement = connection.prepareStatement("""
-                        insert into transfer_idempotency (
-                            initiating_customer_id,
-                            idempotency_key,
-                            fingerprint,
-                            transfer_id,
-                            status,
-                            version,
-                            created_at,
-                            updated_at
-                        ) values (?, ?, ?, ?, ?, ?, ?, ?)
-                        """);
-                statement.setObject(1, request.initiatedBy().value());
-                statement.setString(2, request.idempotencyKey().value());
-                statement.setString(3, request.fingerprint().value());
-                statement.setObject(4, transferId.value());
-                statement.setString(5, TransferStatus.INITIATED.name());
-                statement.setLong(6, 1L);
-                statement.setTimestamp(7, Timestamp.from(reservedAt));
-                statement.setTimestamp(8, Timestamp.from(reservedAt));
-                return statement;
-            });
-            return new ReservationOutcome(
-                    find(request.initiatedBy(), request.idempotencyKey()).orElseThrow(),
-                    ReservationDisposition.CREATED);
-        } catch (DuplicateKeyException exception) {
-            TransferIdempotencyReservation existing =
-                    find(request.initiatedBy(), request.idempotencyKey())
-                            .orElseThrow(() -> new IllegalStateException(
-                                    "Unique-key conflict did not return an existing reservation"));
-            return new ReservationOutcome(existing, ReservationDisposition.REPLAYED);
-        }
+        int inserted = jdbcTemplate.update(connection -> {
+            java.sql.PreparedStatement statement = connection.prepareStatement("""
+                    insert into transfer_idempotency (
+                        initiating_customer_id,
+                        idempotency_key,
+                        fingerprint,
+                        transfer_id,
+                        status,
+                        version,
+                        created_at,
+                        updated_at
+                    ) values (?, ?, ?, ?, ?, ?, ?, ?)
+                    on conflict (initiating_customer_id, idempotency_key) do nothing
+                    """);
+            statement.setObject(1, request.initiatedBy().value());
+            statement.setString(2, request.idempotencyKey().value());
+            statement.setString(3, request.fingerprint().value());
+            statement.setObject(4, transferId.value());
+            statement.setString(5, TransferStatus.INITIATED.name());
+            statement.setLong(6, 1L);
+            statement.setTimestamp(7, Timestamp.from(reservedAt));
+            statement.setTimestamp(8, Timestamp.from(reservedAt));
+            return statement;
+        });
+
+        TransferIdempotencyReservation reservation =
+                find(request.initiatedBy(), request.idempotencyKey())
+                        .orElseThrow(() -> new IllegalStateException(
+                                "Reservation insert or conflict lookup returned no row"));
+
+        return new ReservationOutcome(
+                reservation,
+                inserted == 1 ? ReservationDisposition.CREATED : ReservationDisposition.REPLAYED);
     }
 
     @Override
