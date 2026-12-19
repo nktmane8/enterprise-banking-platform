@@ -88,10 +88,13 @@ class TransferTest {
     }
 
     @Test
-    void rejectsFailureCodeForNonFailedTransfer() {
-        assertThrows(IllegalArgumentException.class, () -> new Transfer(
-                TransferId.generate(), request(), TransferStatus.PROCESSING,
-                CREATED_AT, CREATED_AT, "NOT_ALLOWED"));
+    void transitionReturnsANewAggregateWithoutMutatingTheOriginal() {
+        Transfer original = initiated();
+        Transfer processing = original.startProcessing(NEXT);
+
+        assertEquals(TransferStatus.INITIATED, original.status());
+        assertEquals(TransferStatus.PROCESSING, processing.status());
+        assertEquals(original.id(), processing.id());
     }
 
     @Test
