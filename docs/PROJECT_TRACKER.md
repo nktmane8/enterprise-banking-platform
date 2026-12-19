@@ -31,13 +31,14 @@ A learning document is not the same as executable application functionality. A p
 | Production engineering learning | 20 production scenario families: latency, scale, consumer outage, idempotency, AML workflow, payment uncertainty, DB/cache/broker failures, deployment, DR and security | [Playbook](../learning-academy/production-engineering/README.md); PR #5 merged after CI run #47 passed |
 | Spring webhook learning | Webhook contracts, outbox, retries, idempotency, ordering, HMAC, SSRF, Spring components, tests and observability | [Lesson](../learning-academy/spring/lesson-01-webhooks.md); PR #6 merged after [CI run](https://github.com/actions/runs/50381157676) passed |
 | AWS Lambda learning | Java 17 execution model, triggers, concurrency, API Gateway, SQS/SNS/EventBridge, Step Functions, S3, DynamoDB, Kinesis, IAM, VPC, security, IaC, tests and cost | [Lesson](../learning-academy/aws/lesson-01-lambda-serverless.md); PR #6 merged after CI passed |
-| Engineering workflow | Parallel branch/PR workflow and scope separation documented | `docs/engineering/PARALLEL_BRANCH_WORKFLOW.md` |\n| Application startup smoke test | Merged in PR #8; Java 17 context test and Actuator HealthEndpoint assertion passed | [PR #8](https://github.com/nktmane8/enterprise-banking-platform/pull/8); [CI run #50445998071](https://github.com/actions/runs/50445998071). HTTP endpoint/deployment checks remain pending |
+| Engineering workflow | Parallel branch/PR workflow and scope separation documented | `docs/engineering/PARALLEL_BRANCH_WORKFLOW.md` |
+| Application startup smoke test | Merged in PR #8; Java 17 context test and Actuator HealthEndpoint assertion passed | [PR #8](https://github.com/nktmane8/enterprise-banking-platform/pull/8); [CI run #50445998071](https://github.com/actions/runs/50445998071). HTTP endpoint/deployment checks remain pending |
 
 ## 2. In progress
 
 | Item | Current state | Next action |
 |---|---|---|
-| Project-wide delivery tracking | Completed and merged to `main` in PR #7 | [PR #7](https://github.com/nktmane8/enterprise-banking-platform/pull/7); Java 17 CI run [#50381555333](https://github.com/actions/runs/50381555333) passed |
+| Transfer request domain | Initial request model, idempotency key and canonical fingerprint implemented on feature branch; CI pending | Validate with Java 17 CI, then implement durable reservation and transfer orchestration |
 
 No executable Spring webhook delivery or AWS Lambda business workload should be reported as in progress until an implementation branch exists.
 
@@ -49,7 +50,8 @@ Work from top to bottom unless a dependency or critical defect changes priority.
 
 - [ ] Inspect current main branch, source tree, build and full existing unit-test inventory.
 - [x] Add and pass a Spring application-context + Actuator HealthEndpoint smoke test in Java 17 CI ([PR #8](https://github.com/nktmane8/enterprise-banking-platform/pull/8), [CI #50445998071](https://github.com/actions/runs/50445998071)). HTTP /actuator/health route verification remains pending until a web runtime is added.
-- [ ] Review domain boundaries and complete missing account/ledger invariants.\n- [ ] Add durable idempotency storage, atomic unique-key reservation, replay/conflict handling and transactional ledger coordination.
+- [ ] Review domain boundaries and complete missing account/ledger invariants.
+- [ ] Add durable idempotency storage, atomic unique-key reservation, replay/conflict handling and transactional ledger coordination.
 - [ ] Complete durable idempotent transfer application workflow, including atomic reservation, replay/conflict handling and transactional posting. Initial request validation and fingerprint model are being added in the current feature branch.
 - [ ] Prevent concurrent overspending using a clearly chosen persistence/locking strategy; do not claim correctness until tested.
 - [ ] Add transactional posting design, database constraints and append-only ledger persistence.
