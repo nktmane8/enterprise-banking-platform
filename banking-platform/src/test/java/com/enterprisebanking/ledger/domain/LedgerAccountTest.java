@@ -120,7 +120,7 @@ class LedgerAccountTest {
     @Test
     void rejectsControlCharactersInAccountName() {
         assertThrows(IllegalArgumentException.class, () -> LedgerAccount.open(
-                ID, "CASH-001", "Cash\\nInjected", LedgerAccountCategory.ASSET, OPENED_AT));
+                ID, "CASH-001", "Cash\nInjected", LedgerAccountCategory.ASSET, OPENED_AT));
     }
 
     @Test
