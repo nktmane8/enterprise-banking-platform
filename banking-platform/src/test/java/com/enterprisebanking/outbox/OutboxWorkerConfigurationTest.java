@@ -61,10 +61,10 @@ class OutboxWorkerConfigurationTest {
 
                     JdbcOutboxRepository repository = context.getBean(JdbcOutboxRepository.class);
                     when(repository.claimDue(
-                            "test-worker",
-                            Clock.systemUTC().instant(),
-                            java.time.Duration.ofSeconds(45),
-                            17)).thenReturn(List.of());
+                            org.mockito.ArgumentMatchers.eq("test-worker"),
+                            org.mockito.ArgumentMatchers.any(),
+                            org.mockito.ArgumentMatchers.eq(java.time.Duration.ofSeconds(45)),
+                            org.mockito.ArgumentMatchers.eq(17))).thenReturn(List.of());
 
                     DispatchBatchResult result = scheduler.dispatchOnce();
 
