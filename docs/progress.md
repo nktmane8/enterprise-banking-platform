@@ -229,5 +229,6 @@ Additional branches reported on 2026-12-19:
 - Updated contributor instructions, study workflow, interview knowledge-base indexes and all 12 topic-wise interview guides.
 - Interview answers must read naturally and address the needs of the question. Do not name, recite or expose the editorial standard or a fixed answer formula in user-facing answers.
 - The guidance applies across Java, JVM, Spring, persistence, distributed systems, messaging, caching, security, DevOps/cloud, system design, coding and DSA.
-- Existing short model answers have not all been expanded or independently re-audited. Upgrade them topic-by-topic; do not infer full answer coverage from the guidance links alone.
-- Implementation branch: `docs/technical-answer-quality-standard-2026-12-19`.
+- Existing short model answers are being expanded topic-by-topic; do not infer full answer coverage from guidance links alone.
+- Java Core/OOP expansion: completed in `learning-academy/interview-preparation/topics/01-java-core-oop.md` on branch `docs/interview-java-core-answer-expansion-2026-12-19`. Expanded answers cover interface/class semantics, constructor dispatch hazards, default methods, Strategy/Factory, deep immutability, credential handling, records/sealed types, overload/override, equals/hashCode, pass-by-value, String/Unicode, exception design and generics/type erasure. Includes Java 17 code, trade-offs and senior follow-ups.
+- Remaining topic guides (Collections, concurrency, Streams, Spring, persistence, distributed systems, messaging, security, DevOps/cloud, system design, coding/DSA) still require substantive answer audits and expansion.
