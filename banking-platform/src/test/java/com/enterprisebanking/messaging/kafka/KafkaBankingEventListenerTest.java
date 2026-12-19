@@ -69,6 +69,23 @@ class KafkaBankingEventListenerTest {
         verifyNoInteractions(inbox, handler);
     }
 
+
+    @Test
+    void rejectsMalformedOccurrenceTimestampBeforePersistingInboxKey() {
+        InboxProcessingService inbox = mock(InboxProcessingService.class);
+        BankingEventHandler handler = mock(BankingEventHandler.class);
+        KafkaBankingEventListener listener =
+                new KafkaBankingEventListener(inbox, handler, "transfer-projection");
+        UUID eventId = UUID.randomUUID();
+        UUID aggregateId = UUID.randomUUID();
+        ConsumerRecord<String, String> record = record(eventId, aggregateId);
+        record.headers().remove("occurred-at");
+        add(record, "occurred-at", "not-an-instant");
+
+        assertThrows(IllegalArgumentException.class, () -> listener.onMessage(record));
+        verifyNoInteractions(inbox, handler);
+    }
+
     private static ConsumerRecord<String, String> record(UUID eventId, UUID aggregateId) {
         ConsumerRecord<String, String> record = new ConsumerRecord<>(
                 "banking.events", 0, 1L, aggregateId.toString(),
