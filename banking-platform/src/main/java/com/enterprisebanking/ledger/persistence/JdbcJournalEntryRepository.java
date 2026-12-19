@@ -4,6 +4,7 @@ import com.enterprisebanking.ledger.domain.JournalEntry;
 import com.enterprisebanking.ledger.domain.JournalEntryStatus;
 import com.enterprisebanking.ledger.domain.JournalLine;
 import org.springframework.dao.DuplicateKeyException;
+import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.BatchPreparedStatementSetter;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -11,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.sql.PreparedStatement;
 import java.sql.Timestamp;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -36,17 +38,17 @@ public class JdbcJournalEntryRepository {
         }
 
         try {
+            lockActiveAccounts(lines);
             jdbcTemplate.update(connection -> {
                 PreparedStatement statement = connection.prepareStatement("""
                         insert into journal_entry (id, reference, description, status, created_at, reversal_of)
-                        values (?, ?, ?, ?, ?, ?)
+                        values (?, ?, ?, 'DRAFT', ?, ?)
                         """);
                 statement.setObject(1, entry.id().value());
                 statement.setString(2, entry.reference());
                 statement.setString(3, entry.description());
-                statement.setString(4, entry.status().name());
-                statement.setTimestamp(5, Timestamp.from(entry.createdAt()));
-                statement.setObject(6, entry.reversalOf() == null ? null : entry.reversalOf().value());
+                statement.setTimestamp(4, Timestamp.from(entry.createdAt()));
+                statement.setObject(5, entry.reversalOf() == null ? null : entry.reversalOf().value());
                 return statement;
             });
 
@@ -72,9 +74,47 @@ public class JdbcJournalEntryRepository {
                     return lines.size();
                 }
             });
+
+            int posted = jdbcTemplate.update("""
+                    update journal_entry
+                    set status = 'POSTED'
+                    where id = ? and status = 'DRAFT'
+                    """, entry.id().value());
+            if (posted != 1) {
+                throw new IllegalStateException(
+                        "Journal entry could not transition from DRAFT to POSTED");
+            }
         } catch (DuplicateKeyException exception) {
             throw new JournalEntryConflictException(
                     "Journal reference or reversal has already been persisted", exception);
+        }
+    }
+
+    /**
+     * Lock referenced accounts in a stable order so concurrent postings that
+     * touch overlapping accounts do not acquire row locks in line order.
+     * PostgreSQL's line-insert trigger independently verifies ACTIVE status.
+     */
+    private void lockActiveAccounts(List<JournalLine> lines) {
+        List<UUID> accountIds = lines.stream()
+                .map(line -> line.ledgerAccountId().value())
+                .distinct()
+                .sorted(Comparator.comparing(UUID::toString))
+                .toList();
+        for (UUID accountId : accountIds) {
+            String status;
+            try {
+                status = jdbcTemplate.queryForObject("""
+                        select status from ledger_account where id = ? for share
+                        """, String.class, accountId);
+            } catch (EmptyResultDataAccessException missing) {
+                throw new IllegalArgumentException(
+                        "Journal references a missing ledger account: " + accountId, missing);
+            }
+            if (!"ACTIVE".equals(status)) {
+                throw new IllegalStateException(
+                        "A closed ledger account cannot accept new postings: " + accountId);
+            }
         }
     }
 }
