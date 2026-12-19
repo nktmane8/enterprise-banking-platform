@@ -72,6 +72,7 @@ Statuses below are deliberately conservative: the README establishes the technol
 | #54 | Repository guide, contributor instructions and deployment configuration lesson | `docs/repository-guide-agent-instructions-deployment-operations-2026-12-19` | Merged | Merged at `b315787d94bfc4ab272e4e64075bb3b9a24ffd24`; exact-head Java CI #50491179658 passed. Merge-triggered main CI #50491332729 is pending. |
 | #55 | Java 17 Collections Framework internals and concurrent reference index lab | `learning/java-collections-clean-rebase-2026-12-19` | Merged | Merged at `1d9b9be7d04068265e0ae2059b664c2b26b4aef0`; exact-head Java CI #50491440772 passed. Merge-triggered main CI #50491611432 passed. |
 | #56 | Leadership Lesson 05 — Stakeholder communication and influence (first rebase) | `learning/leadership-stakeholder-influence-clean-rebase-2026-12-19` | Closed — superseded by PR #58 | Exact-head CI #50491491499 passed, but branch became one commit behind main after PR #55 merged. Content rebased into PR #58. |
+| #57 | Consolidated interview transcript master and senior model answers | `docs/interview-transcripts-master-final-rebase-2026-12-19` | Open — exact-head CI pending | Central interview-wise and technology-wise question/answer reference; distinguishes transcript-backed, normalized, reconstructed and preparation-only material; discloses missing verbatim sources. |
 | #58 | Leadership Lesson 05 — Stakeholder communication and influence (final rebase) | `learning/leadership-stakeholder-influence-final-rebase-2026-12-19` | In progress — exact-head CI pending | Adds stakeholder mapping, HEAR active listening, RACI/DRI, evidence-led influence, FACT disagreement handling, cross-team database-capacity scenario, practice rubric and senior interview answer. |
 
 PR #29 — [salvaged authenticated internal transfer REST API](https://github.com/nktmane8/enterprise-banking-platform/pull/29) — merged at `907f30691b9e0e39484520d66525e5afb750230f`; exact-head Java CI run [#50470384224](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50470384224) passed. JWT resource-server controls have since been added; public deployment remains blocked pending a real trusted issuer/JWKS, production policy and abuse-control validation.
@@ -96,6 +97,7 @@ Additional branches reported on 2026-12-19:
 ## Current learning priorities
 
 1. Java Exceptions and Collections are authored and merged through PRs #41 and #55. Learner practice remains; Generics is the next Java topic.
+2. Consolidated interview transcript master is under review in PR #57; evidence labels distinguish actual transcript content from reconstructed preparation prompts.
 2. Leadership Lessons 02–04 are merged. Lesson 05 is under review in PR #58; Lesson 06 and learner practice remain.
 3. Outbox dispatch and Kafka DLT reliability are merged through PRs #51 and #53. Consumer activation remains disabled until a concrete BankingEventHandler is supplied; automatic DLT replay is not implemented.
 4. Transactional ledger posting is merged through PR #52. Transfer overspending protection, balance projections and reconciliation remain separate.
