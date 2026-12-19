@@ -130,3 +130,12 @@ A feature is marked implemented only when code is committed. It is marked tested
 PR #10 merged a generated TransferId, explicit TransferStatus values and an immutable Transfer aggregate. It permits INITIATED → PROCESSING/FAILED; PROCESSING → PENDING/UNKNOWN/SUCCEEDED/FAILED; PENDING → PROCESSING/UNKNOWN/SUCCEEDED/FAILED; UNKNOWN → PENDING/SUCCEEDED/FAILED; and SUCCEEDED → REVERSED. FAILED and REVERSED are terminal in this initial model. Failure requires a nonblank failure code and timestamps cannot move backwards.
 
 The aggregate is an in-memory domain model only. It does not persist lifecycle state, execute transfers, authorize balances, perform ledger posting, or protect against concurrent updates across application instances. Marking a transfer REVERSED is permitted only after a compensating ledger journal has been posted by the future application workflow. The 15 lifecycle unit-test methods passed in Java 17 GitHub Actions run [#50446736244](https://github.com/actions/runs/50446736244). Design: docs/architecture/adr/ADR-0003-transfer-lifecycle-state-machine.md. Learning: learning-academy/banking-financial-services/04-transfer-lifecycle-and-payment-outcomes.md.
+
+
+## Production observability learning — in progress
+
+A separate workstream was selected to avoid conflict with the parallel agent's PostgreSQL transfer-idempotency implementation. Branch: `feature/observability-slo-foundations`.
+
+Planned deliverable: a Java 17/Spring Boot lesson covering metrics, structured logs, distributed traces, RED/USE, cardinality, SLIs/SLOs/error budgets, incident triage, alerting and safe instrumentation. It is learning content only; no production telemetry pipeline, dashboard, alert or runtime instrumentation is claimed.
+
+Current repository inspection found PR #12 (technical skills matrix) open and a branch named `feature/transfer/postgresql-idempotency`. Transfer idempotency is reserved for the parallel agent. PR #9 and PR #10 are merged; the tracker must not list those domain slices as active work.
