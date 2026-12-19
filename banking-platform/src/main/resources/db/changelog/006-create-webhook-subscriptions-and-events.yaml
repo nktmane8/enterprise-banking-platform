@@ -1,0 +1,152 @@
+databaseChangeLog:
+  - changeSet:
+      id: 006-create-webhook-subscriptions-and-events
+      author: platform
+      dbms: postgresql
+      changes:
+        - createTable:
+            tableName: webhook_subscription
+            columns:
+              - column:
+                  name: subscription_id
+                  type: uuid
+                  constraints: {primaryKey: true, nullable: false}
+              - column:
+                  name: owner_id
+                  type: uuid
+                  constraints: {nullable: false}
+              - column:
+                  name: endpoint_url
+                  type: varchar(2048)
+                  constraints: {nullable: false}
+              - column:
+                  name: secret_reference
+                  type: varchar(512)
+                  constraints: {nullable: false}
+              - column:
+                  name: status
+                  type: varchar(16)
+                  constraints: {nullable: false}
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints: {nullable: false}
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints: {nullable: false}
+              - column:
+                  name: version
+                  type: bigint
+                  defaultValueNumeric: 0
+                  constraints: {nullable: false}
+        - addUniqueConstraint:
+            tableName: webhook_subscription
+            columnNames: owner_id, endpoint_url
+            constraintName: uk_webhook_subscription_owner_endpoint
+        - sql:
+            splitStatements: false
+            sql: |
+              ALTER TABLE webhook_subscription
+              ADD CONSTRAINT ck_webhook_subscription_endpoint_https
+              CHECK (endpoint_url LIKE 'https://%');
+        - sql:
+            splitStatements: false
+            sql: |
+              ALTER TABLE webhook_subscription
+              ADD CONSTRAINT ck_webhook_subscription_status
+              CHECK (status IN ('ACTIVE', 'DISABLED'));
+        - sql:
+            splitStatements: false
+            sql: |
+              ALTER TABLE webhook_subscription
+              ADD CONSTRAINT ck_webhook_subscription_version
+              CHECK (version >= 0 AND updated_at >= created_at);
+        - createIndex:
+            tableName: webhook_subscription
+            indexName: ix_webhook_subscription_owner_status
+            columns:
+              - column: {name: owner_id}
+              - column: {name: status}
+        - createTable:
+            tableName: webhook_subscription_event_type
+            columns:
+              - column:
+                  name: subscription_id
+                  type: uuid
+                  constraints: {nullable: false}
+              - column:
+                  name: event_type
+                  type: varchar(128)
+                  constraints: {nullable: false}
+        - addPrimaryKey:
+            tableName: webhook_subscription_event_type
+            columnNames: subscription_id, event_type
+            constraintName: pk_webhook_subscription_event_type
+        - addForeignKeyConstraint:
+            baseTableName: webhook_subscription_event_type
+            baseColumnNames: subscription_id
+            referencedTableName: webhook_subscription
+            referencedColumnNames: subscription_id
+            constraintName: fk_webhook_subscription_event_type
+            onDelete: CASCADE
+        - sql:
+            splitStatements: false
+            sql: |
+              ALTER TABLE webhook_subscription_event_type
+              ADD CONSTRAINT ck_webhook_subscription_event_type_format
+              CHECK (event_type ~ '^[a-z][a-z0-9]*([._-][a-z0-9]+)+$');
+        - createTable:
+            tableName: webhook_event
+            columns:
+              - column:
+                  name: event_id
+                  type: uuid
+                  constraints: {primaryKey: true, nullable: false}
+              - column:
+                  name: event_type
+                  type: varchar(128)
+                  constraints: {nullable: false}
+              - column:
+                  name: schema_version
+                  type: integer
+                  constraints: {nullable: false}
+              - column:
+                  name: occurred_at
+                  type: timestamp with time zone
+                  constraints: {nullable: false}
+              - column:
+                  name: resource_type
+                  type: varchar(64)
+                  constraints: {nullable: false}
+              - column:
+                  name: resource_id
+                  type: varchar(256)
+                  constraints: {nullable: false}
+              - column:
+                  name: payload
+                  type: bytea
+                  constraints: {nullable: false}
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints: {nullable: false}
+        - sql:
+            splitStatements: false
+            sql: |
+              ALTER TABLE webhook_event
+              ADD CONSTRAINT ck_webhook_event_schema_version
+              CHECK (schema_version > 0);
+        - sql:
+            splitStatements: false
+            sql: |
+              ALTER TABLE webhook_event
+              ADD CONSTRAINT ck_webhook_event_payload_size
+              CHECK (octet_length(payload) BETWEEN 1 AND 1048576);
+        - createIndex:
+            tableName: webhook_event
+            indexName: ix_webhook_event_type_occurred
+            columns:
+              - column: {name: event_type}
+              - column: {name: occurred_at}

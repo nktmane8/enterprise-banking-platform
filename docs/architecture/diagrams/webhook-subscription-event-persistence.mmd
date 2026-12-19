@@ -1,0 +1,13 @@
+flowchart TD
+    A[Business event producer] --> B[Validate versioned event envelope]
+    B --> C[Persist webhook_event]
+    D[Customer / operator] --> E[Register subscription]
+    E --> F[Validate HTTPS URI syntax]
+    F --> G[Persist subscription and event types]
+    H[Secret manager] --> I[Secret reference only]
+    I --> G
+    C --> J[Future delivery dispatcher]
+    G --> J
+    J --> K[Future delivery attempt and lease]
+    K --> L[HTTPS receiver]
+    L --> M[Future acknowledgement / retry]
