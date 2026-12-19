@@ -49,7 +49,8 @@ All providers and financial flows are simulated. No real funds, customer PII, cr
 
 ~~~text
 .
-├── banking-platform/          # Java 17 Spring Boot application
+├── banking-platform/          # Simulated Java 17 Spring Boot learning application
+├── java-learning-labs/        # Isolated, executable Core Java 17 exercises
 ├── docs/                      # Architecture, ADRs, diagrams, engineering workflow and progress
 └── learning-academy/          # Sequential lessons and practical labs
     ├── banking-financial-services/ # Banking business and BFS domain lessons
