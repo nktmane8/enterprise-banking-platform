@@ -10,6 +10,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -86,7 +87,7 @@ class TransferReferenceIndexTest {
         TransferReferenceIndex index = new TransferReferenceIndex();
         int contenders = 32;
         ExecutorService executor = Executors.newFixedThreadPool(8);
-        CountDownLatch ready = new CountDownLatch(contenders);
+        CountDownLatch ready = new CountDownLatch(8);
         CountDownLatch start = new CountDownLatch(1);
         List<Future<Boolean>> results = new ArrayList<>();
 
@@ -107,7 +108,7 @@ class TransferReferenceIndexTest {
 
             long winners = 0;
             for (Future<Boolean> result : results) {
-                if (result.get()) {
+                if (result.get(5, TimeUnit.SECONDS)) {
                     winners++;
                 }
             }
