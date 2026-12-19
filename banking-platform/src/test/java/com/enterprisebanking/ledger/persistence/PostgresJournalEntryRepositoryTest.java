@@ -14,7 +14,6 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.ConnectionCallback;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.PlatformTransactionManager;
-import org.springframework.transaction.TransactionException;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -79,6 +78,7 @@ class PostgresJournalEntryRepositoryTest {
                 REVOKE UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER
                 ON journal_entry, journal_line FROM banking_app_runtime
                 """);
+        jdbcTemplate.execute("GRANT UPDATE (status) ON journal_entry TO banking_app_runtime");
     }
 
     @Test
@@ -214,6 +214,27 @@ class PostgresJournalEntryRepositoryTest {
 
 
     @Test
+    void runtimeRoleCanPostUsingOnlyTheJournalStatusColumnGrant() {
+        JournalEntry entry = postedJournal("JRN-RUNTIME-POST");
+
+        new TransactionTemplate(transactionManager).executeWithoutResult(status -> {
+            jdbcTemplate.execute("SET ROLE banking_app_runtime");
+            try {
+                repository.savePosted(entry);
+            } finally {
+                jdbcTemplate.execute("RESET ROLE");
+            }
+        });
+
+        assertEquals(1L, jdbcTemplate.queryForObject(
+                "select count(*) from journal_entry where id = ? and status = 'POSTED'",
+                Long.class, entry.id().value()));
+        assertEquals(2L, jdbcTemplate.queryForObject(
+                "select count(*) from journal_line where journal_entry_id = ?",
+                Long.class, entry.id().value()));
+    }
+
+    @Test
     void databaseRejectsUnbalancedJournalAtCommitEvenWhenDomainValidationIsBypassed() {
         LedgerAccountId debitAccount = insertLedgerAccount("DIRECT-DEBIT", "ASSET",
                 UUID.fromString("00000000-0000-0000-0000-000000000001"));
@@ -221,7 +242,7 @@ class PostgresJournalEntryRepositoryTest {
                 UUID.fromString("00000000-0000-0000-0000-000000000001"));
         JournalEntryId entryId = JournalEntryId.generate();
 
-        assertThrows(TransactionException.class, () -> new TransactionTemplate(transactionManager)
+        assertThrows(DataAccessException.class, () -> new TransactionTemplate(transactionManager)
                 .executeWithoutResult(status -> {
                     insertDraftHeader(entryId, "DIRECT-UNBALANCED-" + UUID.randomUUID());
                     insertLine(entryId, 1, debitAccount, EntrySide.DEBIT, "10.00", "USD");
