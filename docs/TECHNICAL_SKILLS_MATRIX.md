@@ -46,7 +46,7 @@ Every row uses three separate dimensions: **Learning**, **Application**, and **O
 | Spring Security, OAuth2, OIDC, JWT, MFA and authorization | Planned | Planned | Planned | Add secure synthetic banking identity flow. |
 | Transactions, validation, exception handling, Spring JDBC and Spring Data | Planned | Planned | Planned | Add transaction-boundary and persistence implementation. |
 | Actuator, health, Micrometer and WebClient/REST clients | Learning — partial | Implementation — partial | Planned | Context health smoke test exists; HTTP endpoint/runtime and metrics validation remain pending. |
-| Webhooks and asynchronous processing | Learning — partial | Implementation — partial | Planned | [Webhook lesson](../learning-academy/spring/lesson-01-webhooks.md) plus HMAC-SHA256 signing/verification foundation in open [PR #18](https://github.com/nktmane8/enterprise-banking-platform/pull/18); CI #50452038430 passed before main synchronization. Durable delivery, event-ID replay prevention, key rotation and endpoint security remain pending. |
+| Webhooks and asynchronous processing | Learning — partial | Implementation — partial | Planned | [Webhook lesson](../learning-academy/spring/lesson-01-webhooks.md) plus HMAC-SHA256 signing/verification foundation in open [PR #18](https://github.com/nktmane8/enterprise-banking-platform/pull/18); synchronized CI #50452740027 passed. Durable delivery, event-ID replay prevention, key rotation and endpoint security remain pending. |
 | Spring AI | Planned | Planned | Planned | Add model integration, structured output, RAG and tool-use lessons. |
 
 ## 3. Microservices and distributed architecture
