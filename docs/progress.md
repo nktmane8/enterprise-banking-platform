@@ -9,11 +9,11 @@ Rule: a topic is eligible to start only when every dependency is marked **Done**
 | Item | Current value |
 |---|---|
 | Default branch | `main` |
-| Verified main commit at latest reconciliation | `c46e6350fdf97fa1dbb7eb0ac95614cf29b5d5c2` |
+| Verified main commit at latest reconciliation | `907f30691b9e0e39484520d66525e5afb750230f` |
 | Java baseline | Java 17 |
 | Backend baseline | Spring Boot / Maven |
 | Test baseline | JUnit 5, Mockito; Testcontainers for integration tests |
-| Main CI at recorded commit | Java CI — passed |
+| Main CI at recorded commit | Pending exact merge-commit verification; PR #29 exact-head CI passed |
 | Financial safety | Simulated data only; append-only ledger; idempotent critical commands; no secrets or real PII |
 
 ## Topic sequence and status
@@ -43,8 +43,9 @@ Statuses below are deliberately conservative: the README establishes the technol
 | #25 | Authenticated internal transfer REST API | `feature/api/internal-transfer-rest-endpoint` | Closed — superseded by PR #29 | Usable API implementation salvaged into `integration/salvaged-internal-transfer-api`; stale tracker edits excluded. |
 | #26 | Workstream reconciliation | `docs/reconcile-active-workstreams-2026-12-19` | Closed — stale documentation superseded | No executable application code; its dated status snapshot was not copied. Canonical `docs/progress.md` remains authoritative. |
 | #27 | Webhook subscription and event persistence | `feature/webhook/subscription-event-persistence` | Merged | Merged to main; delivery/security integration remains subject to its own validation. |
+| #29 | Authenticated internal transfer REST API | `integration/salvaged-internal-transfer-api` | Merged | Exact-head Java CI run #50470384224 passed; request validation, ADR, sequence diagram and BFS lesson merged. Public deployment remains blocked pending trusted authentication integration. |
 
-Replacement integration PR: [#29 — salvaged authenticated internal transfer REST API](https://github.com/nktmane8/enterprise-banking-platform/pull/29) — open; original exact-head Java CI run #50469555618 passed; updated head `dc30bdfd861dd8f754a34d383f3e3ba96bb4dc83` is awaiting CI run [#50470384224](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50470384224); owner review and security boundary checks remain open.
+PR #29 — [salvaged authenticated internal transfer REST API](https://github.com/nktmane8/enterprise-banking-platform/pull/29) — merged at `907f30691b9e0e39484520d66525e5afb750230f`; exact-head Java CI run [#50470384224](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50470384224) passed. Public deployment remains blocked until trusted authentication and abuse controls are implemented.
 
 Additional branches reported on 2026-12-19:
 - Java OOP Topic 1.1: `lane-a-java-1-1-oop` — pushed, no PR; preserve this canonical tracker when integrating.
@@ -82,7 +83,7 @@ Additional branches reported on 2026-12-19:
 
 ## Owner review — 2026-12-19
 
-- PR #29 exact-head CI passed (run #50469555618). It remains open pending owner code/document review; CI success alone is not merge approval.
+- PR #29 merged at `907f30691b9e0e39484520d66525e5afb750230f` after updated exact-head CI run #50470384224 passed and owner review was recorded. It is a controlled integration slice, not public-deployment approval.
 - Review found monetary domain values could exceed PostgreSQL `NUMERIC(19,4)`; a dedicated hardening branch adds a 15-integer-digit guard to transfer and ledger amounts with boundary tests.
 - Public API deployment remains blocked: no Spring Security/OAuth2 resource-server integration currently establishes a trusted customer principal.
 - Outbox dispatch is not yet a verified running worker; the dispatch service has no discovered Spring bean/scheduler registration. Kafka malformed-message retry/DLQ policy also needs explicit implementation and tests.
