@@ -47,6 +47,9 @@ public final class WebhookSignatureService {
         Objects.requireNonNull(timestamp, "timestamp must not be null");
         Objects.requireNonNull(rawBody, "rawBody must not be null");
 
+        if (timestamp.getEpochSecond() < 0) {
+            throw new IllegalArgumentException("timestamp must not be before the Unix epoch");
+        }
         String timestampHeader = Long.toString(timestamp.getEpochSecond());
         return SIGNATURE_VERSION + HexFormat.of().formatHex(
                 calculateMac(secret, timestampHeader, rawBody));
