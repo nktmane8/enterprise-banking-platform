@@ -17,7 +17,7 @@ Atomic transfer posting now creates an outbox event in the same PostgreSQL trans
 - Publish outside the database transaction.
 - Mark PUBLISHED only when the worker still owns the lease.
 - On publisher failure, schedule capped exponential backoff; move to terminal FAILED after the configured attempt limit.
-- An expired lease can be reclaimed after a worker crash.
+- An expired lease can be reclaimed after a worker crash. Publish acknowledgement is fenced by both worker identity and claimed attempt count, preventing an older overlapping attempt from acknowledging a newer lease.
 - Delivery is at-least-once. A successful broker publish followed by a lost acknowledgement can cause a duplicate publication.
 
 The transport adapter implements `OutboxEventPublisher`. The dispatcher is transport-neutral. An opt-in Spring scheduler now wires the Kafka adapter and dispatcher only when both `banking.messaging.kafka.enabled` and `banking.messaging.outbox.enabled` are explicitly true. Both are disabled by default; no worker starts on ordinary application startup.
