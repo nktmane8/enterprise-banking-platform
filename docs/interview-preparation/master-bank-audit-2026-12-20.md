@@ -56,7 +56,7 @@ No transcript questions or candidate-specific experience claims were added.
 
 ## Academy alignment
 
-The master bank is cross-linked to the topic-wise Academy guides:
+The master bank is cross-linked to the topic-wise Academy guides. The Coding and DSA guide was reconciled with the master examples for code-point-safe whitespace reversal and deterministic top-K tie ordering:
 
 1. Java Core and OOP
 2. Collections
@@ -71,7 +71,7 @@ The master bank is cross-linked to the topic-wise Academy guides:
 11. System Design
 12. Coding and DSA
 
-The topic-level frequency labels and the 24 scenario prompts are maintained in [Interview Frequency Priorities and Production Scenarios](interview-frequency-and-scenarios.md). These labels are qualitative preparation priorities, not statistical probabilities. Transcript-backed topics are distinguished from general interview patterns; unavailable transcripts are not used to infer frequency.
+The topic-level frequency labels and the 24 scenario prompts are maintained in [Interview Frequency Priorities and Production Scenarios](interview-frequency-and-scenarios.md). Questions 102–151 in the master bank now also carry an individual qualitative preparation-priority label. These labels are qualitative preparation priorities, not statistical probabilities. Transcript-backed topics are distinguished from general interview patterns; unavailable transcripts are not used to infer frequency.
 
 ## Validation evidence and limits
 
