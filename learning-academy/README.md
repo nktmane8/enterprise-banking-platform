@@ -4,7 +4,8 @@ The Academy teaches the engineering concepts needed to build this application. L
 
 ## Project status and backlog
 
-- [Project Delivery Tracker](../docs/PROJECT_TRACKER.md) — single source of truth for completed work, in-progress items, pending/to-do tasks, planned learning tracks, priorities, acceptance criteria and end-of-session reporting.
+- [Project Delivery Tracker](../docs/PROJECT_TRACKER.md) — single source of truth for completed work, in-progress items, pending/to-do tasks, priorities and delivery evidence.
+- [Master Technical Skills Matrix](../docs/TECHNICAL_SKILLS_MATRIX.md) — topic-level coverage across Java, Spring, microservices, system design, SQL, Redis, messaging, React, testing, DevOps, cloud, security, observability, BFS, DSA and AI; separates learning, application and operational status.
 
 ## How to study
 
