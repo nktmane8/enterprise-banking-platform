@@ -100,7 +100,7 @@ static List<Integer> topKFrequent(int[] values, int k) {
 }
 ```
 
-Let n be input length and u distinct count. Expected time O(n + u log k), space O(u + k). This implementation returns fewer than k values when there are fewer than k distinct values. Tie order is ascending key among equal frequencies due to comparator choice; state the required tie policy in an interview.
+Let n be input length and u distinct count. Expected time O(n + u log k), space O(u + k). This implementation returns fewer than k values when there are fewer than k distinct values. With the final reverse, equal-frequency values are returned in descending key order for this comparator; state the required tie policy in an interview.
 
 ## Merge overlapping intervals
 
