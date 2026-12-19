@@ -1,40 +1,140 @@
 # Streams and Functional Programming — Interview Questions and Model Answers
 
-This is a general-purpose technical interview reference. Questions are technology-focused; answers explain mechanisms, design choices, edge cases and operational implications. Examples use neutral domain terminology and synthetic data.
+Examples target Java 17. Streams describe a computation pipeline; they are not collections and should not be used as a disguise for uncontrolled mutation.
 
-## Answer quality
+## Intermediate versus terminal operations
 
-Substantial answers should naturally explain the concept, internal mechanism, practical implementation, correctness/performance and edge cases, alternatives, and relevant production operations. Tailor depth to the topic and include useful Senior/Staff/Architect-level follow-up questions. Do not expose this editorial guidance as a formula in the answer itself.
+Intermediate operations (`filter`, `map`, `distinct`, `sorted`, `limit`) return another stream and are generally lazy. Terminal operations (`collect`, `reduce`, `forEach`, `count`, match/find operations) trigger traversal and consume the stream. A stream is single-use; reusing it after a terminal operation throws IllegalStateException.
 
-Do not claim a tool, framework feature or production experience unless you can explain and substantiate it.
----
+Stateless operations can process an element without remembering prior elements. Stateful operations such as `sorted` and `distinct` may buffer elements or need global knowledge. Short-circuiting operations such as `findFirst`, `anyMatch` and `limit` may stop traversal early.
 
-## Intermediate versus terminal stream operations?
+A stream pipeline is usually evaluated in a fused traversal rather than materializing a collection after every stage. This can reduce intermediate allocations, but operations such as sorting still require buffering.
 
-**Model answer**
+## Group employees by department, sort salary descending and calculate averages
 
-Intermediate operations such as map/filter are lazy and return another stream. Terminal operations such as collect/count trigger traversal. A stream is single-use. Stateful operations such as sorted may buffer or require global knowledge; stateless operations process elements independently.
+For ordinary integer/decimal reporting, group first and then apply a downstream collector. Salary should be represented as BigDecimal in financial/business code; do not use averagingDouble when exact decimal semantics are required.
 
----
+```java
+Map<String, List<Employee>> byDepartment = employees.stream()
+    .collect(Collectors.groupingBy(Employee::department));
 
-## Group employees by department, sort salary descending and calculate averages.
+Map<String, List<Employee>> sortedBySalary = employees.stream()
+    .collect(Collectors.groupingBy(
+        Employee::department,
+        Collectors.collectingAndThen(
+            Collectors.toList(),
+            list -> list.stream()
+                .sorted(Comparator.comparing(Employee::salary).reversed())
+                .toList()
+        )
+    ));
+```
 
-**Model answer**
+For exact average, aggregate sum and count and apply an explicit scale/rounding policy:
 
-Use groupingBy(Employee::department). For a sorted result, collect each group and sort with Comparator.comparing(Employee::salary).reversed(). For averages, use averagingDouble or an explicit BigDecimal aggregation when salary precision matters. Avoid mutating shared state inside a stream.
+```java
+record SalaryStats(BigDecimal total, long count) {
+    BigDecimal average(int scale) {
+        return total.divide(BigDecimal.valueOf(count), scale, RoundingMode.HALF_UP);
+    }
+}
+```
 
----
+Handle empty groups explicitly; division by zero is not a meaningful average. If sorting all groups is unnecessary, avoid the extra O(n log n) sorting cost.
 
-## Count frequency of each item using Streams.
+## Count the frequency of each item
 
-**Model answer**
+```java
+Map<String, Long> frequencies = items.stream()
+    .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()));
+```
 
-Use groupingBy(Function.identity(), counting()) to produce Map<T,Long>. Complexity is O(n) expected time and O(k) additional space for k distinct values. Choose a map supplier if ordering is required.
+Expected time is O(n) with a hash-based map and O(k) space for k distinct values. Use a map supplier such as TreeMap::new if sorted keys are required; that changes the expected time to O(n log k). Define null handling explicitly because collector/map implementations may differ in null-key support.
 
----
+## groupingBy versus partitioningBy
 
-## groupingBy versus partitioningBy?
+`groupingBy` groups by an arbitrary classifier and can produce any number of buckets. `partitioningBy` classifies using a Predicate and creates the true/false partitions. Both support downstream collectors such as counting, mapping, summing, reducing and collectingAndThen.
 
-**Model answer**
+Use partitioningBy when the domain is genuinely binary; use groupingBy for categories such as department, status or transaction type. A partition may contain an empty list/count; do not assume both sides are non-empty.
 
-groupingBy supports arbitrary keys and any number of groups. partitioningBy uses a Predicate and produces two Boolean buckets. Both support downstream collectors such as counting, mapping and averaging.
+## map versus flatMap
+
+`map` transforms one input element into one output element. `flatMap` transforms one input into a stream of outputs and flattens those nested streams into one pipeline. For example, map an order to its list of line items, then flatMap to process every line item.
+
+```java
+List<LineItem> allItems = orders.stream()
+    .flatMap(order -> order.items().stream())
+    .toList();
+```
+
+Close resource-backed streams (for example, Files.lines) with try-with-resources. Do not return a stream backed by a resource that has already been closed.
+
+## reduce versus collect
+
+`reduce` combines elements into a single value using an associative accumulator (and, for parallel reduction, a compatible combiner). It is suited to immutable reductions such as sum/product or combining values into one result.
+
+`collect` uses a mutable reduction container and a Collector with supplier, accumulator, combiner and optional finisher. It is suited to building lists, maps and grouped summaries. Do not use reduce with a mutable identity such as ArrayList; use collect instead.
+
+For parallel correctness, the reduction must be associative and the combiner must correctly merge partial results. Floating-point addition is not mathematically associative due to rounding, so parallel sums can differ slightly from sequential sums.
+
+## What is a functional interface?
+
+A functional interface has exactly one abstract method (default/static methods do not count). It can be implemented with a lambda or method reference. Common types include Predicate<T> (boolean test), Function<T,R> (R apply), Consumer<T> (void accept), Supplier<T> (T get) and UnaryOperator<T> (T-to-T).
+
+```java
+Predicate<Employee> eligible = e -> e.active() && e.salary().signum() > 0;
+Function<Employee, String> toName = Employee::name;
+List<String> names = employees.stream().filter(eligible).map(toName).toList();
+```
+
+Captured local variables must be final or effectively final. Lambdas capture values/references; they do not automatically make captured mutable objects thread-safe.
+
+## Why should stream operations avoid side effects?
+
+Side effects make ordering, parallel execution and failure handling harder to reason about. A stream pipeline may execute lazily, may short-circuit, and a parallel stream may process elements on different threads and in different orders. Mutating a shared ArrayList from a parallel forEach is unsafe.
+
+Prefer transformations and collectors. If an operation must cause an external effect (for example, publish a message), make the boundary explicit and consider partial failure: a stream does not provide transactionality or exactly-once side effects.
+
+## Sequential versus parallel streams
+
+Parallel streams split a source using Spliterator, process partitions on worker threads (commonly the shared ForkJoinPool), then combine partial results. They can help for sufficiently large, CPU-bound, independent workloads with cheap splitting and associative reductions.
+
+They can be slower when:
+- The dataset is small or splitting/combining overhead dominates.
+- Work blocks on network/database I/O.
+- The source splits poorly or is highly imbalanced.
+- The pipeline performs shared synchronization or allocation-heavy work.
+- The common ForkJoinPool is saturated by unrelated tasks.
+
+Benchmark with representative data and production-like concurrency. Do not use parallel streams as an ad hoc replacement for a bounded executor or as a way to parallelize database calls without controlling connection-pool pressure.
+
+## Encounter order and findFirst versus findAny
+
+Ordered streams preserve encounter order for operations that require it. `findFirst` honours encounter order and may constrain parallel execution. `findAny` may return any matching element and can be more flexible for parallel processing. Calling `unordered()` can enable optimizations only when the application does not require the original order.
+
+A HashMap stream has no guaranteed encounter order. Never rely on an unspecified order for a business decision or deterministic API response.
+
+## Optional and null handling
+
+Optional is primarily intended as a return type for a possibly absent value, not as a universal replacement for nullable fields, method parameters or collections. Use `map`, `flatMap`, `filter` and `orElseGet` to compose absence. `orElse` evaluates its argument eagerly; `orElseGet` invokes the supplier only when empty.
+
+Avoid calling `get()` without checking presence. Do not use Optional.get as a substitute for domain-specific error handling.
+
+## Performance and correctness checklist
+
+- Prefer primitive streams (`IntStream`, `LongStream`, `DoubleStream`) when they avoid boxing in numeric pipelines.
+- Avoid repeated expensive work in a mapping function; precompute only when semantics remain correct.
+- Use immutable outputs such as `Stream.toList()` (unmodifiable in modern JDKs) when mutation is not required; distinguish it from Collectors.toList(), whose mutability is not guaranteed by the API.
+- Preserve deterministic ordering only when required; sorting costs O(n log n).
+- Use explicit BigDecimal aggregation for monetary values.
+- Do not assume a parallel stream is faster or safe for side effects.
+- Close I/O-backed streams and handle exceptions at the boundary.
+
+## Senior/Staff/Architect follow-ups
+
+1. Explain the Collector supplier/accumulator/combiner/finisher contract.
+2. Why must a parallel reduction be associative?
+3. When does flatMap outperform a nested loop, and when is a loop clearer?
+4. How would you prevent a parallel stream from overwhelming a downstream database?
+5. What is the difference between Stream.toList() and Collectors.toList()?
+6. How would you profile a stream pipeline before optimizing it?

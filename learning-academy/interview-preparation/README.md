@@ -20,24 +20,22 @@ These questions provide a structure, checklist and probing prompts—not a ready
 
 | Topic | Reference |
 |---|---|
-| Java Core and OOP | [01 — Java Core](topics/01-java-core-oop.md) |
-| Collections | [02 — Collections](topics/02-collections-framework.md) |
-| Concurrency | [03 — Concurrency](topics/03-concurrency-multithreading.md) |
-| Streams | [04 — Streams](topics/04-java-streams-functional.md) |
-| Spring | [05 — Spring](topics/05-spring-framework-boot.md) |
-| JPA, Hibernate and SQL | [06 — Persistence](topics/06-jpa-hibernate-sql.md) |
-| Microservices and distributed systems | [07 — Distributed systems](topics/07-microservices-distributed-systems.md) |
-| Messaging and Kafka | [08 — Messaging](topics/08-messaging-kafka.md) |
-| Application security | [09 — Security](topics/09-application-security.md) |
-| DevOps and cloud | [10 — DevOps and cloud](topics/10-devops-cloud-platform.md) |
-| System design | [11 — System design](topics/11-system-design.md) |
-| Coding and DSA | [12 — Coding and DSA](topics/12-coding-and-dsa.md) |
+| Java Core and OOP | [01 — Java Core](topics/01-java-core-oop.md) — OOP, immutability, dispatch, equality, Strings, exceptions, generics |
+| Collections | [02 — Collections](topics/02-collections-framework.md) — HashMap internals, tree bins, concurrent maps, LRU and iterator semantics |
+| Concurrency | [03 — Concurrency](topics/03-concurrency-multithreading.md) — JMM, locks, atomics, executors, deadlocks, virtual threads |
+| Streams | [04 — Streams](topics/04-java-streams-functional.md) — collectors, reductions, parallelism, ordering and performance |
+| Spring | [05 — Spring](topics/05-spring-framework-boot.md) — lifecycle, AOP, transactions, scopes, validation and production concerns |
+| JPA, Hibernate and SQL | [06 — Persistence](topics/06-jpa-hibernate-sql.md) — persistence context, N+1, locking, isolation, query tuning and pools |
+| Microservices and distributed systems | [07 — Distributed systems](topics/07-microservices-distributed-systems.md) — resilience, Saga, outbox, discovery and backpressure |
+| Messaging and Kafka | [08 — Messaging](topics/08-messaging-kafka.md) — partitions, offsets, delivery, idempotency, DLT and lag |
+| Application security | [09 — Security](topics/09-application-security.md) — JWT, OAuth2/OIDC, CSRF/CORS, mTLS and secrets |
+| DevOps and cloud | [10 — DevOps and cloud](topics/10-devops-cloud-platform.md) — CI/CD, containers, Kubernetes, AWS and observability |
+| System design | [11 — System design](topics/11-system-design.md) — banking, notification, scheduler, cache and capacity design |
+| Coding and DSA | [12 — Coding and DSA](topics/12-coding-and-dsa.md) — worked Java algorithms, invariants and complexity |
 
 ## Technical answer standard
 
-All substantial technical answers follow the [technical answer quality standard Technical Answer Framework](../../docs/TECHNICAL_ANSWER_FRAMEWORK.md). It defines the six required dimensions, topic-specific expectations, a worked Java example and a review checklist. The short answer structure below is a quick reminder, not a substitute for the canonical guide.
-
-Technical questions receive complete model answers, not just keywords. Where relevant, cover concept and production context, internal working, complexity and edge cases, failure scenarios, architecture trade-offs, security, observability, operational practices and senior-level follow-ups.
+Use the [internal author and reviewer guidance](../../docs/TECHNICAL_ANSWER_FRAMEWORK.md) to keep answers accurate and appropriately deep. Do not name or recite that guidance in user-facing interview answers. Write naturally for the question: explain mechanisms, implementation, correctness, trade-offs and operational implications where they matter. Avoid forcing irrelevant headings or artificial complexity analysis.
 
 Prefer Java 17-compatible examples unless another version is requested. Label version-specific behaviour and avoid presenting assumptions as framework guarantees.
 

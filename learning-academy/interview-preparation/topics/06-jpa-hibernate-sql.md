@@ -1,24 +1,129 @@
 # JPA, Hibernate and SQL — Interview Questions and Model Answers
 
-This is a general-purpose technical interview reference. Questions are technology-focused; answers explain mechanisms, design choices, edge cases and operational implications. Examples use neutral domain terminology and synthetic data.
+Examples use Jakarta Persistence concepts and Hibernate as a common provider. SQL syntax and transaction semantics vary by database; verify execution plans and isolation behaviour on the actual engine.
 
-## Answer quality
+## JPA versus Hibernate versus JDBC
 
-Substantial answers should naturally explain the concept, internal mechanism, practical implementation, correctness/performance and edge cases, alternatives, and relevant production operations. Tailor depth to the topic and include useful Senior/Staff/Architect-level follow-up questions. Do not expose this editorial guidance as a formula in the answer itself.
+JPA (Jakarta Persistence) is a specification/API for object-relational mapping and persistence context behaviour. Hibernate is a widely used JPA provider/ORM implementation with additional provider-specific features. JDBC is the lower-level Java API for executing SQL and managing connections, statements and result sets.
 
-Do not claim a tool, framework feature or production experience unless you can explain and substantiate it.
----
+Use JPA for domain-oriented persistence where entity lifecycle, relationships and unit-of-work behaviour help. Use JDBC or a SQL-centric tool such as jOOQ for precise SQL, bulk operations, complex reporting or performance-critical queries where explicit SQL control is valuable. Mixing approaches is possible, but keep transaction/connection ownership clear and avoid bypassing pending ORM state unexpectedly.
 
-## How do you map composite primary keys in JPA?
+## What is the persistence context and dirty checking?
 
-**Model answer**
+A persistence context is an identity map/unit of work associated with an EntityManager. Within one context, a persistent entity identity is represented by one managed Java object. Hibernate tracks managed state; at flush time it compares current state with its snapshot (or uses enhanced tracking where configured) and emits SQL for dirty entities.
 
-Use @EmbeddedId with @Embeddable or @IdClass. The key class must implement equals/hashCode consistently and be serializable. @MapsId can map relationships sharing key components. Align database uniqueness and index design with the composite key.
+Flush synchronizes pending changes to the database but does not itself commit the transaction. Commit normally triggers a flush under the usual flush modes. A persistence context can therefore hold changes that are not yet durable. Large batches can retain many managed entities; use periodic flush/clear or JDBC batching where appropriate.
 
----
+Do not modify detached entities and assume changes are automatically persisted. Merge copies state into a managed instance and returns that managed instance; the object passed to merge remains detached.
+
+## Explain the N+1 query problem
+
+N+1 occurs when an initial query loads N parent rows and subsequent lazy relationship access triggers one additional query per parent. A page of 100 transfers may cause one query for transfers plus 100 queries for account details.
+
+Detect using SQL logging, Hibernate statistics, datasource metrics and traces. Fix with a fetch join, entity graph, batch fetching or a dedicated projection/DTO query depending on the use case. Avoid changing every relationship to EAGER: it can create large joins, Cartesian multiplication and unpredictable loading.
+
+```java
+@Query("""
+    select t from Transfer t
+    join fetch t.sourceAccount
+    where t.status = :status
+    """)
+List<Transfer> findWithSourceAccount(TransferStatus status);
+```
+
+Collection fetch joins combined with pagination are especially tricky because SQL row multiplication can break page semantics or force in-memory pagination. Prefer two-step loading, batch fetching or DTO projections for paged aggregate screens.
+
+## Lazy versus eager loading
+
+Lazy loading defers relationship retrieval until access; eager loading requests associated state as part of entity loading, though the provider may use joins or secondary selects. Lazy loading can reduce unnecessary data but risks N+1 and LazyInitializationException when accessed outside an open persistence context. Eager loading can over-fetch and create large object graphs.
+
+Choose fetch plans per use case rather than globally changing mappings. Service methods should fetch what they need within a transaction and map to DTOs before leaving the persistence boundary. Avoid serializing entities directly from controllers because it can trigger lazy loads, recursion and data exposure.
+
+## How do you map composite primary keys?
+
+Use `@EmbeddedId` with an `@Embeddable` key class or `@IdClass`. The key must implement stable equals/hashCode based on all key components and satisfy persistence requirements. `@MapsId` can map a relationship that shares one or more key components.
+
+```java
+@Embeddable
+public class LedgerEntryId implements Serializable {
+    private UUID journalId;
+    private int lineNumber;
+
+    protected LedgerEntryId() {}
+    // constructor, accessors, equals and hashCode
+}
+
+@Entity
+class LedgerEntry {
+    @EmbeddedId
+    private LedgerEntryId id;
+}
+```
+
+Ensure the database primary-key/unique constraint exactly matches the domain identity. Composite keys can make foreign keys and indexes wider; use them when the natural identity is genuinely composite, not merely to avoid designing a surrogate key.
+
+## Optimistic versus pessimistic locking
+
+Optimistic locking uses a version column. At update, the ORM includes the version in the WHERE clause and increments it; if no row matches, a concurrent modification is detected and an optimistic-lock exception is raised. It suits low-to-moderate conflict workloads and avoids holding database locks during the business read/think time.
+
+Pessimistic locking requests database locks (for example, SELECT FOR UPDATE) so competing writers wait or fail according to lock timeout/deadlock rules. It can be appropriate for highly contended critical rows but increases blocking and deadlock risk. Keep the transaction short and acquire locks in a consistent order.
+
+For financial invariants, database constraints and atomic conditional updates can be stronger than application-level read-then-write logic. For example, a conditional debit update can enforce available balance in one SQL statement and verify affected row count.
 
 ## How do you optimize a slow SQL query?
 
-**Model answer**
+1. Capture the exact SQL, bind values (safely), latency, row count and call frequency.
+2. Inspect the actual execution plan, not only the estimated plan: access paths, row estimates, join algorithms, sorts, spills, filters and waits.
+3. Check index selectivity and column order against predicates/order/grouping. Avoid redundant indexes.
+4. Reduce rows and columns early; avoid SELECT *, unbounded scans and unnecessary ORM hydration.
+5. Eliminate N+1 and excessive round trips; batch where appropriate.
+6. Check connection-pool wait, lock contention, network latency and database CPU/I/O. The SQL text may not be the bottleneck.
+7. Compare before/after using representative data and concurrent load.
 
-Inspect actual execution plans, row estimates, scans, joins, sorts, waits and index selectivity. Avoid SELECT *, N+1 queries and unbounded result sets. Check connection-pool saturation and lock contention. Measure with representative data before/after; indexes improve reads but add write and storage costs.
+Indexes improve some reads but consume storage and increase insert/update/delete work. A composite index helps only when its leading columns and sort order align with query predicates and engine rules. Functions/casts on indexed columns can prevent ordinary index use unless a matching expression/functional index exists.
+
+## Isolation levels and anomalies
+
+- READ UNCOMMITTED may permit dirty reads where supported.
+- READ COMMITTED prevents dirty reads, but repeated reads can see newer committed values.
+- REPEATABLE READ typically stabilizes rows already read, but phantom/write-skew behaviour depends on database implementation.
+- SERIALIZABLE aims to provide serializable outcomes, often using blocking or abort/retry mechanisms.
+
+Do not infer exact behaviour from the isolation-level label alone. PostgreSQL uses MVCC and Serializable Snapshot Isolation for SERIALIZABLE; other databases may implement different locking/MVCC strategies. Design retry handling for serialization failures/deadlocks and ensure retried operations are safe.
+
+## Pagination: offset versus keyset
+
+Offset pagination (`LIMIT/OFFSET`) is simple and supports page-number navigation, but large offsets can be expensive and concurrent inserts/deletes can cause duplicates or skips between pages. Keyset/seek pagination uses the last seen sort key as a cursor, for example `WHERE (created_at, id) < (?, ?)` with a matching index. It is efficient for deep sequential traversal and more stable under inserts, but does not naturally jump to arbitrary page numbers.
+
+Always use deterministic ordering with a unique tie-breaker. For multi-column cursors, handle null ordering and direction explicitly.
+
+## JDBC batching and bulk updates
+
+Batching reduces network round trips by grouping compatible statements. Hibernate batching can be configured, but identifier generation strategy and SQL shape can affect whether inserts batch. For large imports, flush and clear periodically to bound persistence-context memory. Bulk JPQL/SQL updates bypass normal entity dirty checking and can leave already-managed entities stale; clear/refresh the context or isolate the operation.
+
+Do not batch across unbounded transactions. Choose chunk size based on lock duration, rollback cost, memory and database capacity.
+
+## Connection pool sizing and transaction boundaries
+
+A connection pool limits concurrent database sessions and reuses connections. More connections do not always mean more throughput: beyond the database's useful concurrency, contention and context switching can increase latency. Size using measured query duration, arrival rate, database capacity and pool wait metrics. Keep transactions short; never hold a connection while waiting on an external HTTP call or user interaction.
+
+Monitor active/idle/pending connections, acquisition timeout, transaction duration, slow query count, lock waits and database saturation. A pool timeout is often a symptom of slow queries, long transactions or unbounded concurrency.
+
+## SQL correctness and schema practices
+
+- Put uniqueness, foreign-key, check and not-null constraints in the database as the final integrity boundary.
+- Use parameterized queries; never concatenate untrusted values into SQL.
+- Store money in fixed-precision DECIMAL/NUMERIC and define currency/scale/rounding rules.
+- Use explicit UTC/time-zone policy for timestamps.
+- Add indexes from measured query patterns, not every column.
+- Use backward-compatible expand/migrate/contract schema changes for zero-downtime deployments.
+- Test database-specific behaviour with the target engine, for example Testcontainers; H2 is not a substitute for PostgreSQL/Oracle semantics.
+
+## Senior/Staff/Architect follow-ups
+
+1. Why can fetch join pagination return incorrect results or force in-memory pagination?
+2. How do you identify whether latency comes from SQL, connection-pool wait or lock contention?
+3. When should a bulk update bypass entity dirty checking?
+4. How would you enforce no-overdraft semantics under concurrent debits?
+5. Explain MVCC and how PostgreSQL SERIALIZABLE differs from simple repeatable-read snapshots.
+6. When is keyset pagination preferable to offset pagination?

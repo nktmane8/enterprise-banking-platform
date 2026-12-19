@@ -1,50 +1,204 @@
 # Coding and Data Structures & Algorithms Interview Guide
 
-> **Answer quality:** Explain the underlying concept and mechanism, demonstrate a practical solution, address correctness/performance and edge cases, compare alternatives, and cover production concerns where relevant. Tailor the depth to the problem and include useful Senior/Staff/Architect-level follow-up questions. Do not expose this editorial guidance as a formula in the answer itself.
-
-For every coding problem, explain the approach before implementation and validate edge cases before optimizing.
+Use Java 17 for examples. Explain the invariant before coding, test boundary cases and state complexity precisely. The examples below are educational; production code also needs input contracts, error handling and workload-specific limits.
 
 ## Problem-solving sequence
 
-1. Restate the problem and clarify input constraints.
-2. Work through a normal example and an edge case.
-3. Start with a correct baseline approach.
+1. Restate the problem and clarify constraints, ordering, mutation and null policy.
+2. Work through a normal example and at least one edge case.
+3. Establish a correct baseline before optimizing.
 4. Choose data structures based on required operations.
-5. Explain the algorithm and loop invariants.
+5. State the loop/recursion invariant and prove why each step preserves it.
 6. Implement readable Java with meaningful names.
-7. Test empty, null (if permitted), duplicate, boundary and overflow cases.
-8. State time and space complexity.
-9. Discuss alternatives and production concerns.
+7. Test empty, singleton, duplicate, negative, overflow and boundary inputs as applicable.
+8. State time and auxiliary-space complexity.
+9. Discuss alternatives and production constraints.
 
-## Common topic groups
+## Reverse a string while preserving whitespace positions
 
-- Strings: reversal, frequency counting, Unicode and whitespace handling.
-- Arrays: two pointers, sliding window, prefix sums and sorting.
-- Hashing: frequency maps, deduplication and lookup.
-- Linked lists: reversal, cycle detection and LRU cache.
-- Trees: traversal, height, validation and lowest common ancestor.
-- Graphs: BFS, DFS, cycle detection and shortest paths.
-- Heaps: top-K and streaming aggregation.
-- Dynamic programming: state definition, transition and space optimization.
-- Java Streams: grouping, partitioning, sorting and aggregation.
+Use two pointers. The left pointer skips whitespace at its original position; the right pointer does the same. Swap only non-whitespace characters.
+
+```java
+static String reverseKeepingSpaces(String input) {
+    Objects.requireNonNull(input, "input");
+    char[] chars = input.toCharArray();
+    int left = 0, right = chars.length - 1;
+
+    while (left < right) {
+        if (Character.isWhitespace(chars[left])) {
+            left++;
+            continue;
+        }
+        if (Character.isWhitespace(chars[right])) {
+            right--;
+            continue;
+        }
+        char temp = chars[left];
+        chars[left++] = chars[right];
+        chars[right--] = temp;
+    }
+    return new String(chars);
+}
+```
+
+Time O(n), auxiliary space O(n) for the char array. This works on UTF-16 code units, not full Unicode grapheme clusters. If requirements mean user-perceived characters, use code-point/grapheme-aware processing and preserve whitespace tokens explicitly. Clarify whether tabs/newlines count as whitespace; Character.isWhitespace is broader than the literal space character.
+
+## Find the largest prime factor
+
+Repeatedly divide by the smallest factor. First remove factor 2, then test odd divisors while divisor <= n/divisor (avoids overflow from divisor*divisor). The remaining n greater than 1 is prime.
+
+```java
+static long largestPrimeFactor(long value) {
+    if (value < 2) throw new IllegalArgumentException("value must be >= 2");
+    long n = value;
+    long largest = 1;
+
+    while (n % 2 == 0) {
+        largest = 2;
+        n /= 2;
+    }
+    for (long divisor = 3; divisor <= n / divisor; divisor += 2) {
+        while (n % divisor == 0) {
+            largest = divisor;
+            n /= divisor;
+        }
+    }
+    return n > 1 ? n : largest;
+}
+```
+
+Time O(√n) worst case, O(1) auxiliary space. Test prime input, powers of two, repeated factors and large values. The method accepts positive long values only; the result for 1 is undefined and rejected.
+
+## Frequency map and top K frequent values
+
+Count in O(n) expected time with HashMap, then maintain a min-heap of size k. For deterministic ties, include a comparator tie-breaker.
+
+```java
+static List<Integer> topKFrequent(int[] values, int k) {
+    if (values == null) throw new IllegalArgumentException("values is null");
+    if (k <= 0 || values.length == 0) return List.of();
+
+    Map<Integer, Integer> counts = new HashMap<>();
+    for (int value : values) counts.merge(value, 1, Integer::sum);
+
+    Comparator<Map.Entry<Integer, Integer>> order =
+        Comparator.<Map.Entry<Integer, Integer>>comparingInt(Map.Entry::getValue)
+            .thenComparingInt(Map.Entry::getKey);
+
+    PriorityQueue<Map.Entry<Integer, Integer>> heap =
+        new PriorityQueue<>(order);
+
+    for (var entry : counts.entrySet()) {
+        heap.offer(entry);
+        if (heap.size() > k) heap.poll();
+    }
+
+    List<Integer> result = new ArrayList<>();
+    while (!heap.isEmpty()) result.add(heap.poll().getKey());
+    Collections.reverse(result);
+    return List.copyOf(result);
+}
+```
+
+Let n be input length and u distinct count. Expected time O(n + u log k), space O(u + k). This implementation returns fewer than k values when there are fewer than k distinct values. With the final reverse, equal-frequency values are returned in descending key order for this comparator; state the required tie policy in an interview.
+
+## Merge overlapping intervals
+
+Sort intervals by start, then scan once while maintaining the current merged range. Merge when next.start <= current.end (this treats touching endpoints as overlapping); otherwise emit and start a new range.
+
+```java
+record Interval(int start, int end) {
+    Interval {
+        if (start > end) throw new IllegalArgumentException("invalid interval");
+    }
+}
+
+static List<Interval> mergeIntervals(List<Interval> input) {
+    if (input == null || input.isEmpty()) return List.of();
+    List<Interval> sorted = input.stream()
+        .sorted(Comparator.comparingInt(Interval::start))
+        .toList();
+
+    List<Interval> result = new ArrayList<>();
+    int start = sorted.get(0).start();
+    int end = sorted.get(0).end();
+
+    for (int i = 1; i < sorted.size(); i++) {
+        Interval next = sorted.get(i);
+        if (next.start() <= end) {
+            end = Math.max(end, next.end());
+        } else {
+            result.add(new Interval(start, end));
+            start = next.start();
+            end = next.end();
+        }
+    }
+    result.add(new Interval(start, end));
+    return List.copyOf(result);
+}
+```
+
+Time O(n log n), space O(n) for sorting/output. Clarify whether touching endpoints should merge and whether input may be mutated.
+
+## Breadth-first search (BFS)
+
+BFS explores vertices in increasing distance (number of edges) from a source in an unweighted graph. A queue drives the frontier; mark a vertex visited when enqueuing, not when dequeuing, to prevent duplicate queue entries.
+
+```java
+static List<Integer> bfs(Map<Integer, List<Integer>> graph, int source) {
+    Set<Integer> visited = new HashSet<>();
+    Queue<Integer> queue = new ArrayDeque<>();
+    List<Integer> order = new ArrayList<>();
+
+    visited.add(source);
+    queue.add(source);
+
+    while (!queue.isEmpty()) {
+        int current = queue.remove();
+        order.add(current);
+        for (int neighbour : graph.getOrDefault(current, List.of())) {
+            if (visited.add(neighbour)) queue.add(neighbour);
+        }
+    }
+    return List.copyOf(order);
+}
+```
+
+Time O(V + E), space O(V) for visited/queue/output. This visits only the source's reachable component. For disconnected graphs, loop over all vertices and start BFS for each unvisited vertex. BFS finds shortest paths by edge count in unweighted graphs; use Dijkstra for non-negative weighted edges and Bellman-Ford when negative edges are allowed (with negative-cycle handling).
+
+## LRU cache design
+
+A classic O(1) average LRU uses a HashMap from key to doubly linked-list node and a list ordered from least-recently-used to most-recently-used. get moves a node to the tail; put updates/inserts and evicts the head when capacity is exceeded. Java's access-order LinkedHashMap provides a concise single-threaded implementation; concurrent production use needs a thread-safe cache design, bounded memory/weight, expiry and metrics.
+
+## Complexity reference
+
+| Structure / operation | Typical complexity | Notes |
+|---|---:|---|
+| Array indexed read | O(1) | Insert/remove in middle O(n) |
+| HashMap get/put | Expected O(1) | Worst case depends on collisions |
+| TreeMap get/put | O(log n) | Ordered keys |
+| PriorityQueue offer/poll | O(log n) | Peek O(1) |
+| ArrayDeque add/remove at ends | O(1) amortized | Preferred stack/queue implementation |
+| BFS / DFS adjacency list | O(V + E) | Visits reachable vertices |
+| Comparison sort | O(n log n) | General lower bound for comparison sorting |
+| Binary search | O(log n) | Requires sorted/searchable monotonic range |
 
 ## Java-specific correctness checks
 
 - Prefer long when intermediate integer arithmetic can overflow.
 - Use BigDecimal with explicit scale and rounding for money.
 - Avoid == for String content comparison.
-- Consider Unicode code points when the requirement is character-based rather than UTF-16 code-unit-based.
+- Consider Unicode code points/graphemes when the requirement is character-based rather than UTF-16 code-unit-based.
 - Do not mutate shared state from parallel streams.
 - State whether input mutation is allowed.
 - For concurrent structures, explain synchronization and visibility, not just the collection name.
+- Validate null, empty, duplicate, negative, overflow and extreme-size cases according to the problem contract.
 
-## Example prompts
+## Senior/Staff/Architect follow-ups
 
-- Find the largest prime factor of a positive integer.
-- Reverse a string while preserving whitespace positions.
-- Build an LRU cache with O(1) average get and put.
-- Group records by a key and calculate counts or averages.
-- Traverse a graph using BFS and DFS.
-- Find the top K most frequent values.
-
-For each, justify complexity and test negative, empty, repeated and boundary inputs.
+1. Why mark a BFS node visited when enqueuing rather than when dequeuing?
+2. When does a heap beat sorting for top-K?
+3. How would you adapt interval merging for streaming input?
+4. What changes when a graph is weighted or disconnected?
+5. How would you make an LRU cache safe under concurrency and bounded by weight?
+6. Which algorithmic assumptions change when input is too large for memory?

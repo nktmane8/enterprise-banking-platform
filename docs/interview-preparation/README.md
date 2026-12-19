@@ -5,6 +5,7 @@ This section consolidates interview questions and senior-level preparation answe
 ## Main question bank
 
 - [Interview Master — Questions and Answers](interview-master.md): the source question bank, grouped by interview and technology, with coding exercises and senior/lead/architect gap-analysis questions.
+- [Academy topic-wise technical guides](../../learning-academy/interview-preparation/README.md): expanded explanations across Java, Spring, persistence, distributed systems, messaging, security, cloud, system design and DSA.
 
 ## Technical answer standard
 

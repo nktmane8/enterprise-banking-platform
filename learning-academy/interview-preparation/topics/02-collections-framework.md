@@ -1,24 +1,130 @@
 # Java Collections Framework — Interview Questions and Model Answers
 
-This is a general-purpose technical interview reference. Questions are technology-focused; answers explain mechanisms, design choices, edge cases and operational implications. Examples use neutral domain terminology and synthetic data.
+Examples target Java 17. Complexity below describes expected or worst-case behaviour where relevant; actual performance depends on key distribution, comparator cost, allocation and contention.
 
-## Answer quality
-
-Substantial answers should naturally explain the concept, internal mechanism, practical implementation, correctness/performance and edge cases, alternatives, and relevant production operations. Tailor depth to the topic and include useful Senior/Staff/Architect-level follow-up questions. Do not expose this editorial guidance as a formula in the answer itself.
-
-Do not claim a tool, framework feature or production experience unless you can explain and substantiate it.
----
-
-## Compare HashMap, LinkedHashMap and TreeMap.
+## HashMap, LinkedHashMap and TreeMap
 
 **Model answer**
 
-HashMap offers average O(1) operations without a defined iteration order and permits one null key. LinkedHashMap maintains insertion or access order with near O(1) operations, making it useful for LRU. TreeMap is a red-black tree with sorted keys and O(log n) operations. Null-key behaviour depends on comparator/natural ordering.
+- `HashMap` stores key/value mappings in a hash table. It has no iteration-order guarantee, allows one null key and null values, and normally offers expected O(1) get/put/remove.
+- `LinkedHashMap` adds a doubly linked encounter-order chain. It can preserve insertion order or access order and is useful for deterministic iteration and simple bounded LRU caches.
+- `TreeMap` is a sorted NavigableMap backed by a red-black tree. Basic lookup/update is O(log n), and it supports range queries, floor/ceiling and ordered traversal.
 
----
+Choose by required semantics, not by microbenchmark alone. A TreeMap comparator must be consistent with equals if Map's general contract is to be preserved. Null keys are not supported with natural ordering; a custom comparator may define a null policy. LinkedHashMap access-order mode changes iteration order on access and is not automatically thread-safe.
 
-## What data structures do TreeMap and ConcurrentHashMap use?
+## How does HashMap work internally?
 
 **Model answer**
 
-TreeMap uses a red-black tree. Modern ConcurrentHashMap uses a bucket table, CAS for some insertions, bin-level synchronization under contention, tree bins for heavily collided buckets and cooperative resizing. It is not the old fixed-segment-lock implementation.
+HashMap computes a spread hash from the key's `hashCode()`, maps it to a bucket index using the table's power-of-two capacity, and searches that bucket. A bucket can contain a linked list or, after collision thresholds/capacity conditions are met, a red-black tree bin. Equality is checked after hash matching; hash equality alone does not mean key equality.
+
+On insertion, the map resizes when its size exceeds the threshold (capacity × load factor, default load factor 0.75). Resizing allocates a larger table and redistributes entries based on the newly available capacity bit. In modern JDK implementations, a resize can split a bucket into low/high groups rather than recomputing every index from scratch.
+
+Expected get/put is O(1) with well-distributed hashes. Severe collisions can degrade list-bin operations toward O(n); tree bins improve lookup toward O(log n) when keys are suitably comparable/tie-breakable. Resizing is O(n) work and can cause latency spikes and allocation pressure.
+
+**Correctness pitfalls**
+
+- A key must keep stable equality/hash fields while stored. Mutating them can make the entry unreachable by normal lookup.
+- `equals` and `hashCode` must obey the contract: equal keys must have equal hashes.
+- HashMap is not thread-safe. Concurrent structural mutation requires external synchronization or a concurrent collection.
+- Iterators are fail-fast on a best-effort basis, not a concurrency control mechanism.
+
+**Capacity planning:** If the expected number of entries is known, size initial capacity to reduce repeated resizing, while accounting for load factor and memory. Do not blindly allocate huge maps for speculative capacity.
+
+## What data structure does TreeMap use?
+
+**Model answer**
+
+TreeMap is a red-black binary search tree. The comparator (or natural ordering) determines key placement. Red-black balancing maintains logarithmic tree height through recolouring and rotations after insertions/deletions. Therefore search, insertion and deletion are O(log n); full traversal is O(n).
+
+It is useful for ordered keys and range operations such as `subMap`, `headMap`, `tailMap`, `floorEntry` and `ceilingEntry`. It is not a hash map: it pays O(log n) for ordering and generally allocates node objects. A comparator that returns zero for distinct objects causes TreeMap to treat them as the same key, even if `equals` says otherwise.
+
+## How does ConcurrentHashMap support concurrent access?
+
+**Model answer**
+
+In modern Java (Java 8+ implementation), ConcurrentHashMap uses a bucket table rather than the old fixed-segment design. Reads are generally non-blocking/lock-free at the bucket level using volatile-style visibility guarantees. Insertion into an empty bin can use CAS. When a bin is occupied, updates coordinate on that bin; heavily collided bins can be treeified. Resizing is cooperative: threads may help transfer bins.
+
+The implementation provides thread-safe individual operations and weakly consistent iterators. It does not make a multi-operation business transaction atomic. For example, `if (!map.containsKey(k)) map.put(k,v)` is racy; use `putIfAbsent`, `computeIfAbsent` or a domain-level synchronization/transaction strategy.
+
+```java
+ConcurrentHashMap<String, LongAdder> counts = new ConcurrentHashMap<>();
+counts.computeIfAbsent("PAYMENT_ACCEPTED", ignored -> new LongAdder())
+      .increment();
+```
+
+This pattern is useful for high-contention counters. LongAdder spreads updates across cells under contention and sums them when read; a sum is not an atomic snapshot while updates continue. Use AtomicLong when a linearizable read-modify-write value is required.
+
+ConcurrentHashMap rejects null keys and values. Null rejection avoids ambiguity because null is used to represent absence in several operations. Do not assume a concurrent map provides ordering or atomicity across multiple keys.
+
+## What is the difference between synchronizedMap and ConcurrentHashMap?
+
+**Model answer**
+
+`Collections.synchronizedMap` wraps a regular map and serializes access through a common monitor. It can be appropriate for small maps with low contention or when a simple wrapper is enough. Iteration still requires synchronizing on the wrapper for the entire iteration.
+
+ConcurrentHashMap supports concurrent retrievals and more granular update coordination, usually improving throughput when many threads access a shared map. Its iterators are weakly consistent rather than fail-fast snapshots. It also provides atomic compound methods such as `compute`, `merge` and `putIfAbsent`.
+
+Neither choice automatically protects invariants involving other objects or database state.
+
+## When should you use LinkedHashMap for an LRU cache?
+
+**Model answer**
+
+Access-order LinkedHashMap moves an entry to the tail when it is accessed. Overriding `removeEldestEntry` can bound the number of entries:
+
+```java
+final class BoundedLru<K, V> extends LinkedHashMap<K, V> {
+    private final int maximumSize;
+
+    BoundedLru(int maximumSize) {
+        super(16, 0.75f, true); // access order
+        if (maximumSize <= 0) throw new IllegalArgumentException();
+        this.maximumSize = maximumSize;
+    }
+
+    @Override
+    protected boolean removeEldestEntry(Map.Entry<K, V> eldest) {
+        return size() > maximumSize;
+    }
+}
+```
+
+This is a simple single-process example. It is not thread-safe, has no TTL/weight eviction and does not coordinate across application instances. A production cache may need concurrency, maximum weight, expiration, metrics and distributed invalidation; use a cache library or Redis when those requirements exist.
+
+## HashSet versus TreeSet
+
+**Model answer**
+
+HashSet is backed by a HashMap and offers expected O(1) add/contains/remove with no order guarantee. TreeSet is backed by a NavigableMap (typically TreeMap), keeps elements sorted and costs O(log n) for basic operations. Both rely on stable equality/ordering semantics. TreeSet comparator equality (compare returns zero) defines uniqueness, which can differ from equals.
+
+## What happens if equals() is overridden but hashCode() is not?
+
+Hash-based collections may place logically equal objects in different buckets because their inherited identity-based hash codes differ. A lookup using an equal-but-distinct key may fail, and a set may contain what the application considers duplicates. Always implement the pair consistently or use records/value types where generated equality matches the domain.
+
+## Fail-fast versus weakly consistent iterators
+
+Fail-fast iterators (for example, many HashMap iterators) may throw ConcurrentModificationException when they detect structural modification outside the iterator's permitted operations. This is best-effort bug detection, not a thread-safety guarantee. ConcurrentHashMap iterators are weakly consistent: they can reflect some concurrent changes without throwing, but do not represent a frozen snapshot.
+
+If a stable snapshot is required, copy under appropriate synchronization or use an immutable snapshot/versioned data structure.
+
+## Choosing a collection by workload
+
+| Requirement | Suitable starting point | Key consideration |
+|---|---|---|
+| Fast lookup by key, no order | HashMap | Stable key equality/hash; not thread-safe |
+| Preserve insertion/access order | LinkedHashMap | Extra linked-list memory; not thread-safe |
+| Sorted keys and range queries | TreeMap | Comparator semantics; O(log n) |
+| Concurrent key/value access | ConcurrentHashMap | Per-key operations, not multi-key transactions |
+| Unique unordered values | HashSet | Backed by HashMap |
+| Unique sorted values | TreeSet | Comparator defines uniqueness |
+| Immutable snapshot | List/Set/Map copy factories | Shallow immutability; elements may remain mutable |
+
+## Senior/Staff/Architect follow-ups
+
+1. How would you diagnose a HashMap lookup regression caused by poor hash distribution?
+2. Why is a mutable entity dangerous as a HashMap key?
+3. What does ConcurrentHashMap guarantee for computeIfAbsent, and what should the mapping function avoid?
+4. When is LongAdder preferable to AtomicLong, and when is its sum insufficient?
+5. How would you implement a cache with TTL, maximum weight, stampede protection and metrics?
+6. Why is fail-fast iteration not a concurrency strategy?

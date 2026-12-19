@@ -1,64 +1,119 @@
 # Spring Framework and Spring Boot — Interview Questions and Model Answers
 
-This is a general-purpose technical interview reference. Questions are technology-focused; answers explain mechanisms, design choices, edge cases and operational implications. Examples use neutral domain terminology and synthetic data.
-
-## Answer quality
-
-Substantial answers should naturally explain the concept, internal mechanism, practical implementation, correctness/performance and edge cases, alternatives, and relevant production operations. Tailor depth to the topic and include useful Senior/Staff/Architect-level follow-up questions. Do not expose this editorial guidance as a formula in the answer itself.
-
-Do not claim a tool, framework feature or production experience unless you can explain and substantiate it.
----
+Examples target Spring Boot 3.x / Spring Framework 6.x concepts unless stated otherwise. Verify exact defaults against the application's pinned versions; auto-configuration and proxy behaviour are version/configuration-sensitive.
 
 ## How do you handle exceptions globally in Spring Boot?
 
-**Model answer**
+Use `@RestControllerAdvice` with focused `@ExceptionHandler` methods to translate application/domain failures into a stable HTTP error contract. Separate validation errors, expected business rejections, authentication/authorization failures and unexpected infrastructure failures. Return a safe error code, message, correlation/trace ID and field-level validation details where appropriate.
 
-Use @RestControllerAdvice and focused @ExceptionHandler methods. Return a stable error contract with safe code, message, correlation ID and validation details. Map client errors to 4xx and unexpected failures to 5xx; do not expose SQL, stack traces or internal identifiers.
-
----
+Do not expose SQL, stack traces, internal hostnames, tokens or database identifiers. Preserve the cause in server-side diagnostics, log once at the correct boundary, and avoid duplicate logging at every layer. Use correct HTTP semantics: 400 for malformed input, 401 for unauthenticated, 403 for unauthorized, 404 for missing resource, 409 for state conflict and 5xx for unexpected server failure. A business rejection is not always a 500.
 
 ## What causes circular dependencies in Spring?
 
-**Model answer**
+A circular dependency occurs when bean A requires B while B requires A, directly or through a chain. Constructor injection exposes the cycle early and normally fails because neither bean can be constructed first. Setter/field injection and early singleton references may allow some cycles depending on configuration, but relying on that behaviour creates fragile lifecycle coupling and may be disallowed by Boot defaults.
 
-Two or more beans require each other, often because responsibilities are coupled. Prefer extracting a collaborator or moving orchestration to a third component. @Lazy/ObjectProvider can defer resolution but should not hide a design problem.
+Prefer extracting shared logic into a third collaborator, moving orchestration into an application service, or inverting a dependency behind an interface/event. `@Lazy`, `ObjectProvider` or a provider can defer resolution, but should be a deliberate boundary—not a routine way to hide a design problem.
 
----
+## Explain the Spring bean lifecycle and @PostConstruct
 
-## Explain the Spring bean lifecycle and @PostConstruct.
+At a high level, Spring creates the bean instance, populates dependencies, invokes aware callbacks, runs BeanPostProcessor before-initialization callbacks (including common annotation processing), invokes initialization callbacks such as `@PostConstruct` and `InitializingBean`, then runs after-initialization post-processors. Auto-proxy creators can wrap the target with an AOP proxy during post-processing. Destruction callbacks run for managed singleton beans when the context closes; prototype destruction is generally the caller's responsibility.
 
-**Model answer**
-
-Spring instantiates the bean, injects dependencies, runs aware callbacks and before-initialization post-processors, invokes @PostConstruct and other initialization callbacks, then after-initialization post-processors (which may create proxies). Destruction callbacks run when the context closes for managed singleton beans.
-
----
+Do not assume `@PostConstruct` runs after every proxy has been applied. Avoid calling transactional or other proxy-advised methods from initialization callbacks on the same instance. Keep initialization deterministic and fast; use lifecycle-aware runners for application startup work that must occur after context refresh.
 
 ## How does @Transactional work internally?
 
-**Model answer**
+Spring's declarative transaction management is typically implemented with AOP advice around a proxied bean method. The transaction interceptor resolves transaction attributes, asks the configured PlatformTransactionManager/ReactiveTransactionManager to begin, join, suspend or create a transaction, invokes the target, then commits or rolls back according to the outcome and rollback rules.
 
-Spring usually applies transaction advice through an AOP proxy. Calls entering the proxy start or join a transaction, invoke the target and commit/rollback according to rollback rules. Self-invocation bypasses the proxy; method visibility/finality and proxy type can also affect interception.
+Important consequences:
+- Self-invocation (this.otherTransactionalMethod()) bypasses the proxy in proxy mode.
+- Calls must enter through the proxy; private/final methods and proxy type can constrain interception.
+- By default, unchecked exceptions and Errors trigger rollback; checked exceptions do not unless configured with rollbackFor.
+- A transaction is normally thread-bound for imperative transaction managers. Starting work on a new thread does not automatically propagate it.
+- A database transaction does not include Kafka, HTTP or Redis side effects unless an explicit distributed protocol exists.
 
----
+```java
+@Service
+class TransferService {
+    private final TransferRepository repository;
 
-## REQUIRED versus REQUIRES_NEW? Explain isolation.
+    TransferService(TransferRepository repository) {
+        this.repository = repository;
+    }
 
-**Model answer**
+    @Transactional
+    public void recordTransfer(Transfer transfer) {
+        repository.save(transfer);
+        // Do not call a remote provider while holding this DB transaction.
+    }
+}
+```
 
-REQUIRED joins an existing transaction or creates one. REQUIRES_NEW suspends the current transaction and starts an independent one, often requiring another connection. Isolation controls visibility of concurrent changes and varies by database. Use REQUIRES_NEW carefully because it can commit even if the outer transaction rolls back.
+Keep transactions short, use explicit boundaries at application-service methods, and handle external effects with an outbox/idempotent workflow rather than assuming one annotation makes a distributed workflow atomic.
 
----
+## REQUIRED versus REQUIRES_NEW; explain isolation
 
-## Servlet Filter versus Spring MVC Interceptor?
+`REQUIRED` joins an existing transaction or creates one if none exists. `REQUIRES_NEW` suspends the current transaction and starts an independent transaction; it can commit even if the outer transaction later rolls back. It may require another database connection while the outer transaction is suspended, so excessive use can exhaust the pool.
 
-**Model answer**
+Isolation is enforced by the database and determines which concurrent changes a transaction can observe. READ COMMITTED, REPEATABLE READ and SERIALIZABLE differ by database implementation; names alone do not guarantee identical behaviour across vendors. Understand dirty reads, non-repeatable reads, phantom reads and write skew. A higher isolation level may increase locking, retries or serialization failures.
 
-A Filter runs in the Servlet container chain, including before DispatcherServlet; it is suitable for security and request/response wrapping. A HandlerInterceptor runs inside Spring MVC around handler execution and has handler metadata. Authentication/authorization belongs in the security filter chain.
+Use optimistic versioning for low-contention updates; use database constraints/conditional updates or pessimistic locks when invariants require serialization. Never assume that reading a balance and later writing a new balance is safe under concurrent requests without an atomic guard.
 
----
+## Propagation options beyond REQUIRED
+
+- SUPPORTS: join an existing transaction or execute non-transactionally.
+- MANDATORY: require an existing transaction.
+- REQUIRES_NEW: suspend current and start independent transaction.
+- NOT_SUPPORTED: suspend current and execute without a transaction.
+- NEVER: reject if a transaction exists.
+- NESTED: use a savepoint when supported by the transaction manager/resource.
+
+Select propagation based on business atomicity, not convenience. REQUIRES_NEW is not a general fix for rollback surprises; it can persist partial state that contradicts the outer operation.
+
+## Servlet Filter versus Spring MVC Interceptor
+
+A Servlet Filter runs in the servlet container chain and can wrap request/response before DispatcherServlet. It is suitable for cross-cutting HTTP concerns such as security-chain processing, correlation IDs, request wrappers and coarse request logging. A HandlerInterceptor runs inside Spring MVC around handler execution and has access to handler metadata; it is useful for MVC-specific concerns.
+
+Spring Security is implemented through a filter chain. Do not replace authentication/authorization with an MVC interceptor because filters also cover non-MVC endpoints and security ordering matters. Avoid logging request bodies or credentials indiscriminately.
+
+## Singleton and prototype bean scopes
+
+Spring singleton means one instance per bean definition per ApplicationContext, not one instance across all pods. Prototype means a new instance each time the container resolves the bean; injecting a prototype directly into a singleton resolves it once during singleton construction, so the singleton retains that one instance.
+
+To obtain a fresh prototype on demand, inject `ObjectProvider<PrototypeBean>`, `ObjectFactory` or use method injection with `@Lookup`. Prefer stateless singleton services and explicit factories for request/job-scoped mutable objects. Scope does not make a bean thread-safe.
 
 ## How do you create a custom validation annotation?
 
-**Model answer**
+Define an annotation with runtime retention, appropriate targets, `@Constraint(validatedBy=...)`, and implement `ConstraintValidator<A,T>`. Apply it to request DTOs and trigger validation with `@Valid` / `@Validated`. Keep validators deterministic and side-effect-free: do not make remote calls or query a database for every field validation unless the design explicitly accepts the latency/failure coupling.
 
-Define an annotation with runtime retention, target and @Constraint(validatedBy=...). Implement ConstraintValidator and apply it with @Valid. Keep validation deterministic and side-effect free; return structured errors through ControllerAdvice.
+For cross-field rules, use a class-level constraint or validate the aggregate in the application/domain layer. Bean validation is input validation, not a replacement for authorization or transactional domain invariants.
+
+## Spring Boot auto-configuration and conditional beans
+
+Spring Boot auto-configuration contributes beans based on classpath, properties and existing bean definitions. Conditions such as missing-bean, property and class conditions allow applications to override defaults. Auto-configuration is not magic: inspect the condition evaluation report and effective bean graph when a bean is unexpectedly created or missing.
+
+Prefer explicit properties and documented extension points over relying on undocumented internal bean names. Exclude auto-configurations only when you understand which beans and infrastructure you are replacing.
+
+## Spring AOP proxy limitations
+
+Spring AOP commonly uses JDK dynamic proxies for interfaces or CGLIB subclass proxies for classes, depending on configuration. Only calls intercepted through the proxy receive advice. Self-invocation bypasses proxy advice. Final classes/methods can constrain subclass proxying; private methods are not advised by ordinary proxy-based AOP.
+
+When behaviour does not trigger, verify bean registration, proxy type, call path, method visibility, transaction manager and advisor ordering. AspectJ weaving has different capabilities but adds build/runtime complexity.
+
+## Production considerations
+
+- Configure connection pools from measured concurrency and database capacity; pool size is not a throughput knob by itself.
+- Set request, connection and transaction timeouts deliberately.
+- Expose health/readiness separately; do not make readiness depend on every optional downstream.
+- Use Actuator endpoints with authentication and network restrictions.
+- Use structured logs, trace IDs and metrics for transaction duration, pool saturation, error rates and downstream latency.
+- Keep secrets outside source and container images; use an external secret store or orchestrator secret integration.
+- Test proxy/transaction behaviour with integration tests against the real database engine where semantics matter.
+
+## Senior/Staff/Architect follow-ups
+
+1. Why does self-invocation bypass @Transactional and how would you refactor it?
+2. How can REQUIRES_NEW cause connection-pool exhaustion?
+3. Which anomalies can remain under READ COMMITTED, and how do database vendors differ?
+4. How would you coordinate a database write with Kafka publication safely?
+5. When would you use ObjectProvider rather than @Lazy?
+6. How would you diagnose a bean that exists but is not being proxied?

@@ -229,5 +229,7 @@ Additional branches reported on 2026-12-19:
 - Updated contributor instructions, study workflow, interview knowledge-base indexes and all 12 topic-wise interview guides.
 - Interview answers must read naturally and address the needs of the question. Do not name, recite or expose the editorial standard or a fixed answer formula in user-facing answers.
 - The guidance applies across Java, JVM, Spring, persistence, distributed systems, messaging, caching, security, DevOps/cloud, system design, coding and DSA.
-- Existing short model answers have not all been expanded or independently re-audited. Upgrade them topic-by-topic; do not infer full answer coverage from the guidance links alone.
-- Implementation branch: `docs/technical-answer-quality-standard-2026-12-19`.
+- Expanded all 12 Academy technical topic guides in branch `docs/interview-java-core-answer-expansion-2026-12-19`: Java Core/OOP; Collections; Concurrency/JMM; Streams; Spring; JPA/Hibernate/SQL; Microservices/Distributed Systems; Kafka/Messaging; Security; DevOps/Cloud; System Design; Coding/DSA.
+- The guides now contain detailed mechanisms, Java examples or design flows, correctness constraints, edge cases, complexity where relevant, alternatives/trade-offs, production operations and senior-level follow-ups.
+- Updated the Academy index to describe topic coverage and keep author/reviewer guidance internal. Technical answers should read naturally; do not expose a fixed formula.
+- The consolidated `docs/interview-preparation/interview-master.md` remains a separate large question bank. Its 151+ model answers and 36 coding tasks still need a systematic cross-check against these expanded topic guides; do not claim the master file has been fully rewritten or independently validated.

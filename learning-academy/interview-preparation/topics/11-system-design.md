@@ -1,40 +1,83 @@
 # System Design Interview Guide
 
-> **Answer quality:** Explain the underlying concept and mechanism, demonstrate a practical solution, address correctness/performance and edge cases, compare alternatives, and cover production concerns where relevant. Tailor the depth to the problem and include useful Senior/Staff/Architect-level follow-up questions. Do not expose this editorial guidance as a formula in the answer itself.
+Use this guide to reason from requirements to a defensible architecture. Avoid introducing technologies before identifying the bottleneck or invariant they solve. All examples are educational and use synthetic data.
 
-Start by clarifying requirements and assumptions before drawing components.
+## Design a high-volume transaction processing platform
 
-## Recommended design sequence
+**Clarify first:** transaction types, authorization versus posting, balance semantics, reversals, idempotency contract, throughput/peak factor, latency objective, audit retention, currencies, consistency and recovery objectives.
 
-1. Functional requirements and exclusions.
-2. Non-functional requirements: throughput, latency, availability, durability, consistency, security and cost.
-3. Capacity estimates: request rate, data growth, storage, bandwidth and peak factors.
-4. APIs and event contracts.
-5. Data model, indexes, partitioning and ownership.
-6. Components and request/data flow.
-7. Concurrency, idempotency and transaction boundaries.
-8. Caching and invalidation.
-9. Messaging, retries, dead-letter handling and replay.
-10. Failure handling, observability, deployment and recovery.
-11. Bottlenecks, alternatives and trade-offs.
+**Architecture and flow:** API gateway validates transport-level policy; transaction service authenticates/authorizes and validates command; database transaction records command/idempotency state and immutable journal postings; transactional outbox records events; dispatcher publishes to Kafka; downstream projections/notifications consume idempotently. The ledger/journal is the source of truth; read models are rebuildable projections.
 
-## Common senior-level prompts
+**Correctness:** enforce balanced postings per currency, positive/valid amounts, unique idempotency key scoped to caller/operation, stable transaction identity, database constraints and atomic state transitions. Protect concurrent debits using an atomic conditional update, row-level lock or serializable strategy chosen from measured contention. Do not use JVM-local locks as the cluster-wide correctness boundary.
 
-### Design a high-volume transaction processing platform
-Clarify transaction types, balance semantics, authorization, reversals, throughput, consistency and audit requirements. Discuss immutable journal entries, balanced postings, idempotency, concurrency control, transactional outbox, reconciliation and unknown outcomes. Explain how correctness is enforced by durable constraints rather than application locks alone.
+**Failure handling:** a client timeout is an unknown outcome, not proof of failure. Return a queryable command status keyed by idempotency key. Outbox dispatch is at-least-once; consumers deduplicate event IDs. Reconciliation compares source journal, projections and external settlement files. Reversal is a new compensating posting, not deletion.
 
-### Design a notification platform
-Clarify channels, delivery guarantees, preferences, ordering, rate limits and provider failures. Separate business-event creation from delivery. Use durable queues/outbox, idempotent workers, bounded retries, dead-letter handling, provider adapters and delivery-state tracking.
+**Operations:** measure authorization/posting latency, transaction conflict rate, pool wait, outbox age, Kafka lag, DLT count, reconciliation breaks and unknown-outcome count. Define SLOs, backup/restore, DR and audit access. Capacity-plan DB write IOPS, connection pool, partition key and hot-account skew.
 
-### Design a distributed job scheduler
-Clarify schedule precision, overlap policy, ownership, retry semantics and missed-run behaviour. Discuss durable job state, leases, fencing tokens, idempotency, worker coordination and crash recovery.
+## Design a notification platform
 
-### Design a URL shortening service
-Clarify read/write ratio, key length, collision policy, expiry, analytics and availability. Discuss key generation, uniqueness constraints, caching, hot keys, partitioning, abuse prevention and redirect latency.
+Clarify channels, user preferences, consent, priority, ordering, delivery guarantees, provider quotas, retry window, deduplication and delivery-status requirements.
 
-### Design an inventory or reservation service
-Clarify oversell policy, reservation expiry, cancellation and consistency. Discuss atomic conditional updates, optimistic/pessimistic locking, reservation state machines, idempotency and reconciliation.
+A domain event is persisted with an outbox record. A notification orchestrator resolves preferences/template and creates delivery tasks. Channel-specific workers call providers through adapters. Persist delivery attempts and state transitions; use provider callbacks/webhooks to reconcile final delivery where available.
 
-## Evaluation checklist
+Use idempotency keys per notification/channel/recipient, bounded retry with exponential backoff and jitter, DLT for poison tasks, provider rate limits and bulkheads. Avoid synchronous provider calls in the originating business transaction. Handle duplicate callbacks and delayed/out-of-order provider events. Store only necessary PII, encrypt sensitive fields and apply retention.
 
-Make assumptions explicit, identify the source of truth, protect invariants under concurrency, explain partial failure and recovery, and justify complexity with requirements. Do not introduce Kafka, Kubernetes or microservices without explaining why they are needed.
+Monitor queue age, provider latency/error/429 rates, retries, DLT, delivery success by channel and cost per delivery. Autoscale workers only within provider quotas.
+
+## Design a distributed job scheduler
+
+Clarify schedule precision, recurrence/time zone, overlap policy, missed-run behaviour, retries, cancellation, tenant fairness and exactly-once expectations. Persist job definition and each scheduled execution with a unique run identity. Workers claim due work using leases/conditional updates; use fencing tokens so an expired worker cannot commit stale results. Persist attempt count, owner, lease expiry, next run and outcome.
+
+Jobs should be idempotent because workers can crash after side effects and before acknowledging completion. For external side effects, use idempotency keys or outbox patterns. Define misfire policy (skip, catch up, coalesce) and protect against daylight-saving transitions. Monitor scheduler lag, lease expiry, duplicate attempts, run duration and failure categories.
+
+## Design a URL shortening service
+
+Clarify expected read/write ratio, key length, collision handling, custom aliases, expiration, analytics, abuse controls and availability. Generate short IDs with collision-safe uniqueness (database constraint) or an allocated ID range; encode a numeric ID using a URL-safe alphabet. Store alias→destination mapping with expiry and ownership metadata.
+
+Cache popular mappings with bounded TTL and protect against hot keys. Redirect path should be read-optimized and avoid expensive analytics inline; publish click events asynchronously. Protect against phishing/malware, open redirect abuse, enumeration and unbounded custom alias creation. Define deletion/expiry semantics and cache invalidation. Partition by key/hash when scale requires it; measure cache hit ratio and hot-key distribution.
+
+## Design an inventory or reservation service
+
+Clarify whether oversell is allowed, reservation expiry, cancellation, partial fulfilment, stock ownership and consistency requirements. Model available/reserved/committed quantities and reservation state transitions. Use atomic conditional updates such as decrement only when available quantity is sufficient, or lock the inventory row for the short transaction. Add constraints preventing negative quantities where possible.
+
+A reservation has an idempotent command ID, expiry and state. Expiry workers must be safe under duplicate execution; use compare-and-set state transitions and fencing/leases if distributed. Publish reservation events through outbox. Reconcile reservations and stock movements; do not rely on cache as the source of truth for inventory correctness.
+
+## Design a high-throughput read API with caching
+
+Clarify freshness tolerance, hot-key distribution, tenant isolation, invalidation and cache failure behaviour. Use cache-aside for read-heavy data: check cache, load source on miss, populate with bounded TTL. Prevent stampedes using request coalescing/short locks, jittered TTLs or stale-while-revalidate where safe. Cache keys must include tenant/security dimensions; otherwise data can leak across tenants.
+
+Write paths must define invalidation/update ordering. Cache invalidation is hard because concurrent writes and delayed events can repopulate stale values. Use versioned keys or event-driven invalidation where appropriate. Decide fail-open versus fail-closed based on correctness and downstream capacity. Monitor hit ratio, miss latency, evictions, hot keys, stale reads and Redis saturation.
+
+## Capacity planning and bottleneck analysis
+
+Estimate average and peak requests per second, payload size, read/write mix, fan-out, retention, data growth, cache hit ratio, queue backlog and external provider limits. Convert request rate into concurrency using Little's Law (L = λW) as a starting point, then validate with load tests. For database pools, account for query duration and database's useful concurrency; do not set pool size equal to every web thread.
+
+Identify the actual bottleneck from saturation metrics: CPU, memory/GC, connection pools, locks, disk I/O, network, queue lag or downstream rate limits. Scale the constrained resource or reduce work; horizontal replicas do not solve a single-writer DB bottleneck or hot partition.
+
+## Architecture trade-offs: modular monolith versus microservices
+
+A modular monolith keeps deployment and transaction boundaries simple while enforcing module ownership and dependency rules. Microservices offer independent deployment/scaling and fault isolation, but add network failure, distributed data ownership, versioning, observability, security and operational overhead.
+
+Split when domain boundaries, team ownership, scaling or deployment cadence justify the cost—not because microservices are fashionable. A modular monolith can preserve clear bounded contexts and later extract a service if a real need emerges.
+
+## System design interview evaluation checklist
+
+- State functional requirements, exclusions and assumptions.
+- Quantify latency, throughput, availability, durability, consistency, security and cost.
+- Identify source of truth, aggregate/data ownership and transaction boundaries.
+- Define APIs/events, idempotency and versioning.
+- Walk through success and partial-failure paths.
+- Explain concurrency control and data integrity.
+- Discuss caching, partitioning, backpressure and scaling limits.
+- Cover authentication, authorization, secrets and data protection.
+- Define logs, metrics, traces, SLOs, alerts, recovery and reconciliation.
+- Compare at least one simpler alternative and explain why the chosen design is justified.
+
+## Senior/Staff/Architect follow-ups
+
+1. Which invariants must be enforced by the database rather than an application lock?
+2. How do you handle an unknown command outcome after a client timeout?
+3. How would you evolve an event schema while old consumers remain deployed?
+4. What is the first bottleneck you expect after horizontally scaling stateless APIs?
+5. How do you define SLOs and error budgets for a business-critical API?
+6. What operational capability must exist before splitting a module into a microservice?
