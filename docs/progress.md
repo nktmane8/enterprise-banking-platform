@@ -46,6 +46,23 @@ Do not edit another lane's branch or owned files. Reconcile each item only after
 | #26 | Active workstream reconciliation | `docs/reconcile-active-workstreams-2026-12-19` | Open | Documentation-only reconciliation |
 | #27 | Webhook subscription and event persistence | `feature/webhook/subscription-event-persistence` | Open | Separate from HMAC; outbound delivery depends on HMAC and persistence foundations |
 
+## Reconciliation after tracker creation (2026-12-19)
+
+Latest main: `a48a7b6443ab6a933e6d679d87e833ad5a626fc1`. PR #27 is merged; Java CI run [#50467147281](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50467147281) passed on this exact SHA. PR #28 added this canonical tracker at `4413ae3`; its Java CI run [#50466586774](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50466586774) passed.
+
+| Workstream | Branch / head | Current status | Evidence / next gate |
+|---|---|---|---|
+| PR #18 — Webhook HMAC signature | `feature/webhook/hmac-signature-foundation` / `903c53a` | Open; clean mergeability; CI passed | Exact-head run [#50453416724](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50453416724); still requires review and merge |
+| PR #23 — Kafka outbox/inbox adapter | `feature/messaging/kafka-outbox-integration` / `adedf69` | Open; clean mergeability; CI passed | Exact-head run [#50460332589](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50460332589); still requires review and merge |
+| PR #25 — Internal transfer REST API | `feature/api/internal-transfer-rest-endpoint` / `304992b` | Open; clean mergeability; CI passed | Exact-head run [#50464326581](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50464326581); still requires review and merge |
+| PR #26 — Active workstream reconciliation | `docs/reconcile-active-workstreams-2026-12-19` / `0c42f0f` | Open; clean mergeability; CI passed | Exact-head run [#50464684206](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50464684206); still requires review and merge |
+| Java 17 configuration lesson | `main` / `a9121f2` | Merged | Java CI run [#50458725374](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50458725374) passed; Java core sequence remains Unverified overall |
+| Interview answer audit | `docs/interview-answer-audit` / `d509682` | Pushed; no PR | 111 answers added across 15 unowned sections; six Lesson 09 answers remain owned by PR #23 |
+| Java OOP Topic 1.1 | `lane-a-java-1-1-oop` / `7ab916d` | Pushed; no PR | Documentation checks passed; reconcile its divergent `docs/progress.md` with this canonical tracker before proposing a PR |
+| Chart-of-accounts persistence | `feature/ledger/account-chart-persistence-2026-12-19` / `1902740` | Pushed; no PR | 23 focused tests passed on Java 17 after rebasing migration to 007; GitHub CI and PostgreSQL/Testcontainers verification remain pending |
+
+The four open PRs above are mergeable and have passing exact-head checks, but remain open and unmerged. Do not report them as merged or complete until their merges are verified.
+
 ## Execution rules
 
 - One topic = one AI agent = one dedicated branch = explicitly owned files.
