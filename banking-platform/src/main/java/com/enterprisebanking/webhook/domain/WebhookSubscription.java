@@ -20,6 +20,7 @@ public record WebhookSubscription(
         Instant createdAt,
         Instant updatedAt) {
 
+    private static final Pattern SECRET_REFERENCE = Pattern.compile("(?:secret|vault)://[^\\\\s]+|arn:aws:secretsmanager:[^\\\\s]+");
     private static final Pattern EVENT_TYPE =
             Pattern.compile("[a-z][a-z0-9]*(?:[._-][a-z0-9]+)+");
     private static final int MAX_EVENT_TYPES = 50;
@@ -45,7 +46,7 @@ public record WebhookSubscription(
         eventTypes = Collections.unmodifiableSet(normalizedTypes);
         if (secretReference == null || secretReference.isBlank()
                 || secretReference.length() > MAX_SECRET_REFERENCE_LENGTH
-                || secretReference.chars().anyMatch(Character::isISOControl)) {
+                || !SECRET_REFERENCE.matcher(secretReference).matches()) {
             throw new IllegalArgumentException("secretReference must be a valid secret-store reference");
         }
         Objects.requireNonNull(status, "status must not be null");
@@ -88,7 +89,7 @@ public record WebhookSubscription(
 
     private static void validateEndpoint(URI endpoint) {
         Objects.requireNonNull(endpoint, "endpoint must not be null");
-        if (!"https".equalsIgnoreCase(endpoint.getScheme())
+        if (!"https".equals(endpoint.getScheme())
                 || endpoint.getHost() == null
                 || endpoint.getHost().isBlank()
                 || endpoint.getUserInfo() != null
