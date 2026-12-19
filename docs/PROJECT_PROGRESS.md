@@ -25,6 +25,14 @@ This document distinguishes repository changes from planned work. A feature is n
 | AWS Lambda/serverless lesson | Merged after PR #6 CI passed | learning-academy/aws/lesson-01-lambda-serverless.md |
 | Java 17 GitHub Actions workflow | Committed and triggered on pushes | .github/workflows/ci.yml |
 
+## Agent handoff and parallel-work automation
+
+The current idempotency workstream is owned by `feature/transfer/postgresql-idempotency` with PR #14. Its rebased merge commit is `ac8b41e`; local Maven verification passes 67 tests, and final CI is pending. The ledger chart-of-accounts branch is owned separately and must not be modified by this idempotency workstream.
+
+PR #13 is an independent production-observability documentation workstream. It remains open until its actual CI result is available.
+
+Future agents must update this progress report and `docs/PROJECT_TRACKER.md` in their feature PR, never on `main`. They must record exact branch, commit, PR, test count and CI run result. Planned, implemented, tested, merged and deployable statuses remain separate.
+
 ## Current milestone: M5 foundation — ledger domain slice
 
 **Implemented in code:** ledger account and journal identifiers, positive exact LedgerAmount, debit/credit side, immutable JournalLine, draft/posted JournalEntry, per-currency balancing validation and compensating reversal creation.
