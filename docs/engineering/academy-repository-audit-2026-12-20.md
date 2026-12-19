@@ -28,7 +28,7 @@ This is a repository inventory and cross-guide consistency audit with focused te
 |---|---|---|
 | Java version | Both Maven modules and CI target Java 17. Java 21-only features must not silently become baseline requirements. | Workbook requires Java 17-compatible implementation and labels Java 21 comparisons explicitly. |
 | Academy coverage | The curriculum index contains 106 intentionally unstarted placeholders. The skills matrix separates learning, application and operations. | Preserve Planned/Partial states; a story definition or placeholder is not a completed lesson or implementation. |
-| Interview preparation | Twelve topic guides exist; the frequency guide has two scenarios per topic, but its answers were primarily guidance rather than complete spoken model answers. | Added 24 complete model answers and 24 answered follow-ups. |
+| Interview preparation | Twelve topic guides exist; the frequency guide has two scenarios per topic, but its answers were primarily guidance rather than complete spoken model answers. | Added 24 complete model answers and 48 answered follow-ups. |
 | Transcript integrity | Transcript-derived material and expected senior-level gap-analysis questions are distinct. | Preserve evidence categories; no missing transcript questions or personal experience claims are invented. |
 | Practical learning | Existing lessons explain concepts, but there was no single cross-track backlog showing how to convert each concept into local implementation work. | Added Jira-style epics, features, stories, tasks, subtasks, acceptance criteria, test strategy and evidence workflow. |
 | Test correctness | Java CI compiles/tests both Maven modules. Database and broker semantics require integration tests against the relevant disposable service. | Stories explicitly require Testcontainers/target-database validation where mocks or H2 cannot prove concurrency semantics. |
@@ -51,8 +51,8 @@ This is a repository inventory and cross-guide consistency audit with focused te
 
 ## Validation and limitations
 
-- Verified that the story workbook covers 18 Academy topic families and points to the corresponding curriculum/lesson areas.
-- Verified that the scenario answer guide contains two scenarios and two answered follow-ups for each of the twelve interview topics.
+- Verified that the story workbook covers 19 Academy topic families and 21 initial user stories and points to the corresponding curriculum/lesson areas.
+- Verified that the scenario answer guide contains two scenarios and two answered follow-ups for each of the 24 scenarios (48 follow-up Q&As total).
 - Verified Maven compiler release and application Java version are both 17; CI explicitly sets up Temurin 17 and verifies both Maven modules.
 - The PR changes are documentation and navigation. No new executable Java source was added; the repository CI still compiles and tests both existing Maven modules.
 - The new planned stories have not been implemented by this documentation PR. Their acceptance criteria define future implementation and test evidence; they must not be marked Done merely because they are listed.
