@@ -130,3 +130,10 @@ A feature is marked implemented only when code is committed. It is marked tested
 PR #10 merged a generated TransferId, explicit TransferStatus values and an immutable Transfer aggregate. It permits INITIATED → PROCESSING/FAILED; PROCESSING → PENDING/UNKNOWN/SUCCEEDED/FAILED; PENDING → PROCESSING/UNKNOWN/SUCCEEDED/FAILED; UNKNOWN → PENDING/SUCCEEDED/FAILED; and SUCCEEDED → REVERSED. FAILED and REVERSED are terminal in this initial model. Failure requires a nonblank failure code and timestamps cannot move backwards.
 
 The aggregate is an in-memory domain model only. It does not persist lifecycle state, execute transfers, authorize balances, perform ledger posting, or protect against concurrent updates across application instances. Marking a transfer REVERSED is permitted only after a compensating ledger journal has been posted by the future application workflow. The 15 lifecycle unit-test methods passed in Java 17 GitHub Actions run [#50446736244](https://github.com/actions/runs/50446736244). Design: docs/architecture/adr/ADR-0003-transfer-lifecycle-state-machine.md. Learning: learning-academy/banking-financial-services/04-transfer-lifecycle-and-payment-outcomes.md.
+
+
+## Master technical skills matrix
+
+The mandatory topic-level inventory is maintained in [docs/TECHNICAL_SKILLS_MATRIX.md](TECHNICAL_SKILLS_MATRIX.md). It covers Java/JVM, Spring, microservices, system design, SQL and persistence, Redis/caching, messaging, React/TypeScript, testing, Docker/Kubernetes, AWS/Azure/on-prem, CI/CD, security, observability, DSA, Banking and Financial Services, AI engineering and engineering leadership. Each topic has separate Learning, Application and Operations statuses. This prevents a lesson from being mistaken for implemented functionality, or committed code from being mistaken for tested/deployable/operationally validated capability.
+
+This matrix is being introduced on branch `docs/enterprise-technical-skills-matrix`; it is not yet merged into main. The next application-code task remains durable PostgreSQL-backed idempotency and transactional transfer/ledger coordination, after inspecting the full current source and test inventory.
