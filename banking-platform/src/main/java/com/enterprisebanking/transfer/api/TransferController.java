@@ -6,6 +6,8 @@ import com.enterprisebanking.transfer.application.TransferOrchestrationService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -35,9 +37,14 @@ public class TransferController {
             throw new UnauthenticatedRequestException();
         }
 
+        String subject = principal instanceof JwtAuthenticationToken jwtAuthentication
+                ? jwtAuthentication.getToken().getSubject()
+                : principal instanceof Jwt jwt
+                        ? jwt.getSubject()
+                        : principal.getName();
         final CustomerId customerId;
         try {
-            customerId = new CustomerId(UUID.fromString(principal.getName()));
+            customerId = new CustomerId(UUID.fromString(subject));
         } catch (IllegalArgumentException | NullPointerException exception) {
             throw new UnauthenticatedRequestException();
         }

@@ -4,7 +4,9 @@
 
 **Repository:** https://github.com/nktmane8/enterprise-banking-platform  
 **Baseline:** Java 17; React + TypeScript; Spring Boot + Maven  
-**Delivery source of truth:** [Project Tracker](PROJECT_TRACKER.md)  
+**Delivery source of truth:** [Project Tracker](PROJECT_TRACKER.md)
+
+**Sequential learning backlog:** [Learning Academy curriculum](../learning-academy/curriculum/README.md) — ordered placeholders for every topic still marked `Learning: Planned`; placeholders are not completed lessons.
 **Last reviewed:** 2026-12-19
 
 ## Status model
@@ -41,9 +43,9 @@ Every row uses three separate dimensions: **Learning**, **Application**, and **O
 |---|---|---|---|---|
 | Spring Core, IoC/DI, BeanFactory, ApplicationContext, lifecycle, scopes and post-processors | Planned | Implementation — partial | Planned | Spring Boot skeleton exists; add focused lessons and tests. |
 | Boot auto-configuration, starters, profiles and external configuration | Planned | Implementation — partial | Planned | Existing Maven/Spring Boot skeleton; document configuration and startup behaviour. |
-| Spring MVC, DispatcherServlet, filters, interceptors and request lifecycle | Planned | Planned | Planned | Add HTTP application slice and request lifecycle tests. |
+| Spring MVC, DispatcherServlet, filters, interceptors and request lifecycle | Learning — partial | Implementation — partial | Planned | [HTTP security lesson](../learning-academy/spring/lesson-02-http-security-filter-interceptor.md); correlation filter, security-header interceptor and MockMvc tests exist. Runtime HTTP/deployment validation remains pending. |
 | AOP, JDK proxies, CGLIB and self-invocation | Planned | Planned | Planned | Add proxy behaviour lesson and executable examples. |
-| Spring Security, OAuth2, OIDC, JWT, MFA and authorization | Planned | Planned | Planned | Add secure synthetic banking identity flow. |
+| Spring Security, OAuth2, OIDC, JWT, MFA and authorization | Learning — partial | Implementation — partial | Planned | [HTTP security lesson](../learning-academy/spring/lesson-02-http-security-filter-interceptor.md); JWT resource server, issuer/audience validation and transfer scope are implemented. MFA, RBAC/ABAC and external identity-provider validation remain pending. |
 | Transactions, validation, exception handling, Spring JDBC and Spring Data | Planned | Planned | Planned | Add transaction-boundary and persistence implementation. |
 | Actuator, health, Micrometer and WebClient/REST clients | Learning — partial | Implementation — partial | Planned | Context health smoke test exists; HTTP endpoint/runtime and metrics validation remain pending. |
 | Webhooks and asynchronous processing | Learning — partial | Implementation — partial | Planned | [Webhook lesson](../learning-academy/spring/lesson-01-webhooks.md) plus HMAC-SHA256 signing/verification foundation in open [PR #18](https://github.com/nktmane8/enterprise-banking-platform/pull/18); synchronized CI #50452740027 passed. Durable delivery, event-ID replay prevention, key rotation and endpoint security remain pending. |
@@ -115,7 +117,7 @@ Every row uses three separate dimensions: **Learning**, **Application**, and **O
 | RabbitMQ exchanges, queues, bindings, routing, acknowledgements and DLQ | Planned | Planned | Planned | Add competing-consumer and retry lab. |
 | JMS API, destinations, sessions, producers, consumers and transactions | Planned | Planned | Planned | Teach JMS as an API/specification, not a broker. |
 | SQS/SNS, FIFO, visibility timeout and DLQ; EventBridge | Learning — partial | Planned | Planned | [AWS Lambda lesson](../learning-academy/aws/lesson-01-lambda-serverless.md); executable labs pending. |
-| REST HTTP semantics, status/error contracts, versioning, pagination and idempotency | Planned | Implementation — partial | Planned | Transfer request domain exists; HTTP API not implemented. |
+| REST HTTP semantics, status/error contracts, versioning, pagination and idempotency | Learning — partial | Implementation — partial | Planned | [Internal transfer REST API lesson](../learning-academy/banking-financial-services/10-internal-transfer-rest-api.md); transfer HTTP API, validation, replay and error contract exist. Pagination and OpenAPI/contract testing remain pending. |
 | gRPC, Protobuf, unary/streaming, deadlines and interceptors | Planned | Planned | Planned | Add service-to-service lab. |
 | SOAP, WSDL, XSD, envelopes, faults and WS-Security | Planned | Planned | Planned | Add interoperability lesson and mock service. |
 | Webhooks, signatures, retries and replay defence | Learning — partial | Implementation — partial | Planned | HMAC signature utility in open PR #18; synchronized CI #50452740027 passed. Timestamp freshness is implemented, but durable event-ID deduplication, delivery retries, key rotation and endpoint controls remain pending. |
@@ -194,7 +196,7 @@ Every row uses three separate dimensions: **Learning**, **Application**, and **O
 | Topic | Learning | Application | Operations | Evidence / next scope |
 |---|---|---|---|---|
 | OWASP Top 10 and API Security Top 10 | Planned | Planned | Planned | Add threat models and security test cases. |
-| OAuth2, OIDC, JWT, RBAC, ABAC and MFA | Planned | Planned | Planned | Secure identity and API authorization pending. |
+| OAuth2, OIDC, JWT, RBAC, ABAC and MFA | Learning — partial | Implementation — partial | Planned | [HTTP security lesson](../learning-academy/spring/lesson-02-http-security-filter-interceptor.md); JWT issuer/audience validation and scope authorization are implemented. MFA, mature RBAC/ABAC, external IdP integration and deployment testing remain pending. |
 | TLS/mTLS, encryption, KMS and secret management | Planned | Planned | Planned | Add key lifecycle and certificate rotation exercises. |
 | SQL injection, XSS, CSRF, SSRF and unsafe deserialization | Planned | Planned | Planned | Add secure coding and negative tests. |
 | SAST, DAST, SCA, container scanning and secret scanning | Planned | Planned | Planned | Add CI security gates. |
@@ -205,7 +207,7 @@ Every row uses three separate dimensions: **Learning**, **Application**, and **O
 
 | Topic | Learning | Application | Operations | Evidence / next scope |
 |---|---|---|---|---|
-| Structured logs, correlation IDs and sensitive-data redaction | Planned | Planned | Planned | Add log contract and privacy checks. |
+| Structured logs, correlation IDs and sensitive-data redaction | Learning — partial | Implementation — partial | Planned | [HTTP security lesson](../learning-academy/spring/lesson-02-http-security-filter-interceptor.md); correlation filter and MDC/audit timing interceptor exist. Centralized structured logs and redaction policy remain pending. |
 | Micrometer, Prometheus and Grafana metrics/dashboards | Planned | Planned | Planned | Add service and business metrics. |
 | OpenTelemetry distributed tracing | Planned | Planned | Planned | Add trace propagation across synchronous/asynchronous flows. |
 | SLI, SLO, SLA and error budgets | Planned | Planned | Planned | Define service-level objectives and alert policies. |

@@ -160,6 +160,13 @@ The mandatory topic-level inventory is maintained in [docs/TECHNICAL_SKILLS_MATR
 
 The matrix is maintained on `main` and is not an implementation status. The next application-code priorities are merging the PostgreSQL-verified idempotency fix, transactional transfer orchestration, chart-of-accounts persistence and concurrent-safe ledger posting.
 
+## HTTP security and request lifecycle
+
+The platform now includes an OAuth2/JWT resource-server configuration, issuer/audience/scope checks, a bounded correlation-ID servlet filter, an MVC security-header/audit interceptor, request limits and focused MockMvc tests. This is application-layer progress, not production operational validation. A real identity provider, MFA policy, tenant isolation, gateway rate limiting, centralized redaction, trace propagation and deployment testing remain required.
+
+Learning coverage is documented in `learning-academy/spring/lesson-02-http-security-filter-interceptor.md`, and the technical-skills matrix distinguishes the implemented slice from the remaining identity and operations scope.
+
+The curriculum now has 103 ordered placeholder lesson files for all matrix rows still marked `Learning: Planned`, organized into 18 tracks under `learning-academy/curriculum/`. These are empty authoring templates, not lessons or evidence of learning completion.
 
 ## Chart of accounts — domain foundation merged
 

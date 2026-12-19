@@ -1,9 +1,23 @@
 spring:
   application:
     name: banking-platform
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${OAUTH2_ISSUER_URI:https://issuer.invalid}
+          jwk-set-uri: ${OAUTH2_JWK_SET_URI:https://issuer.invalid/.well-known/jwks.json}
+          audiences: ${OAUTH2_AUDIENCE:banking-api}
+  servlet:
+    multipart:
+      max-file-size: 1MB
+      max-request-size: 1MB
 
 server:
   shutdown: graceful
+  max-http-request-header-size: 16KB
+  tomcat:
+    max-http-form-post-size: 1MB
 
 management:
   endpoints:

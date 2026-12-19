@@ -24,6 +24,8 @@ A learning document is not the same as executable application functionality. A p
 | Area | Completed scope | Evidence / boundary |
 |---|---|---|
 | Repository | GitHub repository, description, Java 17 Maven/Spring Boot skeleton and GitHub Actions CI | [Repository](https://github.com/nktmane8/enterprise-banking-platform) |
+| HTTP security controls | OAuth2 JWT resource-server configuration, correlation-ID filter, MVC security-header/audit interceptor, request limits and focused tests | Implemented; issuer, audience and scope configuration plus a real external identity provider remain deployment requirements |
+| Sequential learning curriculum | 103 ordered lesson placeholders generated from all `Learning: Planned` matrix rows | Placeholder files and per-track indexes exist under `learning-academy/curriculum/`; they are not authored lessons and do not count as learning coverage |
 | Money and account domain | TransferAmount, identifiers, account types/status and BankAccount lifecycle model with unit tests | Earlier Java 17 CI runs passed; verify current test inventory before extending |
 | Ledger domain foundation | Journal identifiers, ledger amount, debit/credit lines, draft/posted journal, per-currency balancing and compensating reversal model | 16 ledger unit tests passed in [CI run #33](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50378752540); persistence/concurrency guarantees are not implemented |
 | Banking and Financial Services (BFS) learning | Banking foundations and customer onboarding/KYC lessons and curriculum index | `learning-academy/banking-financial-services/` |
@@ -137,7 +139,7 @@ Work from top to bottom unless a dependency or critical defect changes priority.
 - [ ] Complete agreed test progression: UT → IT → black-box → white-box → API → UI component → UI automation/E2E → regression → performance → security.
 - [ ] Add JaCoCo coverage and SonarQube quality checks; distinguish line, branch and business-rule coverage.
 - [ ] Add OWASP-aligned security tests, dependency/SCA checks and secret scanning.
-- [ ] Add authentication, authorization, tenant isolation, audit and data protection.
+- [ ] Complete authentication, authorization, tenant isolation, audit and data protection. JWT resource-server configuration, transfer scope enforcement, correlation filtering and audit timing are implemented; external IdP, MFA, tenant isolation, redaction and runtime validation remain pending.
 - [ ] Implement runtime observability: structured logs, metrics, traces, SLOs, dashboards and alerts. Learning foundation is merged in PR #13; executable instrumentation and dashboards remain pending.
 - [ ] Add load/capacity, resilience, backup/restore and disaster recovery evidence.
 - [ ] Add incident runbooks, release/rollback and operational readiness review.

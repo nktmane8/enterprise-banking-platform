@@ -13,6 +13,8 @@ Every lesson follows this sequence:
 9. **Decide:** alternatives, trade-offs and when not to use the technology.
 10. **Defend:** senior-level interview questions and a concise design explanation.
 
+The [sequential curriculum](curriculum/README.md) lists one placeholder for every topic currently marked `Learning: Planned` in the technical skills matrix. Follow the lesson order within each track. A placeholder is not lesson coverage: do not change the matrix to `Learning — partial` until substantive content has been written and reviewed.
+
 ## Testing gate
 
 Do not start integration testing for a feature until its unit tests cover the important business rules, boundaries and error paths. A high line-coverage percentage alone is not proof of correctness.

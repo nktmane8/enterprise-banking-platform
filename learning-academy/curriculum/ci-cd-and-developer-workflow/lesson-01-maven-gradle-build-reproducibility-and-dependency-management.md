@@ -1,0 +1,43 @@
+# Lesson 01 — Maven/Gradle, build reproducibility and dependency management
+
+> Status: Placeholder — not yet authored. Track: 12. CI/CD and developer workflow.
+
+## Learning outcomes
+
+- [To be written]
+
+## Why this matters
+
+[To be written]
+
+## Concepts and terminology
+
+[To be written]
+
+## How it works
+
+[To be written]
+
+## Banking/application example
+
+[To be written using synthetic data.]
+
+## Hands-on exercise
+
+[To be written.]
+
+## Tests and failure scenarios
+
+[To be written.]
+
+## Trade-offs and operational considerations
+
+[To be written.]
+
+## References
+
+[Add authoritative sources.]
+
+## Review questions
+
+[To be written.]

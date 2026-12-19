@@ -6,6 +6,7 @@ The Academy teaches the engineering concepts needed to build this application. L
 
 - [Project Delivery Tracker](../docs/PROJECT_TRACKER.md) — single source of truth for completed work, in-progress items, pending/to-do tasks, priorities and delivery evidence.
 - [Master Technical Skills Matrix](../docs/TECHNICAL_SKILLS_MATRIX.md) — topic-level coverage across Java, Spring, microservices, system design, SQL, Redis, messaging, React, testing, DevOps, cloud, security, observability, BFS, DSA and AI; separates learning, application and operational status.
+- [Sequential lesson curriculum](curriculum/README.md) — ordered track-by-track placeholders for every matrix topic still marked `Learning: Planned`. These files are intentionally blank and do not count as completed learning.
 
 ## How to study
 
@@ -61,8 +62,8 @@ BFS means Banking and Financial Services here. It is separate from DSA.
 - [Lesson 01 — Kafka Outbox Publisher and Inbox Consumer Integration](messaging/lesson-01-kafka-outbox-integration.md) — Kafka keys and headers, producer acknowledgements, bounded publish waits, at-least-once delivery, durable inbox deduplication, retry/DLT handling, ordering, operations and Testcontainers.
 
 ## Spring
-
 - [Lesson 01 — Webhooks: design, delivery and production implementation](spring/lesson-01-webhooks.md) — inbound/outbound webhooks, event contracts, outbox delivery, HMAC signatures, SSRF prevention, retries, idempotency, ordering, persistence, tests and observability.
+- [Lesson 02 — HTTP security, filters, interceptors and JWT resource servers](spring/lesson-02-http-security-filter-interceptor.md) — servlet filters, MVC interceptors, JWT issuer/audience/scope validation, correlation IDs, security headers and request limits.
 
 ## AWS
 
