@@ -39,6 +39,12 @@ This is a focused owner review of the current mainline architecture and critical
 
 **Disposition:** remains open. Add an explicitly managed worker or scheduled job, bounded batch/lease configuration, shutdown behaviour, metrics, and PostgreSQL integration tests proving multi-worker claim and lease recovery. Until then describe the outbox as persisted, not as end-to-end delivered.
 
+### P1 — Ledger balancing is not enforced by PostgreSQL
+
+**Finding:** `JournalEntry.post()` validates debit/credit equality per currency in Java, and the repository persists a validated aggregate atomically. However, the database schema enforces positive line amounts and append-only UPDATE/DELETE behaviour, but it does not enforce a minimum of two lines or debit/credit equality per currency. The runtime role has direct INSERT privileges on both `journal_entry` and `journal_line`; it can therefore insert an unbalanced journal through a path that bypasses the Java aggregate, or append additional lines to an already committed posted journal.
+
+**Disposition:** remains open and is a financial-integrity hardening priority. Add a database-enforced posting boundary (for example, a carefully designed deferred constraint trigger or restricted posting procedure), plus PostgreSQL tests that attempt unbalanced inserts and post-commit line additions under the runtime role. Coordinate the next Liquibase migration with the active chart-of-accounts branch; do not collide with its migration-number ownership.
+
 ### P1 — Inbox silently accepted an event-ID collision with a different payload
 
 **Finding:** the inbox repository previously used `ON CONFLICT DO NOTHING` and returned `false` for every duplicate key without checking whether the stored JSON payload matched the redelivery. A producer bug or malformed/replayed message could reuse the same consumer/event ID with different business content and be silently treated as a harmless duplicate.
@@ -121,10 +127,11 @@ Review conditions:
 2. **Transfer API contract:** Bean Validation, input/body bounds, OpenAPI, authenticated HTTP integration tests, idempotency header/body decision and abuse controls.
 3. **Outbox worker:** managed dispatch lifecycle, lease/retry configuration, multi-worker tests, metrics and safe shutdown.
 4. **Kafka recovery:** error handler, retry/backoff, DLQ, replay controls, schema/version validation and poison-message tests.
-5. **Money boundaries:** maximum account-balance projection constraints and predictable business errors for destination credit overflow.
-6. **Runtime reproducibility:** PostgreSQL Compose profile, documented schema/runtime roles, health/readiness and startup tests.
-7. **Quality gates:** formatting, static analysis, dependency/SCA, secret scanning, coverage and security tests.
-8. **Feature delivery:** proceed through the canonical dependency sequence; do not mark Redis, RabbitMQ, UI, Kubernetes, rewards, orders or other target capabilities complete without code and evidence.
+5. **Ledger integrity:** enforce debit/credit balance per currency and prevent post-commit journal-line insertion at the database boundary; coordinate migration ownership.
+6. **Money boundaries:** maximum account-balance projection constraints and predictable business errors for destination credit overflow.
+7. **Runtime reproducibility:** PostgreSQL Compose profile, documented schema/runtime roles, health/readiness and startup tests.
+8. **Quality gates:** formatting, static analysis, dependency/SCA, secret scanning, coverage and security tests.
+9. **Feature delivery:** proceed through the canonical dependency sequence; do not mark Redis, RabbitMQ, UI, Kubernetes, rewards, orders or other target capabilities complete without code and evidence.
 
 ## Review branch changes
 
