@@ -15,8 +15,7 @@ public final class StatementRecordParser {
         }
         if (line.isBlank()) {
             throw new StatementFormatException(
-                    "Statement line is blank", lineNumber,
-                    new IllegalArgumentException("blank input"));
+                    "Statement line is blank", lineNumber);
         }
 
         String[] fields = line.split("\\|", -1);
