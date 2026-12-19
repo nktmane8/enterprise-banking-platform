@@ -56,7 +56,7 @@ class OutboxDispatchServiceTest {
     }
 
     @Test
-    void deadLettersEventWhenClaimedAttemptReachesMaximum() {
+    void marksEventFailedWhenClaimedAttemptReachesMaximum() {
         JdbcOutboxRepository repository = mock(JdbcOutboxRepository.class);
         OutboxEventPublisher publisher = mock(OutboxEventPublisher.class);
         OutboxEvent event = event(3);
