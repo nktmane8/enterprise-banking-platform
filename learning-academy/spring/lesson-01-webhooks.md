@@ -298,3 +298,16 @@ Unit tests are in `banking-platform/src/test/java/com/enterprisebanking/webhook/
 **Scope boundary:** this is a tested-by-CI-pending cryptographic utility only. It is not yet connected to Spring MVC, WebClient, subscriptions, key storage/rotation, event-ID replay persistence, SSRF controls, outbox delivery or retry scheduling. Timestamp validation bounds the replay window but does not replace durable receiver idempotency.
 
 Architecture decision: [ADR-0008 — Versioned HMAC contract for outbound webhooks](../../docs/architecture/adr/ADR-0008-webhook-signature-contract.md).
+
+### Suggested answers
+
+1. A sender cannot atomically commit its database change and prove a remote HTTP receiver applied it. Durable retries therefore provide at-least-once delivery; stable event IDs and receiver idempotency make duplicate attempts safe.
+2. The receiver may have committed the effect even though the acknowledgement was lost. Retry the same event ID; the receiver should detect the duplicate and acknowledge it without repeating the business effect.
+3. Signing the raw bytes ensures both sides authenticate exactly the transmitted body. Parsing and re-serializing JSON can change whitespace, field order or encoding and produce a different signature.
+4. Allow only approved schemes/hosts, reject private, loopback, link-local and metadata-service addresses, and validate resolved IPs at connection time. Revalidate redirects or disable them, defend against DNS rebinding, and enforce outbound network policy.
+5. Partition or serialize work by payment/aggregate key and include a sequence/version so one payment's events preserve order. Process different keys concurrently; do not globally serialize unrelated payments.
+6. Network calls have unbounded latency and can fail while holding database locks. Commit payment state and an outbox record together, then deliver asynchronously with bounded retries.
+7. Persist delivery state and claim work with a lease/visibility timeout. After a worker crash, reclaim expired claims and retry the same event idempotently; alert and quarantine exhausted work for controlled recovery.
+8. Version keys and include a non-secret key identifier in the signature contract. During rotation, retain the previous verification key for the agreed overlap/in-flight window, switch new signatures to the new key, then retire the old key after delivery and replay windows close.
+9. Give each subscriber bounded concurrency, deadlines and retry budgets, and isolate its queue/worker capacity. A slow endpoint should trip its own backoff or circuit breaker without consuming all workers for other subscribers.
+10. Polling fits clients that need on-demand state and can tolerate request-driven latency; webhooks push timely updates to external receivers; Kafka suits durable high-throughput ordered streams among cooperating consumers; a managed event bus helps route events across managed integrations. Choose based on ownership, delivery, ordering, scale and operational requirements.

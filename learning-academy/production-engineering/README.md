@@ -54,6 +54,8 @@ Payment API p95 latency rises from its baseline to several seconds; p99 is worse
 
 **Interview challenge:** Why can adding Payment instances make an overloaded database even slower?
 
+**Suggested answer:** Each added instance can increase concurrent requests and database connections, raising lock contention, I/O and queueing at the actual bottleneck. Scale only within bounded connection/concurrency budgets; measure the database and downstream capacity before adding application replicas.
+
 ## P02 — Millions of transactions during a peak
 
 Assume a synthetic peak of 5 million payment requests in a defined business window. This is an exercise assumption, not a claim about current platform capacity.

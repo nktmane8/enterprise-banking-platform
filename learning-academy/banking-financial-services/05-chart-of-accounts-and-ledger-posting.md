@@ -108,3 +108,12 @@ The model does not yet persist chart-of-accounts entries or execute journal post
 4. How would you enforce account-code uniqueness across multiple legal entities?
 5. How would you calculate a balance projection and reconcile it with the journal?
 6. How would you guarantee a reversal cannot be posted twice?
+
+### Suggested answers
+
+1. A deposit is money the bank owes its customer under the account relationship, so the bank records a liability; the corresponding asset depends on where the funds are held or deployed.
+2. Normal balance describes the side that increases an account category. A debit or credit can still be valid on either side when it decreases that account.
+3. Lock or conditionally validate the account's ACTIVE state in the same transaction that writes journal lines. Closing must use the same concurrency boundary; a pre-transaction application check alone races.
+4. Define the code's scope (for example legal entity plus ledger) and enforce a composite unique constraint in the database, alongside normalization and domain validation.
+5. Build a currency-specific projection by aggregating immutable posted journal lines with the account's debit/credit convention. Reconcile it against a deterministic journal rebuild/control totals and investigate differences rather than silently overwriting the journal.
+6. Give each reversal a stable idempotency key and enforce a database uniqueness rule for the original journal's successful reversal. Validate and post the compensating lines in the same transaction so concurrent attempts cannot both succeed.
