@@ -44,7 +44,7 @@ Statuses below are deliberately conservative: the README establishes the technol
 | #26 | Workstream reconciliation | `docs/reconcile-active-workstreams-2026-12-19` | Closed — stale documentation superseded | No executable application code; its dated status snapshot was not copied. Canonical `docs/progress.md` remains authoritative. |
 | #27 | Webhook subscription and event persistence | `feature/webhook/subscription-event-persistence` | Merged | Merged to main; delivery/security integration remains subject to its own validation. |
 
-Replacement integration PR: [#29 — salvaged authenticated internal transfer REST API](https://github.com/nktmane8/enterprise-banking-platform/pull/29) — open; exact-head Java CI run [#50469555618](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50469555618) passed; owner review and security boundary checks remain open.
+Replacement integration PR: [#29 — salvaged authenticated internal transfer REST API](https://github.com/nktmane8/enterprise-banking-platform/pull/29) — open; original exact-head Java CI run #50469555618 passed; updated head `dc30bdfd861dd8f754a34d383f3e3ba96bb4dc83` is awaiting CI run [#50470384224](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50470384224); owner review and security boundary checks remain open.
 
 Additional branches reported on 2026-12-19:
 - Java OOP Topic 1.1: `lane-a-java-1-1-oop` — pushed, no PR; preserve this canonical tracker when integrating.
