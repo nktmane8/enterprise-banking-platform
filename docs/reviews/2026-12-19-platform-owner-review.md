@@ -39,6 +39,12 @@ This is a focused owner review of the current mainline architecture and critical
 
 **Disposition:** remains open. Add an explicitly managed worker or scheduled job, bounded batch/lease configuration, shutdown behaviour, metrics, and PostgreSQL integration tests proving multi-worker claim and lease recovery. Until then describe the outbox as persisted, not as end-to-end delivered.
 
+### P1 — Inbox silently accepted an event-ID collision with a different payload
+
+**Finding:** the inbox repository previously used `ON CONFLICT DO NOTHING` and returned `false` for every duplicate key without checking whether the stored JSON payload matched the redelivery. A producer bug or malformed/replayed message could reuse the same consumer/event ID with different business content and be silently treated as a harmless duplicate.
+
+**Disposition:** fixed on this review branch. On conflict, the repository now compares the stored JSONB payload with the incoming payload and throws a non-retryable `InboxMessageConflictException` when they differ. A PostgreSQL integration test verifies the conflicting handler does not execute and the original inbox/effect remain unchanged. The Kafka error handler classifies this exception through its existing non-retryable `IllegalArgumentException` path; exact-head CI is pending.
+
 ### P1 — Kafka poison-message and recovery policy is incomplete
 
 **Finding:** an explicit `DefaultErrorHandler` is configured with bounded fixed backoff and a `DeadLetterPublishingRecoverer`; malformed `IllegalArgumentException` messages are classified as non-retryable and routed to a `.DLT` topic. However, the reviewed repository does not provision that DLT topic, demonstrate a tested DLT publish/replay workflow, or provide operational alerting and retention controls.
@@ -97,7 +103,7 @@ Review conditions:
 | Transfer idempotency and lifecycle | PostgreSQL persistence and integration tests | Implemented slice; needs further recovery/operational validation |
 | Atomic internal transfer and ledger posting | PostgreSQL orchestration, account locks, journal and outbox transaction | Implemented slice; needs broader limits/reconciliation and operational evidence |
 | REST transfer API | PR #29, CI passed | Learning/integration slice; not externally deployable |
-| Kafka outbox/inbox | Publisher/listener/inbox foundations | Partial; dispatcher worker and DLQ/recovery policy missing |
+| Kafka outbox/inbox | Publisher/listener/inbox foundations; payload-collision check added in review branch | Partial; dispatcher worker, DLT provisioning/replay and operational recovery remain open |
 | Webhook HMAC and persistence | PRs #18 and #27 merged | Foundation only; delivery, SSRF and key lifecycle missing |
 | PostgreSQL | Liquibase and Testcontainers coverage | Partial; provisioning, runtime roles and broader data-access patterns remain |
 | Redis / RabbitMQ / JMS | No production implementation found in current source tree | Planned / unverified |
@@ -124,5 +130,6 @@ Review conditions:
 
 - Align transfer and ledger amount domain limits with `NUMERIC(19,4)`.
 - Add regression tests for accepted and rejected precision boundaries.
+- Reject inbox event-ID reuse with a different JSON payload and add PostgreSQL integration coverage.
 - Correct README startup prerequisites and canonical progress link.
 - Reconcile current progress, webhook delivery status and legacy-document banners.
