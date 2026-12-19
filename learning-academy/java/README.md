@@ -1,0 +1,49 @@
+# Java Learning Track — Java 17
+
+This track is a sequential, hands-on Java curriculum. The primary goal is to understand language behaviour and JVM internals deeply enough to implement, test, debug and explain enterprise Java systems. All exercises use synthetic banking examples and isolated learning code.
+
+## Lesson sequence
+
+| Order | Topic | Status | Main outcome |
+|---:|---|---|---|
+| 1 | Classes, objects, encapsulation, abstraction, inheritance, polymorphism and composition | In progress on a separate OOP workstream | Model behaviour with clear invariants and small contracts |
+| 2 | Object equality, hashCode and immutability | Implemented in this PR; CI pending | Build correct immutable value types and use hash-based collections safely |
+| 3 | Strings, String Pool and text handling | Planned | Understand immutability, interning, concatenation and Unicode concerns |
+| 4 | Exceptions and error design | Planned | Design exception hierarchies and preserve failure semantics |
+| 5 | Collections internals | Planned | Understand ArrayList, LinkedList, HashMap, HashSet and ConcurrentHashMap |
+| 6 | Generics and type erasure | Planned | Design type-safe APIs and understand runtime limitations |
+| 7 | Lambdas, functional interfaces and method references | Planned | Use functional composition without obscuring control flow |
+| 8 | Stream API and collectors | Planned | Understand pipelines, laziness, parallelism and collector contracts |
+| 9 | Optional and null-safety | Planned | Model absence without overusing Optional |
+| 10 | Records, sealed classes, pattern matching and modern Java | Planned | Apply Java 17 language features appropriately |
+| 11 | JVM runtime and memory model | Existing lesson; review required | Understand heap, stack, metaspace, JIT and GC |
+| 12 | Concurrency and Java Memory Model | Planned | Reason about visibility, ordering, atomicity and happens-before |
+| 13 | Executors, CompletableFuture and virtual threads | Planned | Choose concurrency models using workload and resource constraints |
+| 14 | Class loading, reflection and annotations | Planned | Understand dynamic loading and framework behaviour |
+| 15 | I/O, NIO, serialization and large-file processing | Planned | Process data safely with bounded memory |
+| 16 | Performance, profiling and garbage collection | Planned | Diagnose allocation, latency and throughput issues |
+
+## Lesson format
+
+Every topic should contain:
+1. Concept and practical motivation.
+2. Internal working and relevant JDK behaviour.
+3. Synthetic banking or enterprise example.
+4. Java 17 implementation in java-learning-labs.
+5. JUnit 5 tests, including edge and failure cases.
+6. Complexity and performance implications where applicable.
+7. Trade-offs and production engineering caveats.
+8. Senior-level interview answer and follow-up questions.
+9. Exercises with explicit completion criteria.
+
+## Run the labs
+
+~~~bash
+mvn -f java-learning-labs/pom.xml clean verify
+~~~
+
+The labs are intentionally separate from the simulated Spring Boot application. They do not require PostgreSQL, Kafka, external services or real data.
+
+## Existing domain-oriented Java lessons
+
+The money/currency and account-lifecycle lessons are useful domain examples, but they do not replace the sequential Core Java curriculum. See the links in the Learning Academy index.

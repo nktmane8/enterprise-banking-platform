@@ -24,6 +24,9 @@ jobs:
           java-version: '17'
           cache: maven
 
-      - name: Run Maven tests
+      - name: Verify isolated Java learning labs
+        run: mvn --batch-mode --no-transfer-progress -f java-learning-labs/pom.xml clean verify
+
+      - name: Verify simulated banking application
         working-directory: banking-platform
         run: mvn --batch-mode --no-transfer-progress clean verify
