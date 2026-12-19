@@ -141,6 +141,28 @@ class JdbcTransferLifecycleRepositoryTest {
     }
 
     @Test
+    void acceptsNumericallyEquivalentAmountScaleInAValidSnapshot() {
+        TransferLifecycleRecord saved = repository.save(transfer());
+        TransferRequest equivalentRequest = new TransferRequest(
+                CUSTOMER,
+                saved.transfer().request().idempotencyKey(),
+                SOURCE,
+                INR,
+                DESTINATION,
+                INR,
+                new TransferAmount(new BigDecimal("100.0"), INR));
+        Transfer equivalentSnapshot = Transfer.initiate(
+                saved.transfer().id(), equivalentRequest, saved.transfer().createdAt());
+        TransferLifecycleRecord equivalentRecord =
+                new TransferLifecycleRecord(equivalentSnapshot, saved.version());
+
+        TransferLifecycleRecord updated = repository.update(
+                equivalentRecord, equivalentSnapshot.startProcessing(NOW.plusSeconds(1)));
+
+        assertEquals(TransferStatus.PROCESSING, updated.transfer().status());
+    }
+
+    @Test
     void rejectsUpdateThatDoesNotRepresentAValidLifecycleTransition() {
         TransferLifecycleRecord saved = repository.save(transfer());
         Transfer reinitiated = Transfer.initiate(
