@@ -1,6 +1,6 @@
 # Project Progress Tracker
 
-Last reconciled: 2026-12-19 (main at `f10892c5623571ac6b67f33fb68cf8de0456ab4d`; PRs #67, #68 and #69 merged; latest main Java CI run [#50513215016](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50513215016) passed)
+Last reconciled: 2026-12-19 (main at `72b6149a63d9d43598a5ad2a09f84b5426fe107f`; PRs #67–#70 merged; main CI after PR #69 [#50513215016](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50513215016) passed; main CI after PR #70 [#50513563428](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50513563428) was pending at this update)
 Source of truth: this file on `main`. Legacy `docs/PROJECT_PROGRESS.md` and `docs/PROJECT_TRACKER.md` are historical snapshots; do not use them to infer current PR status. Update it in the same PR as meaningful project work.
 Rule: a topic is eligible to start only when every dependency is marked **Done**. **Unverified** is not Done.
 
@@ -9,11 +9,11 @@ Rule: a topic is eligible to start only when every dependency is marked **Done**
 | Item | Current value |
 |---|---|
 | Default branch | `main` |
-| Verified main commit at latest reconciliation | `f10892c5623571ac6b67f33fb68cf8de0456ab4d` |
+| Verified main commit at latest reconciliation | `72b6149a63d9d43598a5ad2a09f84b5426fe107f` |
 | Java baseline | Java 17 |
 | Backend baseline | Spring Boot / Maven |
 | Test baseline | JUnit 5, Mockito; Testcontainers for integration tests |
-| Main CI at recorded commit | Java CI run [#50513215016](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50513215016) completed successfully for `f10892c` |
+| Main CI at recorded commit | Java CI run [#50513563428](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50513563428) was triggered for `72b6149`; verify completion before declaring latest main green |
 | Project purpose | Learning platform only; no production deployment, real integrations or live financial activity |
 | Financial safety | Synthetic data only; disposable local/test infrastructure; no secrets or real PII |
 
@@ -76,7 +76,7 @@ Statuses below are deliberately conservative: the README establishes the technol
 | #58 | Leadership Lesson 05 — Stakeholder communication and influence (interview-master rebase) | `learning/leadership-stakeholder-influence-final-rebase-2026-12-19` | Closed — superseded by PR #59 | Rebased after PR #57 merged; final current-main version and tracker reconciliation are in PR #59. |
 | #59 | Leadership Lesson 05 — Stakeholder communication and influence (final rebase) | `learning/leadership-stakeholder-influence-after-interview-rebase-2026-12-19` | Merged | Merged at `3a1fe470d9eb263a2c533c41de08488f0bd6271a`; exact-head Java CI #50492175647 passed. Merge-triggered main CI #50492365054 is queued. |
 | #60 | BFS Lesson 09 — Outbox, Inbox and Reconciliation Developer/Lead answers | `docs/bfs-outbox-inbox-interview-answers-2026-12-19` | Merged | Merged at `55e4647b2e2fc247926cacab052703234a80a89f`; exact-head Java CI #50492473734 passed. Merge-triggered main CI #50492616963 is pending. |
-| #61 | Leadership Lesson 06 — Conflict resolution and production incident leadership | `learning/leadership-conflict-incident-final-rebase-2026-12-19` | Merged | Merged to main; verified by current main commit `0d51cb26bb6b7d921c8e3e04cf996cf0dbd0f01a`. The merge-triggered Java CI run #50493089947 passed. |
+| #61 | Leadership Lesson 06 — Conflict resolution and production incident leadership | `learning/leadership-conflict-incident-final-rebase-2026-12-19` | Merged | Merge commit `0d51cb26bb6b7d921c8e3e04cf996cf0dbd0f01a`; exact-head CI #50492688526 and merge-triggered main CI #50493089947 passed at that time. |
 
 PR #29 — [salvaged authenticated internal transfer REST API](https://github.com/nktmane8/enterprise-banking-platform/pull/29) — merged at `907f30691b9e0e39484520d66525e5afb750230f`; exact-head Java CI run [#50470384224](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50470384224) passed. JWT resource-server controls have since been added; public deployment remains blocked pending a real trusted issuer/JWKS, production policy and abuse-control validation.
 
@@ -88,11 +88,11 @@ Additional branches reported on 2026-12-19:
 
 ## Interview transcript master — 2026-12-19
 
-- Added `learning-academy/interview-preparation/INTERVIEW_TRANSCRIPTS_MASTER.md` as the central interview-wise and technology-wise question/answer reference.
-- Covers the previous Senior Java master, SAS L1 (11 Dec), Senior Java/backend sessions (4 and 18 Dec), HSBC Java Developer (19 Dec), and Coforge Technical Lead L2 preparation.
-- Questions are labelled by evidence level; reconstructed/role-preparation prompts are not represented as verbatim interviewer questions.
-- Detailed Academy model answers remain the source for deeper Developer/Lead explanations; this document provides the interview transcript index and consolidated answers.
-- Append new shared transcripts and reconcile exact wording when source transcripts are available.
+- The earlier session-based transcript archive was superseded by PR #67 and replaced with a general-purpose, topic-wise interview reference.
+- General/behavioural questions provide answer structures (for example, Present → Past → Strengths → Evidence → Future for “Tell me about yourself”).
+- Project questions provide preparation checklists and probing prompts, not candidate-specific project narratives.
+- Technical questions retain complete model answers grouped by topic.
+- The current reference excludes candidate biographies, employer/client names and chronological interview-session transcripts.
 
 
 ## Execution rules
@@ -109,7 +109,7 @@ Additional branches reported on 2026-12-19:
 ## Current learning priorities
 
 1. Java Exceptions and Collections are authored and merged through PRs #41 and #55. Learner practice remains; Generics is the next Java topic.
-2. Consolidated interview transcript master is merged through PR #57; evidence labels distinguish transcript-backed, normalized, reconstructed and preparation-only content.
+2. Interview preparation is now a reusable topic-wise guide through PR #67: general/behavioural frameworks, project-discussion guidance, and technical model answers. The old session-based archive was replaced.
 3. Leadership Lessons 02–06 are merged through PRs #38, #44, #48, #59 and #61; learner practice remains.
 4. Outbox dispatch and Kafka DLT reliability are merged through PRs #51 and #53. Consumer activation remains disabled until a concrete BankingEventHandler is supplied; automatic DLT replay is not implemented.
 5. Transactional ledger posting is merged through PR #52. Transfer overspending protection, balance projections and reconciliation remain separate.
@@ -174,19 +174,19 @@ Additional branches reported on 2026-12-19:
 | Interview model answers | `docs/interview-answer-audit`, `docs/bfs-banking-foundations-model-answers` | Merged through PR #43 | 17 Academy files updated; six Lesson 09 answers referenced by an older tracker remain unlocated. |
 | Leadership communication | `docs/engineering-leadership-communication-2026-12-19` | Lesson 03 merged through PR #44 | Lessons 04–06 remain placeholders; continue sequentially. |
 | Chart-of-accounts persistence | `feature/ledger/account-chart-persistence-2026-12-19` | Recovered in PR #45 | Original branch migration attempted to recreate an existing table. PR #45 evolves the current schema and adds PostgreSQL Testcontainers coverage; wait for exact-head CI. |
-| Transactional ledger posting | `feature/ledger/transactional-posting` | Preserved; not merged | Its migration 003 duplicates the existing main migration 003/004 schema and cannot be applied directly. Rework as a new migration after PR #45; add database-level per-currency balance validation and preserve existing journal/line FKs. |
-| Outbox dispatch runtime | Main code: `OutboxDispatchService` and `JdbcOutboxRepository` | Unfinished | Service is not registered as a Spring bean and no opt-in scheduler/worker is wired. Add conditional configuration and tests; do not enable Kafka or scheduled dispatch by default. |
-| Kafka DLQ handling | Main `KafkaMessagingConfiguration` | Partial | A `DefaultErrorHandler` and DLT recoverer exist, but DLT routing/retry/exhaustion semantics lack an end-to-end listener test and operational replay guidance. |
-| Repository guide and agent instructions | `docs/repository-learning-guide`, `docs/project-instructions` | Not integrated | Drafts contain stale references to legacy tracker files and outdated project/deployment wording. Reconcile against the learning-only policy and canonical `docs/progress.md` before considering a PR. |
-| Deployment configuration guide | `docs/deployment-configuration-jndi-vault` | No actionable code delta verified | Existing lesson is present on main; branch has only small sequence wording changes. Revisit when the deployment learning track is next prioritized. |
+| Transactional ledger posting | `feature/ledger/transactional-posting` | Superseded / merged | Core append-only posting merged via PR #20; atomic orchestration via PR #21; deferred posting invariants and least-privilege runtime locks via PR #52. The old branch's migration 003 is obsolete against current schema. |
+| Outbox dispatch runtime | `OutboxDispatchService`, `JdbcOutboxRepository` and opt-in scheduler | Merged — PR #51 | Dispatcher configuration, scheduled worker, fenced lease acknowledgements and tests merged. Broker delivery remains at-least-once; continue broker-backed runtime validation and operational monitoring separately. |
+| Kafka DLQ handling | `KafkaMessagingConfiguration` and replay runbook | Merged — PR #53 | Bounded retry/DLT publishing and controlled replay guidance merged. Broker-backed end-to-end validation remains a separate runtime-readiness check. |
+| Repository guide and agent instructions | `AGENTS.md`, `docs/REPOSITORY_LEARNING_GUIDE.md` | Merged — PR #54 | Canonical contributor guidance and repository learning guide are on main; older branches are superseded variants. |
+| Deployment configuration guide | `learning-academy/deployment-operations/01-configuration-and-secrets.md` | Merged — PR #54 | Lesson and index are on main; the older branch content was verified byte-identical to main. |
 
 
-## Automation reconciliation — 2026-12-19
+## Earlier automation reconciliation — 2026-12-19 (historical snapshot before PRs #64–#70)
 
-- Verified the latest `main` commit as `0d51cb26bb6b7d921c8e3e04cf996cf0dbd0f01a`.
+- At that historical checkpoint, `main` was `0d51cb26bb6b7d921c8e3e04cf996cf0dbd0f01a`; this is not the current main head.
 - Verified PR [#61 — Leadership Lesson 06](https://github.com/nktmane8/enterprise-banking-platform/pull/61) is merged. Its merge is present in the latest main history.
 - Verified PR #60 is merged; the prior status snapshot that labelled it in progress was stale.
-- Verified latest main Java CI [run #50493089947](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50493089947) completed successfully.
+- Historical main Java CI [run #50493089947](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50493089947) completed successfully for that checkpoint.
 - GitHub open-PR search returned no open pull requests. Numerous pushed branches remain; branch presence alone is not evidence of active work or merge readiness. They must be inspected for unique, unmerged value before being selected.
 - Current high-priority engineering work remains financial correctness: end-to-end atomic transfer/ledger orchestration and concurrent overspending protection. Existing transfer request/idempotency, lifecycle persistence, transactional ledger posting and outbox/inbox components are foundations, not proof that the complete transfer workflow is correct.
 - BFS means Banking and Financial Services. The BFS foundations and customer onboarding lessons contain official reference links and caution that regulatory requirements require current-version and applicability verification. DSA remains separate.
@@ -197,7 +197,7 @@ Additional branches reported on 2026-12-19:
 - Added the consolidated interview question bank and usage index in PR #64: `docs/interview-preparation/interview-master.md` and `docs/interview-preparation/README.md`.
 - Content is documentation-only and separates transcript-derived questions, JD-based expected questions and general senior/lead/architect preparation additions.
 - Seven interview transcripts from 26-Nov to 9-Dec-2026 remain unavailable; their questions are not fabricated.
-- PR #64 is open; merge only after review and confirmation that no required checks are pending or failing.
+- PR #64 merged at `90b689187ae6dad3f734943d3415f6c2661fa589`; its interview content was subsequently reorganized and sanitized by PR #67.
 
 
 ## Repository branch reconciliation — 2026-12-19
@@ -211,3 +211,13 @@ Additional branches reported on 2026-12-19:
 - No remote branch deletions were performed. The connected GitHub integration has no branch/ref DELETE operation; `update_ref` only moves a ref and is not deletion. Do not report main-only until branch deletion is performed and the remote inventory is rechecked.
 - The audit snapshot contains 69 branches (68 non-main) before PR #70's audit branch was created. After creating `docs/branch-inventory-reconciliation-2026-12-19`, the remote inventory has 70 branches (69 non-main); the PR #70 branch is itself a cleanup candidate after merge.
 - Safe cleanup candidates are merged PR heads and branches explicitly marked superseded/duplicate in the audit. Do not delete branches with unresolved unique work until it is reviewed and preserved.
+
+
+## Post-audit verification — 2026-12-19
+
+- PR [#70 — full branch inventory and tracker reconciliation](https://github.com/nktmane8/enterprise-banking-platform/pull/70) merged at `72b6149a63d9d43598a5ad2a09f84b5426fe107f`. Exact-head Java CI [#50513409065](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50513409065) passed.
+- Main CI after PR #70: [#50513563428](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50513563428); status was pending when this tracker update was prepared.
+- Current remote inventory after creating the audit PR branch: 70 branches total (69 non-main), 56 merged PRs, 14 closed unmerged PRs and zero open PRs.
+- The branch audit file is a point-in-time inventory of the 69 branches that existed before the audit branch was created. The additional branch `docs/branch-inventory-reconciliation-2026-12-19` at head `26c93a933105b898550d4e4ff48be2ede4b08af7` was merged by PR #70 and is also a cleanup candidate.
+- No branches were deleted. The connected GitHub integration has no branch/ref DELETE operation. The original PR #63 branch remains preserved because its detached debit-policy classes were not accepted into main; the useful concurrency tests and ADR changes were preserved through PR #68.
+- The target of `main` as the only permanent remote branch is therefore **not yet achieved**. Delete safe branches only after branch-delete capability is available; preserve the PR #63 branch until its remaining unique classes are either integrated or explicitly rejected for disposal.
