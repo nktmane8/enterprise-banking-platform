@@ -33,7 +33,7 @@ class OutboxDispatchServiceTest {
         DispatchBatchResult result = service.dispatchBatch("worker-1", 10, LEASE);
 
         verify(publisher).publish(event);
-        verify(repository).markPublished(event.eventId(), "worker-1", NOW);
+        verify(repository).markPublished(event.eventId(), "worker-1", event.attemptCount(), NOW);
         assertEquals(new DispatchBatchResult(1, 1, 0, 0), result);
     }
 
