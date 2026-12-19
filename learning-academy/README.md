@@ -56,6 +56,10 @@ BFS means Banking and Financial Services here. It is separate from DSA.
 
 - [Production Engineering Scenario Playbook](production-engineering/README.md) — 20 scenario families covering microservice latency, millions of transactions, consumer outages, idempotency, AML, payment uncertainty, database/cache failures, retries, DLQs, deployments, DR, security incidents and operational response.
 
+## Messaging
+
+- [Lesson 01 — Kafka Outbox Publisher and Inbox Consumer Integration](messaging/lesson-01-kafka-outbox-integration.md) — Kafka keys and headers, producer acknowledgements, bounded publish waits, at-least-once delivery, durable inbox deduplication, retry/DLT handling, ordering, operations and Testcontainers.
+
 ## Spring
 
 - [Lesson 01 — Webhooks: design, delivery and production implementation](spring/lesson-01-webhooks.md) — inbound/outbound webhooks, event contracts, outbox delivery, HMAC signatures, SSRF prevention, retries, idempotency, ordering, persistence, tests and observability.

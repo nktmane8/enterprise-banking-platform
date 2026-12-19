@@ -1,0 +1,35 @@
+sequenceDiagram
+    autonumber
+    participant DB as PostgreSQL
+    participant O as Outbox Dispatcher
+    participant K as Kafka
+    participant C as Consumer Group
+    participant I as Inbox Service
+    participant H as Local Handler
+
+    DB->>DB: Commit transfer, journal, projection and outbox atomically
+    O->>DB: Claim due event with lease
+    DB-->>O: Event and worker lease
+    O->>K: Publish keyed record with stable event ID
+    alt Broker acknowledges
+        K-->>O: Acknowledgement
+        O->>DB: Mark PUBLISHED if lease owner matches
+    else Timeout or broker error
+        O->>DB: Schedule retry
+        Note over O,K: Broker may still have accepted a timed-out record
+    end
+    K->>C: Deliver event (at least once)
+    C->>I: Validate envelope and register inbox key
+    I->>DB: Insert (consumer, event ID)
+    alt First delivery
+        I->>H: Execute local transactional handler
+        H->>DB: Persist local business changes
+        I->>DB: Mark inbox PROCESSED and commit
+        C->>K: Acknowledge offset after listener returns
+    else Duplicate delivery
+        I-->>C: Skip handler; return successfully
+        C->>K: Acknowledge duplicate offset
+    else Handler failure
+        I->>DB: Roll back inbox and local writes
+        C->>K: Retry with bounded backoff, then DLT
+    end
