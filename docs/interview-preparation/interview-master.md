@@ -2,6 +2,8 @@
 **Aniket Mane | 12 Years | Wipro | Java 8/17/21, Spring Boot, Microservices, Kafka**
 **Date: Dec 11, 2026 | Total: 101 Questions (59 Prev + 42 Today SAS L1)**
 
+> Model answers for transcript-derived Questions 1–101 are maintained in [Transcript-Derived Model Answers](transcript-derived-model-answers.md). The expanded topic-wise technical guides are indexed in the [Academy Interview Preparation](../../learning-academy/interview-preparation/README.md).
+
 ---
 
 ## SECTION 1: PREVIOUS 59 QUESTIONS (Oct 28 Memorized)
