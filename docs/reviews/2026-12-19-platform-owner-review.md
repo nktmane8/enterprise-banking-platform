@@ -73,7 +73,7 @@ This is a focused owner review of the current mainline architecture and critical
 
 **Finding:** the first API implementation returned raw exception messages for authorization, account availability, not-found, idempotency and insufficient-funds outcomes. Some messages included whether a destination account or linked ledger account existed or was closed. The advice was also global, so its generic `IllegalArgumentException` mapping could unintentionally affect future controllers.
 
-**Disposition:** remediation is in [PR #31](https://github.com/nktmane8/enterprise-banking-platform/pull/31), currently awaiting exact-head CI. It scopes the advice to `TransferController`, returns stable generic messages and adds tests that verify account/ledger details are not leaked. Do not consider this fixed on main until PR #31 merges.
+**Disposition:** fixed in [PR #31](https://github.com/nktmane8/enterprise-banking-platform/pull/31), merged at `2e8b7fb65020f866a55c89d2142a063e1ac4d401` after exact-head Java CI run [#50470991552](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50470991552) passed. The advice is scoped to `TransferController`, returns stable generic messages and has tests proving account/ledger details are not leaked.
 
 ### P1 — Transfer HTTP boundary needs explicit request constraints and abuse controls
 
