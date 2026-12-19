@@ -5,7 +5,6 @@ import org.junit.jupiter.api.Test;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -36,14 +35,14 @@ class BatchResultTest {
     void mapsAcceptedAndRejectedValuesWithProducerAndConsumerVariance() {
         BatchResult<String> source = new BatchResult<>(
                 List.of("125.50", "200.00"),
-                List.of(new BatchResult.Rejection<>("invalid-amount", "INVALID_AMOUNT")));
+                List.of(new BatchResult.Rejection<>("0.00", "INVALID_AMOUNT")));
 
         BatchResult<BigDecimal> mapped = source.map(BigDecimal::new);
 
         assertEquals(List.of(new BigDecimal("125.50"), new BigDecimal("200.00")),
                 mapped.accepted());
-        assertEquals(new BigDecimal("invalid-amount"), mapped.rejected().getFirst().item());
-        assertEquals("INVALID_AMOUNT", mapped.rejected().getFirst().code());
+        assertEquals(new BigDecimal("0.00"), mapped.rejected().get(0).item());
+        assertEquals("INVALID_AMOUNT", mapped.rejected().get(0).code());
     }
 
     @Test
@@ -108,8 +107,7 @@ class BatchResultTest {
                 BatchResult.<Integer>from(List.of()),
                 BatchResult.<Double>from(List.of())));
 
-        assertEquals(Map.of("accepted", 0, "rejected", 0),
-                Map.of("accepted", combined.accepted().size(),
-                        "rejected", combined.rejected().size()));
+        assertEquals(0, combined.accepted().size());
+        assertEquals(0, combined.rejected().size());
     }
 }
