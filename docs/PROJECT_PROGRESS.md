@@ -20,7 +20,7 @@ This document distinguishes repository changes from planned work. A feature is n
 | Java/JVM learning | JVM runtime memory lesson committed; Java 17 CI passed | learning-academy/java/lesson-03-jvm-runtime-memory.md |
 | Parallel branch workflow | Branching, PR, quality gate and merge policy documented | docs/engineering/PARALLEL_BRANCH_WORKFLOW.md |
 | Durable transfer idempotency reservation | Merged to `main` in PR #14 | JDBC repository and Liquibase schema; Java 17 CI passed |
-| PostgreSQL idempotency integration validation | In progress on `test/postgresql-idempotency-integration` | PostgreSQL 16 Testcontainers coverage for migration, replay, conflict, transaction and concurrency behaviour |
+| PostgreSQL idempotency integration validation | In progress on PR #16 | Six PostgreSQL 16 Testcontainers tests; CI run [#50450684843](https://github.com/actions/runs/50450684843) passed all 88 repository tests on commit `d57a8b7`; final CI after ADR numbering sync remains pending |
 | Chart of accounts domain foundation | Merged to `main` in PR #15 | Immutable ledger account categories, normal-balance rules, validation and ACTIVE → CLOSED lifecycle; persistence and posting integration remain pending |
 | Production engineering scenario playbook | 20 scenario families committed; PR #5 CI passed and PR merged | [Playbook](learning-academy/production-engineering/README.md) / [PR #5](https://github.com/nktmane8/enterprise-banking-platform/pull/5) |
 | Spring webhook lesson | Merged after PR #6 CI passed | learning-academy/spring/lesson-01-webhooks.md |
@@ -29,7 +29,7 @@ This document distinguishes repository changes from planned work. A feature is n
 
 ## Agent handoff and parallel-work automation
 
-Durable transfer idempotency reservation was merged to `main` in PR #14. Its Java 17 CI passed. The branch is no longer an active unmerged workstream; PostgreSQL/Testcontainers verification and complete transfer orchestration remain pending.
+Durable transfer idempotency reservation was merged to `main` in PR #14. Its Java 17 CI passed. The branch is no longer an active unmerged workstream; PostgreSQL Testcontainers coverage passed on PR #16's initial head, while final synchronized-head CI, merge and complete transfer orchestration remain pending.
 
 Production observability learning was merged in PR #13 after Java 17 CI run [#50449997360](https://github.com/actions/runs/50449997360) passed. The lesson is educational content only; no runtime telemetry pipeline, dashboards or alerts are implemented.
 
@@ -153,7 +153,7 @@ The technical skills matrix is merged in PR #12, durable transfer idempotency re
 
 The mandatory topic-level inventory is maintained in [docs/TECHNICAL_SKILLS_MATRIX.md](TECHNICAL_SKILLS_MATRIX.md). It covers Java/JVM, Spring, microservices, system design, SQL and persistence, Redis/caching, messaging, React/TypeScript, testing, Docker/Kubernetes, AWS/Azure/on-prem, CI/CD, security, observability, DSA, Banking and Financial Services, AI engineering and engineering leadership. Each topic has separate Learning, Application and Operations statuses. This prevents a lesson from being mistaken for implemented functionality, or committed code from being mistaken for tested/deployable/operationally validated capability.
 
-The matrix is maintained on `main` and is not an implementation status. The next application-code priorities are PostgreSQL/Testcontainers verification, transactional transfer orchestration, chart-of-accounts persistence and concurrent-safe ledger posting.
+The matrix is maintained on `main` and is not an implementation status. The next application-code priorities are merging the PostgreSQL-verified idempotency fix, transactional transfer orchestration, chart-of-accounts persistence and concurrent-safe ledger posting.
 
 
 ## Chart of accounts — domain foundation merged
