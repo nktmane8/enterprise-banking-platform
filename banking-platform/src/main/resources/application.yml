@@ -28,3 +28,24 @@ management:
     health:
       probes:
         enabled: true
+
+banking:
+  messaging:
+    kafka:
+      enabled: ${BANKING_KAFKA_ENABLED:false}
+      topic: ${BANKING_KAFKA_TOPIC:banking.events}
+      consumer-group: ${BANKING_KAFKA_CONSUMER_GROUP:banking-platform}
+      consumer:
+        enabled: ${BANKING_KAFKA_CONSUMER_ENABLED:false}
+      send-timeout: ${BANKING_KAFKA_SEND_TIMEOUT:5s}
+  outbox:
+    retry:
+      initial-delay: ${BANKING_OUTBOX_RETRY_INITIAL_DELAY:1s}
+      maximum-delay: ${BANKING_OUTBOX_RETRY_MAXIMUM_DELAY:1m}
+      maximum-attempts: ${BANKING_OUTBOX_RETRY_MAXIMUM_ATTEMPTS:5}
+    dispatch:
+      enabled: ${BANKING_OUTBOX_DISPATCH_ENABLED:false}
+      worker-id: ${HOSTNAME:local-outbox-worker}
+      fixed-delay: ${BANKING_OUTBOX_DISPATCH_FIXED_DELAY:1000}
+      batch-size: ${BANKING_OUTBOX_DISPATCH_BATCH_SIZE:100}
+      lease-duration: ${BANKING_OUTBOX_DISPATCH_LEASE_DURATION:30s}
