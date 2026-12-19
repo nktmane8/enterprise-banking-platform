@@ -220,13 +220,13 @@ class PostgresJournalEntryRepositoryTest {
         LedgerAccountId deposits = LedgerAccountId.generate();
         String suffix = UUID.randomUUID().toString().replace("-", "").substring(0, 16);
         jdbcTemplate.update("""
-                insert into ledger_account (id, code, name, category, status, opened_at)
-                values (?, ?, 'Test cash control', 'ASSET', 'ACTIVE', ?)
-                """, cash.value(), "TCA-" + suffix, java.sql.Timestamp.from(NOW));
+                insert into ledger_account (id, ledger_id, code, name, category, status, opened_at)
+                values (?, ?, ?, 'Test cash control', 'ASSET', 'ACTIVE', ?)
+                """, cash.value(), UUID.fromString("00000000-0000-0000-0000-000000000001"), "TCA-" + suffix, java.sql.Timestamp.from(NOW));
         jdbcTemplate.update("""
-                insert into ledger_account (id, code, name, category, status, opened_at)
-                values (?, ?, 'Test customer deposit', 'LIABILITY', 'ACTIVE', ?)
-                """, deposits.value(), "TLI-" + suffix, java.sql.Timestamp.from(NOW));
+                insert into ledger_account (id, ledger_id, code, name, category, status, opened_at)
+                values (?, ?, ?, 'Test customer deposit', 'LIABILITY', 'ACTIVE', ?)
+                """, deposits.value(), UUID.fromString("00000000-0000-0000-0000-000000000001"), "TLI-" + suffix, java.sql.Timestamp.from(NOW));
         return JournalEntry.draft(reference, "Customer deposit", NOW,
                 List.of(
                         new JournalLine(cash, EntrySide.DEBIT,
