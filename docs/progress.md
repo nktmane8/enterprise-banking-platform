@@ -44,6 +44,7 @@ Statuses below are deliberately conservative: the README establishes the technol
 | #26 | Workstream reconciliation | `docs/reconcile-active-workstreams-2026-12-19` | Closed — stale documentation superseded | No executable application code; its dated status snapshot was not copied. Canonical `docs/progress.md` remains authoritative. |
 | #27 | Webhook subscription and event persistence | `feature/webhook/subscription-event-persistence` | Merged | Merged to main; delivery/security integration remains subject to its own validation. |
 | #29 | Authenticated internal transfer REST API | `integration/salvaged-internal-transfer-api` | Merged | Exact-head Java CI run #50470384224 passed; request validation, ADR, sequence diagram and BFS lesson merged. Public deployment remains blocked pending trusted authentication integration. |
+| #30 | Owner review: money precision, inbox identity integrity and documentation reconciliation | `review/platform-quality-hardening-2026-12-19` | Open — exact-head CI pending | Review report: `docs/reviews/2026-12-19-platform-owner-review.md`; CI run #50470592045 must pass before merge. |
 
 PR #29 — [salvaged authenticated internal transfer REST API](https://github.com/nktmane8/enterprise-banking-platform/pull/29) — merged at `907f30691b9e0e39484520d66525e5afb750230f`; exact-head Java CI run [#50470384224](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50470384224) passed. Public deployment remains blocked until trusted authentication and abuse controls are implemented.
 
