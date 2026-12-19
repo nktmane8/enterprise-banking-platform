@@ -2,17 +2,11 @@
 
 This is a general-purpose technical interview reference. Questions are technology-focused; answers explain mechanisms, design choices, edge cases and operational implications. Examples use neutral domain terminology and synthetic data.
 
-## How to answer technical questions
+## CIMPACT answer standard
 
-1. State the core concept precisely.
-2. Explain the internal mechanism, not just the definition.
-3. Give a small implementation or production example.
-4. Cover complexity, correctness and important edge cases.
-5. Explain trade-offs and when another approach is preferable.
-6. Close with operational considerations where relevant.
+> **Answer standard:** Apply [CIMPACT](../../../../docs/TECHNICAL_ANSWER_FRAMEWORK.md) to substantial answers. Cover all six dimensions where relevant; tailor complexity, correctness, alternatives and operational depth to this topic. Include a Developer and Lead perspective plus senior follow-ups for important questions.
 
 Do not claim a tool, framework feature or production experience unless you can explain and substantiate it.
-
 ---
 
 ## synchronized versus ReentrantLock?
