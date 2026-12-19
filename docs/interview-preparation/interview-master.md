@@ -2967,7 +2967,7 @@ static List<Integer> topKFrequent(int[] values, int k) {
 
 🎯 **Explanation:** Count frequencies, then maintain a min-heap of size k.
 
-⚠️ **Edge cases:** null, k <= 0, k larger than distinct count, tie ordering. Add a deterministic tie-breaker if the interviewer requires stable ordering.
+⚠️ **Edge cases:** null, k <= 0, k larger than distinct count and ties. This implementation breaks ties deterministically by preferring the lower numeric value.
 
 **Complexity:** O(n + u log k) time, O(u+k) space, where u is the number of unique values. Ties are deterministic: lower numeric values win when frequencies are equal.
 
