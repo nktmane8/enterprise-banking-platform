@@ -1,3 +1,5 @@
+> **Historical delivery snapshot — superseded.** This tracker contains earlier milestone and PR states and is retained for historical context only. The canonical delivery source is [docs/progress.md](progress.md). Keep the [Technical Skills Matrix](TECHNICAL_SKILLS_MATRIX.md) as a curriculum inventory, not as the source of current delivery status.
+
 # Enterprise Banking Platform — Project Delivery Tracker
 
 > This is the single source of truth for delivery status. Update it at the end of every development session and in the same pull request as related work. Do not mark planned work as completed.
