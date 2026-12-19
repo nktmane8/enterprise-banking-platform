@@ -105,7 +105,7 @@ banking:
       maximum-retry-delay: 5m
 ```
 
-The worker claims at most the configured batch size using `FOR UPDATE SKIP LOCKED`, publishes outside the claim transaction, and acknowledges only while it still owns the lease. If the process stops, another worker may reclaim an expired lease. A publish can be duplicated when Kafka accepts the record but the acknowledgement is lost; consumers must retain the durable inbox deduplication contract. Keep the worker disabled in environments without an explicitly configured broker and disposable database. The scheduled adapter logs counts and failures, never event payloads.
+The worker claims at most the configured batch size using `FOR UPDATE SKIP LOCKED`, publishes outside the claim transaction, and acknowledges only while it still owns the lease and the claimed attempt count matches, preventing a stale attempt from acknowledging a lease reclaimed by a newer attempt. If the process stops, another worker may reclaim an expired lease. A publish can be duplicated when Kafka accepts the record but the acknowledgement is lost; consumers must retain the durable inbox deduplication contract. Keep the worker disabled in environments without an explicitly configured broker and disposable database. The scheduled adapter logs counts and failures, never event payloads.
 
 ## 7. Failure walkthrough
 
