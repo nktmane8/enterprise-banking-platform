@@ -10,15 +10,16 @@ import java.time.Duration;
 
 @Configuration(proxyBeanMethods = false)
 @EnableScheduling
-@ConditionalOnProperty(prefix = "banking.outbox.dispatch", name = "enabled", havingValue = "true")
+@ConditionalOnProperty(prefix = "banking.messaging.kafka", name = "enabled", havingValue = "true")
+@ConditionalOnProperty(prefix = "banking.messaging.outbox", name = "enabled", havingValue = "true")
 public class OutboxSchedulingConfiguration {
 
     @Bean
     OutboxDispatchScheduler outboxDispatchScheduler(
             OutboxDispatchService service,
-            @Value("${banking.outbox.dispatch.worker-id:${HOSTNAME:local-outbox-worker}}") String workerIdPrefix,
-            @Value("${banking.outbox.dispatch.batch-size:100}") int batchSize,
-            @Value("${banking.outbox.dispatch.lease-duration:30s}") Duration leaseDuration) {
+            @Value("${banking.messaging.outbox.worker-id:${HOSTNAME:local-outbox-worker}}") String workerIdPrefix,
+            @Value("${banking.messaging.outbox.batch-size:100}") int batchSize,
+            @Value("${banking.messaging.outbox.lease-duration:30s}") Duration leaseDuration) {
         return new OutboxDispatchScheduler(service, workerIdPrefix, batchSize, leaseDuration);
     }
 }
