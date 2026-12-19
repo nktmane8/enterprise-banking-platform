@@ -2,7 +2,7 @@
 
 > Each linked lesson below is an intentionally blank, unstarted placeholder for a topic marked `Learning: Planned` in the [technical skills matrix](../../docs/TECHNICAL_SKILLS_MATRIX.md). Existing lessons are not duplicated. Work through each track in listed order; fill a lesson before marking its learning status partial or complete.
 
-**Unstarted lesson placeholders:** 103
+**Unstarted lesson placeholders:** 108
 
 ## 1. Java 17, JVM and performance
 
@@ -160,3 +160,9 @@
 ## 18. Engineering leadership and interview preparation
 
 - [Lesson 01 — Code reviews, mentoring, technical leadership and delivery planning](engineering-leadership-and-interview-preparation/lesson-01-code-reviews-mentoring-technical-leadership-and-delivery-planning.md)
+- [Track guide — Engineering Leadership & Communication](../engineering-leadership/README.md)
+- [Lesson 02 — Confidence, ownership, focus and stress management](engineering-leadership-and-interview-preparation/lesson-02-confidence-ownership-focus-and-stress-management.md)
+- [Lesson 03 — Speech clarity and structured technical communication](engineering-leadership-and-interview-preparation/lesson-03-speech-clarity-and-structured-technical-communication.md)
+- [Lesson 04 — Voice impact, executive presence and presentations](engineering-leadership-and-interview-preparation/lesson-04-voice-impact-executive-presence-and-presentations.md)
+- [Lesson 05 — Stakeholder communication, active listening and influencing without authority](engineering-leadership-and-interview-preparation/lesson-05-stakeholder-communication-active-listening-and-influencing-without-authority.md)
+- [Lesson 06 — Conflict resolution, decision-making and production incident leadership](engineering-leadership-and-interview-preparation/lesson-06-conflict-resolution-decision-making-and-production-incident-leadership.md)
