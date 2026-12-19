@@ -13,7 +13,7 @@ Rule: a topic is eligible to start only when every dependency is marked **Done**
 | Java baseline | Java 17 |
 | Backend baseline | Spring Boot / Maven |
 | Test baseline | JUnit 5, Mockito; Testcontainers for integration tests |
-| Main CI at recorded commit | Java CI run [#50491611432](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50491611432) is running on `1d9b9be`; PR #52 main CI #50490418637 is pending |
+| Main CI at recorded commit | Java CI run [#50491611432](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50491611432) passed on `1d9b9be`; PR #52 main CI #50490418637 is pending |
 | Project purpose | Learning platform only; no production deployment, real integrations or live financial activity |
 | Financial safety | Synthetic data only; disposable local/test infrastructure; no secrets or real PII |
 
@@ -70,7 +70,7 @@ Statuses below are deliberately conservative: the README establishes the technol
 | #52 | Final rebase: transactional, append-only journal posting invariants | `feature/ledger-deferred-posting-clean-rebase-2026-12-19` | Merged | Merged at `30127b98c7ed233d1edf9d04d04e9aa573313aef`; exact-head Java CI #50490106538 and main CI #50490418637 passed. |
 | #53 | Kafka DLT reliability, bounded retries and controlled replay | `feature/kafka-dlt-reliability-clean-rebase-2026-12-19` | Merged | Merged at `62f1985c6a0cf597affd8ff96fa965ef4924b0d4`; exact-head Java CI #50490666206 and merge-triggered main CI #50490940464 passed. |
 | #54 | Repository guide, contributor instructions and deployment configuration lesson | `docs/repository-guide-agent-instructions-deployment-operations-2026-12-19` | Merged | Merged at `b315787d94bfc4ab272e4e64075bb3b9a24ffd24`; exact-head Java CI #50491179658 passed. Merge-triggered main CI #50491332729 is pending. |
-| #55 | Java 17 Collections Framework internals and concurrent reference index lab | `learning/java-collections-clean-rebase-2026-12-19` | Merged | Merged at `1d9b9be7d04068265e0ae2059b664c2b26b4aef0`; exact-head Java CI #50491440772 passed. Merge-triggered main CI #50491611432 is pending. |
+| #55 | Java 17 Collections Framework internals and concurrent reference index lab | `learning/java-collections-clean-rebase-2026-12-19` | Merged | Merged at `1d9b9be7d04068265e0ae2059b664c2b26b4aef0`; exact-head Java CI #50491440772 passed. Merge-triggered main CI #50491611432 passed. |
 | #56 | Leadership Lesson 05 — Stakeholder communication and influence (first rebase) | `learning/leadership-stakeholder-influence-clean-rebase-2026-12-19` | Closed — superseded by PR #58 | Exact-head CI #50491491499 passed, but branch became one commit behind main after PR #55 merged. Content rebased into PR #58. |
 | #58 | Leadership Lesson 05 — Stakeholder communication and influence (final rebase) | `learning/leadership-stakeholder-influence-final-rebase-2026-12-19` | In progress — exact-head CI pending | Adds stakeholder mapping, HEAR active listening, RACI/DRI, evidence-led influence, FACT disagreement handling, cross-team database-capacity scenario, practice rubric and senior interview answer. |
 
