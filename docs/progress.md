@@ -263,7 +263,7 @@ Additional branches reported on 2026-12-19:
 
 - Added [Developer Story Workbook](../learning-academy/DEVELOPER_STORY_WORKBOOK.md), a Jira-style learning backlog spanning Java/JVM, Collections, Concurrency, Streams, Spring, SQL, Microservices, Messaging, Redis, Security, Testing, Observability, Platform, Cloud, System Design, BFS, DSA, Frontend and AI.
 - Each epic includes feature/story scope, implementation tasks and subtasks, acceptance criteria and links to the corresponding Academy track. The workbook defines local clone/build/branch/test workflow, Definition of Ready/Done, progress evidence rules and a fully worked transfer-idempotency story.
-- Added [Production Scenario Model Answers and Follow-ups](interview-preparation/production-scenario-model-answers-and-follow-ups.md): 24 scenario model answers and 24 answered follow-up questions across the 12 interview topics.
+- Added [Production Scenario Model Answers and Follow-ups](interview-preparation/production-scenario-model-answers-and-follow-ups.md): 24 scenario model answers and 48 answered follow-up questions across the 12 interview topics.
 - Added docs/engineering/academy-repository-audit-2026-12-20.md to record inspected repository baseline, Academy coverage, Java 17/CI contract, gaps and validation boundaries.
 - Updated repository, Academy, skills-matrix and interview-preparation indexes to expose the workbook, audit and model-answer resources.
 - Current branch: `docs/concept-to-code-story-workbook-2026-12-20`. Documentation changes are authored; exact PR-head CI and post-merge main CI remain pending. No implementation or runtime validation is claimed for the planned stories in the workbook.
