@@ -30,6 +30,7 @@ Each concept page must link to authoritative source material. Regulatory require
 - [07. Append-only ledger journal persistence](07-append-only-ledger-persistence.md)
 - [08. Atomic internal transfer orchestration](08-atomic-transfer-orchestration.md)
 - [09. Outbox, inbox and ledger reconciliation](09-outbox-inbox-reconciliation.md)
+- [10. Internal transfer REST API and authenticated command boundary](10-internal-transfer-rest-api.md)
 - Banking history, evolution, purpose and economic role
 - Financial system: institutions, markets, instruments, infrastructure and regulators
 - Commercial banks, small finance banks, payments banks, cooperative banks, RRBs, NBFCs and fintechs
