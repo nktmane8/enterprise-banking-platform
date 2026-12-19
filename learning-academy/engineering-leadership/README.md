@@ -100,7 +100,7 @@ The objective is credible, clear and dependable engineering leadership—not per
 | 03 | Speech clarity and structured technical communication | Merged via PR #44 |
 | 04 | Voice impact, executive presence and presentations | Merged via PR #48 |
 | 05 | Stakeholder communication, active listening and influencing without authority | In review via PR #59 |
-| 06 | Conflict resolution, decision-making and production incident leadership | Planned |
+| 06 | Conflict resolution, decision-making and production incident leadership | In review via PR #61 |
 | 01 | Code reviews, mentoring, technical leadership and delivery planning | Existing advanced placeholder; author after Lesson 06 |
 
 The sequential lesson files are maintained in `learning-academy/curriculum/engineering-leadership-and-interview-preparation/`. Complete learner practice and feedback separately from lesson authorship.
