@@ -65,6 +65,10 @@ public final class JournalEntry {
         if (reversalOf != null) {
             throw new IllegalStateException("A reversal entry cannot itself be reversed");
         }
+        Objects.requireNonNull(reversedAt, "reversedAt must not be null");
+        if (reversedAt.isBefore(createdAt)) {
+            throw new IllegalArgumentException("A reversal cannot be dated before the original journal");
+        }
         List<JournalLine> reversedLines = lines.stream().map(JournalLine::reversed).toList();
         JournalEntry reversal = new JournalEntry(
                 JournalEntryId.generate(),

@@ -26,9 +26,11 @@ A production-oriented, learning-driven digital banking platform built incrementa
 | Runtime | Docker, Kubernetes |
 | CI/CD | GitHub Actions |
 
-Exact dependency versions and infrastructure choices will be recorded in the relevant build files and Architecture Decision Records (ADRs).
+These rows describe the intended technology baseline, not a claim that every technology is already integrated. The Maven build and [canonical progress tracker](docs/progress.md) are the evidence for what is currently implemented and verified. Exact dependency versions and infrastructure choices are recorded in the relevant build files and Architecture Decision Records (ADRs).
 
-## Banking capabilities
+## Target banking capabilities
+
+The following list defines the intended product scope; it is not a statement that every capability is implemented. Check [canonical project progress](docs/progress.md) for current implementation and validation status.
 
 Identity and access, customer/KYC, accounts, double-entry ledger, beneficiaries, transfers, payment orchestration, BBPS simulation, transaction history, loans, deposits, cards, rewards and loyalty, campaigns/offers, product catalogue, inventory, cart, order management, notifications, fraud controls, reconciliation, reporting, audit and AI-assisted banking capabilities.
 
@@ -60,15 +62,24 @@ All providers and financial flows are simulated. No real funds, customer PII, cr
 Prerequisites: JDK 17 and Maven 3.9+ (or the Maven Wrapper once added).
 
 ~~~bash
-mvn -f banking-platform/pom.xml test
+# Provision PostgreSQL 16 first, then configure the connection for the application.
+export SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/banking
+export SPRING_DATASOURCE_USERNAME=local-development-schema-owner-login
+export SPRING_DATASOURCE_PASSWORD=replace-with-local-password
+
+mvn -f banking-platform/pom.xml clean verify
 mvn -f banking-platform/pom.xml spring-boot:run
+
+# Local development only: this login must be allowed to run the Liquibase changelog.
+# Production must run migrations with the schema-owner identity and run the app
+# with a separate least-privilege login that is a member of banking_app_runtime.
 ~~~
 
 ## Learning workflow
 
 For each topic: understand the business problem → learn the concept → inspect internal workings → design the solution → implement → write unit tests → add integration tests → exercise failure cases → document trade-offs → practise interview questions.
 
-See [Learning Academy](learning-academy/README.md), [study workflow](learning-academy/STUDY_WORKFLOW.md), [project progress](docs/PROJECT_PROGRESS.md), [money and currency lesson](learning-academy/java/lesson-01-money-and-currency.md), [account lifecycle lesson](learning-academy/java/lesson-02-account-lifecycle.md), and [BFS Academy](learning-academy/banking-financial-services/README.md), [BFS Lesson 01 — Banking Foundations](learning-academy/banking-financial-services/01-banking-foundations.md), [BFS Lesson 02 — Customer Onboarding and KYC](learning-academy/banking-financial-services/02-customer-onboarding-and-kyc.md), [DSA Lesson 01 — Breadth-First Search](learning-academy/dsa/lesson-01-breadth-first-search.md), [DSA Lesson 02 — Depth-First Search](learning-academy/dsa/lesson-02-depth-first-search.md), and [Java Lesson 03 — JVM Runtime Memory](learning-academy/java/lesson-03-jvm-runtime-memory.md).
+See [Learning Academy](learning-academy/README.md), [study workflow](learning-academy/STUDY_WORKFLOW.md), [canonical project progress](docs/progress.md), [money and currency lesson](learning-academy/java/lesson-01-money-and-currency.md), [account lifecycle lesson](learning-academy/java/lesson-02-account-lifecycle.md), and [technical skills matrix](docs/TECHNICAL_SKILLS_MATRIX.md), [BFS Academy](learning-academy/banking-financial-services/README.md), [BFS Lesson 01 — Banking Foundations](learning-academy/banking-financial-services/01-banking-foundations.md), [BFS Lesson 02 — Customer Onboarding and KYC](learning-academy/banking-financial-services/02-customer-onboarding-and-kyc.md), [DSA Lesson 01 — Breadth-First Search](learning-academy/dsa/lesson-01-breadth-first-search.md), [DSA Lesson 02 — Depth-First Search](learning-academy/dsa/lesson-02-depth-first-search.md), and [Java Lesson 03 — JVM Runtime Memory](learning-academy/java/lesson-03-jvm-runtime-memory.md).
 
 ## Safety
 

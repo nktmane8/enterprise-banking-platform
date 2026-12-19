@@ -162,6 +162,46 @@ class PostgresTransferOrchestrationTest {
     }
 
     @Test
+    void rejectsTransferWhenSourceAccountDoesNotExist() {
+        AccountId missingSource = AccountId.generate();
+        TransferRequest missingSourceRequest = new TransferRequest(
+                SOURCE_CUSTOMER,
+                new IdempotencyKey("atomic-missing-source"),
+                missingSource,
+                INR,
+                DESTINATION_ACCOUNT,
+                INR,
+                new TransferAmount(new BigDecimal("10.00"), INR));
+
+        assertThrows(TransferAccountNotFoundException.class,
+                () -> orchestrationService.execute(missingSourceRequest));
+
+        assertNoTransferSideEffects();
+        assertBalance(SOURCE_ACCOUNT, "500.00");
+        assertBalance(DESTINATION_ACCOUNT, "0.00");
+    }
+
+    @Test
+    void rejectsTransferWhenDestinationAccountDoesNotExist() {
+        AccountId missingDestination = AccountId.generate();
+        TransferRequest missingDestinationRequest = new TransferRequest(
+                SOURCE_CUSTOMER,
+                new IdempotencyKey("atomic-missing-destination"),
+                SOURCE_ACCOUNT,
+                INR,
+                missingDestination,
+                INR,
+                new TransferAmount(new BigDecimal("10.00"), INR));
+
+        assertThrows(TransferAccountNotFoundException.class,
+                () -> orchestrationService.execute(missingDestinationRequest));
+
+        assertNoTransferSideEffects();
+        assertBalance(SOURCE_ACCOUNT, "500.00");
+        assertBalance(DESTINATION_ACCOUNT, "0.00");
+    }
+
+    @Test
     void rejectsTransferWhenInitiatingCustomerDoesNotOwnSourceAccount() {
         assertThrows(TransferAuthorizationException.class,
                 () -> orchestrationService.execute(

@@ -1,32 +1,25 @@
 # Webhook subscription/event persistence — delivery status
 
-**Date:** 2026-12-19  
-**Branch:** `feature/webhook/subscription-event-persistence`  
-**Base SHA:** `c533bf9a978abf3355158a02dbee86538c8f9621`
+**Reconciled:** 2026-12-19 against the current `main` branch.
 
-## Completed in this branch (pending CI)
+## Merged foundations
 
-- Test-first contract: 6 domain unit tests and 4 PostgreSQL 16 Testcontainers integration tests.
-- Immutable webhook subscription aggregate with HTTPS URI syntax validation, bounded event types, secret-store references, ACTIVE/DISABLED state and optimistic version.
-- Immutable webhook event envelope retaining exact payload bytes for HMAC signing/delivery.
-- JDBC persistence for subscriptions, event-type associations and events.
-- Liquibase migration 006 with unique keys, status/version/size constraints and lookup indexes.
-- Optimistic compare-and-set disable transition and duplicate event/subscription conflict mapping.
-- ADR-0014, persistence flow diagram, BFS Lesson 11 and dedicated runtime database grants.
+- **PR #18 — HMAC signature foundation:** merged. HMAC-SHA256 signs the timestamp and exact body bytes, validates timestamp windows and uses constant-time comparison. This is a cryptographic utility, not a complete inbound/outbound webhook security or delivery system.
+- **PR #27 — subscription and event persistence:** merged. Includes immutable subscription/event models, JDBC persistence, Liquibase migration 006, optimistic disable transition, duplicate-conflict handling, ADR-0014, sequence diagram, BFS Lesson 11 and runtime database grants.
 
 ## Not implemented / not verified
 
-- HMAC signer/verifier and key resolution: tracked separately in open PR #18.
-- Customer-controlled endpoint SSRF protection, DNS rebinding defense and egress policy.
-- Event fan-out, per-subscription delivery records, leases, retry/backoff, DLQ and replay.
-- HTTP client timeout, redirect policy, response capture and endpoint rate limiting.
-- Runtime role grants have been authored but not executed against a provisioned runtime role.
+- Endpoint SSRF protection, DNS rebinding defence, egress restrictions and redirect policy.
+- Event fan-out, per-subscription delivery records, managed delivery worker, leases, retry/backoff, DLQ and replay.
+- HTTP client timeout/response handling, endpoint rate limiting and delivery observability.
+- Runtime database role grants have not been executed against a provisioned runtime role.
+- Key resolution/rotation and an authenticated webhook management API.
 - No external endpoint, broker, AWS secret manager or real customer data is used.
 
-## Test evidence
+## Validation boundary
 
-Expected new coverage: 10 tests (6 unit + 4 PostgreSQL integration). The branch must not be considered validated until GitHub Actions passes on the final exact head SHA. Test count and CI run link will be recorded after workflow completion.
+The merged persistence and HMAC foundations must not be described as a complete webhook delivery capability. Verify exact-head CI in the merged PR history and add end-to-end delivery, security and recovery tests before promoting the feature to operationally ready.
 
-## Central tracker coordination
+## Tracker
 
-PR #26 is still open and already changes `docs/PROJECT_TRACKER.md` and `docs/PROJECT_PROGRESS.md`. This branch deliberately avoids editing those same files to prevent competing changes. The status in this document must be consolidated into the central tracker after PR #26 is merged or its ownership is otherwise resolved.
+`docs/progress.md` is the canonical delivery tracker. PR #26 is closed; it is not an active dependency for this workstream.

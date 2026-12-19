@@ -8,7 +8,6 @@ import java.util.Currency;
 import static org.junit.jupiter.api.Assertions.*;
 
 class TransferAmountTest {
-
     private static final Currency USD = Currency.getInstance("USD");
     private static final Currency JPY = Currency.getInstance("JPY");
     private static final Currency KWD = Currency.getInstance("KWD");
@@ -16,7 +15,6 @@ class TransferAmountTest {
     @Test
     void acceptsPositiveAmountWithinCurrencyPrecision() {
         TransferAmount amount = new TransferAmount(new BigDecimal("125.50"), USD);
-
         assertEquals(new BigDecimal("125.50"), amount.value());
         assertEquals(USD, amount.currency());
     }
@@ -28,18 +26,14 @@ class TransferAmountTest {
 
     @Test
     void rejectsZeroAndNegativeAmounts() {
-        assertThrows(IllegalArgumentException.class,
-                () -> new TransferAmount(new BigDecimal("0.00"), USD));
-        assertThrows(IllegalArgumentException.class,
-                () -> new TransferAmount(new BigDecimal("-1.00"), USD));
+        assertThrows(IllegalArgumentException.class, () -> new TransferAmount(new BigDecimal("0.00"), USD));
+        assertThrows(IllegalArgumentException.class, () -> new TransferAmount(new BigDecimal("-1.00"), USD));
     }
 
     @Test
     void rejectsPrecisionBeyondCurrencyMinorUnits() {
-        assertThrows(IllegalArgumentException.class,
-                () -> new TransferAmount(new BigDecimal("10.001"), USD));
-        assertThrows(IllegalArgumentException.class,
-                () -> new TransferAmount(new BigDecimal("10.5"), JPY));
+        assertThrows(IllegalArgumentException.class, () -> new TransferAmount(new BigDecimal("10.001"), USD));
+        assertThrows(IllegalArgumentException.class, () -> new TransferAmount(new BigDecimal("10.5"), JPY));
     }
 
     @Test
@@ -48,9 +42,21 @@ class TransferAmountTest {
     }
 
     @Test
+    void acceptsMaximumFifteenIntegerDigits() {
+        assertDoesNotThrow(() -> new TransferAmount(new BigDecimal("999999999999999.99"), USD));
+    }
+
+    @Test
+    void rejectsAmountsThatOverflowNumericNineteenFourColumns() {
+        assertThrows(IllegalArgumentException.class,
+                () -> new TransferAmount(new BigDecimal("1000000000000000.00"), USD));
+        assertThrows(IllegalArgumentException.class,
+                () -> new TransferAmount(new BigDecimal("1E+15"), USD));
+    }
+
+    @Test
     void rejectsNullValueOrCurrency() {
         assertThrows(NullPointerException.class, () -> new TransferAmount(null, USD));
-        assertThrows(NullPointerException.class,
-                () -> new TransferAmount(new BigDecimal("1.00"), null));
+        assertThrows(NullPointerException.class, () -> new TransferAmount(new BigDecimal("1.00"), null));
     }
 }

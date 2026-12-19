@@ -91,6 +91,15 @@ class JournalEntryTest {
     }
 
     @Test
+    void cannotDateReversalBeforeOriginalJournal() {
+        JournalEntry original = balancedEntry("TX-8A");
+        original.post();
+
+        assertThrows(IllegalArgumentException.class,
+                () -> original.reverse("TX-8A-REV", NOW.minusSeconds(1)));
+    }
+
+    @Test
     void cannotReverseDraftEntry() {
         JournalEntry entry = balancedEntry("TX-9");
         assertThrows(IllegalStateException.class,

@@ -7,10 +7,11 @@ import java.util.Objects;
 /**
  * Immutable monetary amount used at the transfer boundary.
  *
- * This type validates positivity and currency precision. It deliberately does
- * not perform FX conversion or rounding: those require explicit business rules.
+ * The integral precision is capped at 15 digits to match the platform's
+ * PostgreSQL NUMERIC(19,4) monetary columns. No FX conversion or rounding occurs.
  */
 public record TransferAmount(BigDecimal value, Currency currency) {
+    private static final int MAX_INTEGER_DIGITS = 15;
 
     public TransferAmount {
         Objects.requireNonNull(value, "value must not be null");
@@ -25,10 +26,17 @@ public record TransferAmount(BigDecimal value, Currency currency) {
             throw new IllegalArgumentException("Unsupported currency precision: " + currency);
         }
 
-        int actualFractionDigits = Math.max(0, value.stripTrailingZeros().scale());
+        BigDecimal normalized = value.stripTrailingZeros();
+        int actualFractionDigits = Math.max(0, normalized.scale());
         if (actualFractionDigits > allowedFractionDigits) {
             throw new IllegalArgumentException(
                     "Amount exceeds the supported precision for " + currency.getCurrencyCode());
+        }
+
+        int integerDigits = Math.max(0, normalized.precision() - normalized.scale());
+        if (integerDigits > MAX_INTEGER_DIGITS) {
+            throw new IllegalArgumentException(
+                    "Amount exceeds the supported 15 integer digits for monetary persistence");
         }
     }
 }

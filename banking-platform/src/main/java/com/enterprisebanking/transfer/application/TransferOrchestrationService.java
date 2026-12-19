@@ -90,6 +90,10 @@ public class TransferOrchestrationService {
                 request.sourceAccountId(), request.destinationAccountId());
         TransferAccountSnapshot source = lockedAccounts.get(request.sourceAccountId().value());
         TransferAccountSnapshot destination = lockedAccounts.get(request.destinationAccountId().value());
+        if (source == null || destination == null) {
+            throw new TransferAccountNotFoundException(
+                    "One or more transfer accounts do not exist");
+        }
         authorizeAndValidateAccounts(request, source, destination);
 
         Transfer initiated = Transfer.initiate(reservation.transferId(), request, now);

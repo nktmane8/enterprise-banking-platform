@@ -4,7 +4,7 @@
 
 **Repository:** https://github.com/nktmane8/enterprise-banking-platform  
 **Baseline:** Java 17; React + TypeScript; Spring Boot + Maven  
-**Delivery source of truth:** [Project Tracker](PROJECT_TRACKER.md)  
+**Delivery source of truth:** [Canonical Project Progress](progress.md)  
 **Last reviewed:** 2026-12-19
 
 ## Status model
