@@ -38,13 +38,13 @@ A learning document is not the same as executable application functionality. A p
 
 ## 2. In progress
 
-| Item | Current state | Next action |
+| Item | Evidence / current state | Ownership and next action |
 |---|---|---|
-| Transfer request domain | Merged in PR #9; Java 17 CI passed | [PR #9](https://github.com/nktmane8/enterprise-banking-platform/pull/9); [CI run #50446455109](https://github.com/actions/runs/50446455109). Request validation and fingerprinting only; no durable idempotency yet |
+| Durable PostgreSQL transfer idempotency | Branch `feature/transfer/postgresql-idempotency` exists; no open PR for it was visible during this inspection. | Exclusively owned by the parallel AI agent. Do not modify its code, tests, migrations or design. Await its PR and review evidence. |
+| Master technical skills matrix | [PR #12](https://github.com/nktmane8/enterprise-banking-platform/pull/12) is open and not merged. | Review required checks and merge only after CI and review are satisfactory. |
+| Production observability learning | New isolated branch `feature/observability-slo-foundations` created from current `main`. | Add the observability lesson and keep tracker/progress synchronized in this branch. |
 
-| Transfer lifecycle state machine | Immutable in-memory aggregate and unit tests implemented on feature branch; CI pending | Validate state transitions in Java 17 CI; then design durable persistence/versioning and transactional orchestration |
-
-No executable Spring webhook delivery or AWS Lambda business workload should be reported as in progress until an implementation branch exists.
+Transfer request domain (PR #9) and transfer lifecycle state machine (PR #10) are merged. They are not in progress. Their persistence, orchestration and concurrency guarantees remain unfinished.
 
 ## 3. Pending / To do — prioritized execution queue
 
@@ -52,10 +52,10 @@ Work from top to bottom unless a dependency or critical defect changes priority.
 
 ### P0 — Foundation and financial correctness
 
-- [ ] Inspect current main branch, source tree, build and full existing unit-test inventory.
+- [x] Inspect current main branch, source tree, tracker, open PRs and active branches for this session; full source/build/test inventory remains pending.
 - [x] Add and pass a Spring application-context + Actuator HealthEndpoint smoke test in Java 17 CI ([PR #8](https://github.com/nktmane8/enterprise-banking-platform/pull/8), [CI #50445998071](https://github.com/actions/runs/50445998071)). HTTP /actuator/health route verification remains pending until a web runtime is added.
 - [ ] Review domain boundaries and complete missing account/ledger invariants.
-- [ ] Implement durable idempotent transfer application workflow, including atomic reservation, replay/conflict handling and transactional posting. Request validation and fingerprint model are merged; durable persistence is still pending.
+- [ ] Implement durable idempotent transfer application workflow, including atomic reservation, replay/conflict handling and transactional posting. **In progress on `feature/transfer/postgresql-idempotency`, owned by the parallel AI agent; this branch is off-limits to this workstream.**
 - [ ] Persist transfer lifecycle with optimistic locking/conditional updates and coordinate state transitions with idempotency and ledger posting.
 - [ ] Prevent concurrent overspending using a clearly chosen persistence/locking strategy; do not claim correctness until tested.
 - [ ] Add transactional posting design, database constraints and append-only ledger persistence.
@@ -134,7 +134,7 @@ Work from top to bottom unless a dependency or critical defect changes priority.
 - [ ] Add JaCoCo coverage and SonarQube quality checks; distinguish line, branch and business-rule coverage.
 - [ ] Add OWASP-aligned security tests, dependency/SCA checks and secret scanning.
 - [ ] Add authentication, authorization, tenant isolation, audit and data protection.
-- [ ] Add observability: structured logs, metrics, traces, SLOs, dashboards and alerts.
+- [ ] Add observability: structured logs, metrics, traces, SLOs, dashboards and alerts. Learning foundation in progress on `feature/observability-slo-foundations`; executable instrumentation and dashboards remain pending.
 - [ ] Add load/capacity, resilience, backup/restore and disaster recovery evidence.
 - [ ] Add incident runbooks, release/rollback and operational readiness review.
 
