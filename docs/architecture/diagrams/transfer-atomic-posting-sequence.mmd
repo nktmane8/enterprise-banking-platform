@@ -1,0 +1,39 @@
+sequenceDiagram
+    autonumber
+    participant API as Transfer API
+    participant TX as Transfer Orchestrator
+    participant IDEM as Idempotency Repository
+    participant ACC as Account Repository
+    participant LIFE as Lifecycle Repository
+    participant LEDGER as Ledger Repository
+    participant OUT as Outbox Repository
+    participant DB as PostgreSQL
+
+    API->>TX: execute(TransferRequest)
+    TX->>DB: BEGIN
+    TX->>IDEM: reserve(customerId, key, fingerprint)
+    IDEM->>DB: INSERT ... ON CONFLICT DO NOTHING
+    IDEM->>DB: SELECT reservation
+    alt matching replay
+        TX->>LIFE: find(originalTransferId)
+        LIFE->>DB: SELECT lifecycle
+        TX-->>API: original result (no second posting)
+    else new reservation
+        TX->>ACC: lock source + destination in stable order
+        ACC->>DB: SELECT ... FOR UPDATE
+        TX->>ACC: authorize owner/status/currency/funds
+        TX->>LIFE: save INITIATED, update PROCESSING
+        LIFE->>DB: INSERT/UPDATE transfer_lifecycle
+        TX->>ACC: debit source / credit destination
+        ACC->>DB: versioned UPDATEs
+        TX->>LEDGER: post balanced journal
+        LEDGER->>DB: INSERT journal header + lines
+        TX->>LIFE: update SUCCEEDED
+        LIFE->>DB: UPDATE transfer_lifecycle
+        TX->>IDEM: update reservation SUCCEEDED
+        IDEM->>DB: UPDATE transfer_idempotency
+        TX->>OUT: append TransferSucceeded event
+        OUT->>DB: INSERT outbox_event
+        TX->>DB: COMMIT
+        TX-->>API: SUCCEEDED
+    end

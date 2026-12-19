@@ -45,14 +45,8 @@ public class JdbcTransferIdempotencyRepository
         int inserted = jdbcTemplate.update(connection -> {
             java.sql.PreparedStatement statement = connection.prepareStatement("""
                     insert into transfer_idempotency (
-                        initiating_customer_id,
-                        idempotency_key,
-                        fingerprint,
-                        transfer_id,
-                        status,
-                        version,
-                        created_at,
-                        updated_at
+                        initiating_customer_id, idempotency_key, fingerprint,
+                        transfer_id, status, version, created_at, updated_at
                     ) values (?, ?, ?, ?, ?, ?, ?, ?)
                     on conflict (initiating_customer_id, idempotency_key) do nothing
                     """);
@@ -83,23 +77,45 @@ public class JdbcTransferIdempotencyRepository
             IdempotencyKey idempotencyKey) {
         try {
             return Optional.of(jdbcTemplate.queryForObject("""
-                            select
-                                initiating_customer_id,
-                                idempotency_key,
-                                fingerprint,
-                                transfer_id,
-                                status,
-                                version,
-                                created_at,
-                                updated_at
+                            select initiating_customer_id, idempotency_key, fingerprint,
+                                   transfer_id, status, version, created_at, updated_at
                             from transfer_idempotency
                             where initiating_customer_id = ? and idempotency_key = ?
                             """,
-                    ROW_MAPPER,
-                    customerId.value(),
-                    idempotencyKey.value()));
+                    ROW_MAPPER, customerId.value(), idempotencyKey.value()));
         } catch (EmptyResultDataAccessException exception) {
             return Optional.empty();
+        }
+    }
+
+    @Override
+    public void updateStatus(
+            TransferIdempotencyReservation expected,
+            TransferStatus nextStatus,
+            Instant updatedAt) {
+        Objects.requireNonNull(expected, "expected reservation must not be null");
+        Objects.requireNonNull(nextStatus, "nextStatus must not be null");
+        Objects.requireNonNull(updatedAt, "updatedAt must not be null");
+        if (expected.status() != TransferStatus.INITIATED
+                || nextStatus != TransferStatus.SUCCEEDED) {
+            throw new IllegalArgumentException("Only INITIATED -> SUCCEEDED is supported by this workflow");
+        }
+
+        int updated = jdbcTemplate.update("""
+                update transfer_idempotency
+                set status = ?, version = version + 1, updated_at = ?
+                where initiating_customer_id = ? and idempotency_key = ?
+                  and transfer_id = ? and version = ? and status = ?
+                """,
+                nextStatus.name(),
+                Timestamp.from(updatedAt),
+                expected.initiatingCustomer().value(),
+                expected.idempotencyKey().value(),
+                expected.transferId().value(),
+                expected.version(),
+                expected.status().name());
+        if (updated != 1) {
+            throw new OptimisticLockConflictException(expected.transferId(), expected.version());
         }
     }
 }

@@ -5,3 +5,5 @@ databaseChangeLog:
       file: db/changelog/002-create-transfer-lifecycle.yaml
   - include:
       file: db/changelog/003-create-append-only-ledger.yaml
+  - include:
+      file: db/changelog/004-create-account-transfer-outbox.yaml

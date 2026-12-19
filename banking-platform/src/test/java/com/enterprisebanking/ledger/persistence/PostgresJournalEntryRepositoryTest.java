@@ -56,7 +56,7 @@ class PostgresJournalEntryRepositoryTest {
 
     @BeforeEach
     void clearJournalAndConfigureRuntimeRole() {
-        jdbcTemplate.execute("truncate table journal_line, journal_entry cascade");
+        jdbcTemplate.execute("truncate table journal_line, journal_entry, ledger_account cascade");
         jdbcTemplate.execute("""
                 DO $$
                 BEGIN
@@ -218,6 +218,15 @@ class PostgresJournalEntryRepositoryTest {
     private JournalEntry draftJournal(String reference) {
         LedgerAccountId cash = LedgerAccountId.generate();
         LedgerAccountId deposits = LedgerAccountId.generate();
+        String suffix = UUID.randomUUID().toString().replace("-", "").substring(0, 16);
+        jdbcTemplate.update("""
+                insert into ledger_account (id, code, name, category, status, opened_at)
+                values (?, ?, 'Test cash control', 'ASSET', 'ACTIVE', ?)
+                """, cash.value(), "TCA-" + suffix, java.sql.Timestamp.from(NOW));
+        jdbcTemplate.update("""
+                insert into ledger_account (id, code, name, category, status, opened_at)
+                values (?, ?, 'Test customer deposit', 'LIABILITY', 'ACTIVE', ?)
+                """, deposits.value(), "TLI-" + suffix, java.sql.Timestamp.from(NOW));
         return JournalEntry.draft(reference, "Customer deposit", NOW,
                 List.of(
                         new JournalLine(cash, EntrySide.DEBIT,
