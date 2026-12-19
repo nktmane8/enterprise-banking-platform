@@ -8,6 +8,8 @@ This section consolidates interview questions and senior-level preparation answe
 - [Transcript-Derived Model Answers](transcript-derived-model-answers.md): answer companion for all numbered transcript-derived questions 1–101, grouped by topic.
 - [Academy topic-wise technical guides](../../learning-academy/interview-preparation/README.md): expanded explanations across Java, Spring, persistence, distributed systems, messaging, security, cloud, system design and DSA.
 
+- [Interview Frequency Priorities and Production Scenarios](interview-frequency-and-scenarios.md): qualitative high-yield priorities plus two production scenarios and answer guidance for each of the 12 main technical topics.
+
 ## Technical answer standard
 
 Technical model answers should naturally explain concepts, internal mechanisms, practical implementation, correctness and performance, alternatives, and relevant production operations. The linked editorial guidance is for authors and reviewers only; do not mention it or present it as a formula in interview answers.
