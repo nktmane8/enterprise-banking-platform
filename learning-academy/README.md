@@ -48,6 +48,10 @@ The Academy teaches the engineering concepts needed to build this application. L
 
 BFS means Banking and Financial Services here. It is separate from DSA.
 
+## Observability and Reliability
+
+- [Production Observability — Metrics, Logs, Traces and SLOs](production-engineering/lesson-observability-slos.md) — metrics design, RED/USE, distributed tracing, structured logs, SLI/SLO/error budgets and incident diagnosis.
+
 ## Production Engineering Scenarios
 
 - [Production Engineering Scenario Playbook](production-engineering/README.md) — 20 scenario families covering microservice latency, millions of transactions, consumer outages, idempotency, AML, payment uncertainty, database/cache failures, retries, DLQs, deployments, DR, security incidents and operational response.

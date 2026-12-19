@@ -19,8 +19,8 @@ This document distinguishes repository changes from planned work. A feature is n
 | DSA graph lessons | Breadth-First Search and Depth-First Search lessons committed; DFS branch CI passed | learning-academy/dsa/ |
 | Java/JVM learning | JVM runtime memory lesson committed; Java 17 CI passed | learning-academy/java/lesson-03-jvm-runtime-memory.md |
 | Parallel branch workflow | Branching, PR, quality gate and merge policy documented | docs/engineering/PARALLEL_BRANCH_WORKFLOW.md |
-| Durable transfer idempotency reservation | Merged to `main` in PR #14 | JDBC repository and Liquibase schema; 67-test local gate and Java 17 CI passed |
-| Chart of accounts domain foundation | In progress on PR #15 | Immutable domain model, category/normal-balance rules and ACTIVE → CLOSED lifecycle; persistence remains pending |
+| Durable transfer idempotency reservation | Merged to `main` in PR #14 | JDBC repository and Liquibase schema; Java 17 CI passed; PostgreSQL/Testcontainers validation remains pending |
+| Chart of accounts domain foundation | In progress on PR #15 | Immutable ledger account categories, normal-balance rules, validation and ACTIVE → CLOSED lifecycle; persistence and posting integration remain pending |
 | Production engineering scenario playbook | 20 scenario families committed; PR #5 CI passed and PR merged | [Playbook](learning-academy/production-engineering/README.md) / [PR #5](https://github.com/nktmane8/enterprise-banking-platform/pull/5) |
 | Spring webhook lesson | Merged after PR #6 CI passed | learning-academy/spring/lesson-01-webhooks.md |
 | AWS Lambda/serverless lesson | Merged after PR #6 CI passed | learning-academy/aws/lesson-01-lambda-serverless.md |
@@ -28,9 +28,9 @@ This document distinguishes repository changes from planned work. A feature is n
 
 ## Agent handoff and parallel-work automation
 
-The current idempotency workstream is owned by `feature/transfer/postgresql-idempotency` with PR #14. Its rebased merge commit is `ac8b41e`; local Maven verification passes 67 tests, and final CI is pending. The ledger chart-of-accounts branch is owned separately and must not be modified by this idempotency workstream.
+Durable transfer idempotency reservation was merged to `main` in PR #14. Its Java 17 CI passed. The branch is no longer an active unmerged workstream; PostgreSQL/Testcontainers verification and complete transfer orchestration remain pending.
 
-PR #13 is an independent production-observability documentation workstream. It remains open until its actual CI result is available.
+Production observability learning was merged in PR #13 after Java 17 CI run [#50449997360](https://github.com/actions/runs/50449997360) passed. The lesson is educational content only; no runtime telemetry pipeline, dashboards or alerts are implemented.
 
 Future agents must update this progress report and `docs/PROJECT_TRACKER.md` in their feature PR, never on `main`. They must record exact branch, commit, PR, test count and CI run result. Planned, implemented, tested, merged and deployable statuses remain separate.
 
@@ -100,12 +100,12 @@ Merged in [PR #8](https://github.com/nktmane8/enterprise-banking-platform/pull/8
 
 PR #9 merged the opaque bounded IdempotencyKey, validated TransferRequest and deterministic SHA-256 TransferRequestFingerprint. The request requires distinct source/destination accounts, matching source/destination currencies and an amount currency matching the source. Cross-currency transfers are rejected until an explicit FX workflow is designed. Fingerprint canonicalization normalizes equivalent decimal representations and includes the initiating customer, accounts, currencies and amount; the idempotency key is excluded because it identifies the logical operation rather than its payload.
 
-Unit tests cover required fields, same-account rejection, currency mismatch, cross-currency rejection, key validation, stable fingerprints and payload changes. Java 17 GitHub Actions CI run [#50446312718](https://github.com/actions/runs/50446312718) passed. PR #9 was merged after the final Java 17 CI run [#50446455109](https://github.com/actions/runs/50446455109) passed. No transfer execution, balance check, durable idempotency reservation, debit, ledger posting or concurrency guarantee is implemented yet. Design boundary: docs/architecture/adr/ADR-0002-transfer-idempotency-boundary.md. Learning: learning-academy/banking-financial-services/03-transfer-idempotency-foundations.md.
+Unit tests cover required fields, same-account rejection, currency mismatch, cross-currency rejection, key validation, stable fingerprints and payload changes. Java 17 GitHub Actions CI run [#50446312718](https://github.com/actions/runs/50446312718) passed. PR #9 was merged after the final Java 17 CI run [#50446455109](https://github.com/actions/runs/50446455109) passed. Durable idempotency reservation is implemented in PR #14. Complete transfer execution, transactional ledger posting, balance authorization and concurrent debit protection are not yet implemented. Design boundary: docs/architecture/adr/ADR-0002-transfer-idempotency-boundary.md. Learning: learning-academy/banking-financial-services/03-transfer-idempotency-foundations.md.
 
 ## Not yet verified
 
 - HTTP /actuator/health response from a running web server and deployed application runtime.
-- Durable idempotency reservation, transfer execution, ledger posting and concurrent debit protection.
+- PostgreSQL/Testcontainers verification of durable idempotency; complete transfer execution, transactional ledger posting and concurrent debit protection.
 - Durable transfer lifecycle persistence and optimistic concurrency control.
 - PostgreSQL persistence and integration tests.
 - Database-enforced immutability, idempotency and concurrency controls.
@@ -119,7 +119,7 @@ Unit tests remain the current focus. Integration testing starts only after the c
 ## Next milestones
 
 1. Implement simulated outbound webhook domain and delivery workflow; unit tests first.
-2. Implement idempotent transfer processing and concurrent balance protection; unit tests first.
+2. Add PostgreSQL/Testcontainers tests for the merged idempotency reservation, then implement transactional transfer processing and concurrent balance protection; unit tests first.
 3. Design durable outbox/inbox and consumer outage/recovery simulations.
 4. Add AML alert and case-management domain design using synthetic data, controlled access and audit trails.
 5. Continue ledger account/chart-of-accounts rules and test boundaries.
@@ -142,15 +142,21 @@ PR #10 merged a generated TransferId, explicit TransferStatus values and an immu
 The aggregate is an in-memory domain model only. It does not persist lifecycle state, execute transfers, authorize balances, perform ledger posting, or protect against concurrent updates across application instances. Marking a transfer REVERSED is permitted only after a compensating ledger journal has been posted by the future application workflow. The 15 lifecycle unit-test methods passed in Java 17 GitHub Actions run [#50446736244](https://github.com/actions/runs/50446736244). Design: docs/architecture/adr/ADR-0003-transfer-lifecycle-state-machine.md. Learning: learning-academy/banking-financial-services/04-transfer-lifecycle-and-payment-outcomes.md.
 
 
+## Production observability learning — merged
+
+The Java 17/Spring Boot lesson covering metrics, structured logs, distributed traces, RED/USE, cardinality, SLIs/SLOs/error budgets, incident triage, alerting and safe instrumentation was merged in PR #13 after Java 17 CI run [#50449997360](https://github.com/actions/runs/50449997360) passed. This is learning content only; no production telemetry pipeline, dashboard, alert or runtime instrumentation is claimed.
+
+The technical skills matrix is merged in PR #12, and durable transfer idempotency reservation is merged in PR #14. Transfer execution, PostgreSQL integration verification and transactional ledger coordination remain pending.
+
 ## Master technical skills matrix
 
 The mandatory topic-level inventory is maintained in [docs/TECHNICAL_SKILLS_MATRIX.md](TECHNICAL_SKILLS_MATRIX.md). It covers Java/JVM, Spring, microservices, system design, SQL and persistence, Redis/caching, messaging, React/TypeScript, testing, Docker/Kubernetes, AWS/Azure/on-prem, CI/CD, security, observability, DSA, Banking and Financial Services, AI engineering and engineering leadership. Each topic has separate Learning, Application and Operations statuses. This prevents a lesson from being mistaken for implemented functionality, or committed code from being mistaken for tested/deployable/operationally validated capability.
 
-The matrix was merged to main in PR #12 after Java 17 CI run #67 passed. The next application-code task remains durable PostgreSQL-backed idempotency and transactional transfer/ledger coordination, after inspecting the full current source and test inventory.
+The matrix is maintained on `main` and is not an implementation status. The next application-code priorities are PostgreSQL/Testcontainers verification, transactional transfer orchestration, chart-of-accounts persistence and concurrent-safe ledger posting.
 
 
-## Chart of accounts — domain slice in progress
+## Chart of accounts — domain foundation in progress
 
-The independent branch `feature/ledger-chart-of-accounts` adds an immutable `LedgerAccount` model, account categories (ASSET, LIABILITY, EQUITY, INCOME, EXPENSE), category-derived normal balances, normalized/bounded account codes and names, and ACTIVE → CLOSED lifecycle rules. Closed accounts reject new postings at the domain boundary. The JUnit 5 tests were authored before the implementation and extended for control-character rejection, null closing timestamps and equal opening/closing instants.
+PR #15 adds an immutable `LedgerAccount` model with ASSET, LIABILITY, EQUITY, INCOME and EXPENSE categories, category-derived normal balances, bounded account-code/name validation, control-character rejection and ACTIVE → CLOSED lifecycle rules. The domain prevents new postings through a closed account when the posting workflow invokes its guard. Seventeen JUnit 5 tests cover category mapping, normalization, invalid inputs, lifecycle and timestamp edge cases; final Java 17 CI evidence must be checked on the synchronized PR head.
 
-The Academy now includes Lesson 05 on chart of accounts, debit/credit and normal balance, banking journal examples, multi-currency balancing and production controls. ADR-0004 records the domain decision. This is not yet merged or CI-validated. Database account-code uniqueness, account hierarchy, transactional posting validation, journal persistence, balance projections and reconciliation remain pending.
+ADR-0004 and BFS Lesson 05 document the accounting model, debit/credit semantics, examples, multi-currency balancing and production boundaries. This remains a domain foundation: database uniqueness, legal-entity scoping, hierarchy, transactional posting validation, journal persistence, projections and reconciliation remain pending.

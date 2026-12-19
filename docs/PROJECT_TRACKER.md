@@ -34,34 +34,16 @@ A learning document is not the same as executable application functionality. A p
 | AWS Lambda learning | Java 17 execution model, triggers, concurrency, API Gateway, SQS/SNS/EventBridge, Step Functions, S3, DynamoDB, Kinesis, IAM, VPC, security, IaC, tests and cost | [Lesson](../learning-academy/aws/lesson-01-lambda-serverless.md); PR #6 merged after CI passed |
 | Engineering workflow | Parallel branch/PR workflow and scope separation documented | `docs/engineering/PARALLEL_BRANCH_WORKFLOW.md` |
 | Application startup smoke test | Merged in PR #8; Java 17 context test and Actuator HealthEndpoint assertion passed | [PR #8](https://github.com/nktmane8/enterprise-banking-platform/pull/8); [CI run #50445998071](https://github.com/actions/runs/50445998071). HTTP endpoint/deployment checks remain pending |
-| Transfer request domain | Merged in PR #9; Java 17 CI passed | [PR #9](https://github.com/nktmane8/enterprise-banking-platform/pull/9); [CI run #50446455109](https://github.com/actions/runs/50446455109). Request validation and fingerprinting only; durable idempotency remains pending |
+| Transfer request domain | Merged in PR #9; Java 17 CI passed | [PR #9](https://github.com/nktmane8/enterprise-banking-platform/pull/9); [CI run #50446455109](https://github.com/actions/runs/50446455109). Request validation and fingerprinting; durable reservation added separately in PR #14 |
 | Transfer lifecycle state machine | Merged in PR #10; Java 17 CI passed | [PR #10](https://github.com/nktmane8/enterprise-banking-platform/pull/10); [CI run #50446736244](https://github.com/actions/runs/50446736244). In-memory lifecycle only; durable persistence and orchestration remain pending |
+| Durable transfer idempotency reservation | Merged in PR #14; Java 17 CI passed | [PR #14](https://github.com/nktmane8/enterprise-banking-platform/pull/14); PostgreSQL/Testcontainers validation remains pending |
+| Production observability learning | Merged in PR #13; Java 17 CI passed | [Lesson](../learning-academy/production-engineering/lesson-observability-slos.md); [PR #13](https://github.com/nktmane8/enterprise-banking-platform/pull/13); runtime instrumentation and dashboards remain pending |
 
 ## 2. In progress
 
-| Item | Current state | Next action |
+| Item | Evidence / current state | Ownership and next action |
 |---|---|---|
-| Chart of accounts domain foundation | [PR #15](https://github.com/nktmane8/enterprise-banking-platform/pull/15) on `feature/ledger-chart-of-accounts` | Resolve/rebase latest main, pass final CI, review and merge; database persistence remains pending |
-| Production observability learning | PR #13 is open on `feature/observability-slo-foundations` | Independent documentation review; merge only after its Java CI result is visible |
-
-## Agent automation handoff
-
-| Agent/workstream | Owned branch | PR | State |
-|---|---|---|---|
-| Transfer idempotency | `feature/transfer/postgresql-idempotency` | [PR #14](https://github.com/nktmane8/enterprise-banking-platform/pull/14) | Merged to `main` |
-| Ledger foundation | `feature/ledger-chart-of-accounts` | [PR #15](https://github.com/nktmane8/enterprise-banking-platform/pull/15) | Rebased for latest main; final merge pending |
-| Production observability | `feature/observability-slo-foundations` | [PR #13](https://github.com/nktmane8/enterprise-banking-platform/pull/13) | Open documentation workstream |
-
-Before every automated development session:
-
-1. Fetch all remote references and switch to latest `main`.
-2. Detect open PRs and active branches by file ownership.
-3. Select the highest-priority task whose files are not already owned.
-4. Create a unique `feature/<module>-<feature-name>` branch.
-5. Update this tracker and `PROJECT_PROGRESS.md` in the assigned feature PR.
-6. Run unit tests before integration tests.
-7. Fetch main again, rebase or merge as needed, rerun tests and open a PR.
-8. Record commit SHA, PR URL and actual CI run evidence before changing the item's status.
+| Chart of accounts domain foundation | [PR #15](https://github.com/nktmane8/enterprise-banking-platform/pull/15) on `feature/ledger-chart-of-accounts` | Domain model and unit tests implemented; synchronize with latest main and pass final Java 17 CI before merge. Persistence and posting validation remain pending |
 
 ## 3. Pending / To do — prioritized execution queue
 
@@ -70,11 +52,10 @@ Work from top to bottom unless a dependency or critical defect changes priority.
 ### P0 — Foundation and financial correctness
 
 - [x] Inspect current main branch, source tree, project tracker, recent commits and open pull requests before this documentation update.
-- [ ] Inspect full source tree, build and current complete unit-test inventory before the next application-code change.
+- [x] Inspect latest main source tree, build definition, unit-test inventory, tracker, architecture, branches and open PRs for this development session.
 - [x] Add and pass a Spring application-context + Actuator HealthEndpoint smoke test in Java 17 CI ([PR #8](https://github.com/nktmane8/enterprise-banking-platform/pull/8), [CI #50445998071](https://github.com/actions/runs/50445998071)). HTTP /actuator/health route verification remains pending until a web runtime is added.
-- [ ] Review remaining domain boundaries and complete missing account/ledger invariants; the initial chart-of-accounts domain slice is in progress on `feature/ledger-chart-of-accounts`.
-- [ ] Enforce chart-of-accounts code uniqueness in the correct ledger/legal-entity scope and validate account status inside transactional journal posting.
-- [ ] Implement durable idempotent transfer application workflow, including atomic reservation, replay/conflict handling and transactional posting. Request validation and fingerprint model are merged; durable persistence is still pending.
+- [ ] Review domain boundaries and complete missing account/ledger invariants.
+- [ ] Verify the merged JDBC idempotency reservation with PostgreSQL/Testcontainers; implement complete transactional transfer orchestration, replay/conflict handling, ledger posting and recovery. Reservation adapter is merged in PR #14; end-to-end workflow remains pending.
 - [ ] Persist transfer lifecycle with optimistic locking/conditional updates and coordinate state transitions with idempotency and ledger posting.
 - [ ] Prevent concurrent overspending using a clearly chosen persistence/locking strategy; do not claim correctness until tested.
 - [ ] Add transactional posting design, database constraints and append-only ledger persistence.
@@ -153,7 +134,7 @@ Work from top to bottom unless a dependency or critical defect changes priority.
 - [ ] Add JaCoCo coverage and SonarQube quality checks; distinguish line, branch and business-rule coverage.
 - [ ] Add OWASP-aligned security tests, dependency/SCA checks and secret scanning.
 - [ ] Add authentication, authorization, tenant isolation, audit and data protection.
-- [ ] Add observability: structured logs, metrics, traces, SLOs, dashboards and alerts.
+- [ ] Implement runtime observability: structured logs, metrics, traces, SLOs, dashboards and alerts. Learning foundation is merged in PR #13; executable instrumentation and dashboards remain pending.
 - [ ] Add load/capacity, resilience, backup/restore and disaster recovery evidence.
 - [ ] Add incident runbooks, release/rollback and operational readiness review.
 

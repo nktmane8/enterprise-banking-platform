@@ -232,7 +232,7 @@ Every row uses three separate dimensions: **Learning**, **Application**, and **O
 | Customer onboarding, KYC/CDD/EDD and compliance workflow | Learning — partial | Planned | Planned | KYC lesson exists; executable workflow pending. |
 | Accounts, deposits, lending and repayment | Planned | Planned | Planned | Add product lifecycle and accounting exercises. |
 | Payments, settlement, cards, acquiring and BBPS | Learning — partial | Implementation — partial | Planned | Transfer domain foundations exist; payment execution and BBPS simulator pending. |
-| Ledger, accounting, treasury and reconciliation | Learning — partial | Implementation — partial | Planned | Double-entry journal plus chart-of-accounts domain slice (`LedgerAccount`, categories, normal balance and lifecycle) on an unmerged branch; database persistence, transactional posting and reconciliation remain pending. |
+| Ledger, accounting, treasury and reconciliation | Learning — partial | Implementation — partial | Planned | Double-entry journal and chart-of-accounts domain (`LedgerAccount`, categories, normal balance and lifecycle) added in PR #15; persistence, transactional posting and reconciliation remain pending. |
 | Wealth, insurance, pensions and adjacent services | Planned | Planned | Planned | Add BFS lessons and boundaries. |
 | Fraud, AML, risk, governance and audit | Learning — partial | Planned | Planned | AML scenario and KYC learning exist; workflows pending. |
 
@@ -286,7 +286,7 @@ These are integration outcomes, not standalone technology checkboxes.
 
 ## Immediate next implementation priorities
 
-1. Durable PostgreSQL idempotency reservation and transfer persistence.
+1. PostgreSQL/Testcontainers verification of the merged durable idempotency reservation; then transactional transfer persistence.
 2. Transactional ledger posting and concurrent overspending protection.
 3. Database constraints and append-only ledger enforcement.
 4. Transactional outbox/inbox and duplicate event handling.
