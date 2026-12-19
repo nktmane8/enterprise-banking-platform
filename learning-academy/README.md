@@ -109,3 +109,5 @@ Executable Java labs live in the separate java-learning-labs Maven project. The 
 - [Lesson 02 — Depth-First Search](dsa/lesson-02-depth-first-search.md)
 
 Each DSA lesson will include plain-language concepts, Java 17 implementation, complexity, edge cases, unit-test cases, production use cases and senior interview follow-ups.
+
+- [Lesson 10 — Generics and Type Erasure](java/lesson-10-generics-type-erasure.md) — variance, PECS, bounded type parameters, type erasure and bridge methods.
