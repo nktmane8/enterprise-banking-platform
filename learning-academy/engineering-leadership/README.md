@@ -99,7 +99,7 @@ The objective is credible, clear and dependable engineering leadership—not per
 | 02 | Confidence, ownership, focus and stress management | Merged via PR #38 |
 | 03 | Speech clarity and structured technical communication | Merged via PR #44 |
 | 04 | Voice impact, executive presence and presentations | Merged via PR #48 |
-| 05 | Stakeholder communication, active listening and influencing without authority | In review via PR #58 |
+| 05 | Stakeholder communication, active listening and influencing without authority | In review via PR #59 |
 | 06 | Conflict resolution, decision-making and production incident leadership | Planned |
 | 01 | Code reviews, mentoring, technical leadership and delivery planning | Existing advanced placeholder; author after Lesson 06 |
 
