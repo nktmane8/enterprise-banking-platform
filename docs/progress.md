@@ -9,7 +9,7 @@ Rule: a topic is eligible to start only when every dependency is marked **Done**
 | Item | Current value |
 |---|---|
 | Default branch | `main` |
-| Verified main commit at latest reconciliation | `907f30691b9e0e39484520d66525e5afb750230f` |
+| Verified main commit at latest reconciliation | `2e8b7fb65020f866a55c89d2142a063e1ac4d401` |
 | Java baseline | Java 17 |
 | Backend baseline | Spring Boot / Maven |
 | Test baseline | JUnit 5, Mockito; Testcontainers for integration tests |
@@ -45,7 +45,7 @@ Statuses below are deliberately conservative: the README establishes the technol
 | #27 | Webhook subscription and event persistence | `feature/webhook/subscription-event-persistence` | Merged | Merged to main; delivery/security integration remains subject to its own validation. |
 | #29 | Authenticated internal transfer REST API | `integration/salvaged-internal-transfer-api` | Merged | Exact-head Java CI run #50470384224 passed; request validation, ADR, sequence diagram and BFS lesson merged. Public deployment remains blocked pending trusted authentication integration. |
 | #30 | Owner review: money precision, inbox identity integrity and documentation reconciliation | `review/platform-quality-hardening-2026-12-19` | Open — exact-head CI pending | Review report: `docs/reviews/2026-12-19-platform-owner-review.md`; merge only after the final branch head passes Java CI. |
-| #31 | Safe, scoped transfer API error contract | `fix/transfer-api-safe-error-contract` | Open — exact-head CI pending | Prevents internal account/ledger state leakage; review report records this as a follow-up security fix. |
+| #31 | Safe, scoped transfer API error contract | `fix/transfer-api-safe-error-contract` | Merged | Exact-head Java CI run #50470991552 passed; advice is scoped to TransferController and returns generic non-sensitive messages. |
 
 PR #29 — [salvaged authenticated internal transfer REST API](https://github.com/nktmane8/enterprise-banking-platform/pull/29) — merged at `907f30691b9e0e39484520d66525e5afb750230f`; exact-head Java CI run [#50470384224](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50470384224) passed. Public deployment remains blocked until trusted authentication and abuse controls are implemented.
 
