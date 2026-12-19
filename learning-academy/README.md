@@ -40,7 +40,7 @@ The Academy teaches the engineering concepts needed to build this application. L
 
 - [BFS curriculum and concept map](banking-financial-services/README.md)
 - [Lesson 01 — Introduction to Banking and the Financial System](banking-financial-services/01-banking-foundations.md)
-- [Lesson 02 — Customer Onboarding and KYC](banking-financial-services/02-customer-onboarding-and-kyc.md)
+- [Lesson 02 — Customer Onboarding and KYC](banking-financial-services/02-customer-onboarding-and-kyc.md)\n- [Lesson 03 — Transfer Requests and Idempotency Foundations](banking-financial-services/03-transfer-idempotency-foundations.md)
 
 BFS means Banking and Financial Services here. It is separate from DSA.
 
