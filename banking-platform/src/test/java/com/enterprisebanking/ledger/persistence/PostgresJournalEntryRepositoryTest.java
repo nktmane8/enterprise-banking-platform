@@ -193,12 +193,17 @@ class PostgresJournalEntryRepositoryTest {
 
     @Test
     void runtimeRoleCannotUpdateDeleteOrTruncateJournalRecords() {
+        JournalEntry entry = postedJournal("JRN-RUNTIME-ROLE-IMMUTABLE");
+        repository.savePosted(entry);
         jdbcTemplate.execute((ConnectionCallback<Void>) connection -> {
             try (Statement statement = connection.createStatement()) {
                 statement.execute("SET ROLE banking_app_runtime");
                 try {
                     assertThrows(SQLException.class,
                             () -> statement.execute("UPDATE journal_entry SET description = 'tampered'"));
+                    assertThrows(SQLException.class,
+                            () -> statement.execute("UPDATE journal_entry SET status = 'DRAFT' WHERE id = '"
+                                    + entry.id().value() + "'"));
                     assertThrows(SQLException.class,
                             () -> statement.execute("DELETE FROM journal_line"));
                     assertThrows(SQLException.class,
