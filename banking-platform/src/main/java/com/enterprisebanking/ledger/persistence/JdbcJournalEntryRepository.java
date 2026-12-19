@@ -7,6 +7,7 @@ import org.springframework.dao.DuplicateKeyException;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.BatchPreparedStatementSetter;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.ConnectionCallback;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -101,20 +102,35 @@ public class JdbcJournalEntryRepository {
                 .distinct()
                 .sorted(Comparator.comparing(UUID::toString))
                 .toList();
+        Boolean postgres = jdbcTemplate.execute((ConnectionCallback<Boolean>) connection ->
+                "PostgreSQL".equals(connection.getMetaData().getDatabaseProductName()));
+
         for (UUID accountId : accountIds) {
-            String status;
-            try {
-                status = jdbcTemplate.queryForObject("""
-                        select status from ledger_account where id = ? for share
-                        """, String.class, accountId);
-            } catch (EmptyResultDataAccessException missing) {
-                throw new IllegalArgumentException(
-                        "Journal references a missing ledger account: " + accountId, missing);
-            }
-            if (!"ACTIVE".equals(status)) {
-                throw new IllegalStateException(
-                        "A closed ledger account cannot accept new postings: " + accountId);
+            if (Boolean.TRUE.equals(postgres)) {
+                // The SECURITY DEFINER helper acquires FOR SHARE while preserving
+                // least-privilege grants for the application runtime role.
+                jdbcTemplate.query(
+                        "select public.assert_active_ledger_account_for_posting(?)",
+                        (resultSet, rowNumber) -> resultSet.getObject(1),
+                        accountId);
+            } else {
+                // H2 is a fast behavioural test double; PostgreSQL CI proves the
+                // real row-lock and trigger guarantees.
+                String status;
+                try {
+                    status = jdbcTemplate.queryForObject("""
+                            select status from ledger_account where id = ?
+                            """, String.class, accountId);
+                } catch (EmptyResultDataAccessException missing) {
+                    throw new IllegalArgumentException(
+                            "Journal references a missing ledger account: " + accountId, missing);
+                }
+                if (!"ACTIVE".equals(status)) {
+                    throw new IllegalStateException(
+                            "A closed ledger account cannot accept new postings: " + accountId);
+                }
             }
         }
     }
+
 }
