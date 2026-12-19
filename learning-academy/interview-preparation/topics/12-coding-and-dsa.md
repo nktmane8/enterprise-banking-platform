@@ -21,27 +21,27 @@ Use two pointers. The left pointer skips whitespace at its original position; th
 ```java
 static String reverseKeepingSpaces(String input) {
     Objects.requireNonNull(input, "input");
-    char[] chars = input.toCharArray();
-    int left = 0, right = chars.length - 1;
+    int[] codePoints = input.codePoints().toArray();
+    int left = 0, right = codePoints.length - 1;
 
     while (left < right) {
-        if (Character.isWhitespace(chars[left])) {
+        if (Character.isWhitespace(codePoints[left])) {
             left++;
             continue;
         }
-        if (Character.isWhitespace(chars[right])) {
+        if (Character.isWhitespace(codePoints[right])) {
             right--;
             continue;
         }
-        char temp = chars[left];
-        chars[left++] = chars[right];
-        chars[right--] = temp;
+        int temp = codePoints[left];
+        codePoints[left++] = codePoints[right];
+        codePoints[right--] = temp;
     }
-    return new String(chars);
+    return new String(codePoints, 0, codePoints.length);
 }
 ```
 
-Time O(n), auxiliary space O(n) for the char array. This works on UTF-16 code units, not full Unicode grapheme clusters. If requirements mean user-perceived characters, use code-point/grapheme-aware processing and preserve whitespace tokens explicitly. Clarify whether tabs/newlines count as whitespace; Character.isWhitespace is broader than the literal space character.
+Time O(n), auxiliary space O(n) for the code-point array. This handles supplementary code points without splitting surrogate pairs, but it does not preserve full grapheme clusters (for example, a base letter plus combining mark). Character.isWhitespace(int) preserves Java whitespace code points, including tabs/newlines; use a literal space check if only ASCII spaces should stay fixed.
 
 ## Find the largest prime factor
 
@@ -83,7 +83,7 @@ static List<Integer> topKFrequent(int[] values, int k) {
 
     Comparator<Map.Entry<Integer, Integer>> order =
         Comparator.<Map.Entry<Integer, Integer>>comparingInt(Map.Entry::getValue)
-            .thenComparingInt(Map.Entry::getKey);
+            .thenComparing((left, right) -> Integer.compare(right.getKey(), left.getKey()));
 
     PriorityQueue<Map.Entry<Integer, Integer>> heap =
         new PriorityQueue<>(order);
@@ -100,7 +100,7 @@ static List<Integer> topKFrequent(int[] values, int k) {
 }
 ```
 
-Let n be input length and u distinct count. Expected time O(n + u log k), space O(u + k). This implementation returns fewer than k values when there are fewer than k distinct values. With the final reverse, equal-frequency values are returned in descending key order for this comparator; state the required tie policy in an interview.
+Let n be input length and u distinct count. Expected time O(n + u log k), space O(u + k). This implementation returns fewer than k values when there are fewer than k distinct values. With the final reverse, equal-frequency values are returned in ascending numeric-key order; state the required tie policy in an interview.
 
 ## Merge overlapping intervals
 
