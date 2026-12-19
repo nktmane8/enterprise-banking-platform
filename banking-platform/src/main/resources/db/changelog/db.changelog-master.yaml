@@ -13,3 +13,5 @@ databaseChangeLog:
       file: db/changelog/006-create-webhook-subscriptions-and-events.yaml
   - include:
       file: db/changelog/007-scope-ledger-accounts.yaml
+  - include:
+      file: db/changelog/008-deferred-journal-posting-invariants.yaml
