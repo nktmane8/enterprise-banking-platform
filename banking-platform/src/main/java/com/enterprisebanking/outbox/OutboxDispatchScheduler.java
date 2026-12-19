@@ -41,14 +41,21 @@ public final class OutboxDispatchScheduler {
         this.batchSize = batchSize;
     }
 
-    @Scheduled(fixedDelayString = "${banking.outbox.dispatch.fixed-delay:1000}")
+    @Scheduled(fixedDelayString = "${banking.messaging.outbox.poll-interval:1000}")
     public void dispatchDueEvents() {
-        DispatchBatchResult result = service.dispatchBatch(workerId, batchSize, leaseDuration);
-        LOGGER.info("Outbox batch completed worker={} claimed={} published={} retried={} deadLettered={}",
-                workerId,
-                result.claimedCount(),
-                result.publishedCount(),
-                result.retryScheduledCount(),
-                result.deadLetteredCount());
+        try {
+            DispatchBatchResult result = service.dispatchBatch(workerId, batchSize, leaseDuration);
+            if (result.claimedCount() > 0) {
+                LOGGER.info("Outbox batch completed worker={} claimed={} published={} retried={} deadLettered={}",
+                        workerId,
+                        result.claimedCount(),
+                        result.publishedCount(),
+                        result.retryScheduledCount(),
+                        result.deadLetteredCount());
+            }
+        } catch (RuntimeException failure) {
+            // Do not log event payloads. A later cycle can reclaim expired leases.
+            LOGGER.error("Outbox dispatch cycle failed worker={}", workerId, failure);
+        }
     }
 }
