@@ -11,6 +11,7 @@ import java.time.Duration;
 
 @Configuration(proxyBeanMethods = false)
 @ConditionalOnProperty(prefix = "banking.messaging.kafka", name = "enabled", havingValue = "true")
+@ConditionalOnProperty(prefix = "banking.messaging.outbox", name = "enabled", havingValue = "true")
 public class OutboxDispatchConfiguration {
 
     @Bean
@@ -22,8 +23,8 @@ public class OutboxDispatchConfiguration {
     @Bean
     @ConditionalOnMissingBean(OutboxRetryPolicy.class)
     OutboxRetryPolicy outboxRetryPolicy(
-            @Value("${banking.outbox.retry.initial-delay:1s}") Duration initialDelay,
-            @Value("${banking.outbox.retry.maximum-delay:1m}") Duration maximumDelay) {
+            @Value("${banking.messaging.outbox.initial-retry-delay:1s}") Duration initialDelay,
+            @Value("${banking.messaging.outbox.maximum-retry-delay:1m}") Duration maximumDelay) {
         return new OutboxRetryPolicy(initialDelay, maximumDelay);
     }
 
@@ -34,7 +35,7 @@ public class OutboxDispatchConfiguration {
             OutboxEventPublisher publisher,
             Clock clock,
             OutboxRetryPolicy retryPolicy,
-            @Value("${banking.outbox.retry.maximum-attempts:5}") int maximumAttempts) {
+            @Value("${banking.messaging.outbox.maximum-attempts:5}") int maximumAttempts) {
         return new OutboxDispatchService(
                 repository, publisher, clock, retryPolicy, maximumAttempts);
     }
