@@ -88,7 +88,7 @@ A Spring Boot context smoke test has been added on the current feature branch. I
 
 ## Not yet verified
 
-- HTTP /actuator/health response from a running web server and deployed application runtime.
+- HTTP /actuator/health response from a running web server and deployed application runtime.\n- Durable idempotency reservation, transfer execution, ledger posting and concurrent debit protection.
 - PostgreSQL persistence and integration tests.
 - Database-enforced immutability, idempotency and concurrency controls.
 - Executable webhook delivery and Lambda application labs.
