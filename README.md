@@ -66,7 +66,7 @@ Prerequisites: JDK 17 and Maven 3.9+. The isolated Java labs do not require Post
 mvn -f java-learning-labs/pom.xml clean verify
 ~~~
 
-The simulated Spring Boot application is optional and may require a local disposable PostgreSQL database. Use synthetic data only.
+The simulated Spring Boot application is optional and may require a local disposable PostgreSQL database. Use synthetic data only. Kafka publishing and the outbox scheduler are disabled by default; enabling them requires both `banking.messaging.kafka.enabled=true` and `banking.messaging.outbox.enabled=true` plus a disposable local broker and database.
 
 ## Learning workflow
 
