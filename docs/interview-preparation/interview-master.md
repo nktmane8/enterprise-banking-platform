@@ -322,7 +322,7 @@ Enable scanning with `@EnableFeignClients`. Configure connection/read timeouts, 
 ### Task 8: Reverse String Keeping Spaces - TODAY Q
 ```java
 static String reverseKeepSpaces(String input) {
-    if (input == null) return null;
+    Objects.requireNonNull(input, "input");
     int[] codePoints = input.codePoints().toArray();
     int left = 0, right = codePoints.length - 1;
     while (left < right) {
@@ -2373,7 +2373,7 @@ Do not size only for average traffic. A system must survive bursts, slow depende
 
 ```java
 static String reverseKeepingSpaces(String input) {
-    if (input == null) return null;
+    Objects.requireNonNull(input, "input");
     int[] codePoints = input.codePoints().toArray();
     int left = 0, right = codePoints.length - 1;
     while (left < right) {
@@ -2391,7 +2391,7 @@ static String reverseKeepingSpaces(String input) {
 
 🎯 **Explanation:** Move two pointers inward. Skip a space without moving it; swap only non-space characters. Use `continue`, not `break`.
 
-⚠️ **Edge cases:** null, empty string, one code point, supplementary Unicode characters, all spaces, leading/trailing spaces and repeated spaces. This implementation preserves literal ASCII spaces only; use `Character.isWhitespace(codePoint)` if all Java whitespace code points should remain fixed.
+⚠️ **Edge cases:** null is rejected, as are no other inputs; empty string, one code point, supplementary Unicode characters, all spaces, leading/trailing spaces and repeated spaces are supported. This implementation preserves literal ASCII spaces only; tabs/newlines are treated as movable characters.
 
 **Complexity:** O(n) time, O(n) extra space for the mutable character array.
 
