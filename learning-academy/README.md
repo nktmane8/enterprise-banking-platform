@@ -4,6 +4,7 @@ The Academy teaches the engineering concepts needed to build this application. L
 
 ## Project status and backlog
 
+- [How to Understand and Use This Repository](../docs/REPOSITORY_LEARNING_GUIDE.md) — a role-based, beginner-friendly route through the project for students, business/product roles, engineers, testers, architects, operators and company owners.
 - [Project Delivery Tracker](../docs/PROJECT_TRACKER.md) — single source of truth for completed work, in-progress items, pending/to-do tasks, priorities and delivery evidence.
 - [Master Technical Skills Matrix](../docs/TECHNICAL_SKILLS_MATRIX.md) — topic-level coverage across Java, Spring, microservices, system design, SQL, Redis, messaging, React, testing, DevOps, cloud, security, observability, BFS, DSA and AI; separates learning, application and operational status.
 
