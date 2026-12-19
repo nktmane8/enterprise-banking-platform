@@ -1,6 +1,6 @@
 # Project Progress Tracker
 
-Last reconciled: 2026-12-19 (PR #41 merged; interview-answer recovery rebased on current main)
+Last reconciled: 2026-12-19 (PR #45 merged; opt-in outbox worker PR #46 and leadership Lesson 04 in progress)
 Source of truth: this file on `main`. Legacy `docs/PROJECT_PROGRESS.md` and `docs/PROJECT_TRACKER.md` are historical snapshots; do not use them to infer current PR status. Update it in the same PR as meaningful project work.
 Rule: a topic is eligible to start only when every dependency is marked **Done**. **Unverified** is not Done.
 
@@ -9,11 +9,11 @@ Rule: a topic is eligible to start only when every dependency is marked **Done**
 | Item | Current value |
 |---|---|
 | Default branch | `main` |
-| Verified main commit at latest reconciliation | `9595cf82c50491bfdb9e2af6dc28d9d8b3ec8719` |
+| Verified main commit at latest reconciliation | `b1db6b7a082e817267bc17bc5c6e1d372cfa5880` |
 | Java baseline | Java 17 |
 | Backend baseline | Spring Boot / Maven |
 | Test baseline | JUnit 5, Mockito; Testcontainers for integration tests |
-| Main CI at recorded commit | Java CI run [#50486496897](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50486496897) passed on `9595cf8` |
+| Main CI at recorded commit | Java CI run [#50488332052](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50488332052) passed on `b1db6b7` |
 | Project purpose | Learning platform only; no production deployment, real integrations or live financial activity |
 | Financial safety | Synthetic data only; disposable local/test infrastructure; no secrets or real PII |
 
@@ -78,8 +78,9 @@ Additional branches reported on 2026-12-19:
 
 ## Current learning priorities
 
-1. Merge Java Exceptions/error design in PR #41 only after exact-head CI passes. Continue Collections after Exceptions is Done.
-2. Leadership & Communication runs as an independent practice track; confidence lesson merged in PR #38, remaining lessons are tracked separately.
+1. Java Exceptions/error design is complete through PR #41. Collections is the next Java lesson, but should be developed in its own branch with test-first JUnit coverage.
+2. Leadership Lesson 03 is merged via PR #44; Lesson 04 (Voice Impact, Executive Presence and Presentations) is authored in a separate branch and awaits review/CI.
+3. Outbox dispatch worker PR #46 is opt-in and awaits exact-head CI. After it merges, complete Kafka DLT integration and transactional ledger posting.
 3. Keep Java exercises in the isolated java-learning-labs Maven module with JUnit tests; do not mix teaching examples into runtime banking modules.
 4. Preserve the learning-only boundary: no production deployments, real customer data, live financial integrations or production credentials.
 5. Preserve `lane-a-java-1-1-oop`; its reviewed lesson was integrated through PR #33 without modifying its source branch or importing its duplicate tracker.

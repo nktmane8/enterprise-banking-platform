@@ -2,7 +2,7 @@
 
 > This curriculum is the sequential index for requested topics. Some entries are authored lessons and others remain intentionally blank placeholders. Use the technical skills matrix and project tracker to distinguish planned, partial and completed learning.
 
-**Unstarted lesson placeholders:** 107
+**Unstarted lesson placeholders:** 106
 
 ## 1. Java 17, JVM and performance
 
