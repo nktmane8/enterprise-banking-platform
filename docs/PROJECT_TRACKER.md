@@ -6,6 +6,7 @@
 **Default branch:** `main`  
 **Baseline:** Java 17  
 **Last verified update:** 2026-12-19  
+**Master skills inventory:** [Technical Skills Matrix](TECHNICAL_SKILLS_MATRIX.md) — tracks curriculum, application and operational status independently.  
 **Current delivery state:** Foundation and learning tracks are underway; the complete banking application is not yet implemented or production-ready.
 
 ## Status definitions
@@ -38,13 +39,7 @@ A learning document is not the same as executable application functionality. A p
 
 ## 2. In progress
 
-| Item | Current state | Next action |
-|---|---|---|
-| Transfer request domain | Merged in PR #9; Java 17 CI passed | [PR #9](https://github.com/nktmane8/enterprise-banking-platform/pull/9); [CI run #50446455109](https://github.com/actions/runs/50446455109). Request validation and fingerprinting only; no durable idempotency yet |
-
-| Transfer lifecycle state machine | Immutable in-memory aggregate and unit tests implemented on feature branch; CI pending | Validate state transitions in Java 17 CI; then design durable persistence/versioning and transactional orchestration |
-
-No executable Spring webhook delivery or AWS Lambda business workload should be reported as in progress until an implementation branch exists.
+No feature pull requests are currently open. The transfer request and lifecycle domain work is merged (PRs #9 and #10); durable persistence and orchestration remain pending.
 
 ## 3. Pending / To do — prioritized execution queue
 
@@ -52,7 +47,8 @@ Work from top to bottom unless a dependency or critical defect changes priority.
 
 ### P0 — Foundation and financial correctness
 
-- [ ] Inspect current main branch, source tree, build and full existing unit-test inventory.
+- [x] Inspect current main branch, source tree, project tracker, recent commits and open pull requests before this documentation update.
+- [ ] Inspect full source tree, build and current complete unit-test inventory before the next application-code change.
 - [x] Add and pass a Spring application-context + Actuator HealthEndpoint smoke test in Java 17 CI ([PR #8](https://github.com/nktmane8/enterprise-banking-platform/pull/8), [CI #50445998071](https://github.com/actions/runs/50445998071)). HTTP /actuator/health route verification remains pending until a web runtime is added.
 - [ ] Review domain boundaries and complete missing account/ledger invariants.
 - [ ] Implement durable idempotent transfer application workflow, including atomic reservation, replay/conflict handling and transactional posting. Request validation and fingerprint model are merged; durable persistence is still pending.
@@ -147,7 +143,11 @@ Work from top to bottom unless a dependency or critical defect changes priority.
 - [ ] AI evaluation, prompt injection defence, data governance and audit.
 - [ ] AI gateway and safe banking assistant using synthetic data.
 
-## 4. Planned learning tracks
+## 4. Master technical skills inventory
+
+The full topic-level matrix is maintained in [docs/TECHNICAL_SKILLS_MATRIX.md](TECHNICAL_SKILLS_MATRIX.md). It explicitly tracks Java/JVM, Spring, microservices, HLD/LLD/system design, SQL/databases, Redis/caching, messaging, React/TypeScript, testing, Docker/Kubernetes, AWS/Azure/on-prem, CI/CD, security, observability, DSA, BFS, AI engineering and engineering leadership. Learning coverage, executable application implementation and operational validation are separate status dimensions. The matrix is mandatory scope and must be updated with evidence; planned topics must not be represented as implemented.
+
+## 5. Planned learning tracks
 
 These are curriculum commitments, not completed application features.
 
@@ -162,7 +162,7 @@ These are curriculum commitments, not completed application features.
 - [ ] Distributed systems: consistency, CAP/PACELC, partitioning, ordering, retries, consensus, locks/fencing, backpressure and failure detection.
 - [ ] Frontend, containers, Kubernetes, CI/CD, Linux, cloud, observability and AI engineering.
 
-## 5. Architecture and delivery rules
+## 6. Architecture and delivery rules
 
 1. Build one integrated digital banking application, not disconnected sample repositories.
 2. Keep Java 17 as the baseline unless an explicit upgrade decision is recorded.
@@ -179,7 +179,7 @@ These are curriculum commitments, not completed application features.
 13. Report what is actually implemented, tested, merged, deployable and operationally ready as separate statuses.
 14. No claims of background/continuous development between scheduled sessions.
 
-## 6. End-of-session report template
+## 7. End-of-session report template
 
 Every development session must end with:
 
@@ -202,7 +202,7 @@ Every development session must end with:
 ### Risks / not verified
 - Runtime, integration, security, performance or cloud items not yet tested.
 
-## 7. Acceptance criteria for a completed application feature
+## 8. Acceptance criteria for a completed application feature
 
 A feature is complete only when applicable criteria are satisfied:
 - Business requirements and acceptance criteria documented.
