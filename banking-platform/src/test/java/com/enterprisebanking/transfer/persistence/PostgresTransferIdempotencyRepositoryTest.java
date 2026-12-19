@@ -33,6 +33,7 @@ import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -117,7 +118,7 @@ class PostgresTransferIdempotencyRepositoryTest {
 
         assertNotNull(first.transferId());
         assertNotNull(second.transferId());
-        assertTrue(!first.transferId().equals(second.transferId()));
+        assertNotEquals(first.transferId(), second.transferId());
         assertEquals(2L, reservationCount());
     }
 
