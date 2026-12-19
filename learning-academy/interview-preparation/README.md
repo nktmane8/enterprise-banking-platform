@@ -20,7 +20,7 @@ These questions provide a structure, checklist and probing prompts—not a ready
 
 | Topic | Reference |
 |---|---|
-| Java Core and OOP | [01 — Java Core](topics/01-java-core-oop.md) |
+| Java Core and OOP | [01 — Java Core](topics/01-java-core-oop.md) — expanded model answers for OOP, immutability, dispatch, equality, Strings, exceptions and generics |
 | Collections | [02 — Collections](topics/02-collections-framework.md) |
 | Concurrency | [03 — Concurrency](topics/03-concurrency-multithreading.md) |
 | Streams | [04 — Streams](topics/04-java-streams-functional.md) |
