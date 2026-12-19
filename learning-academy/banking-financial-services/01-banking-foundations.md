@@ -141,6 +141,16 @@ Do not implement the transfer yet. First explain the business lifecycle in your 
 - Why can a payment timeout produce an unknown outcome?
 - Why are reconciliation and audit essential in financial systems?
 
+### Suggested answers
+
+1. A bank is licensed to conduct banking activities such as deposit-taking under its jurisdiction's rules. An NBFC provides specified financial services under a different regulatory framework; its permitted activities and deposit-taking powers depend on its licence and local law.
+2. Clearing validates/exchanges payment instructions and determines obligations; settlement discharges those obligations between participants using the applicable settlement arrangement.
+3. A channel is how a customer or system initiates a payment, such as a mobile app. A rail is the scheme or infrastructure that processes it, such as UPI or NEFT.
+4. A displayed balance is a projection and may omit holds, pending entries, reversals or accounting obligations. The authoritative financial record is the controlled ledger and related account state, with projections reconciled to it.
+5. A core banking system maintains and processes core customer, account, deposit, loan and transaction records. It can comprise multiple components; it is not necessarily one monolithic application.
+6. The remote participant may have accepted or completed the instruction even if its response was lost. Keep the outcome unknown and resolve it using the original reference, status enquiry and reconciliation rather than initiating another debit.
+7. Reconciliation compares independent records to discover missing, duplicate or mismatched activity. Audit preserves who did what, when and why, supporting investigation, control and accountable correction.
+
 ## 11. Further reading
 
 - [RBI — Financial Literacy for School Children](https://www.rbi.org.in/commonman/English/content/01SCHOOL20042018.pdf)

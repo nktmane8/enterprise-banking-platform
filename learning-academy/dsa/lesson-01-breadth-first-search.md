@@ -159,6 +159,16 @@ Test empty graph, isolated start vertex, linear chain, branching graph, cycle, d
 6. How would you bound memory for a graph with hundreds of millions of vertices?
 7. Explain the difference between BFS, DFS, Dijkstra and 0–1 BFS.
 
+### Suggested answers
+
+1. Marking at enqueue time ensures each vertex enters the queue once and records its first (therefore minimum-hop) discovery. Marking only at dequeue permits duplicates and can greatly inflate work and memory.
+2. An adjacency list visits each vertex and examines each edge a bounded number of times, giving O(V + E). An adjacency matrix scans up to V possible neighbours for each vertex, giving O(V²).
+3. It can reduce explored nodes for a single source/target query in a graph with broad branching, especially when searches can meet near the middle. It needs compatible bidirectional traversal (including reverse edges for directed graphs), equal edge costs and correct meeting/path-reconstruction logic; it is not always faster.
+4. BFS minimizes edge count, not total weight. Use Dijkstra for non-negative arbitrary weights, or 0–1 BFS when every weight is exactly zero or one.
+5. Traverse a stable snapshot/version or hold a read-consistency boundary for the traversal. Thread-safe collections alone do not guarantee a consistent graph view.
+6. Bound admitted graph size, visited state, frontier, time and memory; use compact representations/bit sets or a purpose-built external/distributed algorithm when appropriate. Stop or reject work predictably instead of allowing an unbounded queue.
+7. BFS explores by distance in an unweighted graph; DFS explores depth and is useful for components, cycles and ordering. Dijkstra handles non-negative weighted shortest paths. 0–1 BFS handles weights restricted to 0/1 using a deque.
+
 ## 13. Practice tasks
 
 1. Implement BFS traversal using Map<Integer, List<Integer>>.

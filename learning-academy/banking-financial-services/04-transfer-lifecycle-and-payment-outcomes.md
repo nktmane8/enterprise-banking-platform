@@ -66,6 +66,15 @@ A transfer status transition does not itself debit, credit or reverse money.
 - How do you persist and concurrency-protect lifecycle transitions across multiple pods?
 - How do you coordinate transfer state, idempotency completion and ledger posting?
 
+### Suggested answers
+
+1. A timeout leaves the remote effect uncertain; record UNKNOWN and resolve it with authoritative evidence instead of treating it as failure.
+2. A PENDING operation can be claimed for another attempt or status enquiry when its durable retry policy says it is due and no valid worker lease owns it. Reuse the same operation identity and make the attempt idempotent.
+3. Use an authoritative provider status response, authenticated callback or settlement/reconciliation record tied to the original reference. A timeout, client retry or uncorrelated log is not enough.
+4. A compensating journal preserves the original audit trail and records the correction as a new financial event. Editing history would erase evidence and undermine reconciliation.
+5. Persist state and a version in the database; use a conditional version update/optimistic lock or row lock in a transaction so only one worker applies a transition. Add durable idempotency and outbox controls where effects cross boundaries.
+6. Commit local state, idempotency and ledger changes atomically where they share a database. Coordinate remote steps with a durable workflow/outbox and reconciliation; no ordinary database transaction spans an independent provider.
+
 ## Completion checklist
 
 - [ ] Explain every transfer state.

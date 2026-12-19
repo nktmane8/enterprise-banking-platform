@@ -687,4 +687,17 @@ Microservices architecture follows only after the relevant Spring and domain fou
 9. How can configuration reload create inconsistent banking behavior?
 10. Why must configuration validation not reveal secret values?
 
+### Suggested answers
+
+1. Define precedence in application code and test conflicting values from every supported source. Java provides APIs for sources such as resources, environment and system properties, but no universal merge order.
+2. A system property is only one process-level source; it does not load classpath resources, environment variables, secrets or validate application-specific requirements.
+3. Fail startup before serving requests with the missing key and expected format, but never include the secret value. For optional settings, apply a documented and safe default.
+4. Environment values may be exposed through process inspection, diagnostics, crash reports or inherited child processes. Restrict access, avoid dumping the environment and use an approved secret-delivery mechanism.
+5. Parse and validate sources once into an immutable typed snapshot (for example a record and defensive copies). If reload is required, publish a complete validated snapshot atomically rather than mutating shared fields individually.
+6. JNDI is a Java naming and directory lookup API; LDAP is a directory access protocol. A JNDI provider may use LDAP, but neither term means the other.
+7. A container can use explicit external configuration and workload-provided bindings without a naming service. Keep JNDI only when an actual runtime resource or integration requires it.
+8. Directory membership is identity/group data, not automatic application entitlement. Map trusted groups to narrowly scoped roles and enforce authorization for each operation and tenant context.
+9. A partial reload can let concurrent requests use mixed policy values. Validate a complete versioned snapshot, switch it atomically, and define whether business operations pin a configuration version or require a controlled restart.
+10. Error messages, stack traces and startup logs can be widely retained. Report the key and validation category, redact values, and prevent exception messages from echoing secrets.
+
 **Lesson outcome:** explain Java 17 classpath, environment and system-property configuration, define and test precedence, handle failures safely, keep secrets out of source and distinguish JNDI naming from the LDAP protocol.

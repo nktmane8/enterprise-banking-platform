@@ -145,6 +145,17 @@ Do not integrate a real identity provider. Implement a local simulation:
 7. How do you protect sensitive evidence in logs and test environments?
 8. Why should customer creation and account opening be separate responsibilities?
 
+### Suggested answers
+
+1. Identity verification checks evidence for a claimed identity; KYC/CDD also establishes the purpose and nature of the relationship and applies relevant customer, risk and ongoing controls.
+2. A durable workflow records state, evidence references, decisions and retries so work survives process restarts, can be audited and does not activate a product after an incomplete check.
+3. Treat timeout as unavailable/unknown, not as pass or fail. Retry or enquire with bounded policy, preserve the case state and route unresolved cases for authorized review.
+4. Enforce idempotency and unique business identifiers for exact duplicates. Treat similarity as a review signal; never auto-merge people solely because names or attributes look alike.
+5. Model parties and explicit, time-aware relationships: account holders/mandates and beneficial owners with roles, provenance and effective dates. Do not encode joint ownership in a free-text field.
+6. Record the policy version, evidence references, decision, reason, actor and timestamp. Define controlled re-evaluation when policy changes rather than silently rewriting prior decisions.
+7. Minimize collected data, encrypt and restrict evidence access, mask logs, use synthetic fixtures and prevent sensitive payloads from entering diagnostics or shared test systems.
+8. A customer can hold multiple products and has a lifecycle distinct from each account. Keep identity/customer master ownership separate from product opening, and open an account only after required approvals.
+
 ## 11. Authoritative learning references
 Consult the current official versions before translating concepts into controls:
 - [RBI — Master Direction: Know Your Customer (KYC) Direction, 2016](https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=11566)

@@ -11,7 +11,9 @@ Every lesson follows this sequence:
 7. **Break:** invalid input, concurrency, timeout, duplicate request and dependency failure cases as relevant.
 8. **Operate:** logs, metrics, traces, alerts, recovery and runbooks.
 9. **Decide:** alternatives, trade-offs and when not to use the technology.
-10. **Defend:** senior-level interview questions and a concise design explanation.
+10. **Defend:** senior-level interview questions, substantive model answers and a concise design explanation.
+
+Every interview question in a lesson must have a corresponding answer that explains the reasoning, not just restates the question. State assumptions and trade-offs where the answer depends on policy or implementation.
 
 ## Testing gate
 

@@ -55,3 +55,12 @@ Duplicate reference and duplicate reversal violations are translated to a domain
 4. Why is a posted-journal balance check not equivalent to a database constraint?
 5. Why must the application runtime role not own its ledger tables?
 6. How would you atomically publish a JournalPosted event without dual-write risk?
+
+### Suggested answers
+
+1. The immutable aggregate validates business invariants before persistence; database triggers protect stored history against direct SQL or accidental update/delete paths. Both layers matter because callers can bypass application conventions.
+2. The unique index on `reversal_of` lets only one reversal reference the original journal. Concurrent inserts are arbitrated by PostgreSQL; one succeeds and the other receives a uniqueness violation that the application maps to a conflict.
+3. Header and lines share one transaction, so a line failure rolls back the header and any earlier lines. No incomplete journal should commit.
+4. `JournalEntry.post()` checks the in-memory aggregate, but another SQL client or a future code path can bypass it. This lesson records that independent per-currency database balance enforcement is still a production gap and must not be claimed as implemented.
+5. An owner can alter/drop tables and triggers or otherwise bypass the runtime permission boundary. A separate least-privilege role limits the service to required operations while schema changes use a controlled owner identity.
+6. Insert `JournalPosted` into an outbox table in the same database transaction as the journal. A worker publishes it later; delivery can be repeated, so consumers deduplicate with a durable inbox.

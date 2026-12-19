@@ -175,4 +175,14 @@ Test an isolated vertex, chain, branching graph, cycle, self-loop, disconnected 
 6. How would you traverse a graph that changes during processing?
 7. How would you cap resource consumption for a user-supplied graph?
 
+### Suggested answers
+
+1. Recursive DFS consumes one call frame per depth on the thread's stack. A sufficiently deep graph can exhaust that stack even when heap memory remains; iterative DFS stores its frontier on the heap.
+2. A directed cycle is detected by an edge to a vertex currently active on the DFS path (gray). A visited set alone cannot distinguish that from an edge to an already completed vertex.
+3. A back edge points to an ancestor still active in the DFS tree and proves a directed cycle. A cross edge connects vertices where neither is an ancestor of the other; it does not by itself prove a cycle.
+4. A topological order places each prerequisite before the work that depends on it, allowing valid build, deployment or task scheduling for a DAG.
+5. Kahn's algorithm is convenient when indegrees are available, an iterative queue is preferred, or cycle detection via processed-vertex count is useful. DFS postorder is also valid; choose based on graph representation and needs.
+6. Use a snapshot/version or explicit read lock so one traversal observes a defined graph. If eventual/incremental traversal is intended, specify how additions and removals affect visited state and results.
+7. Validate input limits and enforce bounds on vertices, edges, depth/frontier, execution time and memory. Apply admission control and return a clear limit error; never expose protected graph data.
+
 **Lesson outcome:** explain and implement recursive and iterative DFS in Java 17, reason about complexity, detect graph structures and select DFS only when its properties match the problem.

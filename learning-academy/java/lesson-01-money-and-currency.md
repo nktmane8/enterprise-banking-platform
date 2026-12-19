@@ -67,6 +67,10 @@ mvn -f banking-platform/pom.xml test
 
 Design a money type for a multi-currency ledger. Explain precision, scale, rounding, currency compatibility, serialization, database mapping and how you would test invariants.
 
+### Suggested answer
+
+Use an immutable value containing `BigDecimal` and a required currency, constructed from decimal text or exact decimal input. Validate positivity and permitted scale without silent rounding; make rounding mode and point explicit for operations that require it. Reject arithmetic/comparison across currencies unless an explicit FX operation supplies the rate and policy. Serialize the decimal as a canonical string plus currency code, and persist it in a fixed-precision `NUMERIC` column rather than floating point. Test nulls, signs, scale (including trailing zeroes), supported currency precision, currency mismatch, serialization round trips and boundary values.
+
 ## Completion checklist
 
 - [ ] Explain floating-point representation risk.

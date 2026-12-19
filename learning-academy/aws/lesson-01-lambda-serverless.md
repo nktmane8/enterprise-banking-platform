@@ -247,6 +247,24 @@ For every lab, document the event schema, IAM policy, retry semantics, idempoten
 14. What happens when a function times out after committing a database transaction?
 15. When should a workload remain a Spring Boot service on ECS/EKS?
 
+### Suggested answers
+
+1. Init loads code and initializes the runtime/handler; invoke processes an event. Lambda may reuse an execution environment, so reusable clients can live across invocations, but reuse is not guaranteed and request-specific state must not leak.
+2. Reserved concurrency caps a function's simultaneous executions and reserves account capacity for it. Provisioned concurrency keeps execution environments initialized to reduce startup latency and is separately billed; neither removes downstream capacity limits.
+3. A burst can create many concurrent environments and database connections faster than the database can serve them. Bound function and pool concurrency, use suitable connection management such as RDS Proxy where appropriate, and apply backpressure.
+4. Synchronous invocation returns the function result/error to the caller, which controls retries. Asynchronous invocation queues events and applies service retry/destination behavior. Event-source mappings poll a source and retry according to source-specific visibility, checkpoint and batching semantics; consult the current source contract rather than assuming one retry policy.
+5. Enable partial batch failure reporting and return identifiers only for failed records so successful records need not be retried. For FIFO queues, preserve ordering by stopping after a failure and reporting that and later unprocessed records as failed.
+6. A DLQ retains failed messages but does not diagnose, correct or safely replay them. Add ownership, alarms, retention, investigation tooling, replay rate limits and idempotent handlers.
+7. EventBridge is useful for rule-based routing, filtering and scheduled events; SNS provides pub/sub fan-out; SQS provides durable buffering and competing-consumer work queues. Select based on routing, ordering, buffering and retry requirements.
+8. Step Functions offers managed durable orchestration, waits, retries and integrations for long-running workflows. A Spring saga may fit when workflow ownership and domain logic belong within the service. In either case, remote steps need idempotency and compensation/reconciliation, not a fictional global transaction.
+9. Persist an inbox/idempotency key with the business effect in one transaction and enforce uniqueness; bind it to a payload fingerprint and authenticated scope. Use provider idempotency where available and reconcile uncertain outcomes.
+10. Publish an immutable version, route traffic through an alias with gradual/canary shifting, monitor business and technical alarms, and roll back on defined thresholds. Keep event/API schema changes backward compatible.
+11. Measure cold-start contributors first. Reduce artifact/dependency and initialization work, reuse safe clients, defer nonessential setup, and evaluate supported runtime features such as SnapStart where suitable; retain clear code and verify end-to-end latency.
+12. VPC attachment gives access to configured private subnets/resources but does not automatically provide public internet access. Plan subnet/security-group rules, egress via approved NAT/endpoints, address capacity and connection limits; test the actual network path.
+13. Use narrowly scoped resource policies or assumed roles with least privilege, restrict allowed source accounts/resources, encrypt in transit/at rest as required, validate schemas and monitor/audit delivery. Avoid broad cross-account principals.
+14. The database effect is durable but the caller may see a timeout and retry. Make processing idempotent with a unique business key/inbox transaction, return the recorded result on retry and reconcile ambiguous external effects.
+15. Prefer a long-lived service when traffic is steady, low latency/persistent connections or runtime control matter, or per-invocation execution and cold starts add unnecessary cost/complexity. Decide from measured workload and operating needs, not a blanket rule.
+
 ## 16. Official documentation
 
 - AWS Lambda Developer Guide: https://docs.aws.amazon.com/lambda/latest/dg/welcome.html
