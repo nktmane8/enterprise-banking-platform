@@ -21,7 +21,7 @@ The Academy teaches the engineering concepts needed to build this application. L
 
 ## Tracks
 
-- [Java 17 Learning Track and sequential roadmap](java/README.md)
+- [Java 17 Learning Track and sequential roadmap](java/README.md)\n- [Engineering Leadership & Communication](engineering-leadership/README.md) — confidence, clear speech, voice impact, focus, stress management, stakeholder communication and technical leadership.
 - Java 17 and JVM
 - Banking and Financial Services (BFS) — business domain, products, processes, regulations, operations and technology
 - Data Structures and Algorithms (DSA)
@@ -37,7 +37,7 @@ The Academy teaches the engineering concepts needed to build this application. L
 - AWS serverless: Lambda, API Gateway, SQS, SNS, EventBridge, Step Functions, S3, DynamoDB, Kinesis, IAM, VPC, KMS, CloudWatch and infrastructure as code
 - Observability, performance and resilience
 - Production engineering scenarios and incident runbooks
-- AI engineering and agentic systems
+- AI engineering and agentic systems\n- Engineering leadership and communication: personal effectiveness, executive communication, influencing, mentoring, conflict resolution and incident leadership
 
 ## Banking and Financial Services (BFS)
 
