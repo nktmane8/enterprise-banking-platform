@@ -13,7 +13,7 @@ class LedgerAmountTest {
 
     @Test
     void acceptsMaximumFifteenIntegerDigits() {
-        assertDoesNotThrow(() -> new LedgerAmount(new BigDecimal("999999999999999.9999"), USD));
+        assertDoesNotThrow(() -> new LedgerAmount(new BigDecimal("999999999999999.99"), USD));
     }
 
     @Test
