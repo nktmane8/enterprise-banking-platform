@@ -218,7 +218,7 @@ class PostgresJournalEntryRepositoryTest {
     private JournalEntry draftJournal(String reference) {
         LedgerAccountId cash = LedgerAccountId.generate();
         LedgerAccountId deposits = LedgerAccountId.generate();
-        String suffix = UUID.randomUUID().toString().replace("-", "").substring(0, 16);
+        String suffix = UUID.randomUUID().toString().replace("-", "").substring(0, 16).toUpperCase(java.util.Locale.ROOT);
         jdbcTemplate.update("""
                 insert into ledger_account (id, ledger_id, code, name, category, status, opened_at)
                 values (?, ?, ?, 'Test cash control', 'ASSET', 'ACTIVE', ?)
