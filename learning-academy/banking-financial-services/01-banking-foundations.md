@@ -133,13 +133,49 @@ Do not implement the transfer yet. First explain the business lifecycle in your 
 
 ## 10. Interview questions
 
-- What is the difference between a bank and an NBFC?
-- What is the difference between clearing and settlement?
-- What is the difference between a payment channel and a payment rail?
-- Why is a bank account balance not sufficient as an accounting source of truth?
-- What is the role of a core banking system?
-- Why can a payment timeout produce an unknown outcome?
-- Why are reconciliation and audit essential in financial systems?
+The answers below give both an implementation-level and a technical-leadership response. They describe the concepts and intended design boundaries; they do not imply that every capability is implemented in this repository.
+
+### Question 1: What is the difference between a bank and an NBFC?
+
+**Developer answer:** A bank operates under a banking licence and can provide the deposit and payment services permitted by that licence. An NBFC provides specified financial services under a different regulatory framework; its permitted deposit and payment activities are not automatically the same as a bank's. In software, I would represent institution type and licensed capabilities explicitly rather than treating every lender as a bank.
+
+**Lead answer:** I would establish the legal entity's licence, jurisdiction and approved product scope with compliance and legal owners before defining system behaviour. The architecture should make those capabilities configurable and auditable, and isolate integrations that have different regulatory responsibilities. I would avoid universal rules about NBFCs because permissions vary by jurisdiction and licence.
+
+### Question 2: What is the difference between clearing and settlement?
+
+**Developer answer:** Clearing is the exchange and validation of payment instructions and, depending on the scheme, calculation of obligations between participants. Settlement is the discharge of those obligations through the applicable settlement arrangement. I would keep bank acceptance, clearing progress and settlement as distinct states and persist the relevant scheme references.
+
+**Lead answer:** I would define lifecycle states from the actual rail's operating rules and avoid presenting an accepted request as settled. The design needs durable references, timeout/unknown handling and reconciliation against independent settlement records, including the rail's finality and cut-off rules.
+
+### Question 3: What is the difference between a payment channel and a payment rail?
+
+**Developer answer:** A channel is how the customer or client submits an instruction, such as a mobile app, branch or partner API. A rail is the scheme or infrastructure that carries and processes the payment, such as UPI or NEFT. I would keep channel authentication and request handling separate from rail-specific message mapping behind an adapter.
+
+**Lead answer:** I would keep customer-facing contracts stable while routing eligible instructions to rails based on product rules, limits, availability and scheme requirements. That separation supports controlled routing and rail changes without leaking rail-specific assumptions into every channel; it also gives operations distinct channel and rail telemetry.
+
+### Question 4: Why is a bank account balance not sufficient as an accounting source of truth?
+
+**Developer answer:** A displayed balance is a value, not the complete history explaining how it was produced. It may also omit holds, uncleared funds or pending movements. The accounting record should be the durable ledger of balanced postings; a balance view can be derived from it, while available balance must apply the bank's hold and authorization rules.
+
+**Lead answer:** I would treat posted ledger entries as the auditable financial source of truth and treat balance tables or caches as rebuildable projections. Debit authorization must use a durable concurrency strategy and the defined available-funds policy, not a stale projection. Reconciliation must detect when a projection or external record diverges from the ledger.
+
+### Question 5: What is the role of a core banking system?
+
+**Developer answer:** A core banking system supports foundational records and processing for capabilities such as customers, accounts, deposits, loans and transactions. It is not necessarily one database or one application. In this repository, the account, transfer and ledger packages are domain foundations in a modular monolith; they do not constitute a complete core banking system.
+
+**Lead answer:** I would identify the authoritative system of record for each business capability, define ownership and integration contracts, and plan for availability, audit, recovery and controlled change. I would not label a platform a core banking system based only on its name or data model; it must meet the institution's business, regulatory and operational requirements.
+
+### Question 6: Why can a payment timeout produce an unknown outcome?
+
+**Developer answer:** The bank or provider may have accepted or completed the operation even though the response was lost. Therefore, a timeout is not proof of failure. I would retain the same durable idempotency identity, query the existing operation or provider status, and use reconciliation to resolve uncertainty; I would not submit a new debit with a new key blindly.
+
+**Lead answer:** The workflow must model uncertainty explicitly, communicate it honestly and provide a safe resolution path through status queries and reconciliation. Retries are allowed only when their semantics are known to be safe and idempotent. The operational design also needs ownership, evidence and escalation for operations that remain unknown.
+
+### Question 7: Why are reconciliation and audit essential in financial systems?
+
+**Developer answer:** Reconciliation compares independently produced records, such as the bank's transfer and ledger entries with a rail's settlement report, to find missing, duplicated or mismatched activity. I would match using durable references and compare amount, currency and status. Audit records explain who or what changed the workflow; corrections to posted accounting must use compensating entries rather than editing history.
+
+**Lead answer:** Reconciliation is a control for detecting incomplete or divergent outcomes that normal request processing cannot prove away. I would assign exception ownership and resolution deadlines, preserve evidence and approvals, protect sensitive data, and track unresolved differences to closure. Audit and reconciliation support financial control, dispute investigation and regulatory evidence, but do not replace one another.
 
 ## 11. Further reading
 
