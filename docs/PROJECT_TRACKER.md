@@ -39,7 +39,29 @@ A learning document is not the same as executable application functionality. A p
 
 ## 2. In progress
 
-The chart-of-accounts domain slice is in progress on `feature/ledger-chart-of-accounts`: account categories, normal-balance rules, account-code/name validation and immutable ACTIVE → CLOSED lifecycle. Unit tests were authored first; the PR and CI result will be recorded after validation. Durable persistence, database uniqueness and transactional posting remain pending.
+| Item | Current state | Next action |
+|---|---|---|
+| Chart of accounts domain foundation | [PR #15](https://github.com/nktmane8/enterprise-banking-platform/pull/15) on `feature/ledger-chart-of-accounts` | Resolve/rebase latest main, pass final CI, review and merge; database persistence remains pending |
+| Production observability learning | PR #13 is open on `feature/observability-slo-foundations` | Independent documentation review; merge only after its Java CI result is visible |
+
+## Agent automation handoff
+
+| Agent/workstream | Owned branch | PR | State |
+|---|---|---|---|
+| Transfer idempotency | `feature/transfer/postgresql-idempotency` | [PR #14](https://github.com/nktmane8/enterprise-banking-platform/pull/14) | Merged to `main` |
+| Ledger foundation | `feature/ledger-chart-of-accounts` | [PR #15](https://github.com/nktmane8/enterprise-banking-platform/pull/15) | Rebased for latest main; final merge pending |
+| Production observability | `feature/observability-slo-foundations` | [PR #13](https://github.com/nktmane8/enterprise-banking-platform/pull/13) | Open documentation workstream |
+
+Before every automated development session:
+
+1. Fetch all remote references and switch to latest `main`.
+2. Detect open PRs and active branches by file ownership.
+3. Select the highest-priority task whose files are not already owned.
+4. Create a unique `feature/<module>-<feature-name>` branch.
+5. Update this tracker and `PROJECT_PROGRESS.md` in the assigned feature PR.
+6. Run unit tests before integration tests.
+7. Fetch main again, rebase or merge as needed, rerun tests and open a PR.
+8. Record commit SHA, PR URL and actual CI run evidence before changing the item's status.
 
 ## 3. Pending / To do — prioritized execution queue
 
