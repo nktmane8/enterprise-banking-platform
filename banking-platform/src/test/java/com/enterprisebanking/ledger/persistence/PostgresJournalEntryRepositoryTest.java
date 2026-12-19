@@ -265,7 +265,7 @@ class PostgresJournalEntryRepositoryTest {
     void databaseRejectsPostedJournalHeaderWithoutLines() {
         JournalEntryId entryId = JournalEntryId.generate();
 
-        assertThrows(TransactionException.class, () -> new TransactionTemplate(transactionManager)
+        assertThrows(DataAccessException.class, () -> new TransactionTemplate(transactionManager)
                 .executeWithoutResult(status -> {
                     insertDraftHeader(entryId, "DIRECT-EMPTY-" + UUID.randomUUID());
                     jdbcTemplate.update(
@@ -284,7 +284,7 @@ class PostgresJournalEntryRepositoryTest {
                 UUID.fromString("00000000-0000-0000-0000-000000000002"));
         JournalEntryId entryId = JournalEntryId.generate();
 
-        assertThrows(TransactionException.class, () -> new TransactionTemplate(transactionManager)
+        assertThrows(DataAccessException.class, () -> new TransactionTemplate(transactionManager)
                 .executeWithoutResult(status -> {
                     insertDraftHeader(entryId, "DIRECT-CROSS-LEDGER-" + UUID.randomUUID());
                     insertLine(entryId, 1, debitAccount, EntrySide.DEBIT, "10.00", "USD");
@@ -352,7 +352,7 @@ class PostgresJournalEntryRepositoryTest {
         repository.savePosted(original);
         JournalEntryId invalidReversalId = JournalEntryId.generate();
 
-        assertThrows(TransactionException.class, () -> new TransactionTemplate(transactionManager)
+        assertThrows(DataAccessException.class, () -> new TransactionTemplate(transactionManager)
                 .executeWithoutResult(status -> {
                     insertDraftHeader(
                             invalidReversalId,
