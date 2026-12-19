@@ -277,3 +277,24 @@ Acceptance criteria: no lost committed outbox event, duplicate delivery has one 
 - OWASP Server-Side Request Forgery Prevention Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html
 - HTTP Semantics (RFC 9110): https://www.rfc-editor.org/rfc/rfc9110
 - Webhooks are application contracts; there is no single universal webhook protocol. Document the exact signature, retry, ordering and acknowledgement contract used by this platform.
+
+
+## 17. Implemented Java foundation — HMAC signature contract
+
+The first executable security slice is implemented in `banking-platform/src/main/java/com/enterprisebanking/webhook/security/WebhookSignatureService.java`.
+
+It defines the version-one wire contract:
+
+```text
+HMAC-SHA256(ASCII(epoch_seconds) + "." + exact_raw_HTTP_body_bytes)
+X-Webhook-Signature: v1=<lowercase hexadecimal digest>
+X-Webhook-Timestamp: <canonical epoch seconds>
+```
+
+The service uses an injected `Clock` and positive clock-skew window, requires at least 32 secret bytes, rejects non-canonical or stale/future timestamps, rejects malformed/unsupported signature headers, and compares MAC bytes with `MessageDigest.isEqual`. Signing and verification operate on raw bytes so JSON whitespace or serialization changes invalidate the signature.
+
+Unit tests are in `banking-platform/src/test/java/com/enterprisebanking/webhook/security/WebhookSignatureServiceTest.java`. They cover a deterministic HMAC vector, valid verification, raw-body mutation, clock-skew boundaries, malformed headers, wrong secrets and minimum secret length.
+
+**Scope boundary:** this is a tested-by-CI-pending cryptographic utility only. It is not yet connected to Spring MVC, WebClient, subscriptions, key storage/rotation, event-ID replay persistence, SSRF controls, outbox delivery or retry scheduling. Timestamp validation bounds the replay window but does not replace durable receiver idempotency.
+
+Architecture decision: [ADR-0008 — Versioned HMAC contract for outbound webhooks](../../docs/architecture/adr/ADR-0008-webhook-signature-contract.md).
