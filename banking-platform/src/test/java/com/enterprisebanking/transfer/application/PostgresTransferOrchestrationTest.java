@@ -1,0 +1,350 @@
+package com.enterprisebanking.transfer.application;
+
+import com.enterprisebanking.account.domain.AccountId;
+import com.enterprisebanking.account.domain.TransferAmount;
+import com.enterprisebanking.customer.domain.CustomerId;
+import com.enterprisebanking.ledger.domain.EntrySide;
+import com.enterprisebanking.ledger.domain.JournalEntry;
+import com.enterprisebanking.ledger.domain.JournalLine;
+import com.enterprisebanking.ledger.domain.LedgerAccountId;
+import com.enterprisebanking.ledger.domain.LedgerAmount;
+import com.enterprisebanking.ledger.persistence.JdbcJournalEntryRepository;
+import com.enterprisebanking.transfer.domain.IdempotencyKey;
+import com.enterprisebanking.transfer.domain.TransferRequest;
+import com.enterprisebanking.transfer.domain.TransferStatus;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.dao.DataAccessException;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.Currency;
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+@Testcontainers
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
+class PostgresTransferOrchestrationTest {
+    private static final Currency INR = Currency.getInstance("INR");
+    private static final Instant OPENED_AT = Instant.parse("2026-12-19T06:00:00Z");
+    private static final CustomerId SOURCE_CUSTOMER =
+            customer("00000000-0000-0000-0000-000000000101");
+    private static final CustomerId DESTINATION_CUSTOMER =
+            customer("00000000-0000-0000-0000-000000000102");
+    private static final CustomerId OTHER_CUSTOMER =
+            customer("00000000-0000-0000-0000-000000000103");
+    private static final AccountId SOURCE_ACCOUNT =
+            account("00000000-0000-0000-0000-000000000201");
+    private static final AccountId DESTINATION_ACCOUNT =
+            account("00000000-0000-0000-0000-000000000202");
+    private static final LedgerAccountId CASH_LEDGER =
+            ledger("00000000-0000-0000-0000-000000000301");
+    private static final LedgerAccountId SOURCE_LEDGER =
+            ledger("00000000-0000-0000-0000-000000000302");
+    private static final LedgerAccountId DESTINATION_LEDGER =
+            ledger("00000000-0000-0000-0000-000000000303");
+
+    @Container
+    static final PostgreSQLContainer<?> POSTGRES =
+            new PostgreSQLContainer<>("postgres:16-alpine");
+
+    @DynamicPropertySource
+    static void configurePostgres(DynamicPropertyRegistry registry) {
+        registry.add("spring.datasource.url", POSTGRES::getJdbcUrl);
+        registry.add("spring.datasource.username", POSTGRES::getUsername);
+        registry.add("spring.datasource.password", POSTGRES::getPassword);
+        registry.add("spring.datasource.driver-class-name", POSTGRES::getDriverClassName);
+        registry.add("spring.liquibase.enabled", () -> true);
+    }
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
+    @Autowired
+    private JdbcJournalEntryRepository journalRepository;
+
+    @Autowired
+    private TransferOrchestrationService orchestrationService;
+
+    @BeforeEach
+    void resetAndSeedAccounts() {
+        jdbcTemplate.execute("""
+                TRUNCATE TABLE outbox_event, bank_account, ledger_account,
+                    transfer_lifecycle, transfer_idempotency, journal_line, journal_entry CASCADE
+                """);
+        insertLedgerAccount(CASH_LEDGER, "CASH-CONTROL", "ASSET");
+        insertLedgerAccount(SOURCE_LEDGER, "CUSTOMER-SOURCE-001", "LIABILITY");
+        insertLedgerAccount(DESTINATION_LEDGER, "CUSTOMER-DESTINATION-001", "LIABILITY");
+
+        insertBankAccount(SOURCE_ACCOUNT, SOURCE_CUSTOMER, SOURCE_LEDGER, "500.00");
+        insertBankAccount(DESTINATION_ACCOUNT, DESTINATION_CUSTOMER, DESTINATION_LEDGER, "0.00");
+
+        JournalEntry opening = JournalEntry.draft(
+                "OPENING-" + SOURCE_ACCOUNT.value(),
+                "Opening customer deposit balance",
+                OPENED_AT,
+                List.of(
+                        new JournalLine(CASH_LEDGER, EntrySide.DEBIT,
+                                new LedgerAmount(new BigDecimal("500.00"), INR)),
+                        new JournalLine(SOURCE_LEDGER, EntrySide.CREDIT,
+                                new LedgerAmount(new BigDecimal("500.00"), INR))));
+        opening.post();
+        journalRepository.savePosted(opening);
+    }
+
+    @Test
+    void postsTransferAndUpdatesBothAccountProjectionsInOneTransaction() {
+        TransferExecutionResult result = orchestrationService.execute(
+                request(SOURCE_CUSTOMER, "atomic-success", "100.00"));
+
+        assertEquals(TransferStatus.SUCCEEDED, result.transfer().status());
+        assertFalse(result.replayed());
+        assertBalance(SOURCE_ACCOUNT, "400.00");
+        assertBalance(DESTINATION_ACCOUNT, "100.00");
+        assertEquals(2L, count("journal_entry"));
+        assertEquals(1L, countWhere("journal_entry", "reference like 'TRANSFER:%'"));
+        assertEquals(2L, count("outbox_event"));
+        assertEquals("SUCCEEDED", idempotencyStatus("atomic-success"));
+        assertEquals(2L, jdbcTemplate.queryForObject("""
+                select count(*)
+                from journal_line jl
+                join journal_entry je on je.id = jl.journal_entry_id
+                where je.reference like 'TRANSFER:%'
+                """, Long.class));
+    }
+
+    @Test
+    void sameIdempotencyKeyAndPayloadReplayWithoutMovingMoneyTwice() {
+        TransferExecutionResult first = orchestrationService.execute(
+                request(SOURCE_CUSTOMER, "atomic-replay", "100.00"));
+        TransferExecutionResult replay = orchestrationService.execute(
+                request(SOURCE_CUSTOMER, "atomic-replay", "100.0"));
+
+        assertEquals(first.transfer().id(), replay.transfer().id());
+        assertTrue(replay.replayed());
+        assertBalance(SOURCE_ACCOUNT, "400.00");
+        assertBalance(DESTINATION_ACCOUNT, "100.00");
+        assertEquals(1L, countWhere("journal_entry", "reference like 'TRANSFER:%'"));
+        assertEquals(1L, count("outbox_event"));
+    }
+
+    @Test
+    void sameIdempotencyKeyWithDifferentPayloadReturnsConflictWithoutMutation() {
+        orchestrationService.execute(request(SOURCE_CUSTOMER, "atomic-conflict", "100.00"));
+
+        assertThrows(IdempotencyConflictException.class,
+                () -> orchestrationService.execute(
+                        request(SOURCE_CUSTOMER, "atomic-conflict", "125.00")));
+
+        assertBalance(SOURCE_ACCOUNT, "400.00");
+        assertBalance(DESTINATION_ACCOUNT, "100.00");
+        assertEquals(1L, countWhere("journal_entry", "reference like 'TRANSFER:%'"));
+        assertEquals(1L, count("outbox_event"));
+    }
+
+    @Test
+    void rejectsTransferWhenInitiatingCustomerDoesNotOwnSourceAccount() {
+        assertThrows(TransferAuthorizationException.class,
+                () -> orchestrationService.execute(
+                        request(OTHER_CUSTOMER, "atomic-unauthorized", "100.00")));
+
+        assertNoTransferSideEffects();
+        assertBalance(SOURCE_ACCOUNT, "500.00");
+        assertBalance(DESTINATION_ACCOUNT, "0.00");
+    }
+
+    @Test
+    void rejectsInsufficientFundsAndRollsBackTheIdempotencyReservation() {
+        assertThrows(InsufficientFundsException.class,
+                () -> orchestrationService.execute(
+                        request(SOURCE_CUSTOMER, "atomic-insufficient", "600.00")));
+
+        assertNoTransferSideEffects();
+        assertBalance(SOURCE_ACCOUNT, "500.00");
+        assertBalance(DESTINATION_ACCOUNT, "0.00");
+    }
+
+    @Test
+    void rejectsFrozenDestinationAccount() {
+        jdbcTemplate.update("update bank_account set status = 'FROZEN' where id = ?",
+                DESTINATION_ACCOUNT.value());
+
+        assertThrows(TransferAccountUnavailableException.class,
+                () -> orchestrationService.execute(
+                        request(SOURCE_CUSTOMER, "atomic-frozen-destination", "10.00")));
+
+        assertNoTransferSideEffects();
+        assertBalance(SOURCE_ACCOUNT, "500.00");
+        assertBalance(DESTINATION_ACCOUNT, "0.00");
+    }
+
+    @Test
+    void concurrentTransfersCannotOverspendTheSameSourceAccount() throws Exception {
+        ExecutorService executor = Executors.newFixedThreadPool(2);
+        CountDownLatch ready = new CountDownLatch(2);
+        CountDownLatch start = new CountDownLatch(1);
+        try {
+            Future<Boolean> first = executor.submit(() ->
+                    executeConcurrently("atomic-concurrent-1", ready, start));
+            Future<Boolean> second = executor.submit(() ->
+                    executeConcurrently("atomic-concurrent-2", ready, start));
+
+            assertTrue(ready.await(10, TimeUnit.SECONDS));
+            start.countDown();
+
+            int successful = (first.get(20, TimeUnit.SECONDS) ? 1 : 0)
+                    + (second.get(20, TimeUnit.SECONDS) ? 1 : 0);
+            assertEquals(1, successful);
+        } finally {
+            start.countDown();
+            executor.shutdownNow();
+            assertTrue(executor.awaitTermination(10, TimeUnit.SECONDS));
+        }
+
+        assertBalance(SOURCE_ACCOUNT, "200.00");
+        assertBalance(DESTINATION_ACCOUNT, "300.00");
+        assertEquals(1L, countWhere("journal_entry", "reference like 'TRANSFER:%'"));
+        assertEquals(1L, count("outbox_event"));
+    }
+
+    @Test
+    void ledgerInsertFailureRollsBackReservationLifecycleBalancesAndOutbox() {
+        jdbcTemplate.execute("""
+                CREATE OR REPLACE FUNCTION fail_transfer_journal_insert()
+                RETURNS trigger LANGUAGE plpgsql AS $$
+                BEGIN
+                    IF NEW.reference LIKE 'TRANSFER:%' THEN
+                        RAISE EXCEPTION 'simulated transfer ledger failure';
+                    END IF;
+                    RETURN NEW;
+                END;
+                $$;
+                """);
+        jdbcTemplate.execute("""
+                CREATE TRIGGER trg_test_fail_transfer_journal_insert
+                BEFORE INSERT ON journal_entry
+                FOR EACH ROW EXECUTE FUNCTION fail_transfer_journal_insert();
+                """);
+
+        try {
+            assertThrows(DataAccessException.class,
+                    () -> orchestrationService.execute(
+                            request(SOURCE_CUSTOMER, "atomic-ledger-failure", "100.00")));
+        } finally {
+            jdbcTemplate.execute("DROP TRIGGER IF EXISTS trg_test_fail_transfer_journal_insert ON journal_entry");
+            jdbcTemplate.execute("DROP FUNCTION IF EXISTS fail_transfer_journal_insert()");
+        }
+
+        assertNoTransferSideEffects();
+        assertBalance(SOURCE_ACCOUNT, "500.00");
+        assertBalance(DESTINATION_ACCOUNT, "0.00");
+    }
+
+    private boolean executeConcurrently(
+            String key,
+            CountDownLatch ready,
+            CountDownLatch start) throws Exception {
+        ready.countDown();
+        if (!start.await(10, TimeUnit.SECONDS)) {
+            throw new IllegalStateException("Timed out waiting for concurrent transfer start");
+        }
+        try {
+            orchestrationService.execute(request(SOURCE_CUSTOMER, key, "300.00"));
+            return true;
+        } catch (InsufficientFundsException expected) {
+            return false;
+        }
+    }
+
+    private void insertLedgerAccount(LedgerAccountId id, String code, String category) {
+        jdbcTemplate.update("""
+                insert into ledger_account (id, code, name, category, status, opened_at)
+                values (?, ?, ?, ?, 'ACTIVE', ?)
+                """, id.value(), code, code, category, OPENED_AT);
+    }
+
+    private void insertBankAccount(
+            AccountId id,
+            CustomerId customer,
+            LedgerAccountId ledgerAccount,
+            String balance) {
+        jdbcTemplate.update("""
+                insert into bank_account (
+                    id, customer_id, account_type, currency, status,
+                    ledger_account_id, available_balance, version, opened_at
+                ) values (?, ?, 'SAVINGS', 'INR', 'ACTIVE', ?, ?, 1, ?)
+                """, id.value(), customer.value(), ledgerAccount.value(),
+                new BigDecimal(balance), OPENED_AT);
+    }
+
+    private TransferRequest request(CustomerId customer, String key, String amount) {
+        return new TransferRequest(
+                customer,
+                new IdempotencyKey(key),
+                SOURCE_ACCOUNT,
+                INR,
+                DESTINATION_ACCOUNT,
+                INR,
+                new TransferAmount(new BigDecimal(amount), INR));
+    }
+
+    private void assertNoTransferSideEffects() {
+        assertEquals(0L, count("transfer_idempotency"));
+        assertEquals(0L, count("transfer_lifecycle"));
+        assertEquals(1L, count("journal_entry"), "Only the opening journal should remain");
+        assertEquals(0L, count("outbox_event"));
+    }
+
+    private void assertBalance(AccountId accountId, String expected) {
+        BigDecimal actual = jdbcTemplate.queryForObject(
+                "select available_balance from bank_account where id = ?",
+                BigDecimal.class, accountId.value());
+        assertEquals(0, actual.compareTo(new BigDecimal(expected)));
+    }
+
+    private String idempotencyStatus(String key) {
+        return jdbcTemplate.queryForObject(
+                "select status from transfer_idempotency where idempotency_key = ?",
+                String.class, key);
+    }
+
+    private long count(String table) {
+        return jdbcTemplate.queryForObject("select count(*) from " + table, Long.class);
+    }
+
+    private long countWhere(String table, String condition) {
+        return jdbcTemplate.queryForObject(
+                "select count(*) from " + table + " where " + condition, Long.class);
+    }
+
+    private static CustomerId customer(String value) {
+        return new CustomerId(UUID.fromString(value));
+    }
+
+    private static AccountId account(String value) {
+        return new AccountId(UUID.fromString(value));
+    }
+
+    private static LedgerAccountId ledger(String value) {
+        return new LedgerAccountId(UUID.fromString(value));
+    }
+}
