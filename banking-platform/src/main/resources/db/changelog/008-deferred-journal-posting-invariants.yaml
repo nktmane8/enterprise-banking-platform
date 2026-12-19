@@ -19,6 +19,40 @@ databaseChangeLog:
         - sql:
             splitStatements: false
             sql: |
+              CREATE OR REPLACE FUNCTION public.assert_active_ledger_account_for_posting(p_account_id uuid)
+              RETURNS void
+              LANGUAGE plpgsql
+              SECURITY DEFINER
+              SET search_path = pg_catalog, public
+              AS $
+              DECLARE account_status varchar(16);
+              BEGIN
+                  SELECT status INTO account_status
+                  FROM public.ledger_account
+                  WHERE id = p_account_id
+                  FOR SHARE;
+                  IF NOT FOUND OR account_status <> 'ACTIVE' THEN
+                      RAISE EXCEPTION 'journal lines require an active ledger account'
+                          USING ERRCODE = '23514';
+                  END IF;
+              END;
+              $;
+        - sql:
+            sql: |
+              REVOKE ALL ON FUNCTION public.assert_active_ledger_account_for_posting(uuid) FROM PUBLIC;
+        - sql:
+            splitStatements: false
+            sql: |
+              CREATE OR REPLACE FUNCTION reject_closed_ledger_account_posting()
+              RETURNS trigger LANGUAGE plpgsql AS $
+              BEGIN
+                  PERFORM public.assert_active_ledger_account_for_posting(NEW.ledger_account_id);
+                  RETURN NEW;
+              END;
+              $;
+        - sql:
+            splitStatements: false
+            sql: |
               CREATE OR REPLACE FUNCTION guard_journal_entry_insert()
               RETURNS trigger LANGUAGE plpgsql AS $$
               BEGIN
