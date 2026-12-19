@@ -297,4 +297,4 @@ Unit tests are in `banking-platform/src/test/java/com/enterprisebanking/webhook/
 
 **Scope boundary:** this is a tested-by-CI-pending cryptographic utility only. It is not yet connected to Spring MVC, WebClient, subscriptions, key storage/rotation, event-ID replay persistence, SSRF controls, outbox delivery or retry scheduling. Timestamp validation bounds the replay window but does not replace durable receiver idempotency.
 
-Architecture decision: [ADR-0007 — Versioned HMAC contract for outbound webhooks](../../docs/architecture/adr/ADR-0007-webhook-signature-contract.md).
+Architecture decision: [ADR-0008 — Versioned HMAC contract for outbound webhooks](../../docs/architecture/adr/ADR-0008-webhook-signature-contract.md).
