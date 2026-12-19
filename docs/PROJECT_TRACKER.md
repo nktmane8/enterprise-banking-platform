@@ -51,8 +51,7 @@ Work from top to bottom unless a dependency or critical defect changes priority.
 - [ ] Inspect current main branch, source tree, build and full existing unit-test inventory.
 - [x] Add and pass a Spring application-context + Actuator HealthEndpoint smoke test in Java 17 CI ([PR #8](https://github.com/nktmane8/enterprise-banking-platform/pull/8), [CI #50445998071](https://github.com/actions/runs/50445998071)). HTTP /actuator/health route verification remains pending until a web runtime is added.
 - [ ] Review domain boundaries and complete missing account/ledger invariants.
-- [ ] Add durable idempotency storage, atomic unique-key reservation, replay/conflict handling and transactional ledger coordination.
-- [ ] Complete durable idempotent transfer application workflow, including atomic reservation, replay/conflict handling and transactional posting. Initial request validation and fingerprint model are being added in the current feature branch.
+- [ ] Complete durable idempotent transfer application workflow, including atomic reservation, replay/conflict handling and transactional posting. Initial request validation and fingerprint model are implemented on the current feature branch; durable persistence is still pending.
 - [ ] Prevent concurrent overspending using a clearly chosen persistence/locking strategy; do not claim correctness until tested.
 - [ ] Add transactional posting design, database constraints and append-only ledger persistence.
 - [ ] Add outbox/inbox design and duplicate-event protection.
