@@ -83,7 +83,7 @@ Every row uses three separate dimensions: **Learning**, **Application**, and **O
 |---|---|---|---|---|
 | SQL joins, CTEs, window functions, subqueries and aggregation | Planned | Planned | Planned | Add PostgreSQL practical query set. |
 | PostgreSQL ACID, MVCC, WAL, indexes and execution plans | Learning — partial | Implementation — partial | Planned | PostgreSQL-backed idempotency reservation and Testcontainers verification are implemented; broader persistence and query tuning remain pending. |
-| Transactions, isolation, locks, deadlocks and optimistic/pessimistic concurrency | Learning — partial | Implementation — partial | Planned | Durable transfer lifecycle with conditional JDBC updates and stale-update tests merged in PR #17; tests currently use H2. PostgreSQL lifecycle validation and transactional coordination remain pending. |
+| Transactions, isolation, locks, deadlocks and optimistic/pessimistic concurrency | Learning — partial | Implementation — partial | Planned | Durable transfer lifecycle merged in PR #17. PR #19 adds immutable-snapshot validation and PostgreSQL 16 Testcontainers coverage; transactional coordination and account-level debit concurrency remain pending. |
 | Partitioning, replication, connection pools and query tuning | Planned | Planned | Planned | Add measured query and capacity labs. |
 | JPA specification, entity lifecycle, persistence context, dirty checking and flush | Planned | Planned | Planned | Add persistence lesson and examples. |
 | Hibernate fetching, N+1, batching and L1/L2 cache | Planned | Planned | Planned | Add query-count and performance tests. |
@@ -118,7 +118,7 @@ Every row uses three separate dimensions: **Learning**, **Application**, and **O
 | REST HTTP semantics, status/error contracts, versioning, pagination and idempotency | Planned | Implementation — partial | Planned | Transfer request domain exists; HTTP API not implemented. |
 | gRPC, Protobuf, unary/streaming, deadlines and interceptors | Planned | Planned | Planned | Add service-to-service lab. |
 | SOAP, WSDL, XSD, envelopes, faults and WS-Security | Planned | Planned | Planned | Add interoperability lesson and mock service. |
-| Webhooks, signatures, retries and replay defence | Learning — partial | Implementation — partial | Planned | HMAC signature utility in open PR #18; timestamp freshness is implemented, but durable event-ID deduplication, delivery retries, key rotation and endpoint controls remain pending. |
+| Webhooks, signatures, retries and replay defence | Learning — partial | Implementation — partial | Planned | HMAC signature utility in open PR #18; synchronized CI #50452740027 passed. Timestamp freshness is implemented, but durable event-ID deduplication, delivery retries, key rotation and endpoint controls remain pending. |
 | Outbox, Inbox, CDC/Debezium, Saga and delivery semantics | Planned | Planned | Planned | Add durable event workflow and duplicate protection. |
 | Schema Registry, backpressure, retries, DLQ and replay | Planned | Planned | Planned | Add compatibility and operational recovery exercises. |
 
