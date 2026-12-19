@@ -150,3 +150,15 @@ Never run deliberate OOM experiments in a shared or production environment.
 7. How do container limits affect JVM sizing?
 
 **Lesson outcome:** draw the JVM runtime memory model, explain object reachability, distinguish heap and native memory, and describe evidence-driven production diagnosis.
+
+### Suggested answers
+
+1. GC roots include live thread references, static references and JVM-managed references. Objects reachable from roots are retained; unreachable objects become eligible for collection, but collection timing is nondeterministic.
+2. `-Xmx` limits only the Java heap. Metaspace, direct/native buffers, code cache, thread stacks and other native allocations also consume process/container memory and can fail first.
+3. Allocation rate is how quickly new objects are created; retained heap is the live memory still reachable after collection. High allocation can cause churn even with a small live set, while retention grows the live set.
+4. A class loader that remains reachable keeps its loaded classes and metadata alive. Leaked thread locals, static references or executor threads can retain old loaders and cause Metaspace growth across reloads.
+5. G1 is a region-based collector designed to balance throughput with configurable pause goals. ZGC emphasizes very low pause times through highly concurrent work; it can trade additional CPU/memory overhead for latency. Compare the supported JVM version and measured workload rather than assuming one is universally faster.
+6. Correlate p99 with GC logs/JFR pauses, allocation rate, post-GC live set, safepoints and request traces. Check whether pauses align with spikes, then inspect allocation/retention sources and verify changes under representative load.
+7. Size heap below the container limit and reserve measured headroom for native memory, stacks and buffers. Use container-aware JVM settings, account for CPU/memory limits, and validate RSS and GC behaviour under the real deployment limits.
+
+**Lesson outcome:** draw the JVM runtime memory model, explain object reachability, distinguish heap and native memory, and describe evidence-driven production diagnosis.
