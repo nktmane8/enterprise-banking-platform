@@ -96,10 +96,9 @@ The objective is credible, clear and dependable engineering leadership—not per
 
 | Lesson | Focus | Status |
 |---:|---|---|
-| 01 | Confidence, ownership, focus and stress management | Authored |
-| 02 | Speech clarity and structured technical communication | Authored |
-| 03 | Voice impact, executive presence and presentations (foundational sequence) | Authored |
-| 04 | Voice impact, executive presence and presentations (practice and presentation delivery) | Authored for review |
+| 02 | Confidence, ownership, focus and stress management | Authored via PR #38 |
+| 03 | Speech clarity and structured technical communication | Authored via PR #44 |
+| 04 | Voice impact, executive presence and presentations | Authored for review |
 | 05 | Stakeholder communication, active listening and influencing without authority | Planned |
 | 06 | Conflict resolution, decision-making and production incident leadership | Planned |
 
