@@ -69,7 +69,7 @@ Work from top to bottom unless a dependency or critical defect changes priority.
 ### P1 — Spring webhook executable implementation
 
 - [ ] Define webhook subscription and event domain model.
-- [x] Implement HMAC-SHA256 signing and timestamp-window verification foundation (PR #18; synchronized CI run #50452740027 passed). **Durable event-ID replay protection remains pending; timestamp freshness alone is not idempotency.**
+- [ ] Implement HMAC-SHA256 signing and timestamp-window verification foundation. **Implementation is in open PR #18; synchronized CI run #50452740027 passed. It is not merged yet. Durable event-ID replay protection remains pending; timestamp freshness alone is not idempotency.**
 - [ ] Implement outbound delivery attempt lifecycle and bounded retry/backoff.
 - [ ] Persist durable delivery state; do not use in-memory async as the only queue.
 - [ ] Implement receiver idempotency using a durable unique event ID.
