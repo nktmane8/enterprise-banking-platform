@@ -1,6 +1,6 @@
 # Project Progress Tracker
 
-Last reconciled: 2026-12-19 (main at `585de0e`; security context fix merged; exceptions lab CI passed)
+Last reconciled: 2026-12-19 (PR #41 merged; interview-answer recovery PR #42 under validation)
 Source of truth: this file on `main`. Legacy `docs/PROJECT_PROGRESS.md` and `docs/PROJECT_TRACKER.md` are historical snapshots; do not use them to infer current PR status. Update it in the same PR as meaningful project work.
 Rule: a topic is eligible to start only when every dependency is marked **Done**. **Unverified** is not Done.
 
@@ -9,7 +9,7 @@ Rule: a topic is eligible to start only when every dependency is marked **Done**
 | Item | Current value |
 |---|---|
 | Default branch | `main` |
-| Verified main commit at latest reconciliation | `585de0e3c1766c6a7b4d9f30ad7e89e151e0d6ac` |
+| Verified main commit at latest reconciliation | `9595cf82c50491bfdb9e2af6dc28d9d8b3ec8719` |
 | Java baseline | Java 17 |
 | Backend baseline | Spring Boot / Maven |
 | Test baseline | JUnit 5, Mockito; Testcontainers for integration tests |
@@ -54,7 +54,8 @@ Statuses below are deliberately conservative: the README establishes the technol
 | #37 | Scope HTTP security configuration to servlet contexts | `fix/security-config-nonweb-test-context-2026-12-19` | Superseded | Rebased as PR #39 and merged at `585de0e3c1766c6a7b4d9f30ad7e89e151e0d6ac`; exact-head CI [#50483019593](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50483019593) passed. |
 | #38 | Engineering leadership lesson: confidence, ownership, focus and stress management | `learning/leadership-confidence-focus-stress-lesson-2026-12-19` | Merged | Merged at `fd2e1219a1bf14cf0c741888f54503c42977cf3f`; includes scenarios, daily practice, evaluation rubric, interview answer and completion checklist. |
 | #39 | Rebased servlet-only security configuration fix | `fix/security-nonweb-context-rebased-2026-12-19` | Merged | Merged to main at `585de0e3c1766c6a7b4d9f30ad7e89e151e0d6ac`; exact-head CI #50483019593 passed. |
-| #40 | Rebased Java 17 exceptions and error design lab | `learning/java-exceptions-error-design-test-first-2026-12-19` | Open — CI passed | Exact PR head `06b675054e7a836c3cc90a728319f4ba5bee8bcb`; Java CI run [#50483513594](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50483513594) passed; merge remains pending. |
+| #40 | Rebased Java 17 exceptions and error design lab | `learning/java-exceptions-error-design-test-first-2026-12-19` | Closed — superseded by PR #41 | Exact-head CI #50483513594 passed, but main advanced two commits; content is rebased again in PR #41 with a fresh exact-head CI run. |
+| #41 | Final rebase: Java 17 exceptions and error design lab | `learning/java-exceptions-error-design-final-rebase-2026-12-19` | Merged | Merged at `9595cf82c50491bfdb9e2af6dc28d9d8b3ec8719`; exact-head Java CI #50486209246 passed both isolated Java labs and simulated banking application. |
 
 PR #29 — [salvaged authenticated internal transfer REST API](https://github.com/nktmane8/enterprise-banking-platform/pull/29) — merged at `907f30691b9e0e39484520d66525e5afb750230f`; exact-head Java CI run [#50470384224](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50470384224) passed. JWT resource-server controls have since been added; public deployment remains blocked pending a real trusted issuer/JWKS, production policy and abuse-control validation.
 
@@ -77,7 +78,7 @@ Additional branches reported on 2026-12-19:
 
 ## Current learning priorities
 
-1. Review and merge Java Exceptions/error design in PR #40 only after owner review; its exact-head CI passes. Continue Collections after Exceptions is Done.
+1. Merge Java Exceptions/error design in PR #41 only after exact-head CI passes. Continue Collections after Exceptions is Done.
 2. Leadership & Communication runs as an independent practice track; confidence lesson merged in PR #38, remaining lessons are tracked separately.
 3. Keep Java exercises in the isolated java-learning-labs Maven module with JUnit tests; do not mix teaching examples into runtime banking modules.
 4. Preserve the learning-only boundary: no production deployments, real customer data, live financial integrations or production credentials.
@@ -92,7 +93,7 @@ Additional branches reported on 2026-12-19:
 - PR #32 merged the learning-only policy, separate Java 17 lab Maven module and equality/hashCode/immutability exercise. Exact-head CI #50472002585 and main CI #50477571777 passed.
 - PR #33 merged the OOP Topic 1.1 lesson and executable composition/polymorphism lab. Exact-head CI #50477755251 and main CI #50478626330 passed.
 - PR #34 merged Strings/String Pool/Unicode and its test-first Java lab; main CI #50478997956 passed.
-- PR #35 was closed after its CI failure; rebased work is open as PR #40, whose exact-head CI #50483513594 passed.
+- PR #35 was closed after its CI failure; rebased PR #40 passed exact-head CI but became stale when main advanced; replacement PR #41 is now based on current main and awaits its own exact-head CI.
 - PR #39 merged the servlet-only security context fix; exact-head CI #50483019593 and main CI #50483281603 passed.
 - Java OOP source branch `lane-a-java-1-1-oop` remains untouched; its lesson was copied through a dedicated integration branch.
 
