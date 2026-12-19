@@ -12,6 +12,7 @@ import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.sql.Timestamp;
@@ -58,6 +59,7 @@ public class JdbcTransferLifecycleRepository {
         this.jdbcTemplate = Objects.requireNonNull(jdbcTemplate, "jdbcTemplate must not be null");
     }
 
+    @Transactional
     public TransferLifecycleRecord save(Transfer transfer) {
         Objects.requireNonNull(transfer, "transfer must not be null");
         TransferRequest request = transfer.request();
@@ -88,7 +90,8 @@ public class JdbcTransferLifecycleRepository {
             statement.setTimestamp(14, Timestamp.from(transfer.updatedAt()));
             return statement;
         });
-        return new TransferLifecycleRecord(transfer, 1L);
+        return find(transfer.id()).orElseThrow(() ->
+                new IllegalStateException("Saved transfer lifecycle record could not be reloaded"));
     }
 
     public Optional<TransferLifecycleRecord> find(TransferId transferId) {
@@ -108,6 +111,7 @@ public class JdbcTransferLifecycleRepository {
         }
     }
 
+    @Transactional
     public TransferLifecycleRecord update(
             TransferLifecycleRecord expected,
             Transfer next) {
@@ -139,7 +143,8 @@ public class JdbcTransferLifecycleRepository {
             throw new OptimisticLockConflictException(
                     next.id(), expected.version());
         }
-        return new TransferLifecycleRecord(next, nextVersion);
+        return find(next.id()).orElseThrow(() ->
+                new IllegalStateException("Updated transfer lifecycle record could not be reloaded"));
     }
 
     private static boolean sameSnapshot(Transfer left, Transfer right) {
