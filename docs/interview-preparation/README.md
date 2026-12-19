@@ -6,6 +6,10 @@ This section consolidates interview questions and senior-level preparation answe
 
 - [Interview Master — Questions and Answers](interview-master.md): the source question bank, grouped by interview and technology, with coding exercises and senior/lead/architect gap-analysis questions.
 
+## Technical answer standard
+
+Technical model answers follow the [CIMPACT Technical Answer Framework](../TECHNICAL_ANSWER_FRAMEWORK.md), covering the concept, internal mechanism, implementation, performance/correctness, trade-offs and production operations.
+
 ## How to use this material
 
 1. Start with the interview-wise sections to understand what was asked in each interview or what was expected from a specific job description.
