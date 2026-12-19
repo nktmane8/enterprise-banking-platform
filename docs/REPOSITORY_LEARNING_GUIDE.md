@@ -49,7 +49,7 @@ Use this repeatable route for any topic. Do not skip from a business requirement
 1. **Name the outcome.** Write one sentence about what a customer, employee or system needs to do. Example: “A customer submits a transfer once, even if the request is repeated.”
 2. **Learn the banking meaning.** Find the topic in the [BFS curriculum](../learning-academy/banking-financial-services/README.md). If there is a lesson, read its business actors, lifecycle, terms and failure cases first.
 3. **Find the engineering topic.** Open the relevant row in the [Technical Skills Matrix](TECHNICAL_SKILLS_MATRIX.md). Follow its lesson link and note whether learning is partial or planned.
-4. **Check delivery reality.** Find the capability in the [Project Tracker](progress.md). Read its status and evidence; a curriculum entry or open PR is not a merged feature.
+4. **Check delivery reality.** Find the capability in the [canonical progress tracker](progress.md). Read its status and evidence; a curriculum entry or open PR is not a merged feature.
 5. **Trace the implementation.** Start at the domain model, then follow application logic, persistence or API code if it exists. If there is no such layer, record that as a gap rather than assuming it exists.
 6. **Read the tests.** Match each important rule to a test. Notice what the tests do not establish, such as production database behaviour, multi-instance concurrency or deployment readiness.
 7. **Read the decision and failure notes.** Check the related ADR, progress report and production scenario. Understand why the design was selected and how an uncertain outcome should be handled.
@@ -97,7 +97,7 @@ The matrix is the exhaustive inventory of requested topics. Its numbered section
 
 ## 5. Read status correctly
 
-Use the status definitions in the [skills matrix](TECHNICAL_SKILLS_MATRIX.md) and [project tracker](progress.md). In practical terms:
+Use the status definitions in the [skills matrix](TECHNICAL_SKILLS_MATRIX.md) and [canonical progress tracker](progress.md). In practical terms:
 
 - **A lesson exists** means there is material to study; it does not mean code exists.
 - **Learning — partial** means some educational material exists, not a complete curriculum.
