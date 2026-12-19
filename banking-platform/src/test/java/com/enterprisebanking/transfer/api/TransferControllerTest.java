@@ -104,7 +104,7 @@ class TransferControllerTest {
 
     @Test
     void rejectsAmountBeyondDatabasePrecisionBeforeCallingApplicationService() throws Exception {
-        String invalid = validRequest().replace("\\"100.00\\"", "\\"1000000000000000.00\\"");
+        String invalid = validRequest().replace("\"100.00\"", "\"1000000000000000.00\"");
 
         mvc.perform(post("/api/v1/transfers")
                         .with(authenticatedAs(CUSTOMER_ID))
