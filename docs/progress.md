@@ -1,6 +1,6 @@
 # Project Progress Tracker
 
-Last reconciled: 2026-12-19 (automation verification: main at `0d51cb26bb6b7d921c8e3e04cf996cf0dbd0f01a`; PR #61 merged; PR #60 merged; latest main Java CI run #50493089947 passed)
+Last reconciled: 2026-12-19 (main at `f10892c5623571ac6b67f33fb68cf8de0456ab4d`; PRs #67, #68 and #69 merged; latest main Java CI run [#50513215016](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50513215016) passed)
 Source of truth: this file on `main`. Legacy `docs/PROJECT_PROGRESS.md` and `docs/PROJECT_TRACKER.md` are historical snapshots; do not use them to infer current PR status. Update it in the same PR as meaningful project work.
 Rule: a topic is eligible to start only when every dependency is marked **Done**. **Unverified** is not Done.
 
@@ -9,11 +9,11 @@ Rule: a topic is eligible to start only when every dependency is marked **Done**
 | Item | Current value |
 |---|---|
 | Default branch | `main` |
-| Verified main commit at latest reconciliation | `0d51cb26bb6b7d921c8e3e04cf996cf0dbd0f01a` |
+| Verified main commit at latest reconciliation | `f10892c5623571ac6b67f33fb68cf8de0456ab4d` |
 | Java baseline | Java 17 |
 | Backend baseline | Spring Boot / Maven |
 | Test baseline | JUnit 5, Mockito; Testcontainers for integration tests |
-| Main CI at recorded commit | Java CI run [#50493089947](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50493089947) completed successfully for `0d51cb2` |
+| Main CI at recorded commit | Java CI run [#50513215016](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50513215016) completed successfully for `f10892c` |
 | Project purpose | Learning platform only; no production deployment, real integrations or live financial activity |
 | Financial safety | Synthetic data only; disposable local/test infrastructure; no secrets or real PII |
 
@@ -198,3 +198,16 @@ Additional branches reported on 2026-12-19:
 - Content is documentation-only and separates transcript-derived questions, JD-based expected questions and general senior/lead/architect preparation additions.
 - Seven interview transcripts from 26-Nov to 9-Dec-2026 remain unavailable; their questions are not fabricated.
 - PR #64 is open; merge only after review and confirmation that no required checks are pending or failing.
+
+
+## Repository branch reconciliation — 2026-12-19
+
+- Full branch inventory and per-branch dispositions: [BRANCH_AUDIT_2026-12-19.md](engineering/BRANCH_AUDIT_2026-12-19.md).
+- Compared all 68 non-main remote branches against `main` at `f10892c5623571ac6b67f33fb68cf8de0456ab4d`; reviewed changed-file families and PR histories.
+- Inventory at audit time: 69 remote branches total, 68 non-main; 55 merged PRs, 14 closed unmerged PRs, 0 open PRs.
+- Recovered and merged unique work: PR #67 (topic-wise interview preparation; merge `490fd067c9d687a6ef833eb2af4d29b943de7b0c`), PR #68 (transfer concurrency tests and ADR-0010; merge `44e0beac8c173cd9e76f50b870b89c2575113cb6`), PR #69 (Java 17 Generics lab; merge `f10892c5623571ac6b67f33fb68cf8de0456ab4d`).
+- PR #63 was closed as superseded by PR #68; the detached debit-policy classes were not merged. Its useful concurrency tests and ADR updates were rebased and merged. Original branch remains intact.
+- Exact-head CI: PR #67 run [#50512391442](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50512391442) passed; PR #68 run [#50512729752](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50512729752) passed; PR #69 final head run [#50513045240](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50513045240) passed. Main CI after PR #68 [#50512942847](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50512942847) passed. Main CI after PR #69 [#50513215016](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50513215016) was pending at this reconciliation.
+- No remote branch deletions were performed. The connected GitHub integration has no branch/ref DELETE operation; `update_ref` only moves a ref and is not deletion. Do not report main-only until branch deletion is performed and the remote inventory is rechecked.
+- The audit snapshot contains 69 branches (68 non-main) before PR #70's audit branch was created. After creating `docs/branch-inventory-reconciliation-2026-12-19`, the remote inventory has 70 branches (69 non-main); the PR #70 branch is itself a cleanup candidate after merge.
+- Safe cleanup candidates are merged PR heads and branches explicitly marked superseded/duplicate in the audit. Do not delete branches with unresolved unique work until it is reviewed and preserved.
