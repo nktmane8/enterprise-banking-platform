@@ -427,13 +427,23 @@ Health checks must remove unhealthy targets. Readiness should indicate whether a
 A simplified weighted selection illustration:
 
 ```java
-record Target(String name, int weight) {}
+record Target(String name, int weight) {
+    Target {
+        Objects.requireNonNull(name, "name");
+        if (weight <= 0) throw new IllegalArgumentException("weight must be positive");
+    }
+}
 
-static Target select(List<Target> targets, int ticket) {
-    int total = targets.stream().mapToInt(Target::weight).sum();
-    if (total <= 0) throw new IllegalArgumentException("No positive weight");
-
-    int slot = Math.floorMod(ticket, total);
+static Target select(List<Target> targets, long ticket) {
+    if (targets == null || targets.isEmpty()) {
+        throw new IllegalArgumentException("targets must not be empty");
+    }
+    long total = 0;
+    for (Target target : targets) {
+        Objects.requireNonNull(target, "target");
+        total = Math.addExact(total, target.weight());
+    }
+    long slot = Math.floorMod(ticket, total);
     for (Target target : targets) {
         slot -= target.weight();
         if (slot < 0) return target;
@@ -442,7 +452,7 @@ static Target select(List<Target> targets, int ticket) {
 }
 ```
 
-This demonstrates weighted selection only. A production balancer also needs health state, concurrency safety, dynamic membership and metrics.
+This demonstrates weighted selection only. It validates positive weights and uses long arithmetic to avoid int overflow. A production balancer also needs health state, concurrency safety, dynamic membership, unbiased/randomized ticket generation and metrics.
 
 ⚠️ **Trap**
 
@@ -561,7 +571,7 @@ class ProductService {
 }
 ```
 
-Enable caching with `@EnableCaching` and configure the cache provider, TTL, serialization and metrics explicitly. In production, consider transaction timing: evict/update only when the database write succeeds.
+Enable caching with `@EnableCaching` and configure the cache provider, TTL, serialization and metrics explicitly. In production, consider transaction timing: method-level cache advice may evict before the surrounding database transaction commits, depending on advisor ordering. For strict after-commit invalidation, publish an event in the transaction and handle it with `@TransactionalEventListener(phase = AFTER_COMMIT)`, or use an outbox when invalidation must survive process failure. The consumer must be retryable and idempotent.
 
 ⚠️ **Trap**
 
@@ -991,7 +1001,7 @@ static void transfer(Object first, Object second) {
 }
 ```
 
-For identity-hash collisions, production code needs a tie-break lock or stable domain ordering. The example illustrates ordering, not a complete transfer implementation.
+For identity-hash collisions, use a shared tie-break lock or stable domain ordering. In domain code, a stable unique lock-order key is easier to reason about than identity hash codes. If identity hashes are used, all callers must use the same collision tie-lock convention. This is an illustration, not a substitute for transaction-level concurrency control.
 
 ⚠️ **Trap**
 
@@ -1492,7 +1502,7 @@ VALUES (:event_id, :order_id, 'OrderConfirmed', :payload, CURRENT_TIMESTAMP);
 COMMIT;
 ```
 
-A publisher marks events as published or relies on CDC offsets. Design indexes, retention, retries, poison-event handling and ordering explicitly.
+A publisher marks events as published or relies on CDC offsets. In the business transaction, verify that the expected aggregate update affected the intended row before inserting the outbox record; do not publish an event for a no-op or failed conditional update. Design indexes, retention, retries, poison-event handling and per-aggregate ordering explicitly.
 
 ⚠️ **Trap**
 
@@ -1572,15 +1582,20 @@ Techniques include version numbers, monotonic reads, read-your-writes routing, c
 
 💻 **Code**
 
-A consumer can reject stale events by comparing aggregate versions:
+A consumer can reject stale events by comparing aggregate versions. For delta events, require the next expected version; for full-state snapshots, a newer version may safely replace an older projection:
 
 ```java
-if (event.version() > projection.currentVersion()) {
-    projection.apply(event);
+long current = projection.currentVersion();
+if (event.version() == current + 1) {
+    projection.applyDelta(event);       // update state and version atomically
+} else if (event.version() <= current) {
+    // duplicate or stale event: ignore
+} else {
+    // version gap: defer/retry, buffer, or rebuild from an authoritative snapshot
 }
 ```
 
-The actual update and version check must be atomic in the database.
+The version check and projection update must be atomic in the database. Do not silently apply a later delta when earlier deltas are missing.
 
 ⚠️ **Trap**
 
@@ -2959,7 +2974,7 @@ final class SimpleTokenBucket {
 
 # SECTION 7: MASTER TOPIC INDEX
 
-**How to use:** Search by topic, then revise the listed question numbers. The original 1–101 questions are retained; JD-specific expected questions are referenced as `Synechron E1–E15` or `Globant E1–E15` because their numbering restarts within each interview section.
+**How to use:** Search by topic, then revise the listed question numbers. The [Interview Frequency Priorities and Production Scenarios](interview-frequency-and-scenarios.md) guide classifies the 12 main topics and adds two production scenarios per topic. The original 1–101 questions are retained; JD-specific expected questions are referenced as `Synechron E1–E15` or `Globant E1–E15` because their numbering restarts within each interview section.
 
 | Topic | Question numbers |
 |---|---|
