@@ -1,6 +1,6 @@
 # Project Progress Tracker
 
-Last reconciled: 2026-12-19 (Java Exceptions PR open; Engineering Leadership & Communication track added)
+Last reconciled: 2026-12-19 (leadership confidence lesson drafted; Java Exceptions PR open; security test-context fix under validation)
 Source of truth: this file on `main`. Legacy `docs/PROJECT_PROGRESS.md` and `docs/PROJECT_TRACKER.md` are historical snapshots; do not use them to infer current PR status. Update it in the same PR as meaningful project work.
 Rule: a topic is eligible to start only when every dependency is marked **Done**. **Unverified** is not Done.
 
@@ -9,7 +9,7 @@ Rule: a topic is eligible to start only when every dependency is marked **Done**
 | Item | Current value |
 |---|---|
 | Default branch | `main` |
-| Verified main commit at latest reconciliation | `72b2e4b000b67a27268ce8f009e20aca5f31db6f` |
+| Verified main commit at latest reconciliation | `ef6e972f58118965155c8b0a23b00e9638da020c` |
 | Java baseline | Java 17 |
 | Backend baseline | Spring Boot / Maven |
 | Test baseline | JUnit 5, Mockito; Testcontainers for integration tests |
@@ -50,7 +50,9 @@ Statuses below are deliberately conservative: the README establishes the technol
 | #32 | Learning-only policy and isolated Java 17 labs | `learning/java-foundations-sandbox-policy` | Merged | Exact-head CI #50472002585 passed; merge-triggered main CI #50477571777 passed. |
 | #33 | Java 17 OOP fundamentals integration and composition lab | `learning/java-oop-topic-1-1-integration` | Merged | Merged at `d2d38da500304bf48aa6e53906b9eb2d8b06ef9c`; exact-head CI #50477755251 and main CI #50478626330 passed. |
 | #34 | Java 17 Strings, String Pool and Unicode lab | `learning/java-strings-unicode` | Merged | Merged to main before the current reconciliation; see PR history for exact-head and merge-triggered CI evidence. |
-| #35 | Java 17 Exceptions and error design lab | `learning/java-exceptions-error-design` | Open — exact-head CI failed | Exact PR head `553c12d42f90a131f58e2a671712ab9f62e55262`; CI run #50479788108 failed in simulated banking application tests because `HttpSecurity` is unavailable with `spring.main.web-application-type=none`. This is a security test-context issue, not a Java lesson failure. Resolve with the security code owner; do not bypass CI or edit their active branch. |
+| #35 | Java 17 Exceptions and error design lab | `learning/java-exceptions-error-design` | Open — blocked by shared application test-context failure | Exact PR head `553c12d42f90a131f58e2a671712ab9f62e55262`; CI run #50479788108: Java labs passed (29 tests), application suite failed (184 tests, 44 context errors) because servlet `HttpSecurity` is required in `WebEnvironment.NONE` tests. PR #37 contains an isolated fix; synchronize and rerun exact-head CI before merging #35. |
+| #37 | Scope HTTP security configuration to servlet contexts | `fix/security-config-nonweb-test-context-2026-12-19` | Open — CI run #50482745479 in progress | Test-first regression coverage uses `ApplicationContextRunner`; implementation conditions HTTP security on servlet web applications. Merge only after exact-head CI passes. |
+| #38 | Engineering leadership lesson: confidence, ownership, focus and stress management | `learning/leadership-confidence-focus-stress-lesson-2026-12-19` | Open — documentation review | Full lesson replaces the initial placeholder with engineering scenarios, daily practice, evaluation rubric, interview answer and completion checklist. |
 
 PR #29 — [salvaged authenticated internal transfer REST API](https://github.com/nktmane8/enterprise-banking-platform/pull/29) — merged at `907f30691b9e0e39484520d66525e5afb750230f`; exact-head Java CI run [#50470384224](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50470384224) passed. Public deployment remains blocked until trusted authentication and abuse controls are implemented.
 
@@ -73,7 +75,8 @@ Additional branches reported on 2026-12-19:
 
 ## Current learning priorities
 
-1. Continue the sequential Java 17 curriculum: OOP and Strings are merged; Exceptions is open in PR #35 and blocked by the documented application security test-context failure.
+1. Resolve the shared non-web security test-context failure via PR #37; then synchronize PR #35 and merge only after exact-head CI passes. Continue Collections after Exceptions is Done.
+2. Leadership & Communication runs as an independent practice track; Lesson 02 is under documentation review in PR #38.
 2. Keep Java exercises in the isolated java-learning-labs Maven module with JUnit tests; do not mix teaching examples into runtime banking modules.
 3. Preserve the learning-only boundary: no production deployments, real customer data, live financial integrations or production credentials.
 4. Preserve `lane-a-java-1-1-oop`; its reviewed lesson was integrated through PR #33 without modifying its source branch or importing its duplicate tracker.
