@@ -10,4 +10,6 @@ databaseChangeLog:
   - include:
       file: db/changelog/005-create-inbox-and-reconciliation.yaml
   - include:
-      file: db/changelog/006-create-ledger-accounts.yaml
+      file: db/changelog/006-create-webhook-subscriptions-and-events.yaml
+  - include:
+      file: db/changelog/007-create-ledger-accounts.yaml

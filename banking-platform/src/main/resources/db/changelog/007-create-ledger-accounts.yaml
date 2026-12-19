@@ -1,6 +1,6 @@
 databaseChangeLog:
   - changeSet:
-      id: 006-create-ledger-accounts
+      id: 007-create-ledger-accounts
       author: copilot
       changes:
         - createTable:
