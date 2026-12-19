@@ -24,6 +24,7 @@ Each concept page must link to authoritative source material. Regulatory require
 - [01. Introduction to banking and the financial system](01-banking-foundations.md)
 - [02. Customer onboarding and KYC](02-customer-onboarding-and-kyc.md)
 - [03. Transfer requests and idempotency foundations](03-transfer-idempotency-foundations.md)
+- [04. Transfer lifecycle and payment outcomes](04-transfer-lifecycle-and-payment-outcomes.md)
 - Banking history, evolution, purpose and economic role
 - Financial system: institutions, markets, instruments, infrastructure and regulators
 - Commercial banks, small finance banks, payments banks, cooperative banks, RRBs, NBFCs and fintechs
