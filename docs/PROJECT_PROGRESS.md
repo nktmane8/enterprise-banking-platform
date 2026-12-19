@@ -95,7 +95,7 @@ Unit tests cover required fields, same-account rejection, currency mismatch, cro
 ## Not yet verified
 
 - HTTP /actuator/health response from a running web server and deployed application runtime.
-- Durable idempotency reservation, transfer execution, ledger posting and concurrent debit protection.\n- Durable idempotency reservation, transfer execution, ledger posting and concurrent debit protection.
+- Durable idempotency reservation, transfer execution, ledger posting and concurrent debit protection.
 - PostgreSQL persistence and integration tests.
 - Database-enforced immutability, idempotency and concurrency controls.
 - Executable webhook delivery and Lambda application labs.
