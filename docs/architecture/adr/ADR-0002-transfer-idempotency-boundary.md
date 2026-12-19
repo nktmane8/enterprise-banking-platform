@@ -43,4 +43,4 @@ Expected behaviour:
 
 ## Consequences
 
-The current code validates transfer request shape and computes a stable fingerprint. It does not yet prevent duplicate transfers across threads, processes, restarts or hosts. No durable idempotency guarantee exists until the persistence adapter, unique constraint and transactional workflow are implemented and tested.
+The request fingerprint and JDBC reservation adapter are implemented. PR #14 added the customer-scoped database uniqueness constraint and durable reservation record. PR #16 adds PostgreSQL Testcontainers verification of replay, payload conflict, transaction-safe duplicate handling and concurrent submissions. This reservation prevents duplicate reservation identities; it does not yet execute the transfer, authorize balances, post the ledger, coordinate the full transfer lifecycle or prove concurrent debit safety.
