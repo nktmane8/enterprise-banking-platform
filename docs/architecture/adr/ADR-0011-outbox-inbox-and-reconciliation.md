@@ -17,10 +17,10 @@ Atomic transfer posting now creates an outbox event in the same PostgreSQL trans
 - Publish outside the database transaction.
 - Mark PUBLISHED only when the worker still owns the lease.
 - On publisher failure, schedule capped exponential backoff; move to terminal FAILED after the configured attempt limit.
-- An expired lease can be reclaimed after a worker crash.
+- An expired lease can be reclaimed after a worker crash. Publish acknowledgement is fenced by both worker identity and claimed attempt count, preventing an older overlapping attempt from acknowledging a newer lease.
 - Delivery is at-least-once. A successful broker publish followed by a lost acknowledgement can cause a duplicate publication.
 
-The transport adapter implements `OutboxEventPublisher`. The dispatcher is transport-neutral; deployment must supply a real Kafka/RabbitMQ/SQS adapter and a scheduler/worker lifecycle.
+The transport adapter implements `OutboxEventPublisher`. The dispatcher is transport-neutral. An opt-in Spring scheduler now wires the Kafka adapter and dispatcher only when both `banking.messaging.kafka.enabled` and `banking.messaging.outbox.enabled` are explicitly true. Both are disabled by default; no worker starts on ordinary application startup.
 
 ### Durable inbox
 
@@ -42,7 +42,7 @@ The transport adapter implements `OutboxEventPublisher`. The dispatcher is trans
 - Outbox rows are durable and lease-recoverable; broker delivery is not exactly-once.
 - Inbox deduplication is scoped by consumer name, allowing independent consumers to process the same event.
 - Terminal FAILED outbox events need operational alerting and a controlled replay procedure.
-- The implementation supplies a publisher port, not a live broker adapter or scheduler.
+- The implementation supplies an opt-in Kafka adapter and scheduler for local/test learning. This is not a production deployment configuration; broker security, cluster sizing, monitoring integration and operational replay tooling remain outside this repository.
 - Reconciliation records differences; case management, alerting, automatic scheduling, multi-ledger/tenant boundaries and signed audit exports remain future work.
 - The runtime role needs the scoped privileges in `docs/operations/postgresql/banking-app-runtime-grants.sql`; it must not own tables or receive delete/truncate privileges.
 

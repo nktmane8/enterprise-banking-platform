@@ -83,6 +83,30 @@ Monitor:
 - producer request latency, errors and under-replicated partitions;
 - inbox duplicate count and handler duration.
 
+
+### 6.1 Opt-in local outbox worker
+
+The learning application contains a scheduler adapter, but it is deliberately disabled by default. To exercise it against a disposable local PostgreSQL database and a local Kafka broker, explicitly set:
+
+```yaml
+banking:
+  messaging:
+    kafka:
+      enabled: true
+      topic: banking.events
+    outbox:
+      enabled: true
+      worker-id: local-outbox-worker
+      batch-size: 50
+      poll-interval: 1000
+      lease-duration: 30s
+      maximum-attempts: 8
+      initial-retry-delay: 1s
+      maximum-retry-delay: 5m
+```
+
+The worker claims at most the configured batch size using `FOR UPDATE SKIP LOCKED`, publishes outside the claim transaction, and acknowledges only while it still owns the lease and the claimed attempt count matches, preventing a stale attempt from acknowledging a lease reclaimed by a newer attempt. If the process stops, another worker may reclaim an expired lease. A publish can be duplicated when Kafka accepts the record but the acknowledgement is lost; consumers must retain the durable inbox deduplication contract. Keep the worker disabled in environments without an explicitly configured broker and disposable database. The scheduled adapter logs counts and failures, never event payloads.
+
 ## 7. Failure walkthrough
 
 **Broker unavailable:** publisher times out or fails; outbox remains pending/retryable. Do not mark it published.

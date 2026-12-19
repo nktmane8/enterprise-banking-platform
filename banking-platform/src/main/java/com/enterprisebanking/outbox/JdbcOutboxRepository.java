@@ -78,13 +78,14 @@ public class JdbcOutboxRepository {
     }
 
     @Transactional
-    public void markPublished(UUID eventId, String workerId, Instant publishedAt) {
+    public void markPublished(UUID eventId, String workerId, int attemptCount, Instant publishedAt) {
         int updated = jdbcTemplate.update("""
                 update outbox_event
                 set status = 'PUBLISHED', published_at = ?,
                     lock_owner = null, locked_until = null, last_error = null
                 where event_id = ? and status = 'PROCESSING' and lock_owner = ?
-                """, Timestamp.from(publishedAt), eventId, workerId);
+                  and attempt_count = ?
+                """, Timestamp.from(publishedAt), eventId, workerId, attemptCount);
         if (updated != 1) {
             throw new OutboxLeaseLostException(
                     "Outbox event lease is no longer owned by worker " + workerId);
