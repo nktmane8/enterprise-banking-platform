@@ -1,6 +1,6 @@
 # Project Progress Tracker
 
-Last reconciled: 2026-12-19 (Java OOP integration and Strings lab in progress)
+Last reconciled: 2026-12-19 (Java Strings merged; Exceptions lab in progress)
 Source of truth: this file on `main`. Legacy `docs/PROJECT_PROGRESS.md` and `docs/PROJECT_TRACKER.md` are historical snapshots; do not use them to infer current PR status. Update it in the same PR as meaningful project work.
 Rule: a topic is eligible to start only when every dependency is marked **Done**. **Unverified** is not Done.
 
@@ -9,11 +9,11 @@ Rule: a topic is eligible to start only when every dependency is marked **Done**
 | Item | Current value |
 |---|---|
 | Default branch | `main` |
-| Verified main commit at latest reconciliation | `d2d38da500304bf48aa6e53906b9eb2d8b06ef9c` |
+| Verified main commit at latest reconciliation | `df0c2b350a12f109f60365b73bf16e5cc58c4f42` |
 | Java baseline | Java 17 |
 | Backend baseline | Spring Boot / Maven |
 | Test baseline | JUnit 5, Mockito; Testcontainers for integration tests |
-| Main CI at recorded commit | Java CI run [#50478626330](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50478626330) passed after PR #33 merge; PR #33 exact-head CI #50477755251 passed |
+| Main CI at recorded commit | Java CI run [#50478997956](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50478997956) queued after PR #34 merge; PR #34 exact-head CI #50478878378 passed |
 | Project purpose | Learning platform only; no production deployment, real integrations or live financial activity |
 | Financial safety | Synthetic data only; disposable local/test infrastructure; no secrets or real PII |
 
@@ -49,7 +49,8 @@ Statuses below are deliberately conservative: the README establishes the technol
 | #31 | Safe, scoped transfer API error contract | `fix/transfer-api-safe-error-contract` | Merged | Exact-head Java CI run #50470991552 passed; advice is scoped to TransferController and returns generic non-sensitive messages. |
 | #32 | Learning-only policy and isolated Java 17 labs | `learning/java-foundations-sandbox-policy` | Merged | Exact-head CI #50472002585 passed; merge-triggered main CI #50477571777 passed. |
 | #33 | Java 17 OOP fundamentals integration and composition lab | `learning/java-oop-topic-1-1-integration` | Merged | Merged at `d2d38da500304bf48aa6e53906b9eb2d8b06ef9c`; exact-head CI #50477755251 and main CI #50478626330 passed. |
-| #34 | Java 17 Strings, String Pool and Unicode lab | `learning/java-strings-unicode` | Open — CI in progress | Exact PR head `53d7dfd6dfed437b4bd492a91333e08fc19b75b`; Java lab CI step passed; simulated banking application verification was still running at last check. |
+| #34 | Java 17 Strings, String Pool and Unicode lab | `learning/java-strings-unicode` | Merged | Merged at `df0c2b350a12f109f60365b73bf16e5cc58c4f42`; exact-head CI #50478878378 passed. Main CI #50478997956 was queued at this reconciliation. |
+| #35 | Java 17 Exceptions and error design lab | `learning/java-exceptions-error-design` | In progress — branch only | Tests-first implementation and lesson are being prepared; no PR opened yet. |
 
 PR #29 — [salvaged authenticated internal transfer REST API](https://github.com/nktmane8/enterprise-banking-platform/pull/29) — merged at `907f30691b9e0e39484520d66525e5afb750230f`; exact-head Java CI run [#50470384224](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50470384224) passed. Public deployment remains blocked until trusted authentication and abuse controls are implemented.
 
@@ -72,7 +73,7 @@ Additional branches reported on 2026-12-19:
 
 ## Current learning priorities
 
-1. Continue the sequential Java 17 curriculum: OOP and equality/immutability are integrated; Strings/String Pool/Unicode is the active lab; exceptions are next.
+1. Continue the sequential Java 17 curriculum: OOP, equality/immutability and Strings/String Pool/Unicode are integrated; Exceptions is the active lab.
 2. Keep Java exercises in the isolated java-learning-labs Maven module with JUnit tests; do not mix teaching examples into runtime banking modules.
 3. Preserve the learning-only boundary: no production deployments, real customer data, live financial integrations or production credentials.
 4. Preserve `lane-a-java-1-1-oop`; its reviewed lesson was integrated through PR #33 without modifying its source branch or importing its duplicate tracker.
@@ -85,7 +86,8 @@ Additional branches reported on 2026-12-19:
 - The only workflow currently present under .github/workflows is Java CI; no deployment workflow is configured in the repository.
 - PR #32 merged the learning-only policy, separate Java 17 lab Maven module and equality/hashCode/immutability exercise. Exact-head CI #50472002585 and main CI #50477571777 passed.
 - PR #33 merged the OOP Topic 1.1 lesson and executable composition/polymorphism lab. Exact-head CI #50477755251 and main CI #50478626330 passed.
-- PR #34 adds the Strings/String Pool/Unicode lesson and test-first Java lab on `learning/java-strings-unicode`; do not merge until its latest exact-head CI passes.
+- PR #34 merged the Strings/String Pool/Unicode lesson and test-first Java lab at `df0c2b350a12f109f60365b73bf16e5cc58c4f42`; exact-head CI #50478878378 passed. Merge-triggered main CI #50478997956 was queued at tracker reconciliation.
+- Java Exceptions/error design is being implemented tests-first on `learning/java-exceptions-error-design`; no PR exists yet.
 - Java OOP source branch `lane-a-java-1-1-oop` remains untouched; its lesson was copied through a dedicated integration branch.
 
 ## Additional work reported on 2026-12-19
@@ -102,7 +104,8 @@ Additional branches reported on 2026-12-19:
 
 - PR #32: learning-only policy and isolated Java 17 labs merged; exact-head CI #50472002585 and main CI #50477571777 passed.
 - PR #33: OOP fundamentals and executable composition lab merged at `d2d38da500304bf48aa6e53906b9eb2d8b06ef9c`; exact-head CI #50477755251 and main CI #50478626330 passed.
-- PR #34: Java Strings/String Pool/Unicode lesson and tests-first implementation are open on `learning/java-strings-unicode`; exact-head CI is pending completion.
+- PR #34: Java Strings/String Pool/Unicode lesson and tests-first implementation merged at `df0c2b350a12f109f60365b73bf16e5cc58c4f42`; exact-head CI #50478878378 passed. Main CI #50478997956 was queued at the time of this update.
+- Java Topic 4 (Exceptions/error design): active tests-first branch `learning/java-exceptions-error-design`; parser, checked exception and try-with-resources test cases are implemented; full CI/PR validation pending.
 
 ## Owner review — 2026-12-19
 
