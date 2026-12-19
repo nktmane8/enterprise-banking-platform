@@ -1,0 +1,263 @@
+databaseChangeLog:
+  - changeSet:
+      id: 008-deferred-journal-posting-invariants
+      author: platform
+      dbms: postgresql
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE journal_entry
+              DROP CONSTRAINT ck_journal_entry_posted_only;
+              ALTER TABLE journal_entry
+              ADD CONSTRAINT ck_journal_entry_status
+              CHECK (status IN ('DRAFT', 'POSTED'));
+        - sql:
+            sql: |
+              DROP TRIGGER IF EXISTS trg_journal_entry_append_only ON journal_entry;
+              DROP TRIGGER IF EXISTS trg_journal_line_append_only ON journal_line;
+              DROP FUNCTION IF EXISTS reject_posted_journal_mutation();
+        - sql:
+            splitStatements: false
+            sql: |
+              CREATE OR REPLACE FUNCTION public.assert_active_ledger_account_for_posting(p_account_id uuid)
+              RETURNS void
+              LANGUAGE plpgsql
+              SECURITY DEFINER
+              SET search_path = pg_catalog, public
+              AS $ledger_fn$
+              DECLARE account_status varchar(16);
+              BEGIN
+                  SELECT status INTO account_status
+                  FROM public.ledger_account
+                  WHERE id = p_account_id
+                  FOR SHARE;
+                  IF NOT FOUND OR account_status <> 'ACTIVE' THEN
+                      RAISE EXCEPTION 'journal lines require an active ledger account'
+                          USING ERRCODE = '23514';
+                  END IF;
+              END;
+              $ledger_fn$;
+        - sql:
+            sql: |
+              REVOKE ALL ON FUNCTION public.assert_active_ledger_account_for_posting(uuid) FROM PUBLIC;
+        - sql:
+            splitStatements: false
+            sql: |
+              CREATE OR REPLACE FUNCTION reject_closed_ledger_account_posting()
+              RETURNS trigger LANGUAGE plpgsql AS $account_trigger$
+              BEGIN
+                  PERFORM public.assert_active_ledger_account_for_posting(NEW.ledger_account_id);
+                  RETURN NEW;
+              END;
+              $account_trigger$;
+        - sql:
+            splitStatements: false
+            sql: |
+              CREATE OR REPLACE FUNCTION guard_journal_entry_insert()
+              RETURNS trigger LANGUAGE plpgsql AS $$
+              BEGIN
+                  IF NEW.status <> 'DRAFT' THEN
+                      RAISE EXCEPTION 'journal entries must be created as DRAFT'
+                          USING ERRCODE = '55000';
+                  END IF;
+                  RETURN NEW;
+              END;
+              $$;
+        - sql:
+            sql: |
+              CREATE TRIGGER trg_journal_entry_insert_draft
+              BEFORE INSERT ON journal_entry
+              FOR EACH ROW EXECUTE FUNCTION guard_journal_entry_insert();
+        - sql:
+            splitStatements: false
+            sql: |
+              CREATE OR REPLACE FUNCTION guard_journal_entry_post_transition()
+              RETURNS trigger LANGUAGE plpgsql AS $$
+              BEGIN
+                  IF OLD.status <> 'DRAFT'
+                     OR NEW.status <> 'POSTED'
+                     OR (NEW.id, NEW.reference, NEW.description, NEW.created_at, NEW.reversal_of)
+                        IS DISTINCT FROM
+                        (OLD.id, OLD.reference, OLD.description, OLD.created_at, OLD.reversal_of) THEN
+                      RAISE EXCEPTION 'journal entry permits only an immutable DRAFT-to-POSTED transition'
+                          USING ERRCODE = '55000';
+                  END IF;
+                  RETURN NEW;
+              END;
+              $$;
+        - sql:
+            sql: |
+              CREATE TRIGGER trg_journal_entry_post_transition
+              BEFORE UPDATE ON journal_entry
+              FOR EACH ROW EXECUTE FUNCTION guard_journal_entry_post_transition();
+        - sql:
+            splitStatements: false
+            sql: |
+              CREATE OR REPLACE FUNCTION reject_journal_entry_delete()
+              RETURNS trigger LANGUAGE plpgsql AS $$
+              BEGIN
+                  RAISE EXCEPTION 'journal entries are append-only and cannot be deleted'
+                      USING ERRCODE = '55000';
+              END;
+              $$;
+        - sql:
+            sql: |
+              CREATE TRIGGER trg_journal_entry_no_delete
+              BEFORE DELETE ON journal_entry
+              FOR EACH ROW EXECUTE FUNCTION reject_journal_entry_delete();
+        - sql:
+            splitStatements: false
+            sql: |
+              CREATE OR REPLACE FUNCTION guard_journal_line_insert()
+              RETURNS trigger LANGUAGE plpgsql AS $$
+              DECLARE parent_status varchar(16);
+              BEGIN
+                  SELECT status INTO parent_status
+                  FROM journal_entry
+                  WHERE id = NEW.journal_entry_id
+                  FOR SHARE;
+                  IF parent_status IS DISTINCT FROM 'DRAFT' THEN
+                      RAISE EXCEPTION 'journal lines can only be added while the entry is DRAFT'
+                          USING ERRCODE = '55000';
+                  END IF;
+                  RETURN NEW;
+              END;
+              $$;
+        - sql:
+            sql: |
+              CREATE TRIGGER trg_journal_line_draft_only
+              BEFORE INSERT ON journal_line
+              FOR EACH ROW EXECUTE FUNCTION guard_journal_line_insert();
+        - sql:
+            splitStatements: false
+            sql: |
+              CREATE OR REPLACE FUNCTION reject_journal_line_mutation()
+              RETURNS trigger LANGUAGE plpgsql AS $$
+              BEGIN
+                  RAISE EXCEPTION 'posted journal lines are append-only'
+                      USING ERRCODE = '55000';
+              END;
+              $$;
+        - sql:
+            sql: |
+              CREATE TRIGGER trg_journal_line_append_only
+              BEFORE UPDATE OR DELETE ON journal_line
+              FOR EACH ROW EXECUTE FUNCTION reject_journal_line_mutation();
+        - sql:
+            splitStatements: false
+            sql: |
+              CREATE OR REPLACE FUNCTION validate_journal_entry_posting()
+              RETURNS trigger LANGUAGE plpgsql AS $$
+              DECLARE
+                  target_id uuid;
+                  entry_status varchar(16);
+                  reversal_id uuid;
+                  entry_created_at timestamptz;
+                  line_count integer;
+                  ledger_count integer;
+                  mismatch_count integer;
+                  original_status varchar(16);
+                  original_reversal_id uuid;
+                  original_created_at timestamptz;
+              BEGIN
+                  IF TG_TABLE_NAME = 'journal_entry' THEN
+                      target_id := NEW.id;
+                  ELSE
+                      target_id := NEW.journal_entry_id;
+                  END IF;
+
+                  SELECT status, reversal_of, created_at
+                  INTO entry_status, reversal_id, entry_created_at
+                  FROM journal_entry
+                  WHERE id = target_id;
+
+                  IF NOT FOUND OR entry_status <> 'POSTED' THEN
+                      RAISE EXCEPTION 'a journal entry must be fully POSTED before commit'
+                          USING ERRCODE = '23514';
+                  END IF;
+
+                  SELECT COUNT(*) INTO line_count
+                  FROM journal_line
+                  WHERE journal_entry_id = target_id;
+                  IF line_count < 2 THEN
+                      RAISE EXCEPTION 'a posted journal requires at least two lines'
+                          USING ERRCODE = '23514';
+                  END IF;
+
+                  SELECT COUNT(DISTINCT account.ledger_id)
+                  INTO ledger_count
+                  FROM journal_line line
+                  JOIN ledger_account account ON account.id = line.ledger_account_id
+                  WHERE line.journal_entry_id = target_id;
+                  IF ledger_count <> 1 THEN
+                      RAISE EXCEPTION 'all lines in one journal must belong to the same ledger'
+                          USING ERRCODE = '23514';
+                  END IF;
+
+                  IF EXISTS (
+                      SELECT 1
+                      FROM journal_line
+                      WHERE journal_entry_id = target_id
+                      GROUP BY currency
+                      HAVING SUM(CASE WHEN side = 'DEBIT' THEN amount ELSE -amount END) <> 0
+                  ) THEN
+                      RAISE EXCEPTION 'journal debits and credits must balance independently per currency'
+                          USING ERRCODE = '23514';
+                  END IF;
+
+                  IF reversal_id IS NOT NULL THEN
+                      SELECT status, reversal_of, created_at
+                      INTO original_status, original_reversal_id, original_created_at
+                      FROM journal_entry
+                      WHERE id = reversal_id;
+
+                      IF NOT FOUND
+                         OR original_status <> 'POSTED'
+                         OR original_reversal_id IS NOT NULL
+                         OR entry_created_at < original_created_at THEN
+                          RAISE EXCEPTION 'a reversal must reference an earlier posted original entry'
+                              USING ERRCODE = '23514';
+                      END IF;
+
+                      SELECT COUNT(*) INTO mismatch_count
+                      FROM (
+                          SELECT original_line.line_number
+                          FROM (
+                              SELECT line_number, ledger_account_id, side, amount, currency
+                              FROM journal_line
+                              WHERE journal_entry_id = reversal_id
+                          ) original_line
+                          FULL OUTER JOIN (
+                              SELECT line_number, ledger_account_id, side, amount, currency
+                              FROM journal_line
+                              WHERE journal_entry_id = target_id
+                          ) reversal_line USING (line_number)
+                          WHERE original_line.line_number IS NULL
+                             OR reversal_line.line_number IS NULL
+                             OR original_line.ledger_account_id IS DISTINCT FROM reversal_line.ledger_account_id
+                             OR original_line.side = reversal_line.side
+                             OR original_line.amount IS DISTINCT FROM reversal_line.amount
+                             OR original_line.currency IS DISTINCT FROM reversal_line.currency
+                      ) mismatches;
+
+                      IF mismatch_count > 0 THEN
+                          RAISE EXCEPTION 'reversal lines must exactly compensate the original journal'
+                              USING ERRCODE = '23514';
+                      END IF;
+                  END IF;
+
+                  RETURN NULL;
+              END;
+              $$;
+        - sql:
+            sql: |
+              CREATE CONSTRAINT TRIGGER trg_journal_entry_validate_header
+              AFTER INSERT OR UPDATE ON journal_entry
+              DEFERRABLE INITIALLY DEFERRED
+              FOR EACH ROW EXECUTE FUNCTION validate_journal_entry_posting();
+        - sql:
+            sql: |
+              CREATE CONSTRAINT TRIGGER trg_journal_entry_validate_lines
+              AFTER INSERT ON journal_line
+              DEFERRABLE INITIALLY DEFERRED
+              FOR EACH ROW EXECUTE FUNCTION validate_journal_entry_posting();

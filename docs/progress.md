@@ -1,6 +1,6 @@
 # Project Progress Tracker
 
-Last reconciled: 2026-12-19 (PRs #41, #43, #44, #45 and #48 merged; outbox recovery PR #50 and ledger posting PR #49 under validation)
+Last reconciled: 2026-12-19 (PRs #41, #43, #44, #45, #48 and #51 merged; ledger posting clean rebase PR #52 under validation)
 Source of truth: this file on `main`. Legacy `docs/PROJECT_PROGRESS.md` and `docs/PROJECT_TRACKER.md` are historical snapshots; do not use them to infer current PR status. Update it in the same PR as meaningful project work.
 Rule: a topic is eligible to start only when every dependency is marked **Done**. **Unverified** is not Done.
 
@@ -9,11 +9,11 @@ Rule: a topic is eligible to start only when every dependency is marked **Done**
 | Item | Current value |
 |---|---|
 | Default branch | `main` |
-| Verified main commit at latest reconciliation | `c28e856906ca965b22bd4e47352aa5c445b83d4e` |
+| Verified main commit at latest reconciliation | `b7ba6371c60144248ce7d652985251f5ba0a6bab` |
 | Java baseline | Java 17 |
 | Backend baseline | Spring Boot / Maven |
 | Test baseline | JUnit 5, Mockito; Testcontainers for integration tests |
-| Main CI at recorded commit | Java CI run [#50488988367](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50488988367) passed on `c28e856` |
+| Main CI at recorded commit | Java CI run [#50489601203](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50489601203) passed on `b7ba637` |
 | Project purpose | Learning platform only; no production deployment, real integrations or live financial activity |
 | Financial safety | Synthetic data only; disposable local/test infrastructure; no secrets or real PII |
 
@@ -62,10 +62,12 @@ Statuses below are deliberately conservative: the README establishes the technol
 | #44 | Leadership Lesson 03 — Speech Clarity and Structured Technical Communication | `learning/leadership-speech-clarity-final-rebase-2026-12-19` | Merged | Merged at `2f9dc06820e5b9a7a25723d446a3ab18c6c547e9`; exact-head Java CI #50487011667 passed. |
 | #45 | Scoped chart-of-accounts persistence | `feature/ledger-account-scope-persistence-clean-2026-12-19` | Merged | Merged at `b1db6b7a082e817267bc17bc5c6e1d372cfa5880`; exact-head CI #50488210094 and main CI #50488332052 passed. |
 | #46 | First opt-in outbox worker attempt | `feature/outbox-opt-in-worker-2026-12-19` | Closed — superseded by PR #47 | Exact-head CI #50488495451 failed in OutboxWorkerConfigurationTest due to Duration conversion in ApplicationContextRunner. |
-| #47 | Outbox dispatcher runtime and scheduled worker (first recovery) | `feature/outbox-dispatch-runtime-final-rebase-2026-12-19` | Closed — superseded by PR #50 | Earlier exact-head run #50488590647 failed. An intermediate revised head passed #50488856871, but final branch advanced without exact-head CI and became behind main. Clean rebase is PR #50. |
+| #47 | Outbox dispatcher runtime and scheduled worker (first recovery) | `feature/outbox-dispatch-runtime-final-rebase-2026-12-19` | Closed — superseded by PR #51 | Earlier exact-head run #50488590647 failed. An intermediate revised head passed #50488856871, but final branch advanced without exact-head CI and became behind main. Clean rebase PR #51 passed exact-head CI. |
 | #48 | Leadership Lesson 04 — Voice Impact, Executive Presence and Presentations | `learning/leadership-voice-impact-lesson-04-2026-12-19` | Merged | Merged at `c28e856906ca965b22bd4e47352aa5c445b83d4e`; exact-head Java CI #50488617162 and main CI #50488988367 passed. |
-| #49 | Transactional, append-only journal posting invariants | `feature/ledger-deferred-posting-invariants-final-2026-12-19` | Open — exact-head CI pending | DRAFT-to-POSTED protocol, deferred PostgreSQL per-currency/ledger-scope/reversal checks, ordered account locks, direct-SQL failure tests and BFS Lesson 11. |
-| #50 | Clean rebase: opt-in outbox dispatcher and scheduled worker | `feature/outbox-dispatch-runtime-clean-rebase-2026-12-19` | In progress — exact-head CI pending | Rebased onto current main. Kafka/outbox flags both default false; worker and consumer separately gated; includes retry, lease-owner, Testcontainers and operational documentation coverage. |
+| #49 | Transactional, append-only journal posting invariants (first recovery) | `feature/ledger-deferred-posting-invariants-final-2026-12-19` | Closed — superseded by PR #52 | Exact-head runs #50489222344, #50489546180 failed on translated exceptions and runtime-role privileges; changes were corrected and rebased on current main in PR #52. |
+| #50 | Outbox dispatcher with fenced lease acknowledgements (duplicate recovery) | `feature/outbox-dispatch-runtime-ci-reopened-2026-12-19` | Closed — superseded by PR #51 | Duplicate recovery branch; its functionality is merged through PR #51. |
+| #51 | Opt-in outbox dispatcher, scheduled worker and fenced lease acknowledgements | `feature/outbox-dispatch-runtime-clean-rebase-2026-12-19` | Merged | Merged at `b7ba6371c60144248ce7d652985251f5ba0a6bab`; exact-head CI #50489423447 and merge-triggered main CI #50489601203 passed. |
+| #52 | Final rebase: transactional, append-only journal posting invariants | `feature/ledger-deferred-posting-clean-rebase-2026-12-19` | In progress — exact-head CI pending | DRAFT-to-POSTED protocol, deferred PostgreSQL per-currency/ledger-scope/reversal checks, ordered account locks through a least-privilege SECURITY DEFINER helper, runtime-role grants, direct-SQL tests and BFS Lesson 11. |
 
 PR #29 — [salvaged authenticated internal transfer REST API](https://github.com/nktmane8/enterprise-banking-platform/pull/29) — merged at `907f30691b9e0e39484520d66525e5afb750230f`; exact-head Java CI run [#50470384224](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50470384224) passed. JWT resource-server controls have since been added; public deployment remains blocked pending a real trusted issuer/JWKS, production policy and abuse-control validation.
 
@@ -88,11 +90,12 @@ Additional branches reported on 2026-12-19:
 
 ## Current learning priorities
 
-1. Java Exceptions/error design is complete through PR #41. Collections is the next Java lesson; keep it sequential and test-first in java-learning-labs.
-2. Leadership Lesson 04 is merged via PR #48. Lessons 05–06 remain planned; learner practice for Lessons 02–04 is still required.
-3. Complete outbox recovery PR #50 after exact-head CI. Kafka consumer remains separately disabled until a BankingEventHandler implementation is deliberately supplied.
-4. Complete ledger posting PR #49 only after PostgreSQL deferred-trigger tests pass. Transfer overspending protection, balance projections and reconciliation remain separate work.
-5. Keep the learning-only boundary: synthetic data, local/disposable test infrastructure, no production deployments or live financial integrations.
+1. Java Exceptions/error design is complete through PR #41. Collections is next; keep the lesson sequential and test-first in java-learning-labs.
+2. Leadership Lessons 02–04 are authored and merged (PRs #38, #44, #48). Lessons 05–06 and learner practice remain.
+3. Outbox dispatch runtime is merged through PR #51. Kafka consumer remains disabled until a deliberate BankingEventHandler exists; DLT handling and controlled replay are next messaging tasks.
+4. Complete transactional ledger posting through PR #52 only after exact-head PostgreSQL Testcontainers CI passes. Transfer overspending protection, balance projections and reconciliation remain separate.
+5. Recover the unmerged repository guide, contributor instructions and deployment-configuration lesson into current-main documentation without copying stale tracker references.
+6. Keep the learning-only boundary: synthetic data, local/disposable test infrastructure, no production deployments or live financial integrations.
 
 ## Learning-only scope update — 2026-12-19
 
