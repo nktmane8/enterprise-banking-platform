@@ -39,6 +39,12 @@ This is a focused owner review of the current mainline architecture and critical
 
 **Disposition:** remains open. Add an explicitly managed worker or scheduled job, bounded batch/lease configuration, shutdown behaviour, metrics, and PostgreSQL integration tests proving multi-worker claim and lease recovery. Until then describe the outbox as persisted, not as end-to-end delivered.
 
+### P1 — Missing transfer accounts produced an unhandled null dereference
+
+**Finding:** the orchestration service looked up source/destination account snapshots and immediately dereferenced them. If either account did not exist, the service raised a `NullPointerException` instead of the intended `TransferAccountNotFoundException`, turning a normal 404 business outcome into an internal server error.
+
+**Disposition:** fixed on this review branch. The service now checks both snapshots before authorization and raises a non-disclosing not-found exception. PostgreSQL integration tests cover missing source and missing destination accounts and assert that idempotency, lifecycle, balance, journal and outbox side effects roll back.
+
 ### P1 — Ledger balancing is not enforced by PostgreSQL
 
 **Finding:** `JournalEntry.post()` validates debit/credit equality per currency in Java, and the repository persists a validated aggregate atomically. However, the database schema enforces positive line amounts and append-only UPDATE/DELETE behaviour, but it does not enforce a minimum of two lines or debit/credit equality per currency. The runtime role has direct INSERT privileges on both `journal_entry` and `journal_line`; it can therefore insert an unbalanced journal through a path that bypasses the Java aggregate, or append additional lines to an already committed posted journal.
