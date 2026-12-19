@@ -234,3 +234,11 @@ Additional branches reported on 2026-12-19:
 - Updated the Academy index to describe topic coverage and keep author/reviewer guidance internal. Technical answers should read naturally; do not expose a fixed formula.
 - Added `docs/interview-preparation/transcript-derived-model-answers.md`, a topic-organized answer companion covering every numbered transcript-derived question 1–101. It references the expanded Academy guides for deeper technical explanations and avoids inventing missing transcript questions or candidate-specific experience.
 - The consolidated master still contains 151+ senior/architect model answers and 36 coding tasks. Those appendix answers and coding solutions remain to be cross-checked for accuracy, version alignment, edge cases and consistency with the expanded guides.
+
+## Interview frequency and scenario coverage — 2026-12-20
+
+- Added interview-preparation/interview-frequency-and-scenarios.md with qualitative Very frequently asked / Frequently asked / Role-depth dependent priorities across all 12 technical topics.
+- Added two production-style scenario prompts with model-answer guidance for every main topic: Java Core/OOP, Collections, Concurrency/JVM, Streams, Spring, JPA/SQL, Microservices, Kafka/Messaging, Security, DevOps/Cloud, System Design, and Coding/DSA.
+- Frequency labels are qualitative preparation guidance, not statistical probabilities. Transcript-backed references are distinguished from general industry patterns; unavailable historical transcripts are not used to infer frequency.
+- PR #74 merged transcript-derived model answers for Questions 1–101 at merge commit 191c50edafbcda3b61ca8ed5bca97af3adbb3886; exact-head PR CI run #50523687848 passed. Main push CI verification requires a fresh status check.
+- The systematic audit of master appendix Questions 102–151 and Coding Tasks 1–36 remains open; do not mark it complete until reviewed and validated.
