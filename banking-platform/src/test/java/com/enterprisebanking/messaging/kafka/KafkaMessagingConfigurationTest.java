@@ -99,7 +99,7 @@ class KafkaMessagingConfigurationTest {
         contextRunner(template)
                 .withPropertyValues(
                         "banking.messaging.kafka.enabled=true",
-                        "banking.messaging.kafka.dlt-send-timeout=1s")
+                        "banking.messaging.kafka.dlt-send-timeout-ms=1000")
                 .run(context -> {
                     DeadLetterPublishingRecoverer recoverer =
                             context.getBean(DeadLetterPublishingRecoverer.class);
