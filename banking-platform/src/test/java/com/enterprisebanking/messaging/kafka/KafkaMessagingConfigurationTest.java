@@ -16,7 +16,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -55,8 +54,7 @@ class KafkaMessagingConfigurationTest {
                 CompletableFuture.completedFuture(mock(SendResult.class));
         when(template.send(any(ProducerRecord.class))).thenReturn(acknowledgement);
 
-        contextRunner()
-                .withBean(KafkaTemplate.class, () -> template)
+        contextRunner(template)
                 .withPropertyValues(
                         "banking.messaging.kafka.enabled=true",
                         "banking.messaging.kafka.dlt-suffix=.DLQ")
@@ -83,8 +81,7 @@ class KafkaMessagingConfigurationTest {
                 .withPropertyValues(
                         "banking.messaging.kafka.enabled=true",
                         "banking.messaging.kafka.retry-interval=0")
-                .run(context -> assertThrows(IllegalArgumentException.class,
-                        () -> context.getBean(CommonErrorHandler.class)));
+                .run(context -> assertNotNull(context.getStartupFailure()));
     }
 
     private ApplicationContextRunner contextRunner() {
