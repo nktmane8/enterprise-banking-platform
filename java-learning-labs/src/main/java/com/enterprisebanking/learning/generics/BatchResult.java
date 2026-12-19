@@ -34,7 +34,8 @@ public final class BatchResult<T> {
      */
     public <R> BatchResult<R> map(Function<? super T, ? extends R> mapper) {
         Objects.requireNonNull(mapper, "mapper must not be null");
-        List<R> mappedAccepted = accepted.stream().map(mapper).toList();
+        List<R> mappedAccepted = new ArrayList<>(accepted.size());
+        accepted.forEach(item -> mappedAccepted.add(mapper.apply(item)));
         List<Rejection<R>> mappedRejected = rejected.stream()
                 .map(rejection -> new Rejection<>(
                         mapper.apply(rejection.item()), rejection.code()))
