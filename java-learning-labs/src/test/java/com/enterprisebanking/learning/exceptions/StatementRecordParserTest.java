@@ -7,6 +7,7 @@ import java.math.BigDecimal;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -30,7 +31,7 @@ class StatementRecordParserTest {
 
         assertEquals(3, error.lineNumber());
         assertTrue(error.getMessage().contains("blank"));
-        assertNotNull(error.getCause());
+        assertNull(error.getCause());
     }
 
     @Test
@@ -57,7 +58,7 @@ class StatementRecordParserTest {
                 () -> parser.parse("SIM-REF-1004|0.00", 6));
 
         assertTrue(error.getMessage().contains("positive"));
-        assertEquals(null, error.getCause());
+        assertNull(error.getCause());
     }
 
     @Test
@@ -68,6 +69,18 @@ class StatementRecordParserTest {
                 () -> parser.parse(rawInput, 9));
 
         assertFalse(error.getMessage().contains(rawInput));
+    }
+
+    @Test
+    void statementRecordEnforcesItsOwnInvariants() {
+        assertThrows(NullPointerException.class,
+                () -> new StatementRecord(null, BigDecimal.ONE, 1));
+        assertThrows(IllegalArgumentException.class,
+                () -> new StatementRecord("  ", BigDecimal.ONE, 1));
+        assertThrows(IllegalArgumentException.class,
+                () -> new StatementRecord("SIM-REF-1006", BigDecimal.ZERO, 1));
+        assertThrows(IllegalArgumentException.class,
+                () -> new StatementRecord("SIM-REF-1007", BigDecimal.ONE, 0));
     }
 
     @Test
