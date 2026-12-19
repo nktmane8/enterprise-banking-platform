@@ -94,6 +94,32 @@ class PostgresTransferLifecycleRepositoryTest {
     }
 
     @Test
+    void returnsDatabasePrecisionSnapshotsForSubsequentLifecycleUpdates() {
+        Instant initiatedAt = NOW.plusNanos(123_456_789);
+        Transfer transfer = transfer(initiatedAt);
+
+        TransferLifecycleRecord saved = repository.save(transfer);
+        TransferLifecycleRecord loadedAfterSave =
+                repository.find(transfer.id()).orElseThrow();
+
+        assertEquals(loadedAfterSave.transfer().createdAt(), saved.transfer().createdAt());
+        assertEquals(loadedAfterSave.transfer().updatedAt(), saved.transfer().updatedAt());
+
+        TransferLifecycleRecord processing = repository.update(
+                saved, saved.transfer().startProcessing(initiatedAt.plusSeconds(1)));
+        TransferLifecycleRecord loadedAfterUpdate =
+                repository.find(transfer.id()).orElseThrow();
+
+        assertEquals(loadedAfterUpdate.transfer().createdAt(), processing.transfer().createdAt());
+        assertEquals(loadedAfterUpdate.transfer().updatedAt(), processing.transfer().updatedAt());
+
+        TransferLifecycleRecord succeeded = repository.update(
+                processing,
+                processing.transfer().markSucceeded(initiatedAt.plusSeconds(2)));
+        assertEquals(TransferStatus.SUCCEEDED, succeeded.transfer().status());
+    }
+
+    @Test
     void optimisticVersionAllowsOnlyTheFirstUpdateFromTheSameSnapshot() {
         TransferLifecycleRecord saved = repository.save(transfer());
         TransferLifecycleRecord firstSnapshot = repository.find(saved.transfer().id()).orElseThrow();
@@ -141,6 +167,10 @@ class PostgresTransferLifecycleRepositoryTest {
     }
 
     private static Transfer transfer() {
+        return transfer(NOW);
+    }
+
+    private static Transfer transfer(Instant initiatedAt) {
         TransferRequest request = new TransferRequest(
                 CUSTOMER,
                 new IdempotencyKey("postgres-lifecycle-key"),
@@ -149,7 +179,7 @@ class PostgresTransferLifecycleRepositoryTest {
                 DESTINATION,
                 INR,
                 new TransferAmount(new BigDecimal("100.00"), INR));
-        return Transfer.initiate(TransferId.generate(), request, NOW);
+        return Transfer.initiate(TransferId.generate(), request, initiatedAt);
     }
 
     private static CustomerId customer(String value) {
