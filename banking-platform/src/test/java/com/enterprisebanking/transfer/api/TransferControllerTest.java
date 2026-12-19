@@ -90,6 +90,18 @@ class TransferControllerTest {
     }
 
     @Test
+    void rejectsMissingAmountWithHttp400BeforeCallingApplicationService() throws Exception {
+        String invalid = validRequest().replace(",\n  \"amount\": \"100.00\"", "");
+
+        mvc.perform(post("/api/v1/transfers")
+                        .with(authenticatedAs(CUSTOMER_ID))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(invalid))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("INVALID_REQUEST"));
+    }
+
+    @Test
     void mapsIdempotencyPayloadConflictToHttp409() throws Exception {
         when(service.execute(any())).thenThrow(
                 new IdempotencyConflictException("Idempotency key payload conflict"));
