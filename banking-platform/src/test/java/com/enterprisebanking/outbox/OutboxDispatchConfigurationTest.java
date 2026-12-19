@@ -62,7 +62,7 @@ class OutboxDispatchConfigurationTest {
                 .withPropertyValues(
                         "banking.messaging.kafka.enabled=true",
                         "banking.messaging.outbox.enabled=true",
-                        "banking.messaging.outbox.poll-interval=1h")
+                        "banking.messaging.outbox.poll-interval=3600000")
                 .run(context -> assertTrue(context.containsBean("outboxDispatchScheduler")));
     }
 
