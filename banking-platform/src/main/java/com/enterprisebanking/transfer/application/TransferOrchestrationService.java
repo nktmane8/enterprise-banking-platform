@@ -94,7 +94,8 @@ public class TransferOrchestrationService {
 
         Transfer initiated = Transfer.initiate(reservation.transferId(), request, now);
         TransferLifecycleRecord lifecycle = lifecycleRepository.save(initiated);
-        Transfer processing = lifecycle.transfer().startProcessing(now);
+        Instant processingAt = notBefore(clock.instant(), lifecycle.transfer().updatedAt());
+        Transfer processing = lifecycle.transfer().startProcessing(processingAt);
         lifecycle = lifecycleRepository.update(lifecycle, processing);
 
         accountRepository.debitAndCredit(source, destination, request.amount());
@@ -102,7 +103,7 @@ public class TransferOrchestrationService {
         JournalEntry journal = JournalEntry.draft(
                 "TRANSFER:" + reservation.transferId().value(),
                 "Internal account transfer",
-                now,
+                processingAt,
                 List.of(
                         new JournalLine(source.ledgerAccountId(), EntrySide.DEBIT,
                                 new LedgerAmount(request.amount().value(), request.amount().currency())),
@@ -111,10 +112,11 @@ public class TransferOrchestrationService {
         journal.post();
         journalRepository.savePosted(journal);
 
-        Transfer succeeded = lifecycle.transfer().markSucceeded(now);
+        Instant completedAt = notBefore(clock.instant(), lifecycle.transfer().updatedAt());
+        Transfer succeeded = lifecycle.transfer().markSucceeded(completedAt);
         lifecycle = lifecycleRepository.update(lifecycle, succeeded);
-        idempotencyRepository.updateStatus(reservation, TransferStatus.SUCCEEDED, now);
-        insertOutboxEvent(succeeded, now);
+        idempotencyRepository.updateStatus(reservation, TransferStatus.SUCCEEDED, completedAt);
+        insertOutboxEvent(succeeded, completedAt);
 
         return new TransferExecutionResult(lifecycle.transfer(), false);
     }
@@ -146,6 +148,10 @@ public class TransferOrchestrationService {
             throw new TransferAccountUnavailableException(
                     "The " + role + " account or its ledger account is not active");
         }
+    }
+
+    private static Instant notBefore(Instant candidate, Instant persistedTimestamp) {
+        return candidate.isBefore(persistedTimestamp) ? persistedTimestamp : candidate;
     }
 
     private void insertOutboxEvent(Transfer transfer, Instant occurredAt) {
