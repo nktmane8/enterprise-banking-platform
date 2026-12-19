@@ -20,6 +20,8 @@ GRANT UPDATE (status, failure_code, version, updated_at) ON transfer_lifecycle T
 GRANT SELECT, INSERT ON journal_entry, journal_line TO banking_app_runtime;
 REVOKE UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER
     ON journal_entry, journal_line FROM banking_app_runtime;
+-- Posting may only perform the DRAFT -> POSTED transition; triggers reject all other status updates.
+GRANT UPDATE (status) ON journal_entry TO banking_app_runtime;
 
 GRANT SELECT, INSERT ON outbox_event TO banking_app_runtime;
 GRANT UPDATE (status, attempt_count, next_attempt_at, published_at,
