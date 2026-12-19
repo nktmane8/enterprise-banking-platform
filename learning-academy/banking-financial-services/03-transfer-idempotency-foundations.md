@@ -83,3 +83,13 @@ The idempotency record, transfer state and ledger posting need carefully designe
 - [ ] Explain why a local in-memory map fails across pods and restarts.
 - [ ] Trace a timed-out ₹500 transfer retry.
 - [ ] Review the implementation and unit tests before moving to durable persistence.
+
+### Suggested answers
+
+1. The key identifies a logical attempt, but not its contents. A fingerprint binds the key to the business-significant payload so a changed amount or beneficiary is rejected rather than mistaken for a retry.
+2. Scope the key to the authenticated customer/client so tenants cannot collide or discover one another's operations. Derive scope from trusted identity, not an untrusted request field.
+3. A database unique constraint makes reservation atomic: one concurrent insert wins. Losers load the existing record and return its state instead of performing a second transfer.
+4. Return the existing operation and its current status, optionally with retry guidance. Do not start another debit; the exact HTTP representation is an API contract.
+5. A timeout only means the response was not observed; the transfer may have completed. Preserve its reference and resolve it through status enquiry or reconciliation.
+6. Commit the idempotency state, transfer lifecycle and local ledger posting under a clearly defined transaction boundary. Use an outbox/workflow for remote effects and mark completion only when the durable outcome is known.
+7. A crash can happen after the provider performs an effect but before the caller records the response. Use stable operation IDs, provider/receiver deduplication where supported, retries and reconciliation; a local database cannot guarantee atomic exactly-once effects across an independent remote system.
