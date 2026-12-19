@@ -1,6 +1,6 @@
 # Project Progress Tracker
 
-Last reconciled: 2026-12-19 (owner review pass)
+Last reconciled: 2026-12-19 (learning-only scope and Java curriculum bootstrap)
 Source of truth: this file on `main`. Legacy `docs/PROJECT_PROGRESS.md` and `docs/PROJECT_TRACKER.md` are historical snapshots; do not use them to infer current PR status. Update it in the same PR as meaningful project work.
 Rule: a topic is eligible to start only when every dependency is marked **Done**. **Unverified** is not Done.
 
@@ -14,7 +14,8 @@ Rule: a topic is eligible to start only when every dependency is marked **Done**
 | Backend baseline | Spring Boot / Maven |
 | Test baseline | JUnit 5, Mockito; Testcontainers for integration tests |
 | Main CI at recorded commit | Java CI run [#50471569488](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50471569488) queued after PR #30 merge |
-| Financial safety | Simulated data only; append-only ledger; idempotent critical commands; no secrets or real PII |
+| Project purpose | Learning platform only; no production deployment, real integrations or live financial activity |
+| Financial safety | Synthetic data only; disposable local/test infrastructure; no secrets or real PII |
 
 ## Topic sequence and status
 
@@ -22,7 +23,7 @@ Statuses below are deliberately conservative: the README establishes the technol
 
 | Order | Topic | Status | Depends on | Done criteria |
 |---:|---|---|---|---|
-| 1 | Java 17 / JVM / Core Java | Unverified | None | Sequential lessons, Java implementation, unit tests, failure cases and interview notes reviewed |
+| 1 | Java 17 / JVM / Core Java | In progress | None | Sequential lessons, isolated Java 17 labs, JUnit tests, failure cases and interview notes reviewed |
 | 2 | Spring Boot | Unverified | Java 17 / JVM / Core Java | Production-oriented module, configuration/security/validation tests and operational notes |
 | 3 | Microservices | Unverified | Spring Boot | Service boundaries, API contracts, resilience, consistency, observability and integration tests |
 | 4 | Kafka | Merged — PR #23 | Microservices | Kafka adapter merged; exact-head Java CI passed before merge. Verify broker-backed integration profile before claiming runtime readiness |
@@ -66,14 +67,21 @@ Additional branches reported on 2026-12-19:
 - Use synthetic data only. Never commit secrets, credentials, tokens, card PIN/CVV or customer PII.
 - Every lane reports: Done / Files / Tests / Blocked / Next. Update this tracker when work is merged, not merely when a branch is pushed.
 
-## Current owner priorities
+## Current learning priorities
 
-1. Keep the transfer API deployment blocked until trusted Spring Security/OAuth2 identity validation and request-abuse controls are implemented.
-2. Implement a managed outbox dispatcher and complete Kafka DLT provisioning, replay controls and operational monitoring.
-3. Add database-enforced journal balancing and prevent post-commit insertion into posted journals; coordinate the migration with the active ledger-persistence branch.
-4. Complete the remaining PostgreSQL/Testcontainers review for the ledger-persistence workstream without editing its active branch.
-5. Continue Java OOP and interview-answer integration as separate documentation workstreams; do not treat their pushed branches as merged.
+1. Complete the sequential Java 17 curriculum: OOP, equality/immutability, strings, exceptions, collections, generics, streams, JVM and concurrency.
+2. Keep Java exercises in the isolated java-learning-labs Maven module with JUnit tests; do not mix teaching examples into runtime banking modules.
+3. Preserve the learning-only boundary: no production deployments, real customer data, live financial integrations or production credentials.
+4. Review the existing Java OOP workstream without modifying its branch; integrate it through a separate reviewed PR.
+5. Continue BFS, DSA, Spring and distributed-systems lessons only as educational simulations.
 
+
+## Learning-only scope update — 2026-12-19
+
+- Repository purpose is explicitly educational. Do not deploy this project or connect it to production banking systems.
+- The only workflow currently present under .github/workflows is Java CI; no deployment workflow is configured in the repository.
+- PR branch `learning/java-foundations-sandbox-policy` adds the learning-only policy, a separate Java 17 lab Maven module, an equals/hashCode/immutability exercise and CI verification. Do not mark the lesson complete until exact-head CI passes and review is finished.
+- Java OOP Topic 1.1 remains on its separate branch `lane-a-java-1-1-oop`; do not modify that branch.
 
 ## Additional work reported on 2026-12-19
 
