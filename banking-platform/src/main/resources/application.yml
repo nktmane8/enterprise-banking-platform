@@ -28,3 +28,19 @@ management:
     health:
       probes:
         enabled: true
+
+# Outbox publishing is intentionally disabled unless both Kafka and the worker
+# are explicitly enabled for a local/test environment.
+banking:
+  messaging:
+    kafka:
+      enabled: false
+    outbox:
+      enabled: false
+      worker-id: ${HOSTNAME:banking-outbox-worker}
+      batch-size: 50
+      poll-interval: 1000
+      lease-duration: 30s
+      maximum-attempts: 8
+      initial-retry-delay: 1s
+      maximum-retry-delay: 5m
