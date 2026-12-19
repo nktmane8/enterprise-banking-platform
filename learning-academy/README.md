@@ -5,6 +5,7 @@ The Academy teaches the engineering concepts needed to build this application. L
 ## Project status and backlog
 
 - [Canonical progress tracker](../docs/progress.md) — current learning topics, implementation status and validation evidence.
+- [Repository learning guide](../docs/REPOSITORY_LEARNING_GUIDE.md) — role-based navigation, learning workflow and evidence boundaries.
 - [Master Technical Skills Matrix](../docs/TECHNICAL_SKILLS_MATRIX.md) — topic-level coverage across Java, Spring, microservices, system design, SQL, Redis, messaging, React, testing, DevOps, cloud, security, observability, BFS, DSA and AI; separates learning, application and operational status.
 - [Sequential lesson curriculum](curriculum/README.md) — ordered track-by-track placeholders for every matrix topic still marked `Learning: Planned`. These files are intentionally blank and do not count as completed learning.
 
@@ -47,6 +48,7 @@ The Academy teaches the engineering concepts needed to build this application. L
 - [Lesson 03 — Transfer Requests and Idempotency Foundations](banking-financial-services/03-transfer-idempotency-foundations.md)
 - [Lesson 04 — Transfer Lifecycle and Payment Outcomes](banking-financial-services/04-transfer-lifecycle-and-payment-outcomes.md)
 - [Lesson 05 — Chart of Accounts and Double-Entry Ledger Posting](banking-financial-services/05-chart-of-accounts-and-ledger-posting.md)
+- [Lesson 11 — Transactional, Append-Only Ledger Posting](banking-financial-services/11-transactional-ledger-posting.md)
 
 BFS means Banking and Financial Services here. It is separate from DSA.
 
@@ -60,11 +62,17 @@ BFS means Banking and Financial Services here. It is separate from DSA.
 
 ## Messaging
 
-- [Lesson 01 — Kafka Outbox Publisher and Inbox Consumer Integration](messaging/lesson-01-kafka-outbox-integration.md) — Kafka keys and headers, producer acknowledgements, bounded publish waits, at-least-once delivery, durable inbox deduplication, retry/DLT handling, ordering, operations and Testcontainers.
+- [Kafka DLT failure handling and controlled replay runbook](../docs/operations/kafka-dead-letter-and-replay.md)
+
+- [Lesson 01 — Kafka Outbox Publisher and Inbox Consumer Integration](messaging/lesson-01-kafka-outbox-inbox-integration.md) — Kafka keys and headers, producer acknowledgements, bounded publish waits, at-least-once delivery, durable inbox deduplication, retry/DLT handling, ordering, operations and Testcontainers.
 
 ## Spring
 - [Lesson 01 — Webhooks: design, delivery and production implementation](spring/lesson-01-webhooks.md) — inbound/outbound webhooks, event contracts, outbox delivery, HMAC signatures, SSRF prevention, retries, idempotency, ordering, persistence, tests and observability.
 - [Lesson 02 — HTTP security, filters, interceptors and JWT resource servers](spring/lesson-02-http-security-filter-interceptor.md) — servlet filters, MVC interceptors, JWT issuer/audience/scope validation, correlation IDs, security headers and request limits.
+
+## Deployment and Operations
+
+- [Deployment and Operations track](deployment-operations/README.md) — environment configuration, JNDI, LDAP, Vault, CI identity, containers, Kubernetes and cloud secret management. Educational guidance only; no deployment is configured.
 
 ## AWS
 
