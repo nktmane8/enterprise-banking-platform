@@ -86,7 +86,7 @@ Additional branches reported on 2026-12-19:
 - The only workflow currently present under .github/workflows is Java CI; no deployment workflow is configured in the repository.
 - PR #32 merged the learning-only policy, separate Java 17 lab Maven module and equality/hashCode/immutability exercise. Exact-head CI #50472002585 and main CI #50477571777 passed.
 - PR #33 merged the OOP Topic 1.1 lesson and executable composition/polymorphism lab. Exact-head CI #50477755251 and main CI #50478626330 passed.
-- PR #34 merged the Strings/String Pool/Unicode lesson and test-first Java lab at `df0c2b350a12f109f60365b73bf16e5cc58c4f42`; exact-head CI #50478878378 passed. Merge-triggered main CI #50478997956 was queued at tracker reconciliation.
+- PR #34 merged the Strings/String Pool/Unicode lesson and test-first Java lab at `df0c2b350a12f109f60365b73bf16e5cc58c4f42`; exact-head CI #50478878378 passed. Merge-triggered main CI #50478997956 passed.
 - Java Exceptions/error design is being implemented tests-first on `learning/java-exceptions-error-design`; no PR exists yet.
 - Java OOP source branch `lane-a-java-1-1-oop` remains untouched; its lesson was copied through a dedicated integration branch.
 
