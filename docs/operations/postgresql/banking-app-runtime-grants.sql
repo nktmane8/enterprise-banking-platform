@@ -23,6 +23,8 @@ REVOKE UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER
 -- Posting requires exactly one controlled DRAFT -> POSTED status transition.
 -- Column-level permission does not grant updates to reference/description/other fields.
 GRANT UPDATE (status) ON journal_entry TO banking_app_runtime;
+GRANT EXECUTE ON FUNCTION public.assert_active_ledger_account_for_posting(uuid)
+    TO banking_app_runtime;
 
 GRANT SELECT, INSERT ON outbox_event TO banking_app_runtime;
 GRANT UPDATE (status, attempt_count, next_attempt_at, published_at,
