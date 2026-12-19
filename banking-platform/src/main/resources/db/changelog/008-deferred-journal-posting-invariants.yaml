@@ -54,10 +54,6 @@ databaseChangeLog:
                   RETURN NEW;
               END;
               $reject_account$;
-              ALTER FUNCTION public.assert_active_ledger_account_for_posting(uuid)
-                  OWNER TO banking_schema_owner;
-              ALTER FUNCTION public.reject_closed_ledger_account_posting()
-                  OWNER TO banking_schema_owner;
         - sql:
             splitStatements: false
             sql: |
