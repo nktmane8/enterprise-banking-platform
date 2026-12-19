@@ -45,7 +45,8 @@ class JdbcLedgerAccountRepositoryTest {
                     status varchar(16) not null,
                     opened_at timestamp with time zone not null,
                     closed_at timestamp with time zone,
-                    unique (ledger_id, code),\n                    check (code = upper(code)),
+                    unique (ledger_id, code),
+                    check (code = upper(code)),
                     check (category in ('ASSET', 'LIABILITY', 'EQUITY', 'INCOME', 'EXPENSE')),
                     check (status in ('ACTIVE', 'CLOSED')),
                     check ((status = 'ACTIVE' and closed_at is null)
