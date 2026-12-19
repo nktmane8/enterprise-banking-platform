@@ -96,7 +96,7 @@ class PostgresLedgerAccountRepositoryTest {
 
         assertEquals(LedgerAccountStatus.ACTIVE, active.status());
         assertEquals(LedgerAccountStatus.CLOSED, closed.status());
-        assertEquals(closed, repository.findById(active.id()).orElseThrow());
+        assertAccountEquals(closed, repository.findById(active.id()).orElseThrow());
         assertThrows(LedgerAccountConflictException.class,
                 () -> repository.close(active, OPENED_AT.plusSeconds(120)));
     }
