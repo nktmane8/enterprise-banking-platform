@@ -2,6 +2,8 @@
 
 This document distinguishes repository changes from planned work. A feature is not considered complete merely because it appears on the roadmap.
 
+> **Latest verified state (2026-12-19):** main is `90a4997686a82e790c3ee915440013e096422998`. PRs #18, #23, #24 and #27 are merged; PRs #25 and #26 remain open, are based on older main revisions, and currently conflict with main. Their recorded CI runs passed on the old heads, not on a synchronized revision. The integration branch `integration/pr25-pr26-current-main-2026-12-19` is being prepared from current main; its tests and CI are not yet complete.
+
 ## Repository foundation
 
 | Item | Status | Evidence |
@@ -23,7 +25,7 @@ This document distinguishes repository changes from planned work. A feature is n
 | Durable transfer lifecycle persistence | Merged in PR #17; integrity follow-up PR #19 is open | PR #17's original repository tests use H2. PR #19 adds PostgreSQL 16 Testcontainers lifecycle validation and immutable snapshot hardening; [CI #50453158080](https://github.com/actions/runs/50453158080) passed 106 tests. Transfer/ledger orchestration remains pending |
 | Durable transfer idempotency reservation | Merged to `main` in PR #14 | JDBC repository and Liquibase schema; Java 17 CI passed |
 | Durable transfer lifecycle persistence | Merged to `main` in PR #17; integrity follow-up in open PR #19 | JDBC repository, Liquibase schema and optimistic version update; PR #19 adds PostgreSQL 16 Testcontainers coverage and immutable snapshot checks, with [Java 17 CI #50453158080](https://github.com/actions/runs/50453158080) passing 106 tests. Financial transaction orchestration remains pending |
-| Webhook HMAC signing foundation | Open PR #18; synchronized [Java 17 CI run #50452740027](https://github.com/actions/runs/50452740027) passed | HMAC-SHA256 over timestamp + exact body bytes; timestamp window, strict header parsing and constant-time comparison. No delivery worker, durable replay protection, key rotation or endpoint security yet |
+| Webhook HMAC signing foundation | Merged in [PR #18](https://github.com/nktmane8/enterprise-banking-platform/pull/18) | HMAC-SHA256 over timestamp + exact body bytes; timestamp window, strict header parsing and constant-time comparison. No delivery worker, durable replay protection, key rotation or endpoint security yet |
 | Transfer lifecycle persistence integrity hardening | Open PR #19; Java 17 CI run [#50453158080](https://github.com/actions/runs/50453158080) passed: 106 tests, 0 failures/errors/skips | Test-first validation of immutable snapshots, legal transitions, PostgreSQL 16 repository behavior, DB timestamp precision and amount-scale equivalence |
 | PostgreSQL idempotency integration validation | Merged to `main` | Six PostgreSQL 16 Testcontainers tests and Java 17 CI passed |
 | Chart of accounts domain foundation | Merged to `main` in PR #15 | Immutable ledger account categories, normal-balance rules, validation and ACTIVE → CLOSED lifecycle; persistence and posting integration remain pending |
@@ -61,7 +63,7 @@ Two sequential learning lessons were authored on branch `feature/spring-webhooks
 - Spring webhooks: inbound/outbound contracts, event envelope/versioning, outbox-backed delivery, retry classification, at-least-once delivery, idempotent receivers, ordering, HMAC signatures, replay defence, SSRF controls, Spring MVC/WebClient responsibilities, persistence model, tests and operational metrics.
 - AWS Lambda: Java 17 execution model, synchronous/asynchronous/event-source invocation, cold starts, concurrency, event source mappings and partial batch failures, API Gateway, SQS, SNS, EventBridge, Step Functions, S3, DynamoDB, Kinesis/MSK, IAM, VPC, KMS, observability, IaC, testing, cost and Lambda-versus-container trade-offs.
 
-**Status boundary:** the original webhook and Lambda lessons are learning documents, not executable delivery or AWS workloads. An executable HMAC-SHA256 foundation is in open [PR #18](https://github.com/nktmane8/enterprise-banking-platform/pull/18); synchronized Java 17 CI run [#50452740027](https://github.com/actions/runs/50452740027) passed. The utility is not wired to Spring MVC/WebClient and does not provide durable event-ID deduplication, key rotation, subscriptions, outbox delivery, retries or SSRF protections. AWS labs remain unimplemented. AWS labs should use a sandbox account or local mocks and must not connect to live banking systems.
+**Status boundary:** the original webhook and Lambda lessons are learning documents, not executable delivery or AWS workloads. The HMAC-SHA256 foundation is merged in [PR #18](https://github.com/nktmane8/enterprise-banking-platform/pull/18). It is not wired to a delivery worker and does not provide durable event-ID deduplication, key rotation, retries or SSRF protections. AWS labs remain unimplemented. AWS labs should use a sandbox account or local mocks and must not connect to live banking systems.
 
 ## Banking and Financial Services (BFS) track
 
@@ -166,3 +168,20 @@ The matrix is maintained on `main` and is not an implementation status. The next
 PR #15 adds an immutable `LedgerAccount` model with ASSET, LIABILITY, EQUITY, INCOME and EXPENSE categories, category-derived normal balances, bounded account-code/name validation, control-character rejection and ACTIVE → CLOSED lifecycle rules. The domain prevents new postings through a closed account when the posting workflow invokes its guard. Seventeen JUnit 5 tests cover category mapping, normalization, invalid inputs, lifecycle and timestamp edge cases. PR #15 merged as `ed6cf57eb721814c74918105c4ff4af3c1c3b8e6`; Java 17 CI run [#50450387705](https://github.com/actions/runs/50450387705) passed all 84 repository tests.
 
 ADR-0004 and BFS Lesson 05 document the accounting model, debit/credit semantics, examples, multi-currency balancing and production boundaries. This remains a domain foundation: database uniqueness, legal-entity scoping, hierarchy, transactional posting validation, journal persistence, projections and reconciliation remain pending.
+
+
+## Latest integrated delivery snapshot — 2026-12-19
+
+| Capability | Main-branch state | Evidence and remaining boundary |
+|---|---|---|
+| Transfer lifecycle persistence | Merged and PostgreSQL-tested | PR #19; stale/fabricated snapshots, immutable request and optimistic concurrency validated. |
+| Append-only ledger journal persistence | Merged and PostgreSQL-tested | PR #20; transactional rollback and append-only protections implemented. |
+| Atomic internal transfer orchestration | Merged and PostgreSQL-tested | PR #21; deterministic account locks, ownership/funds checks, projections, journal, idempotency and outbox in one transaction. |
+| Outbox/inbox/reconciliation | Merged and PostgreSQL-tested | PR #22; Kafka adapter merged in PR #23. Reconciliation records discrepancies but does not auto-correct. |
+| Kafka transport adapter | Merged | PR #23; original exact-head CI run #50460332589 passed. |
+| PostgreSQL runtime-role SQL execution | Merged | PR #24; original exact-head CI run #50460159262 passed. |
+| Webhook HMAC foundation | Merged | PR #18; original exact-head CI run #50453416724 passed. Durable event-ID replay protection remains separate. |
+| Internal transfer REST adapter | In progress; PR #25 open | Head `304992b161e6e05014ddc088a0f764dcddc4fb8e`; CI run #50464326581 passed on that head, but the branch conflicts with current main. |
+| Workstream reconciliation | In progress; PR #26 open | Head `0c42f0f7c224511e6cadcda4c3a20049a4ba90fd`; CI run #50464684206 passed on that head, but its dated inventory is stale and the branch conflicts with current main. |
+
+The main branch has no configured identity provider or OAuth2/JWT resource-server validation yet. The new HTTP adapter must fail closed without a trusted principal and must not be exposed publicly until authentication integration is completed and tested.

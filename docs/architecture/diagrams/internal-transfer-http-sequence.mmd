@@ -1,0 +1,30 @@
+sequenceDiagram
+    autonumber
+    actor Client
+    participant API as TransferController
+    participant Principal as Trusted Principal
+    participant App as TransferOrchestrationService
+    participant DB as PostgreSQL
+    participant Ledger as Journal Repository
+    participant Outbox as Outbox Table
+
+    Client->>API: POST /api/v1/transfers
+    API->>Principal: Resolve authenticated customer
+    alt Missing or invalid principal
+        API-->>Client: 401 UNAUTHENTICATED
+    else Authenticated
+        API->>App: execute(command with principal customer ID)
+        App->>DB: Reserve idempotency + lock accounts
+        App->>DB: Validate ownership, status, currency and funds
+        App->>DB: Update account balance projections
+        App->>Ledger: Append balanced journal
+        App->>DB: Persist lifecycle + outbox event
+        Note over App,DB: All database writes share one transaction
+        alt New command
+            API-->>Client: 201 Created
+        else Same key and same payload
+            API-->>Client: 200 OK with original transfer
+        else Same key and different payload
+            API-->>Client: 409 IDEMPOTENCY_CONFLICT
+        end
+    end

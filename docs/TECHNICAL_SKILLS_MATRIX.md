@@ -46,7 +46,7 @@ Every row uses three separate dimensions: **Learning**, **Application**, and **O
 | Spring Security, OAuth2, OIDC, JWT, MFA and authorization | Planned | Planned | Planned | Add secure synthetic banking identity flow. |
 | Transactions, validation, exception handling, Spring JDBC and Spring Data | Planned | Planned | Planned | Add transaction-boundary and persistence implementation. |
 | Actuator, health, Micrometer and WebClient/REST clients | Learning — partial | Implementation — partial | Planned | Context health smoke test exists; HTTP endpoint/runtime and metrics validation remain pending. |
-| Webhooks and asynchronous processing | Learning — partial | Implementation — partial | Planned | [Webhook lesson](../learning-academy/spring/lesson-01-webhooks.md) plus HMAC-SHA256 signing/verification foundation in open [PR #18](https://github.com/nktmane8/enterprise-banking-platform/pull/18); synchronized CI #50452740027 passed. Durable delivery, event-ID replay prevention, key rotation and endpoint security remain pending. |
+| Webhooks and asynchronous processing | Learning — partial | Implementation — partial | Planned | [Webhook lesson](../learning-academy/spring/lesson-01-webhooks.md) plus merged HMAC-SHA256 signing/verification foundation ([PR #18](https://github.com/nktmane8/enterprise-banking-platform/pull/18)). Durable delivery, event-ID replay prevention, key rotation and endpoint security remain pending. |
 | Spring AI | Planned | Planned | Planned | Add model integration, structured output, RAG and tool-use lessons. |
 
 ## 3. Microservices and distributed architecture
@@ -111,14 +111,14 @@ Every row uses three separate dimensions: **Learning**, **Application**, and **O
 
 | Topic | Learning | Application | Operations | Evidence / next scope |
 |---|---|---|---|---|
-| Kafka topics, partitions, offsets, groups, rebalancing, ordering and retention | Planned | Planned | Planned | Add transfer-event and consumer recovery lab. |
+| Kafka topics, partitions, offsets, groups, rebalancing, ordering and retention | Learning — partial | Implementation — partial | Planned | Kafka outbox/inbox adapter merged in PR #23; broker-backed operational deployment and recovery validation remain pending. |
 | RabbitMQ exchanges, queues, bindings, routing, acknowledgements and DLQ | Planned | Planned | Planned | Add competing-consumer and retry lab. |
 | JMS API, destinations, sessions, producers, consumers and transactions | Planned | Planned | Planned | Teach JMS as an API/specification, not a broker. |
 | SQS/SNS, FIFO, visibility timeout and DLQ; EventBridge | Learning — partial | Planned | Planned | [AWS Lambda lesson](../learning-academy/aws/lesson-01-lambda-serverless.md); executable labs pending. |
-| REST HTTP semantics, status/error contracts, versioning, pagination and idempotency | Planned | Implementation — partial | Planned | Transfer request domain exists; HTTP API not implemented. |
+| REST HTTP semantics, status/error contracts, versioning, pagination and idempotency | Learning — partial | Implementation — partial | Planned | Transfer command API adapter is under development on `feature/api/internal-transfer-rest-endpoint`; principal integration, OpenAPI, pagination and deployed auth remain pending. |
 | gRPC, Protobuf, unary/streaming, deadlines and interceptors | Planned | Planned | Planned | Add service-to-service lab. |
 | SOAP, WSDL, XSD, envelopes, faults and WS-Security | Planned | Planned | Planned | Add interoperability lesson and mock service. |
-| Webhooks, signatures, retries and replay defence | Learning — partial | Implementation — partial | Planned | HMAC signature utility in open PR #18; synchronized CI #50452740027 passed. Timestamp freshness is implemented, but durable event-ID deduplication, delivery retries, key rotation and endpoint controls remain pending. |
+| Webhooks, signatures, retries and replay defence | Learning — partial | Implementation — partial | Planned | HMAC signature utility merged in PR #18. Timestamp freshness is implemented, but durable event-ID deduplication, delivery retries, key rotation and endpoint controls remain pending. |
 | Outbox, Inbox, CDC/Debezium, Saga and delivery semantics | Planned | Planned | Planned | Add durable event workflow and duplicate protection. |
 | Schema Registry, backpressure, retries, DLQ and replay | Planned | Planned | Planned | Add compatibility and operational recovery exercises. |
 
@@ -294,3 +294,13 @@ These are integration outcomes, not standalone technology checkboxes.
 6. React + TypeScript application foundation after backend API contracts are defined.
 7. Redis caching with explicit consistency and failure policy.
 8. Complete the curriculum lessons in dependency order, keeping learning separate from implementation status.
+
+
+## Current implementation deltas — 2026-12-19
+
+| Topic | Learning | Application | Operations | Evidence / next scope |
+|---|---|---|---|---|
+| Internal transfer REST command boundary | Learning — partial | Implementation — partial | Planned | Controller contract and DTOs are being added on `feature/api/internal-transfer-rest-endpoint`; trusted principal is required and the adapter fails closed. OAuth2/JWT provider integration and public exposure validation are not implemented. |
+| Kafka outbox/inbox transport | Learning — partial | Implementation — partial | Planned | PR #23 is merged; broker deployment, monitoring and operational runbooks remain pending. |
+| PostgreSQL schema/runtime role separation | Learning — partial | Implementation — partial | Planned | PR #24 merged after executing role bootstrap/grant SQL scripts in PostgreSQL 16 CI; production identity/credential provisioning and deployment validation remain pending. |
+| Internal transfer transactional workflow | Learning — partial | Tested | Planned | PR #21 merged; PostgreSQL tests cover idempotent replay, rollback, concurrent overspending and balanced journal/outbox effects. Does not cover external rails, FX, fees or settlement. |
