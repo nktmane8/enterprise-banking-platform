@@ -63,6 +63,12 @@ This is a focused owner review of the current mainline architecture and critical
 
 **Disposition:** partially implemented. Add broker-backed tests for retry exhaustion and DLT routing, provision/configure the DLT topic and replication/retention policy, document controlled replay, and expose DLT/consumer lag/error metrics. Keep consumer idempotency, but do not equate inbox deduplication with complete consumer operations.
 
+### P1 — Transfer API error responses exposed internal exception messages
+
+**Finding:** the first API implementation returned raw exception messages for authorization, account availability, not-found, idempotency and insufficient-funds outcomes. Some messages included whether a destination account or linked ledger account existed or was closed. The advice was also global, so its generic `IllegalArgumentException` mapping could unintentionally affect future controllers.
+
+**Disposition:** remediation is in [PR #31](https://github.com/nktmane8/enterprise-banking-platform/pull/31), currently awaiting exact-head CI. It scopes the advice to `TransferController`, returns stable generic messages and adds tests that verify account/ledger details are not leaked. Do not consider this fixed on main until PR #31 merges.
+
 ### P1 — Transfer HTTP boundary needs explicit request constraints and abuse controls
 
 **Finding:** the updated PR #29 now adds Jakarta Bean Validation for idempotency-key length, UUID/currency formats and bounded decimal amount strings, with a stable 400 response and a precision-overflow controller test. Request-body size limits, per-customer rate limits, API gateway policy and HTTP-level security filter-chain tests are still absent.
