@@ -74,9 +74,10 @@ Statuses below are deliberately conservative: the README establishes the technol
 | #56 | Leadership Lesson 05 — Stakeholder communication and influence (first rebase) | `learning/leadership-stakeholder-influence-clean-rebase-2026-12-19` | Closed — superseded by PR #59 | Exact-head CI #50491491499 passed, but branch became one commit behind main after PR #55 merged. Content rebased into PR #59. |
 | #57 | Consolidated interview transcript master and senior model answers | `docs/interview-transcripts-master-final-rebase-2026-12-19` | Merged | Merged at `f952958ccf9ecb730839420148ed2b14649996b8`; exact-head Java CI #50491761646 passed. Merge-triggered main CI #50491945266 passed. |
 | #58 | Leadership Lesson 05 — Stakeholder communication and influence (interview-master rebase) | `learning/leadership-stakeholder-influence-final-rebase-2026-12-19` | Closed — superseded by PR #59 | Rebased after PR #57 merged; final current-main version and tracker reconciliation are in PR #59. |
-| #59 | Leadership Lesson 05 — Stakeholder communication and influence (final rebase) | `learning/leadership-stakeholder-influence-after-interview-rebase-2026-12-19` | Merged | Merged at `3a1fe470d9eb263a2c533c41de08488f0bd6271a`; exact-head Java CI #50492175647 passed. Merge-triggered main CI #50492365054 is queued. |
+| #59 | Leadership Lesson 05 — Stakeholder communication and influence (final rebase) | `learning/leadership-stakeholder-influence-after-interview-rebase-2026-12-19` | Merged | Merged at `0d51cb26bb6b7d921c8e3e04cf996cf0dbd0f01a`; exact-head Java CI #50492175647 passed. Merge-triggered main CI #50492365054 is queued. |
 | #60 | BFS Lesson 09 — Outbox, Inbox and Reconciliation Developer/Lead answers | `docs/bfs-outbox-inbox-interview-answers-2026-12-19` | Merged | Merged at `55e4647b2e2fc247926cacab052703234a80a89f`; exact-head Java CI #50492473734 passed. Merge-triggered main CI #50492616963 is pending. |
-| #61 | Leadership Lesson 06 — Conflict resolution and production incident leadership | `learning/leadership-conflict-incident-final-rebase-2026-12-19` | In progress — exact-head CI pending | Adds conflict-resolution loop, reversible decision-making, incident-command roles, SBAR/BLUF communications, synthetic payment incident, blameless review, evaluation rubric and senior interview answer. |
+| #61 | Leadership Lesson 06 — Conflict resolution and production incident leadership | `learning/leadership-conflict-incident-final-rebase-2026-12-19` | Merged | Merged at `0d51cb26bb6b7d921c8e3e04cf996cf0dbd0f01a`; exact-head Java CI #50492688526 passed. Merge-triggered main CI #50493089947 is pending. |
+| #62 | Java 17 Generics, Wildcards and Type Erasure | `learning/java-generics-type-erasure-2026-12-19` | In progress — exact-head CI pending | JUnit 5 tests first; generic immutable BatchResult<T> lab with PECS variance, map/combine, type erasure, bridge methods, raw types, heap pollution, runtime type tokens and senior interview answers. |
 
 PR #29 — [salvaged authenticated internal transfer REST API](https://github.com/nktmane8/enterprise-banking-platform/pull/29) — merged at `907f30691b9e0e39484520d66525e5afb750230f`; exact-head Java CI run [#50470384224](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50470384224) passed. JWT resource-server controls have since been added; public deployment remains blocked pending a real trusted issuer/JWKS, production policy and abuse-control validation.
 
@@ -108,9 +109,9 @@ Additional branches reported on 2026-12-19:
 
 ## Current learning priorities
 
-1. Java Exceptions and Collections are authored and merged through PRs #41 and #55. Learner practice remains; Generics is the next Java topic.
+1. Java Exceptions and Collections are authored and merged through PRs #41 and #55. Generics and type erasure is the next Java lesson, in progress in PR #62; learner practice remains.
 2. Consolidated interview transcript master is merged through PR #57; evidence labels distinguish transcript-backed, normalized, reconstructed and preparation-only content.
-3. Leadership Lessons 02–05 are merged through PRs #38, #44, #48 and #59. Lesson 06 is under review in PR #61; learner practice remains.
+3. Leadership Lessons 02–06 are authored and merged through PRs #38, #44, #48, #59 and #61. Lesson 01 remains an advanced code-review/mentoring module; learner practice remains.
 4. Outbox dispatch and Kafka DLT reliability are merged through PRs #51 and #53. Consumer activation remains disabled until a concrete BankingEventHandler is supplied; automatic DLT replay is not implemented.
 5. Transactional ledger posting is merged through PR #52. Transfer overspending protection, balance projections and reconciliation remain separate.
 6. Repository guide, contributor instructions and deployment-configuration learning are merged through PR #54. BFS Lesson 09 interview answers are complete through PR #60.
