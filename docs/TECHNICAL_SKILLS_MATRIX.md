@@ -82,7 +82,7 @@ Every row uses three separate dimensions: **Learning**, **Application**, and **O
 | Topic | Learning | Application | Operations | Evidence / next scope |
 |---|---|---|---|---|
 | SQL joins, CTEs, window functions, subqueries and aggregation | Planned | Planned | Planned | Add PostgreSQL practical query set. |
-| PostgreSQL ACID, MVCC, WAL, indexes and execution plans | Planned | Planned | Planned | PostgreSQL persistence not yet implemented. |
+| PostgreSQL ACID, MVCC, WAL, indexes and execution plans | Learning — partial | Implementation — partial | Planned | PostgreSQL-backed idempotency reservation is merged; Testcontainers verification in progress; broader persistence and query tuning pending. |
 | Transactions, isolation, locks, deadlocks and optimistic/pessimistic concurrency | Planned | Planned | Planned | Critical transfer and concurrent-debit exercises pending. |
 | Partitioning, replication, connection pools and query tuning | Planned | Planned | Planned | Add measured query and capacity labs. |
 | JPA specification, entity lifecycle, persistence context, dirty checking and flush | Planned | Planned | Planned | Add persistence lesson and examples. |
@@ -142,7 +142,7 @@ Every row uses three separate dimensions: **Learning**, **Application**, and **O
 | Topic | Learning | Application | Operations | Evidence / next scope |
 |---|---|---|---|---|
 | JUnit 5 and Mockito unit tests | Learning — partial | Tested — partial | Planned | Existing domain tests and Java 17 CI; expand per feature. |
-| Spring Boot Test and Testcontainers integration tests | Planned | Planned | Planned | Start only after the unit-test gate passes. |
+| Spring Boot Test and Testcontainers integration tests | Learning — partial | Implementation — partial | Planned | PostgreSQL 16 Testcontainers suite for durable idempotency in progress; expand to ledger persistence and service integration. |
 | Black-box and white-box testing | Planned | Planned | Planned | Add test design and coverage strategy. |
 | API testing with REST Assured and MockMvc | Planned | Planned | Planned | HTTP application layer pending. |
 | React component tests and Playwright UI E2E | Planned | Planned | Planned | Frontend pending. |
@@ -286,7 +286,7 @@ These are integration outcomes, not standalone technology checkboxes.
 
 ## Immediate next implementation priorities
 
-1. PostgreSQL/Testcontainers verification of the merged durable idempotency reservation; then transactional transfer persistence.
+1. Complete PostgreSQL Testcontainers verification of the durable idempotency reservation; then implement transactional transfer persistence.
 2. Transactional ledger posting and concurrent overspending protection.
 3. Database constraints and append-only ledger enforcement.
 4. Transactional outbox/inbox and duplicate event handling.
