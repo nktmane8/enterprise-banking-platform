@@ -17,6 +17,7 @@ Provider outages, timeouts and process restarts require durable evidence of whet
 - JDBC updates use `WHERE transfer_id = ? AND version = ?` as the final concurrency guard.
 - A stale or fabricated snapshot throws `OptimisticLockConflictException`; an invalid successor is rejected before mutation.
 - Save/update return the reloaded persisted snapshot, avoiding timestamp precision mismatches between Java `Instant` values and database timestamp storage.
+- Transfer request equivalence compares all command fields and uses numeric BigDecimal equality so `100.0` and `100.00` remain the same monetary instruction after database normalization.
 - Failure codes are limited to 128 characters to match the database schema.
 
 ## 4. Failure and recovery
