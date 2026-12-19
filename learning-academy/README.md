@@ -9,6 +9,10 @@ The Academy teaches the engineering concepts needed to build this application. L
 - [Master Technical Skills Matrix](../docs/TECHNICAL_SKILLS_MATRIX.md) — topic-level coverage across Java, Spring, microservices, system design, SQL, Redis, messaging, React, testing, DevOps, cloud, security, observability, BFS, DSA and AI; separates learning, application and operational status.
 - [Sequential lesson curriculum](curriculum/README.md) — ordered track-by-track placeholders for every matrix topic still marked `Learning: Planned`. These files are intentionally blank and do not count as completed learning.
 
+## Interview preparation
+
+- [Interview transcript master — questions and model answers](interview-preparation/INTERVIEW_TRANSCRIPTS_MASTER.md) — interview-wise sessions and technology-wise index. Entries are labelled transcript-backed, normalized or reconstructed; preparation prompts are not presented as verbatim questions.
+
 ## How to study
 
 1. Read the business problem and the expected outcome.
