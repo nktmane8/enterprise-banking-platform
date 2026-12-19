@@ -138,6 +138,9 @@ public final class Transfer {
         if (value.isBlank()) {
             throw new IllegalArgumentException(field + " must not be blank");
         }
+        if (value.length() > 128) {
+            throw new IllegalArgumentException(field + " must not exceed 128 characters");
+        }
         return value;
     }
 
