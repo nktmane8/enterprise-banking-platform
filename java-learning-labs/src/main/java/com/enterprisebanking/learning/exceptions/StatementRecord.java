@@ -15,6 +15,12 @@ public final class StatementRecord {
     public StatementRecord(String reference, BigDecimal amount, long lineNumber) {
         this.reference = Objects.requireNonNull(reference, "reference must not be null");
         this.amount = Objects.requireNonNull(amount, "amount must not be null");
+        if (reference.isBlank()) {
+            throw new IllegalArgumentException("reference must not be blank");
+        }
+        if (amount.signum() <= 0) {
+            throw new IllegalArgumentException("amount must be positive");
+        }
         if (lineNumber < 1) {
             throw new IllegalArgumentException("lineNumber must be positive");
         }
