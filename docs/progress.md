@@ -1,6 +1,6 @@
 # Project Progress Tracker
 
-Last reconciled: 2026-12-19 (PRs #41, #43, #44, #45, #48, #51, #52, #53, #54, #55, #57 and #59 merged; BFS Lesson 09 answer completion PR #60 in progress)
+Last reconciled: 2026-12-19 (automation verification: main at `0d51cb26bb6b7d921c8e3e04cf996cf0dbd0f01a`; PR #61 merged; PR #60 merged; latest main Java CI run #50493089947 passed)
 Source of truth: this file on `main`. Legacy `docs/PROJECT_PROGRESS.md` and `docs/PROJECT_TRACKER.md` are historical snapshots; do not use them to infer current PR status. Update it in the same PR as meaningful project work.
 Rule: a topic is eligible to start only when every dependency is marked **Done**. **Unverified** is not Done.
 
@@ -9,11 +9,11 @@ Rule: a topic is eligible to start only when every dependency is marked **Done**
 | Item | Current value |
 |---|---|
 | Default branch | `main` |
-| Verified main commit at latest reconciliation | `55e4647b2e2fc247926cacab052703234a80a89f` |
+| Verified main commit at latest reconciliation | `0d51cb26bb6b7d921c8e3e04cf996cf0dbd0f01a` |
 | Java baseline | Java 17 |
 | Backend baseline | Spring Boot / Maven |
 | Test baseline | JUnit 5, Mockito; Testcontainers for integration tests |
-| Main CI at recorded commit | Java CI run [#50492616963](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50492616963) is queued on `55e4647`; PR #52 main CI #50490418637 is pending |
+| Main CI at recorded commit | Java CI run [#50493089947](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50493089947) completed successfully for `0d51cb2` |
 | Project purpose | Learning platform only; no production deployment, real integrations or live financial activity |
 | Financial safety | Synthetic data only; disposable local/test infrastructure; no secrets or real PII |
 
@@ -76,7 +76,7 @@ Statuses below are deliberately conservative: the README establishes the technol
 | #58 | Leadership Lesson 05 — Stakeholder communication and influence (interview-master rebase) | `learning/leadership-stakeholder-influence-final-rebase-2026-12-19` | Closed — superseded by PR #59 | Rebased after PR #57 merged; final current-main version and tracker reconciliation are in PR #59. |
 | #59 | Leadership Lesson 05 — Stakeholder communication and influence (final rebase) | `learning/leadership-stakeholder-influence-after-interview-rebase-2026-12-19` | Merged | Merged at `3a1fe470d9eb263a2c533c41de08488f0bd6271a`; exact-head Java CI #50492175647 passed. Merge-triggered main CI #50492365054 is queued. |
 | #60 | BFS Lesson 09 — Outbox, Inbox and Reconciliation Developer/Lead answers | `docs/bfs-outbox-inbox-interview-answers-2026-12-19` | Merged | Merged at `55e4647b2e2fc247926cacab052703234a80a89f`; exact-head Java CI #50492473734 passed. Merge-triggered main CI #50492616963 is pending. |
-| #61 | Leadership Lesson 06 — Conflict resolution and production incident leadership | `learning/leadership-conflict-incident-final-rebase-2026-12-19` | In progress — exact-head CI pending | Adds conflict-resolution loop, reversible decision-making, incident-command roles, SBAR/BLUF communications, synthetic payment incident, blameless review, evaluation rubric and senior interview answer. |
+| #61 | Leadership Lesson 06 — Conflict resolution and production incident leadership | `learning/leadership-conflict-incident-final-rebase-2026-12-19` | Merged | Merged to main; verified by current main commit `0d51cb26bb6b7d921c8e3e04cf996cf0dbd0f01a`. The merge-triggered Java CI run #50493089947 passed. |
 
 PR #29 — [salvaged authenticated internal transfer REST API](https://github.com/nktmane8/enterprise-banking-platform/pull/29) — merged at `907f30691b9e0e39484520d66525e5afb750230f`; exact-head Java CI run [#50470384224](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50470384224) passed. JWT resource-server controls have since been added; public deployment remains blocked pending a real trusted issuer/JWKS, production policy and abuse-control validation.
 
@@ -110,7 +110,7 @@ Additional branches reported on 2026-12-19:
 
 1. Java Exceptions and Collections are authored and merged through PRs #41 and #55. Learner practice remains; Generics is the next Java topic.
 2. Consolidated interview transcript master is merged through PR #57; evidence labels distinguish transcript-backed, normalized, reconstructed and preparation-only content.
-3. Leadership Lessons 02–05 are merged through PRs #38, #44, #48 and #59. Lesson 06 is under review in PR #61; learner practice remains.
+3. Leadership Lessons 02–06 are merged through PRs #38, #44, #48, #59 and #61; learner practice remains.
 4. Outbox dispatch and Kafka DLT reliability are merged through PRs #51 and #53. Consumer activation remains disabled until a concrete BankingEventHandler is supplied; automatic DLT replay is not implemented.
 5. Transactional ledger posting is merged through PR #52. Transfer overspending protection, balance projections and reconciliation remain separate.
 6. Repository guide, contributor instructions and deployment-configuration learning are merged through PR #54. BFS Lesson 09 interview answers are complete through PR #60.
@@ -180,3 +180,13 @@ Additional branches reported on 2026-12-19:
 | Repository guide and agent instructions | `docs/repository-learning-guide`, `docs/project-instructions` | Not integrated | Drafts contain stale references to legacy tracker files and outdated project/deployment wording. Reconcile against the learning-only policy and canonical `docs/progress.md` before considering a PR. |
 | Deployment configuration guide | `docs/deployment-configuration-jndi-vault` | No actionable code delta verified | Existing lesson is present on main; branch has only small sequence wording changes. Revisit when the deployment learning track is next prioritized. |
 
+
+## Automation reconciliation — 2026-12-19
+
+- Verified the latest `main` commit as `0d51cb26bb6b7d921c8e3e04cf996cf0dbd0f01a`.
+- Verified PR [#61 — Leadership Lesson 06](https://github.com/nktmane8/enterprise-banking-platform/pull/61) is merged. Its merge is present in the latest main history.
+- Verified PR #60 is merged; the prior status snapshot that labelled it in progress was stale.
+- Verified latest main Java CI [run #50493089947](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50493089947) completed successfully.
+- GitHub open-PR search returned no open pull requests. Numerous pushed branches remain; branch presence alone is not evidence of active work or merge readiness. They must be inspected for unique, unmerged value before being selected.
+- Current high-priority engineering work remains financial correctness: end-to-end atomic transfer/ledger orchestration and concurrent overspending protection. Existing transfer request/idempotency, lifecycle persistence, transactional ledger posting and outbox/inbox components are foundations, not proof that the complete transfer workflow is correct.
+- BFS means Banking and Financial Services. The BFS foundations and customer onboarding lessons contain official reference links and caution that regulatory requirements require current-version and applicability verification. DSA remains separate.
