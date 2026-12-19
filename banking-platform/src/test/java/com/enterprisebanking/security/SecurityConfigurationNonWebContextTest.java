@@ -13,7 +13,7 @@ class SecurityConfigurationNonWebContextTest {
     void doesNotRequireServletSecurityInfrastructureInNonWebContext() {
         new ApplicationContextRunner()
                 .withUserConfiguration(SecurityConfiguration.class)
-                .withBean(SecurityHeadersInterceptor.class)
+                .withBean(SecurityHeadersInterceptor.class, SecurityHeadersInterceptor::new)
                 .run(context -> {
                     assertThat(context).hasNotFailed();
                     assertThat(context).doesNotHaveBean(SecurityFilterChain.class);
