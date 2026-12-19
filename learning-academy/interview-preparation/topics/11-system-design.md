@@ -1,5 +1,7 @@
 # System Design Interview Guide
 
+> **Answer standard:** Apply [CIMPACT](../../../docs/TECHNICAL_ANSWER_FRAMEWORK.md) to substantial answers. Cover all six dimensions where relevant; tailor complexity, correctness, alternatives and operational depth to this topic. Include a Developer and Lead perspective plus senior follow-ups for important questions.
+
 Start by clarifying requirements and assumptions before drawing components.
 
 ## Recommended design sequence

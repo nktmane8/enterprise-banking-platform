@@ -221,3 +221,12 @@ Additional branches reported on 2026-12-19:
 - The branch audit file is a point-in-time inventory of the 69 branches that existed before the audit branch was created. The additional branch `docs/branch-inventory-reconciliation-2026-12-19` at head `26c93a933105b898550d4e4ff48be2ede4b08af7` was merged by PR #70 and is also a cleanup candidate.
 - No branches were deleted. The connected GitHub integration has no branch/ref DELETE operation. The original PR #63 branch remains preserved because its detached debit-policy classes were not accepted into main; the useful concurrency tests and ADR changes were preserved through PR #68.
 - The target of `main` as the only permanent remote branch is therefore **not yet achieved**. Delete safe branches only after branch-delete capability is available; preserve the PR #63 branch until its remaining unique classes are either integrated or explicitly rejected for disposal.
+
+
+## Technical interview answer standard — 2026-12-19
+
+- Added the canonical [CIMPACT Technical Answer Framework](TECHNICAL_ANSWER_FRAMEWORK.md): Concept, Internal working, Mini implementation, Performance/correctness/complexity, Alternatives/trade-offs and Critical operations/troubleshooting.
+- Linked the standard from contributor instructions, the study workflow, interview knowledge-base indexes and all 12 topic-wise interview guides.
+- Added a worked Java 17 ConcurrentHashMap example with scope boundaries, complexity caveats, alternatives, operational considerations and senior follow-ups.
+- This change establishes the standard for new and revised answers. Existing short model answers have **not** all been expanded or independently re-audited; upgrade them topic-by-topic and do not infer full coverage from the framework link alone.
+- Branch: `docs/cimpact-technical-answer-standard-2026-12-19`; base main at `aec64ebb2d6fc1a7974a6def089a46c65baf53b7`.

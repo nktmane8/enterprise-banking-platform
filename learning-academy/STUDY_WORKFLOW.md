@@ -13,7 +13,9 @@ Every lesson follows this sequence:
 9. **Decide:** alternatives, trade-offs and when not to use the technology.
 10. **Defend:** senior-level interview questions, substantive model answers and a concise design explanation.
 
-Every important interview question must include a **Developer answer** (code, data, transaction and test choices) and a **Lead answer** (system boundaries, trade-offs, ownership, failure recovery and risk). Answers must match the repository's actual implementation; label hypothetical designs clearly.
+For technical interview answers, use the [CIMPACT framework](../docs/TECHNICAL_ANSWER_FRAMEWORK.md): Concept → Internal working → Mini implementation → Performance/correctness/complexity → Alternatives/trade-offs → Critical operations/troubleshooting. Apply only the dimensions relevant to the topic, but do not omit material correctness or failure details.
+
+Every important interview question must include a **Developer perspective** (code, data, transaction and test choices) and a **Lead perspective** (system boundaries, trade-offs, ownership, failure recovery and risk). Answers must match the repository's actual implementation; label hypothetical designs clearly. Include senior follow-up questions for substantial topics.
 
 The [sequential curriculum](curriculum/README.md) lists one placeholder for every topic currently marked `Learning: Planned` in the technical skills matrix. Follow the lesson order within each track. A placeholder is not lesson coverage: do not change the matrix to `Learning — partial` until substantive content has been written and reviewed.
 
