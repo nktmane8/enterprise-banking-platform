@@ -319,11 +319,49 @@ class PostgresJournalEntryRepositoryTest {
                 Long.class, entry.id().value()));
     }
 
+
+    @Test
+    void databaseRejectsReversalThatDoesNotInvertOriginalSides() {
+        JournalEntry original = postedJournal("JRN-REVERSAL-BASE-" + UUID.randomUUID());
+        repository.savePosted(original);
+        JournalEntryId invalidReversalId = JournalEntryId.generate();
+
+        assertThrows(TransactionException.class, () -> new TransactionTemplate(transactionManager)
+                .executeWithoutResult(status -> {
+                    insertDraftHeader(
+                            invalidReversalId,
+                            "JRN-INVALID-REVERSAL-" + UUID.randomUUID(),
+                            original.id());
+                    for (int i = 0; i < original.lines().size(); i++) {
+                        JournalLine line = original.lines().get(i);
+                        insertLine(invalidReversalId, i + 1, line.ledgerAccountId(),
+                                line.side(), line.amount().value().toPlainString(),
+                                line.amount().currency().getCurrencyCode());
+                    }
+                    jdbcTemplate.update(
+                            "update journal_entry set status = 'POSTED' where id = ?",
+                            invalidReversalId.value());
+                }));
+
+        assertEquals(1L, jdbcTemplate.queryForObject(
+                "select count(*) from journal_entry where id = ?",
+                Long.class, original.id().value()));
+        assertEquals(0L, jdbcTemplate.queryForObject(
+                "select count(*) from journal_entry where id = ?",
+                Long.class, invalidReversalId.value()));
+    }
+
     private void insertDraftHeader(JournalEntryId entryId, String reference) {
+        insertDraftHeader(entryId, reference, null);
+    }
+
+    private void insertDraftHeader(
+            JournalEntryId entryId, String reference, JournalEntryId reversalOf) {
         jdbcTemplate.update("""
                 insert into journal_entry (id, reference, description, status, created_at, reversal_of)
-                values (?, ?, 'Direct SQL invariant test', 'DRAFT', ?, null)
-                """, entryId.value(), reference, java.sql.Timestamp.from(NOW));
+                values (?, ?, 'Direct SQL invariant test', 'DRAFT', ?, ?)
+                """, entryId.value(), reference, java.sql.Timestamp.from(NOW),
+                reversalOf == null ? null : reversalOf.value());
     }
 
     private LedgerAccountId insertLedgerAccount(String prefix, String category, UUID ledgerId) {
