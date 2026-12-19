@@ -93,8 +93,10 @@ public final class LedgerAccount {
     private static String normalizeName(String value) {
         Objects.requireNonNull(value, "account name must not be null");
         String normalized = value.strip();
-        if (normalized.isEmpty() || normalized.length() > MAX_NAME_LENGTH) {
-            throw new IllegalArgumentException("Account name must contain 1-120 characters");
+        if (normalized.isEmpty() || normalized.length() > MAX_NAME_LENGTH
+                || normalized.chars().anyMatch(Character::isISOControl)) {
+            throw new IllegalArgumentException(
+                    "Account name must contain 1-120 characters and no control characters");
         }
         return normalized;
     }
