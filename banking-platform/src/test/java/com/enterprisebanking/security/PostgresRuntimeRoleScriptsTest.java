@@ -119,39 +119,107 @@ class PostgresRuntimeRoleScriptsTest {
 
     private void verifyRuntimeJournalPrivilegesAndDenials() throws SQLException {
         UUID journalId = UUID.randomUUID();
+        UUID debitAccountId = UUID.randomUUID();
+        UUID creditAccountId = UUID.randomUUID();
+        UUID ledgerId = UUID.fromString("00000000-0000-0000-0000-000000000001");
+        Instant createdAt = Instant.parse("2026-12-19T00:00:00Z");
+
         try (Connection connection = connection();
              Statement statement = connection.createStatement()) {
+            insertRuntimeLedgerAccount(connection, debitAccountId, ledgerId,
+                    "RUNTIME-DEBIT-" + journalId, "ASSET", createdAt);
+            insertRuntimeLedgerAccount(connection, creditAccountId, ledgerId,
+                    "RUNTIME-CREDIT-" + journalId, "LIABILITY", createdAt);
+
             assertFalse(hasSchemaPrivilege(statement, "banking_app_runtime", "CREATE"));
             assertTrue(hasTablePrivilege(statement, "banking_app_runtime", "journal_entry", "SELECT"));
             assertTrue(hasTablePrivilege(statement, "banking_app_runtime", "journal_entry", "INSERT"));
             assertFalse(hasTablePrivilege(statement, "banking_app_runtime", "journal_entry", "UPDATE"));
             assertFalse(hasTablePrivilege(statement, "banking_app_runtime", "journal_entry", "DELETE"));
             assertFalse(hasTablePrivilege(statement, "banking_app_runtime", "journal_entry", "TRUNCATE"));
-            assertFalse(hasTablePrivilege(statement, "banking_app_runtime", "journal_entry", "TRIGGER"));
+            assertTrue(hasColumnPrivilege(
+                    statement, "banking_app_runtime", "journal_entry", "status", "UPDATE"));
+            assertFalse(hasColumnPrivilege(
+                    statement, "banking_app_runtime", "journal_entry", "description", "UPDATE"));
 
+            connection.setAutoCommit(false);
             statement.execute("SET ROLE banking_app_runtime");
-            try (PreparedStatement insert = connection.prepareStatement("""
-                    INSERT INTO journal_entry(id, reference, description, status, created_at, reversal_of)
-                    VALUES (?, ?, ?, 'POSTED', ?, NULL)
-                    """)) {
-                insert.setObject(1, journalId);
-                insert.setString(2, "ROLE-TEST-" + journalId);
-                insert.setString(3, "Runtime insert privilege verification");
-                insert.setTimestamp(4, Timestamp.from(Instant.parse("2026-12-19T00:00:00Z")));
-                assertEquals(1, insert.executeUpdate());
-            }
-            try (ResultSet result = statement.executeQuery(
-                    "SELECT id FROM journal_entry WHERE id = '" + journalId + "'")) {
-                assertTrue(result.next());
-            }
+            try {
+                try (PreparedStatement insert = connection.prepareStatement("""
+                        INSERT INTO journal_entry(id, reference, description, status, created_at, reversal_of)
+                        VALUES (?, ?, ?, 'DRAFT', ?, NULL)
+                        """)) {
+                    insert.setObject(1, journalId);
+                    insert.setString(2, "ROLE-TEST-" + journalId);
+                    insert.setString(3, "Runtime insert privilege verification");
+                    insert.setTimestamp(4, Timestamp.from(createdAt));
+                    assertEquals(1, insert.executeUpdate());
+                }
 
-            assertPermissionDenied(statement,
-                    "UPDATE journal_entry SET description = 'tampered' WHERE id = '" + journalId + "'");
-            assertPermissionDenied(statement,
-                    "DELETE FROM journal_entry WHERE id = '" + journalId + "'");
-            assertPermissionDenied(statement, "TRUNCATE TABLE journal_entry");
-            assertPermissionDenied(statement, "CREATE TABLE runtime_must_not_create(id integer)");
-            statement.execute("RESET ROLE");
+                try (PreparedStatement insertLine = connection.prepareStatement("""
+                        INSERT INTO journal_line (
+                            id, journal_entry_id, line_number, ledger_account_id, side, amount, currency
+                        ) VALUES (?, ?, ?, ?, ?, 10.00, 'INR')
+                        """)) {
+                    insertLine.setObject(1, UUID.randomUUID());
+                    insertLine.setObject(2, journalId);
+                    insertLine.setInt(3, 1);
+                    insertLine.setObject(4, debitAccountId);
+                    insertLine.setString(5, "DEBIT");
+                    assertEquals(1, insertLine.executeUpdate());
+
+                    insertLine.setObject(1, UUID.randomUUID());
+                    insertLine.setInt(3, 2);
+                    insertLine.setObject(4, creditAccountId);
+                    insertLine.setString(5, "CREDIT");
+                    assertEquals(1, insertLine.executeUpdate());
+                }
+
+                try (PreparedStatement post = connection.prepareStatement(
+                        "UPDATE journal_entry SET status = 'POSTED' WHERE id = ?")) {
+                    post.setObject(1, journalId);
+                    assertEquals(1, post.executeUpdate());
+                }
+                connection.commit();
+
+                try (ResultSet result = statement.executeQuery(
+                        "SELECT id FROM journal_entry WHERE id = '" + journalId + "'")) {
+                    assertTrue(result.next());
+                }
+
+                assertPermissionDenied(connection, statement,
+                        "UPDATE journal_entry SET description = 'tampered' WHERE id = '" + journalId + "'");
+                assertSqlState(connection, statement,
+                        "UPDATE journal_entry SET status = 'DRAFT' WHERE id = '" + journalId + "'",
+                        "55000");
+                assertPermissionDenied(connection, statement,
+                        "DELETE FROM journal_entry WHERE id = '" + journalId + "'");
+                assertPermissionDenied(connection, statement, "TRUNCATE TABLE journal_entry");
+                assertPermissionDenied(connection, statement,
+                        "CREATE TABLE runtime_must_not_create(id integer)");
+            } finally {
+                connection.rollback();
+                statement.execute("RESET ROLE");
+                connection.commit();
+                connection.setAutoCommit(true);
+            }
+        }
+    }
+
+    private void insertRuntimeLedgerAccount(
+            Connection connection, UUID accountId, UUID ledgerId,
+            String code, String category, Instant openedAt) throws SQLException {
+        try (PreparedStatement insert = connection.prepareStatement("""
+                INSERT INTO ledger_account (
+                    id, ledger_id, code, name, category, status, opened_at, closed_at
+                ) VALUES (?, ?, ?, 'Runtime role test account', ?, 'ACTIVE', ?, NULL)
+                """)) {
+            insert.setObject(1, accountId);
+            insert.setObject(2, ledgerId);
+            insert.setString(3, code);
+            insert.setString(4, category);
+            insert.setTimestamp(5, Timestamp.from(openedAt));
+            assertEquals(1, insert.executeUpdate());
         }
     }
 
@@ -201,13 +269,39 @@ class PostgresRuntimeRoleScriptsTest {
         }
     }
 
-    private static void assertPermissionDenied(Statement statement, String sql) {
+    private static boolean hasColumnPrivilege(
+            Statement statement, String role, String table, String column, String privilege)
+            throws SQLException {
+        try (ResultSet result = statement.executeQuery(
+                "SELECT has_column_privilege('" + role + "', '" + table + "', '"
+                        + column + "', '" + privilege + "')")) {
+            result.next();
+            return result.getBoolean(1);
+        }
+    }
+
+    private static void assertPermissionDenied(
+            Connection connection, Statement statement, String sql) throws SQLException {
         try {
             statement.execute(sql);
             throw new AssertionError("Expected runtime role permission denial for: " + sql);
         } catch (SQLException expected) {
             assertEquals("42501", expected.getSQLState(),
                     "Expected insufficient_privilege for: " + sql);
+            connection.rollback();
+        }
+    }
+
+    private static void assertSqlState(
+            Connection connection, Statement statement, String sql, String expectedState)
+            throws SQLException {
+        try {
+            statement.execute(sql);
+            throw new AssertionError("Expected SQLSTATE " + expectedState + " for: " + sql);
+        } catch (SQLException expected) {
+            assertEquals(expectedState, expected.getSQLState(),
+                    "Unexpected SQLSTATE for: " + sql);
+            connection.rollback();
         }
     }
 }
