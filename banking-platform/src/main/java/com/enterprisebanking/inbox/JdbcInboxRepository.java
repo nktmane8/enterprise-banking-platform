@@ -21,12 +21,26 @@ public class JdbcInboxRepository {
             UUID eventId,
             String payload,
             Instant receivedAt) {
-        return jdbcTemplate.update("""
+        int inserted = jdbcTemplate.update("""
                 insert into inbox_message (
                     consumer_name, event_id, payload, status, received_at
                 ) values (?, ?, ?::jsonb, 'RECEIVED', ?)
                 on conflict (consumer_name, event_id) do nothing
-                """, consumerName, eventId, payload, Timestamp.from(receivedAt)) == 1;
+                """, consumerName, eventId, payload, Timestamp.from(receivedAt));
+        if (inserted == 1) {
+            return true;
+        }
+
+        Boolean samePayload = jdbcTemplate.queryForObject("""
+                select payload = ?::jsonb
+                from inbox_message
+                where consumer_name = ? and event_id = ?
+                """, Boolean.class, payload, consumerName, eventId);
+        if (!Boolean.TRUE.equals(samePayload)) {
+            throw new InboxMessageConflictException(
+                    "The event ID is already registered with a different payload");
+        }
+        return false;
     }
 
     public void markProcessed(String consumerName, UUID eventId, Instant processedAt) {

@@ -6,6 +6,8 @@ import com.enterprisebanking.customer.domain.CustomerId;
 import com.enterprisebanking.transfer.application.IdempotencyConflictException;
 import com.enterprisebanking.transfer.application.InsufficientFundsException;
 import com.enterprisebanking.transfer.application.TransferAuthorizationException;
+import com.enterprisebanking.transfer.application.TransferAccountNotFoundException;
+import com.enterprisebanking.transfer.application.TransferAccountUnavailableException;
 import com.enterprisebanking.transfer.application.TransferExecutionResult;
 import com.enterprisebanking.transfer.application.TransferOrchestrationService;
 import com.enterprisebanking.transfer.domain.IdempotencyKey;
@@ -140,6 +142,34 @@ class TransferControllerTest {
                         .content(validRequest()))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.code").value("INSUFFICIENT_FUNDS"));
+    }
+
+    @Test
+    void mapsMissingAccountToHttp404WithoutLeakingInternalDetails() throws Exception {
+        when(service.execute(any())).thenThrow(
+                new TransferAccountNotFoundException("Internal account identifier 123 was not found"));
+
+        mvc.perform(post("/api/v1/transfers")
+                        .with(authenticatedAs(CUSTOMER_ID))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(validRequest()))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("ACCOUNT_NOT_FOUND"))
+                .andExpect(jsonPath("$.message").value("One or more accounts were not found"));
+    }
+
+    @Test
+    void mapsUnavailableAccountToHttp409WithoutLeakingAccountState() throws Exception {
+        when(service.execute(any())).thenThrow(
+                new TransferAccountUnavailableException("The destination ledger account is CLOSED"));
+
+        mvc.perform(post("/api/v1/transfers")
+                        .with(authenticatedAs(CUSTOMER_ID))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(validRequest()))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("ACCOUNT_UNAVAILABLE"))
+                .andExpect(jsonPath("$.message").value("One or more accounts cannot process this transfer"));
     }
 
     @Test

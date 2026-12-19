@@ -4,7 +4,7 @@ The Academy teaches the engineering concepts needed to build this application. L
 
 ## Project status and backlog
 
-- [Project Delivery Tracker](../docs/PROJECT_TRACKER.md) — single source of truth for completed work, in-progress items, pending/to-do tasks, priorities and delivery evidence.
+- [Canonical progress tracker](../docs/progress.md) — current learning topics, implementation status and validation evidence.
 - [Master Technical Skills Matrix](../docs/TECHNICAL_SKILLS_MATRIX.md) — topic-level coverage across Java, Spring, microservices, system design, SQL, Redis, messaging, React, testing, DevOps, cloud, security, observability, BFS, DSA and AI; separates learning, application and operational status.
 - [Sequential lesson curriculum](curriculum/README.md) — ordered track-by-track placeholders for every matrix topic still marked `Learning: Planned`. These files are intentionally blank and do not count as completed learning.
 
@@ -21,6 +21,7 @@ The Academy teaches the engineering concepts needed to build this application. L
 
 ## Tracks
 
+- [Java 17 Learning Track and sequential roadmap](java/README.md)
 - Java 17 and JVM
 - Banking and Financial Services (BFS) — business domain, products, processes, regulations, operations and technology
 - Data Structures and Algorithms (DSA)
@@ -73,9 +74,15 @@ BFS means Banking and Financial Services here. It is separate from DSA.
 
 ### Java
 
+- [Java 17 sequential curriculum](java/README.md)
 - [Lesson 01 — Money and currency precision](java/lesson-01-money-and-currency.md)
 - [Lesson 02 — Account lifecycle](java/lesson-02-account-lifecycle.md)
 - [Lesson 03 — JVM runtime memory](java/lesson-03-jvm-runtime-memory.md)
+- [Lesson 05 — Java 17 OOP fundamentals](java/lesson-05-java-oop-fundamentals.md)
+- [Lesson 06 — Object equality, hashCode and immutability](java/lesson-06-equals-hashcode-immutability.md)
+- [Lesson 07 — Strings, String Pool and Unicode](java/lesson-07-strings-string-pool-unicode.md)
+
+Executable Java labs live in the separate java-learning-labs Maven project. The repository is learning-only; see [the project policy](../docs/LEARNING_ONLY_POLICY.md).
 
 ### Data Structures and Algorithms
 

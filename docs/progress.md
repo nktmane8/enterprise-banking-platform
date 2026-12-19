@@ -1,7 +1,7 @@
 # Project Progress Tracker
 
-Last reconciled: 2026-12-19
-Source of truth: this file on `main`. Update it in the same PR as meaningful project work.
+Last reconciled: 2026-12-19 (Java OOP integration and Strings lab in progress)
+Source of truth: this file on `main`. Legacy `docs/PROJECT_PROGRESS.md` and `docs/PROJECT_TRACKER.md` are historical snapshots; do not use them to infer current PR status. Update it in the same PR as meaningful project work.
 Rule: a topic is eligible to start only when every dependency is marked **Done**. **Unverified** is not Done.
 
 ## Project baseline
@@ -9,12 +9,13 @@ Rule: a topic is eligible to start only when every dependency is marked **Done**
 | Item | Current value |
 |---|---|
 | Default branch | `main` |
-| Verified main commit at latest reconciliation | `4e860fff66dd802f3011301e4cf2b53b12d99b9b` |
+| Verified main commit at latest reconciliation | `d2d38da500304bf48aa6e53906b9eb2d8b06ef9c` |
 | Java baseline | Java 17 |
 | Backend baseline | Spring Boot / Maven |
 | Test baseline | JUnit 5, Mockito; Testcontainers for integration tests |
-| Main CI at recorded commit | Java CI — passed |
-| Financial safety | Simulated data only; append-only ledger; idempotent critical commands; no secrets or real PII |
+| Main CI at recorded commit | Java CI run [#50478626330](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50478626330) passed after PR #33 merge; PR #33 exact-head CI #50477755251 passed |
+| Project purpose | Learning platform only; no production deployment, real integrations or live financial activity |
+| Financial safety | Synthetic data only; disposable local/test infrastructure; no secrets or real PII |
 
 ## Topic sequence and status
 
@@ -22,13 +23,13 @@ Statuses below are deliberately conservative: the README establishes the technol
 
 | Order | Topic | Status | Depends on | Done criteria |
 |---:|---|---|---|---|
-| 1 | Java 17 / JVM / Core Java | Unverified | None | Sequential lessons, Java implementation, unit tests, failure cases and interview notes reviewed |
-| 2 | Spring Boot | Unverified | Java 17 / JVM / Core Java | Production-oriented module, configuration/security/validation tests and operational notes |
+| 1 | Java 17 / JVM / Core Java | In progress | None | Sequential lessons, isolated Java 17 labs, JUnit tests, failure cases and interview notes reviewed |
+| 2 | Spring Boot | Unverified | Java 17 / JVM / Core Java | Learning-only Spring Boot module, configuration/security/validation exercises and simulated operational notes |
 | 3 | Microservices | Unverified | Spring Boot | Service boundaries, API contracts, resilience, consistency, observability and integration tests |
 | 4 | Kafka | Merged — PR #23 | Microservices | Kafka adapter merged; exact-head Java CI passed before merge. Verify broker-backed integration profile before claiming runtime readiness |
 | 5 | SQL / PostgreSQL | Unverified | Spring Boot | Schema/migrations, transaction and locking examples, query tuning, integration tests |
 | 6 | Redis / RabbitMQ | Unverified | Microservices | Cache correctness/TTL/eviction and broker reliability patterns, tests and operational guidance |
-| 7 | Docker / Kubernetes / CI-CD | Unverified | Spring Boot | Reproducible container build, deployment manifests, probes, resource limits and pipeline validation |
+| 7 | Docker / Kubernetes / CI-CD | Unverified | Spring Boot | Local container exercises, disposable test infrastructure, probes and resource-limit simulations; no deployment |
 | 8 | React / TypeScript | Unverified | Backend API contracts | Accessible UI flows, API integration, validation and UI tests |
 | 9 | System Design | Unverified | Microservices, Kafka, SQL/PostgreSQL, Redis/RabbitMQ | HLD/LLD, capacity assumptions, trade-offs, failure modes and architecture review |
 | 10 | BFS — Banking and Financial Services | Unverified | Java and relevant platform foundations | Domain lessons and simulated banking workflows with ledger, controls, reconciliation and tests |
@@ -43,11 +44,17 @@ Statuses below are deliberately conservative: the README establishes the technol
 | #25 | Authenticated internal transfer REST API | `feature/api/internal-transfer-rest-endpoint` | Closed — superseded by PR #29 | Usable API implementation salvaged into `integration/salvaged-internal-transfer-api`; stale tracker edits excluded. |
 | #26 | Workstream reconciliation | `docs/reconcile-active-workstreams-2026-12-19` | Closed — stale documentation superseded | No executable application code; its dated status snapshot was not copied. Canonical `docs/progress.md` remains authoritative. |
 | #27 | Webhook subscription and event persistence | `feature/webhook/subscription-event-persistence` | Merged | Merged to main; delivery/security integration remains subject to its own validation. |
+| #29 | Authenticated internal transfer REST API | `integration/salvaged-internal-transfer-api` | Merged | Exact-head Java CI run #50470384224 passed; request validation, ADR, sequence diagram and BFS lesson merged. Public deployment remains blocked pending trusted authentication integration. |
+| #30 | Owner review: money precision, inbox identity integrity and documentation reconciliation | `review/platform-quality-hardening-2026-12-19` | Merged | Exact-head Java CI run #50471442417 passed; merge commit `775e156b46e81bfba5f0b6078953adcbf45cfe0e`. |
+| #31 | Safe, scoped transfer API error contract | `fix/transfer-api-safe-error-contract` | Merged | Exact-head Java CI run #50470991552 passed; advice is scoped to TransferController and returns generic non-sensitive messages. |
+| #32 | Learning-only policy and isolated Java 17 labs | `learning/java-foundations-sandbox-policy` | Merged | Exact-head CI #50472002585 passed; merge-triggered main CI #50477571777 passed. |
+| #33 | Java 17 OOP fundamentals integration and composition lab | `learning/java-oop-topic-1-1-integration` | Merged | Merged at `d2d38da500304bf48aa6e53906b9eb2d8b06ef9c`; exact-head CI #50477755251 and main CI #50478626330 passed. |
+| #34 | Java 17 Strings, String Pool and Unicode lab | `learning/java-strings-unicode` | Open — CI in progress | Exact PR head `53d7dfd6dfed437b4bd492a91333e08fc19b75b`; Java lab CI step passed; simulated banking application verification was still running at last check. |
 
-Replacement integration PR: [#29 — salvaged authenticated internal transfer REST API](https://github.com/nktmane8/enterprise-banking-platform/pull/29) — open; fresh CI and review required.
+PR #29 — [salvaged authenticated internal transfer REST API](https://github.com/nktmane8/enterprise-banking-platform/pull/29) — merged at `907f30691b9e0e39484520d66525e5afb750230f`; exact-head Java CI run [#50470384224](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50470384224) passed. Public deployment remains blocked until trusted authentication and abuse controls are implemented.
 
 Additional branches reported on 2026-12-19:
-- Java OOP Topic 1.1: `lane-a-java-1-1-oop` — pushed, no PR; preserve this canonical tracker when integrating.
+- Java OOP Topic 1.1: `lane-a-java-1-1-oop` — source branch preserved; lesson integrated via PR #33 without importing its duplicate tracker.
 - Interview answer audit: `docs/interview-answer-audit` — pushed, no PR; 111 Q&A pairs reported; review exact branch diff before integration.
 - Ledger chart-of-accounts persistence: `feature/ledger/account-chart-persistence-2026-12-19` — pushed, no PR; 23 focused tests passed, PostgreSQL/Testcontainers pending; migration numbering must be reconciled with merged webhook migrations.
 - Java 17 configuration lesson: reported present on main; no outstanding branch change to merge.
@@ -63,18 +70,47 @@ Additional branches reported on 2026-12-19:
 - Use synthetic data only. Never commit secrets, credentials, tokens, card PIN/CVV or customer PII.
 - Every lane reports: Done / Files / Tests / Blocked / Next. Update this tracker when work is merged, not merely when a branch is pushed.
 
-## Initial next actions
+## Current learning priorities
 
-1. Resolve PR #25's shared-file conflicts; preserve the latest `main` versions of project tracker documents and integrate only the API-specific additions.
-2. Rebuild PR #26's dated workstream snapshot against current `main`; do not replace the canonical `docs/progress.md`.
-3. Reconcile Java OOP, interview-answer and ledger-persistence branches; require PostgreSQL/Testcontainers evidence for ledger persistence before marking it complete.
+1. Continue the sequential Java 17 curriculum: OOP and equality/immutability are integrated; Strings/String Pool/Unicode is the active lab; exceptions are next.
+2. Keep Java exercises in the isolated java-learning-labs Maven module with JUnit tests; do not mix teaching examples into runtime banking modules.
+3. Preserve the learning-only boundary: no production deployments, real customer data, live financial integrations or production credentials.
+4. Preserve `lane-a-java-1-1-oop`; its reviewed lesson was integrated through PR #33 without modifying its source branch or importing its duplicate tracker.
+5. Continue BFS, DSA, Spring and distributed-systems lessons only as educational simulations.
 
+
+## Learning-only scope update — 2026-12-19
+
+- Repository purpose is explicitly educational. Do not deploy this project or connect it to production banking systems.
+- The only workflow currently present under .github/workflows is Java CI; no deployment workflow is configured in the repository.
+- PR #32 merged the learning-only policy, separate Java 17 lab Maven module and equality/hashCode/immutability exercise. Exact-head CI #50472002585 and main CI #50477571777 passed.
+- PR #33 merged the OOP Topic 1.1 lesson and executable composition/polymorphism lab. Exact-head CI #50477755251 and main CI #50478626330 passed.
+- PR #34 adds the Strings/String Pool/Unicode lesson and test-first Java lab on `learning/java-strings-unicode`; do not merge until its latest exact-head CI passes.
+- Java OOP source branch `lane-a-java-1-1-oop` remains untouched; its lesson was copied through a dedicated integration branch.
 
 ## Additional work reported on 2026-12-19
 
 | Workstream | Branch | Status | Evidence / next action |
 |---|---|---|---|
 | Java 17 configuration fundamentals | `docs/java-configuration-fundamentals` | Present on main | Lesson verified on main; reported uncommitted ledger changes in original worktree are not part of this branch. |
-| Java OOP Topic 1.1 | `lane-a-java-1-1-oop` | Pushed; no PR | Documentation checks passed; reconcile duplicate `docs/progress.md` and preserve this canonical tracker before opening/merging a PR. |
-| Interview answer audit | `docs/interview-answer-audit` | Pushed; no PR | 111 Q&A pairs across 15 sections; six Lesson 09 answers await PR #23 owner (now merged) and need follow-up integration/review. |
+| Java OOP Topic 1.1 | `lane-a-java-1-1-oop` | Integrated via PR #33 | Source branch and duplicate tracker remain untouched. |
+| Interview answer audit | `docs/interview-answer-audit` | Pushed; no PR | 111 Q&A pairs across 15 sections; PR #23 is merged, while six Lesson 09 answers still need follow-up integration and review. |
 | Ledger chart-of-accounts persistence | `feature/ledger/account-chart-persistence-2026-12-19` | Pushed; no PR | 23 focused Java 17 tests passed; migration numbering conflicts with webhook migration 006; rename to 007 and run PostgreSQL/Testcontainers before PR. |
+
+
+## Java learning review — 2026-12-19
+
+- PR #32: learning-only policy and isolated Java 17 labs merged; exact-head CI #50472002585 and main CI #50477571777 passed.
+- PR #33: OOP fundamentals and executable composition lab merged at `d2d38da500304bf48aa6e53906b9eb2d8b06ef9c`; exact-head CI #50477755251 and main CI #50478626330 passed.
+- PR #34: Java Strings/String Pool/Unicode lesson and tests-first implementation are open on `learning/java-strings-unicode`; exact-head CI is pending completion.
+
+## Owner review — 2026-12-19
+
+- PR #29 merged at `907f30691b9e0e39484520d66525e5afb750230f` after updated exact-head CI run #50470384224 passed and owner review was recorded. It is a controlled integration slice, not public-deployment approval.
+- PR #31 merged at `2e8b7fb65020f866a55c89d2142a063e1ac4d401` after exact-head CI run #50470991552 passed; transfer API error responses are now scoped and non-sensitive.
+- PR #30 merged at `775e156b46e81bfba5f0b6078953adcbf45cfe0e` after exact-head CI run #50471442417 passed; money precision, inbox event identity, missing-account tests, reversal timestamp validation and documentation reconciliation are included.
+- Review found monetary domain values could exceed PostgreSQL `NUMERIC(19,4)`; merged PR #30 adds a 15-integer-digit guard to transfer and ledger amounts with boundary tests.
+- Public API deployment remains blocked: no Spring Security/OAuth2 resource-server integration currently establishes a trusted customer principal.
+- Outbox dispatch is not yet a verified running worker; the dispatch service has no discovered Spring bean/scheduler registration. Kafka malformed-message retry/DLQ policy also needs explicit implementation and tests.
+- README startup instructions now state the PostgreSQL prerequisite. The application has no committed local PostgreSQL Compose environment yet.
+- Redis, RabbitMQ, React, Kubernetes deployment, API security, performance testing and operational validation remain unverified/planned; do not describe the whole platform as production-ready.

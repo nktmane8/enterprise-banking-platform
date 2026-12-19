@@ -1,6 +1,6 @@
-# Enterprise Banking Platform
+# Enterprise Banking Learning Platform
 
-A production-oriented, learning-driven digital banking platform built incrementally with **Java 17** and **Spring Boot**. The repository combines a realistic banking application with a step-by-step Learning Academy and senior engineering interview preparation.
+A **learning-only** Java 17 and Spring Boot education repository. It uses a simulated banking domain to teach Core Java, JVM internals, enterprise backend engineering, testing and architecture. It is not a production banking application.
 
 ## Goals
 
@@ -23,31 +23,34 @@ A production-oriented, learning-driven digital banking platform built incrementa
 | Messaging | Kafka, RabbitMQ, JMS (introduced by use case) |
 | Cache | Redis |
 | Frontend | React + TypeScript |
-| Runtime | Docker, Kubernetes |
+| Learning infrastructure | Local Docker and disposable test containers only |
 | CI/CD | GitHub Actions |
 
-Exact dependency versions and infrastructure choices will be recorded in the relevant build files and Architecture Decision Records (ADRs).
+These rows describe the intended technology baseline, not a claim that every technology is already integrated. The Maven build and [canonical progress tracker](docs/progress.md) are the evidence for what is currently implemented and verified. Exact dependency versions and infrastructure choices are recorded in the relevant build files and Architecture Decision Records (ADRs).
 
-## Banking capabilities
+## Target banking capabilities
+
+The following list defines the intended product scope; it is not a statement that every capability is implemented. Check [canonical project progress](docs/progress.md) for current implementation and validation status.
 
 Identity and access, customer/KYC, accounts, double-entry ledger, beneficiaries, transfers, payment orchestration, BBPS simulation, transaction history, loans, deposits, cards, rewards and loyalty, campaigns/offers, product catalogue, inventory, cart, order management, notifications, fraud controls, reconciliation, reporting, audit and AI-assisted banking capabilities.
 
 All providers and financial flows are simulated. No real funds, customer PII, credentials or production payment integrations are used.
 
-## Engineering principles
+## Learning engineering principles
 
-1. **Financial correctness first:** ledger is append-only; debits equal credits per currency; corrections use compensating entries.
-2. **Idempotency:** critical financial commands and message consumers are safe against duplicate delivery.
-3. **Honest distributed-systems semantics:** timeouts can mean an unknown outcome; no blanket exactly-once claims.
-4. **Test in sequence:** unit tests first, integration tests second, then black-box, white-box, API, UI, E2E, regression, performance and security testing.
-5. **Incremental architecture:** begin with a modular application and extract independently deployable services only when justified.
-6. **Document decisions:** maintain HLD/LLD, diagrams, ADRs, runbooks and evidence as the implementation evolves.
+1. **Simulated financial correctness:** use synthetic accounts and transactions to study ledger invariants and compensating entries.
+2. **Idempotency and concurrency:** implement duplicate-safe commands and concurrent access exercises using test fixtures only.
+3. **Honest distributed-systems semantics:** study unknown outcomes, retries and delivery guarantees without connecting to real providers.
+4. **Test in sequence:** unit tests first, then isolated integration tests and failure simulations.
+5. **Architecture as a teaching tool:** model modular monoliths and service boundaries; do not deploy the modules as production services.
+6. **Document decisions:** maintain lessons, diagrams, ADRs and test evidence as educational material.
 
 ## Repository structure
 
 ~~~text
 .
-├── banking-platform/          # Java 17 Spring Boot application
+├── banking-platform/          # Simulated Java 17 Spring Boot learning application
+├── java-learning-labs/        # Isolated, executable Core Java 17 exercises
 ├── docs/                      # Architecture, ADRs, diagrams, engineering workflow and progress
 └── learning-academy/          # Sequential lessons and practical labs
     ├── banking-financial-services/ # Banking business and BFS domain lessons
@@ -57,22 +60,23 @@ All providers and financial flows are simulated. No real funds, customer PII, cr
 
 ## Getting started
 
-Prerequisites: JDK 17 and Maven 3.9+ (or the Maven Wrapper once added).
+Prerequisites: JDK 17 and Maven 3.9+. The isolated Java labs do not require PostgreSQL or external services.
 
 ~~~bash
-mvn -f banking-platform/pom.xml test
-mvn -f banking-platform/pom.xml spring-boot:run
+mvn -f java-learning-labs/pom.xml clean verify
 ~~~
+
+The simulated Spring Boot application is optional and may require a local disposable PostgreSQL database. Use synthetic data only.
 
 ## Learning workflow
 
 For each topic: understand the business problem → learn the concept → inspect internal workings → design the solution → implement → write unit tests → add integration tests → exercise failure cases → document trade-offs → practise interview questions.
 
-See [Learning Academy](learning-academy/README.md), [study workflow](learning-academy/STUDY_WORKFLOW.md), [project progress](docs/PROJECT_PROGRESS.md), [money and currency lesson](learning-academy/java/lesson-01-money-and-currency.md), [account lifecycle lesson](learning-academy/java/lesson-02-account-lifecycle.md), and [BFS Academy](learning-academy/banking-financial-services/README.md), [BFS Lesson 01 — Banking Foundations](learning-academy/banking-financial-services/01-banking-foundations.md), [BFS Lesson 02 — Customer Onboarding and KYC](learning-academy/banking-financial-services/02-customer-onboarding-and-kyc.md), [DSA Lesson 01 — Breadth-First Search](learning-academy/dsa/lesson-01-breadth-first-search.md), [DSA Lesson 02 — Depth-First Search](learning-academy/dsa/lesson-02-depth-first-search.md), and [Java Lesson 03 — JVM Runtime Memory](learning-academy/java/lesson-03-jvm-runtime-memory.md).
+See [Learning Academy](learning-academy/README.md), [study workflow](learning-academy/STUDY_WORKFLOW.md), [canonical project progress](docs/progress.md), [money and currency lesson](learning-academy/java/lesson-01-money-and-currency.md), [account lifecycle lesson](learning-academy/java/lesson-02-account-lifecycle.md), and [technical skills matrix](docs/TECHNICAL_SKILLS_MATRIX.md), [BFS Academy](learning-academy/banking-financial-services/README.md), [BFS Lesson 01 — Banking Foundations](learning-academy/banking-financial-services/01-banking-foundations.md), [BFS Lesson 02 — Customer Onboarding and KYC](learning-academy/banking-financial-services/02-customer-onboarding-and-kyc.md), [DSA Lesson 01 — Breadth-First Search](learning-academy/dsa/lesson-01-breadth-first-search.md), [DSA Lesson 02 — Depth-First Search](learning-academy/dsa/lesson-02-depth-first-search.md), and [Java Lesson 03 — JVM Runtime Memory](learning-academy/java/lesson-03-jvm-runtime-memory.md).
 
-## Safety
+## Learning-only restriction
 
-This is an educational simulation. Never commit secrets, real customer information, card PIN/CVV data, access tokens or production credentials. Use synthetic data and local/test infrastructure only.
+This repository must never be deployed or connected to production. Do not add production deployment workflows, production manifests, release automation, real financial integrations or real customer data. Use synthetic data and local/disposable test infrastructure only. A successful CI run is a learning-quality signal, not production certification. See [Learning-Only Project Policy](docs/LEARNING_ONLY_POLICY.md).
 
 
 ## Banking and Financial Services (BFS)
