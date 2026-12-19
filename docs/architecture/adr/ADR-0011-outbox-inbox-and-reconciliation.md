@@ -49,3 +49,10 @@ The transport adapter implements `OutboxEventPublisher`. The dispatcher is trans
 ## Verification
 
 PostgreSQL 16 Testcontainers tests cover event claim/publish, retry scheduling, terminal failure, lease recovery, concurrent disjoint claims, inbox duplicate suppression, inbox transaction rollback, clean reconciliation and projection-drift detection. No external broker, real funds or customer data are used.
+
+
+## Kafka failure handling decision
+
+The Kafka error handler is active only when Kafka is explicitly enabled. It retries transient listener failures with a bounded fixed backoff, routes deterministic invalid-envelope failures directly to the source-topic DLT, and waits for a bounded DLT broker acknowledgement. A failed DLT publish is surfaced to the listener container rather than silently treating the original record as recovered.
+
+The listener itself remains separately disabled until a concrete local BankingEventHandler is supplied. The DLT topic is an investigation and controlled-replay boundary, not an automatic retry loop. Replay preserves the original event ID and uses inbox deduplication. See the Kafka DLT and controlled replay runbook.

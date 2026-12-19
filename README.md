@@ -82,3 +82,5 @@ This repository must never be deployed or connected to production. Do not add pr
 ## Banking and Financial Services (BFS)
 
 BFS in this project means **Banking and Financial Services**. The BFS domain curriculum is maintained separately from DSA at `learning-academy/banking-financial-services/`. Breadth-First Search is a DSA algorithm and is not the meaning of BFS in the banking curriculum.
+
+Kafka failure handling and controlled DLT replay: see [the runbook](docs/operations/kafka-dead-letter-and-replay.md).
