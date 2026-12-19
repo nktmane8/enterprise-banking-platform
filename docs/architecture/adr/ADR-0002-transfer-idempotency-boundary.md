@@ -20,9 +20,9 @@ Equivalent decimal representations such as 100.0 and 100.00 produce the same fin
 
 Cross-currency transfers are rejected until an explicit FX quote, rate, rounding and settlement workflow is designed.
 
-## Required persistence contract — not implemented
+## Implemented persistence contract
 
-The future PostgreSQL implementation must provide an atomic uniqueness boundary scoped to the initiating customer, such as a unique constraint on (initiating_customer_id, idempotency_key). It must store the fingerprint, transfer identity, processing state and final response/result reference.
+The PostgreSQL implementation provides an atomic uniqueness boundary scoped to the initiating customer with a unique constraint on (initiating_customer_id, idempotency_key). It stores the fingerprint, transfer identity, processing state and optimistic version.
 
 Expected behaviour:
 
