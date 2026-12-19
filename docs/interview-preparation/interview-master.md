@@ -2498,7 +2498,7 @@ static int missingNumber1ToN(int[] values, int n) {
         throw new IllegalArgumentException("Expected n-1 values");
     }
 
-    long expected = (long) n * (n + 1) / 2;
+    long expected = (long) n * (n + 1L) / 2;
     long actual = 0;
     Set<Integer> seen = new HashSet<>();
     for (int value : values) {
