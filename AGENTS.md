@@ -1,0 +1,84 @@
+# Enterprise Banking Platform — Project Instructions
+
+This is the canonical repository instruction source for contributors, coding agents and reviewers. It defines how to select, design, implement, test and report work. It does not replace system, organization or security policies.
+
+## What this repository is
+
+The project is a Java 17 and Spring Boot banking application under development, paired with a practical learning academy. The current backend is a **modular monolith**, not a set of independently deployed microservices. Use synthetic data only. Do not connect real funds, customers, payment providers, production credentials or services.
+
+Use the repository documents for their distinct purposes:
+
+- `docs/progress.md` — canonical current delivery state, PRs, exact-head CI evidence, dependencies and next actions.
+- `docs/PROJECT_TRACKER.md` and `docs/PROJECT_PROGRESS.md` — historical snapshots only; do not use them to infer current status or update them as parallel trackers.
+- `docs/TECHNICAL_SKILLS_MATRIX.md` — the requested topic inventory and separate learning, application and operations coverage.
+- `docs/architecture/adr/` — material technical decisions and alternatives.
+- `learning-academy/` — explanations, exercises and topic-specific practice.
+- `learning-academy/STUDY_WORKFLOW.md` — the lesson structure and learning quality gate.
+
+A lesson, design, open pull request or green compile is not proof of a merged, tested, deployable or operational capability.
+
+## Before selecting work
+
+1. Fetch current references: `git fetch origin --prune`.
+2. Inspect `main`, recent commits, open pull requests, exact-head CI results, active branches, `docs/progress.md` and relevant files.
+3. Confirm dependencies and file ownership. Do not take over another contributor's active branch or modify files they own.
+4. Select the highest-priority actionable tracker item that does not conflict with active work. Respect prerequisites; do not jump to a later feature for convenience.
+5. If required work is in a shared tracker, progress report, skills matrix or navigation page owned by an active PR, coordinate and update it after that PR merges rather than editing it concurrently.
+
+## Required feature instruction
+
+Before implementation, express every new feature as a short, reviewable brief containing:
+
+1. **Business outcome:** who needs what and why.
+2. **Scope and exclusions:** what this slice delivers and what it explicitly does not.
+3. **Acceptance criteria:** observable success, failure and edge cases.
+4. **Financial invariants:** balances, currency, idempotency, state transitions, reversals, timeout/unknown handling and concurrency where relevant.
+5. **Ownership and dependencies:** target branch, files, contracts and prerequisites; identify active work that must not be changed.
+6. **Persistence and interface:** schema/migration, transaction boundaries, API or event contracts, uniqueness and compatibility where relevant.
+7. **Security and privacy:** authorization, trust boundaries, data minimization, secrets and synthetic test data.
+8. **Test sequence:** unit tests first, then the required later test stages; name the exact cases and environment.
+9. **Operations and recovery:** failure outcome, logs/metrics/traces, runbook, rollback and known limitation.
+10. **Evidence and documentation:** related lesson, ADR, tracker/matrix updates, tests and PR reporting.
+
+Keep scope minimal. Use existing conventions and dependencies. Add a technology only when the feature needs it, and record material trade-offs in an ADR. Do not claim a capability that the code, tests and evidence do not establish.
+
+## Financial correctness rules
+
+- The ledger is the financial source of truth. Balance every journal per currency.
+- Posted entries are immutable; correct them with compensating entries.
+- Database uniqueness and constraints must protect critical financial operations.
+- The same idempotency key and payload returns the original operation; a changed payload conflicts.
+- A timeout may mean **UNKNOWN**, not FAILED. Do not blindly retry a potentially completed debit.
+- Cached balances cannot independently authorize debits.
+- Protect concurrent account debits and reversal uniqueness with durable coordination and database guarantees; test concurrency before claiming correctness.
+- Use durable state, idempotency, outbox/inbox and reconciliation. Never claim exactly-once processing.
+- A reversal is successful only after the compensating ledger posting succeeds.
+
+## Branch, implementation and testing
+
+- Work on an isolated branch from current `main`; never make feature changes directly on `main`.
+- Maximum four parallel lanes. One topic = one AI agent = one dedicated branch = explicitly owned files.
+- Never modify another agent's active branch or owned files. If shared documentation is concurrently owned, record a handoff and update it after the owner merges.
+- Use GitHub as the source-control host for this repository.
+- Write focused JUnit 5 unit tests before implementation. Mockito is appropriate at boundaries, not as a substitute for domain tests.
+- Pass the unit-test gate before starting integration tests. Continue in the project-defined order: unit, integration, black-box, white-box, API, UI component, UI automation/E2E, regression, performance, security.
+- Run the smallest relevant test command, then the required Maven Java 17 CI. Report Docker/cloud/runtime limitations instead of implying those checks passed.
+- Before commit/push, fetch again, check whether `main` advanced, synchronize safely, rerun affected tests, inspect the full diff and commit only scoped changes.
+- Open a PR to `main`. Merge only after required checks pass and the change is reviewed. Do not force-push shared branches.
+
+## Learning, architecture and interview answers
+
+Every new lesson should follow `learning-academy/STUDY_WORKFLOW.md`, explain the concept in plain language, map it to a synthetic banking example and existing code, and describe failure handling and tests. Do not silently drop requested topics from the skills matrix.
+
+Interview sections must include **model answers**, not just question lists. For each important question, provide:
+
+- a **Developer answer** describing concrete code, data, transaction and test choices; and
+- a **Lead answer** explaining system boundaries, trade-offs, ownership, failure recovery, risk and rollout.
+
+Answers must fit the actual implementation. Label hypothetical or planned designs as such. Avoid memorized slogans and unsupported claims.
+
+## Status, documentation and completion report
+
+Keep learning, implemented code, tested behaviour, merged code, deployability and operational validation as distinct statuses. `docs/progress.md` is the only current delivery tracker; the legacy tracker/progress documents are historical snapshots. Link evidence for every claimed status. Update the tracker, progress report, skills matrix and lesson navigation in the same feature PR when their files are not concurrently owned; otherwise record the handoff and coordinate the follow-up.
+
+At completion, report exact files and behaviour, branch and commit, PR link or blocker, tests actually run and their result, CI link/status, remaining work, risks and the next dependency. Never report unverified tests or production readiness.
