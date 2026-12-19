@@ -35,6 +35,8 @@ banking:
       enabled: ${BANKING_KAFKA_ENABLED:false}
       topic: ${BANKING_KAFKA_TOPIC:banking.events}
       consumer-group: ${BANKING_KAFKA_CONSUMER_GROUP:banking-platform}
+      consumer:
+        enabled: ${BANKING_KAFKA_CONSUMER_ENABLED:false}
       send-timeout: ${BANKING_KAFKA_SEND_TIMEOUT:5s}
   outbox:
     retry:
