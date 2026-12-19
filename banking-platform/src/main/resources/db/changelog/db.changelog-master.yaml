@@ -9,3 +9,5 @@ databaseChangeLog:
       file: db/changelog/004-create-account-transfer-outbox.yaml
   - include:
       file: db/changelog/005-create-inbox-and-reconciliation.yaml
+  - include:
+      file: db/changelog/006-create-ledger-accounts.yaml

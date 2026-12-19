@@ -9,6 +9,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class LedgerAccountTest {
     private static final Instant OPENED_AT = Instant.parse("2026-12-19T09:00:00Z");
+    private static final LedgerId LEDGER =
+            new LedgerId(UUID.fromString("20000000-0000-0000-0000-000000000001"));
     private static final LedgerAccountId ID =
             new LedgerAccountId(UUID.fromString("30000000-0000-0000-0000-000000000001"));
 
@@ -28,7 +30,7 @@ class LedgerAccountTest {
     @Test
     void normalizesAccountCodeAndName() {
         LedgerAccount account = LedgerAccount.open(
-                ID, "  cash-001 ", "  Cash at bank  ", LedgerAccountCategory.ASSET, OPENED_AT);
+                LEDGER, ID, "  cash-001 ", "  Cash at bank  ", LedgerAccountCategory.ASSET, OPENED_AT);
 
         assertEquals("CASH-001", account.code());
         assertEquals("Cash at bank", account.name());
@@ -37,45 +39,47 @@ class LedgerAccountTest {
     @Test
     void rejectsNullIdentity() {
         assertThrows(NullPointerException.class, () -> LedgerAccount.open(
-                null, "CASH-001", "Cash", LedgerAccountCategory.ASSET, OPENED_AT));
+                LEDGER, null, "CASH-001", "Cash", LedgerAccountCategory.ASSET, OPENED_AT));
+        assertThrows(NullPointerException.class, () -> LedgerAccount.open(
+                null, ID, "CASH-001", "Cash", LedgerAccountCategory.ASSET, OPENED_AT));
     }
 
     @Test
     void rejectsBlankAccountCode() {
         assertThrows(IllegalArgumentException.class, () -> LedgerAccount.open(
-                ID, "  ", "Cash", LedgerAccountCategory.ASSET, OPENED_AT));
+                LEDGER, ID, "  ", "Cash", LedgerAccountCategory.ASSET, OPENED_AT));
     }
 
     @Test
     void rejectsInvalidAccountCodeCharacters() {
         assertThrows(IllegalArgumentException.class, () -> LedgerAccount.open(
-                ID, "CASH/001", "Cash", LedgerAccountCategory.ASSET, OPENED_AT));
+                LEDGER, ID, "CASH/001", "Cash", LedgerAccountCategory.ASSET, OPENED_AT));
     }
 
     @Test
     void rejectsAccountCodeLongerThan32Characters() {
         assertThrows(IllegalArgumentException.class, () -> LedgerAccount.open(
-                ID, "A".repeat(33), "Cash", LedgerAccountCategory.ASSET, OPENED_AT));
+                LEDGER, ID, "A".repeat(33), "Cash", LedgerAccountCategory.ASSET, OPENED_AT));
     }
 
     @Test
     void rejectsBlankAccountName() {
         assertThrows(IllegalArgumentException.class, () -> LedgerAccount.open(
-                ID, "CASH-001", " ", LedgerAccountCategory.ASSET, OPENED_AT));
+                LEDGER, ID, "CASH-001", " ", LedgerAccountCategory.ASSET, OPENED_AT));
     }
 
     @Test
     void rejectsAccountNameLongerThan120Characters() {
         assertThrows(IllegalArgumentException.class, () -> LedgerAccount.open(
-                ID, "CASH-001", "A".repeat(121), LedgerAccountCategory.ASSET, OPENED_AT));
+                LEDGER, ID, "CASH-001", "A".repeat(121), LedgerAccountCategory.ASSET, OPENED_AT));
     }
 
     @Test
     void rejectsNullCategoryAndOpeningTime() {
         assertThrows(NullPointerException.class, () -> LedgerAccount.open(
-                ID, "CASH-001", "Cash", null, OPENED_AT));
+                LEDGER, ID, "CASH-001", "Cash", null, OPENED_AT));
         assertThrows(NullPointerException.class, () -> LedgerAccount.open(
-                ID, "CASH-001", "Cash", LedgerAccountCategory.ASSET, null));
+                LEDGER, ID, "CASH-001", "Cash", LedgerAccountCategory.ASSET, null));
     }
 
     @Test
@@ -120,7 +124,7 @@ class LedgerAccountTest {
     @Test
     void rejectsControlCharactersInAccountName() {
         assertThrows(IllegalArgumentException.class, () -> LedgerAccount.open(
-                ID, "CASH-001", "Cash\nInjected", LedgerAccountCategory.ASSET, OPENED_AT));
+                LEDGER, ID, "CASH-001", "Cash\nInjected", LedgerAccountCategory.ASSET, OPENED_AT));
     }
 
     @Test
@@ -141,6 +145,6 @@ class LedgerAccountTest {
     }
 
     private static LedgerAccount open(LedgerAccountCategory category) {
-        return LedgerAccount.open(ID, "CASH-001", "Cash at bank", category, OPENED_AT);
+        return LedgerAccount.open(LEDGER, ID, "CASH-001", "Cash at bank", category, OPENED_AT);
     }
 }

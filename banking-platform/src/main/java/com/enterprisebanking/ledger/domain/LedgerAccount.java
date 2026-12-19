@@ -16,6 +16,7 @@ public final class LedgerAccount {
     private static final int MAX_NAME_LENGTH = 120;
     private static final String CODE_PATTERN = "[A-Z0-9][A-Z0-9._-]{0,31}";
 
+    private final LedgerId ledgerId;
     private final LedgerAccountId id;
     private final String code;
     private final String name;
@@ -25,6 +26,7 @@ public final class LedgerAccount {
     private final Instant closedAt;
 
     private LedgerAccount(
+            LedgerId ledgerId,
             LedgerAccountId id,
             String code,
             String name,
@@ -32,6 +34,7 @@ public final class LedgerAccount {
             LedgerAccountStatus status,
             Instant openedAt,
             Instant closedAt) {
+        this.ledgerId = Objects.requireNonNull(ledgerId, "ledger id must not be null");
         this.id = Objects.requireNonNull(id, "ledger account id must not be null");
         this.code = normalizeCode(code);
         this.name = normalizeName(name);
@@ -51,13 +54,14 @@ public final class LedgerAccount {
     }
 
     public static LedgerAccount open(
+            LedgerId ledgerId,
             LedgerAccountId id,
             String code,
             String name,
             LedgerAccountCategory category,
             Instant openedAt) {
         return new LedgerAccount(
-                id, code, name, category, LedgerAccountStatus.ACTIVE, openedAt, null);
+                ledgerId, id, code, name, category, LedgerAccountStatus.ACTIVE, openedAt, null);
     }
 
     public LedgerAccount close(Instant closedAt) {
@@ -65,7 +69,7 @@ public final class LedgerAccount {
             throw new IllegalStateException("Only an active ledger account can be closed");
         }
         return new LedgerAccount(
-                id, code, name, category, LedgerAccountStatus.CLOSED, openedAt,
+                ledgerId, id, code, name, category, LedgerAccountStatus.CLOSED, openedAt,
                 Objects.requireNonNull(closedAt, "closedAt must not be null"));
     }
 
@@ -101,6 +105,7 @@ public final class LedgerAccount {
         return normalized;
     }
 
+    public LedgerId ledgerId() { return ledgerId; }
     public LedgerAccountId id() { return id; }
     public String code() { return code; }
     public String name() { return name; }
