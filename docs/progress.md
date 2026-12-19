@@ -9,7 +9,7 @@ Rule: a topic is eligible to start only when every dependency is marked **Done**
 | Item | Current value |
 |---|---|
 | Default branch | `main` |
-| Verified main commit at tracker creation | `c533bf9a978abf3355158a02dbee86538c8f9621` |
+| Verified main commit at latest reconciliation | `4e860fff66dd802f3011301e4cf2b53b12d99b9b` |
 | Java baseline | Java 17 |
 | Backend baseline | Spring Boot / Maven |
 | Test baseline | JUnit 5, Mockito; Testcontainers for integration tests |
@@ -34,17 +34,21 @@ Statuses below are deliberately conservative: the README establishes the technol
 | 10 | BFS — Banking and Financial Services | Unverified | Java and relevant platform foundations | Domain lessons and simulated banking workflows with ledger, controls, reconciliation and tests |
 | 11 | DSA | Unverified | Java 17 / JVM / Core Java | Progressive Java 17 solutions, complexity, edge cases, tests and production use cases |
 
-## Open workstreams — observed at tracker creation
-
-Do not edit another lane's branch or owned files. Reconcile each item only after reviewing its PR and final CI on the exact head SHA.
+## Open workstreams — latest verified state (2026-12-19)
 
 | PR | Workstream | Branch | Tracker status | Dependency / coordination note |
 |---:|---|---|---|---|
-| #18 | Webhook HMAC signature foundation | `feature/webhook/hmac-signature-foundation` | Open — validation/reconciliation required | Cryptographic foundation; delivery must use this signer/key-resolution contract |
-| #23 | Kafka durable outbox and inbox | `feature/messaging/kafka-outbox-integration` | Open | Keep isolated from other active feature branches |
-| #25 | Authenticated internal transfer REST API | `feature/api/internal-transfer-rest-endpoint` | Open | Coordinate against transfer idempotency and ledger contracts |
-| #26 | Active workstream reconciliation | `docs/reconcile-active-workstreams-2026-12-19` | Open | Documentation-only reconciliation |
-| #27 | Webhook subscription and event persistence | `feature/webhook/subscription-event-persistence` | Open | Separate from HMAC; outbound delivery depends on HMAC and persistence foundations |
+| #18 | Webhook HMAC signature foundation | `feature/webhook/hmac-signature-foundation` | Merged | Merged to main; verify merged commit and CI evidence in PR history. |
+| #23 | Kafka durable outbox and inbox | `feature/messaging/kafka-outbox-integration` | Merged | Merged to main; broker-backed integration profile remains a separate runtime-readiness check. |
+| #25 | Authenticated internal transfer REST API | `feature/api/internal-transfer-rest-endpoint` | Open — conflict resolution required | Exact-head Java CI passed on `304992b161e6e05014ddc088a0f764dcddc4fb8e`; branch is behind main. Preserve main's Kafka dependency in `pom.xml` and reconcile API-specific docs without reverting canonical trackers. |
+| #26 | Active workstream reconciliation | `docs/reconcile-active-workstreams-2026-12-19` | Open — stale snapshot; superseded content must be reconciled | Its inspection snapshot predates current main and the later Java OOP, interview and ledger branches. Preserve canonical `docs/progress.md`; refresh only its owned inventory document. |
+| #27 | Webhook subscription and event persistence | `feature/webhook/subscription-event-persistence` | Merged | Merged to main; delivery/security integration remains subject to its own validation. |
+
+Additional branches reported on 2026-12-19:
+- Java OOP Topic 1.1: `lane-a-java-1-1-oop` — pushed, no PR; preserve this canonical tracker when integrating.
+- Interview answer audit: `docs/interview-answer-audit` — pushed, no PR; 111 Q&A pairs reported; review exact branch diff before integration.
+- Ledger chart-of-accounts persistence: `feature/ledger/account-chart-persistence-2026-12-19` — pushed, no PR; 23 focused tests passed, PostgreSQL/Testcontainers pending; migration numbering must be reconciled with merged webhook migrations.
+- Java 17 configuration lesson: reported present on main; no outstanding branch change to merge.
 
 ## Execution rules
 
