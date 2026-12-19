@@ -37,7 +37,7 @@ Closing an account returns a new immutable aggregate. A closed account rejects n
 
 1. Account ID, code, name, category and opening time are required.
 2. Account code is stripped, uppercased with `Locale.ROOT`, and restricted to 1–32 ASCII letters, digits, dot, underscore or hyphen.
-3. Account name is stripped and restricted to 1–120 characters.
+3. Account name is stripped, restricted to 1–120 UTF-16 code units, and rejects ISO control characters.
 4. An active account has no closing timestamp.
 5. A closed account has a closing timestamp not earlier than its opening timestamp.
 6. Only an active account can be closed.
