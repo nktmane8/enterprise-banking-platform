@@ -2,7 +2,7 @@
 
 # Enterprise Banking Platform — Project Delivery Tracker
 
-> This is the single source of truth for delivery status. Update it at the end of every development session and in the same pull request as related work. Do not mark planned work as completed.
+> Historical delivery snapshot. The canonical source of current delivery status is [`docs/progress.md`](progress.md); do not update this legacy file or use its old PR states as current.
 
 **Repository:** https://github.com/nktmane8/enterprise-banking-platform  
 **Default branch:** `main`  
