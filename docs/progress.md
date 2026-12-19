@@ -40,9 +40,11 @@ Statuses below are deliberately conservative: the README establishes the technol
 |---:|---|---|---|---|
 | #18 | Webhook HMAC signature foundation | `feature/webhook/hmac-signature-foundation` | Merged | Merged to main; verify merged commit and CI evidence in PR history. |
 | #23 | Kafka durable outbox and inbox | `feature/messaging/kafka-outbox-integration` | Merged | Merged to main; broker-backed integration profile remains a separate runtime-readiness check. |
-| #25 | Authenticated internal transfer REST API | `feature/api/internal-transfer-rest-endpoint` | Open — conflict resolution required | Exact-head Java CI passed on `304992b161e6e05014ddc088a0f764dcddc4fb8e`; branch is behind main. Preserve main's Kafka dependency in `pom.xml` and reconcile API-specific docs without reverting canonical trackers. |
-| #26 | Active workstream reconciliation | `docs/reconcile-active-workstreams-2026-12-19` | Open — stale snapshot; superseded content must be reconciled | Its inspection snapshot predates current main and the later Java OOP, interview and ledger branches. Preserve canonical `docs/progress.md`; refresh only its owned inventory document. |
+| #25 | Authenticated internal transfer REST API | `feature/api/internal-transfer-rest-endpoint` | Closed — superseded by PR #29 | Usable API implementation salvaged into `integration/salvaged-internal-transfer-api`; stale tracker edits excluded. |
+| #26 | Workstream reconciliation | `docs/reconcile-active-workstreams-2026-12-19` | Closed — stale documentation superseded | No executable application code; its dated status snapshot was not copied. Canonical `docs/progress.md` remains authoritative. |
 | #27 | Webhook subscription and event persistence | `feature/webhook/subscription-event-persistence` | Merged | Merged to main; delivery/security integration remains subject to its own validation. |
+
+Replacement integration PR: [#29 — salvaged authenticated internal transfer REST API](https://github.com/nktmane8/enterprise-banking-platform/pull/29) — open; fresh CI and review required.
 
 Additional branches reported on 2026-12-19:
 - Java OOP Topic 1.1: `lane-a-java-1-1-oop` — pushed, no PR; preserve this canonical tracker when integrating.
