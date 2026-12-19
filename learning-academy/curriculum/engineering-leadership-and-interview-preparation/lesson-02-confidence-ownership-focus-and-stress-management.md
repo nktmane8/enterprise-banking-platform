@@ -1,0 +1,3 @@
+# Lesson 02 — Confidence Ownership Focus And Stress Management
+
+Status: Planned. This placeholder is intentionally not counted as completed learning. Develop it using the Engineering Leadership & Communication track guide. Include realistic engineering scenarios, one practice exercise, evaluation criteria, an improved example response and reflection questions.
