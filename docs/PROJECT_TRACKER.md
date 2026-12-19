@@ -44,7 +44,7 @@ A learning document is not the same as executable application functionality. A p
 
 | Item | Evidence / current state | Ownership and next action |
 |---|---|---|
-| PostgreSQL idempotency integration validation | Branch `test/postgresql-idempotency-integration` | Add PostgreSQL 16 Testcontainers coverage for Liquibase schema, transaction-safe replay and concurrent reservations; merge after Java 17 CI passes |
+| PostgreSQL idempotency integration validation | [PR #16](https://github.com/nktmane8/enterprise-banking-platform/pull/16) | Six PostgreSQL 16 Testcontainers tests passed; CI run [#50450684843](https://github.com/actions/runs/50450684843) passed all 88 repository tests on initial PR head. ADR renumbering requires one final CI run before merge |
 
 ## 3. Pending / To do — prioritized execution queue
 
@@ -56,7 +56,7 @@ Work from top to bottom unless a dependency or critical defect changes priority.
 - [x] Inspect latest main source tree, build definition, unit-test inventory, tracker, architecture, branches and open PRs for this development session.
 - [x] Add and pass a Spring application-context + Actuator HealthEndpoint smoke test in Java 17 CI ([PR #8](https://github.com/nktmane8/enterprise-banking-platform/pull/8), [CI #50445998071](https://github.com/actions/runs/50445998071)). HTTP /actuator/health route verification remains pending until a web runtime is added.
 - [ ] Review domain boundaries and complete missing account/ledger invariants.
-- [ ] Complete PostgreSQL 16 Testcontainers verification of the merged JDBC idempotency reservation. The integration suite is in progress on `test/postgresql-idempotency-integration`; then implement complete transactional transfer orchestration, ledger posting and recovery.
+- [ ] Merge the PostgreSQL 16 Testcontainers verification after final-head Java 17 CI passes; six integration scenarios already passed on the initial PR head. Then implement complete transactional transfer orchestration, ledger posting and recovery.
 - [ ] Persist transfer lifecycle with optimistic locking/conditional updates and coordinate state transitions with idempotency and ledger posting.
 - [ ] Prevent concurrent overspending using a clearly chosen persistence/locking strategy; do not claim correctness until tested.
 - [ ] Add transactional posting design, database constraints and append-only ledger persistence.
