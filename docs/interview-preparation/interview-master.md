@@ -321,16 +321,20 @@ Enable scanning with `@EnableFeignClients`. Configure connection/read timeouts, 
 
 ### Task 8: Reverse String Keeping Spaces - TODAY Q
 ```java
-public static String reverseKeepSpaces(String s){
- char[] arr=s.toCharArray();
- int l=0, r=arr.length-1;
- while(l<r){
-  if(arr[l]==' '){l++; continue;} // NOT break, use continue
-  if(arr[r]==' '){r--; continue;}
-  char tmp=arr[l]; arr[l]=arr[r]; arr[r]=tmp;
-  l++; r--;
- }
- return new String(arr);
+static String reverseKeepSpaces(String input) {
+    if (input == null) return null;
+    int[] codePoints = input.codePoints().toArray();
+    int left = 0, right = codePoints.length - 1;
+    while (left < right) {
+        if (codePoints[left] == ' ') { left++; continue; }
+        if (codePoints[right] == ' ') { right--; continue; }
+        int temp = codePoints[left];
+        codePoints[left] = codePoints[right];
+        codePoints[right] = temp;
+        left++;
+        right--;
+    }
+    return new String(codePoints, 0, codePoints.length);
 }
 // Input "I Am Aniket" keep spaces at 1,3
 ```
@@ -2255,34 +2259,24 @@ Do not size only for average traffic. A system must survive bursts, slow depende
 ```java
 static String reverseKeepingSpaces(String input) {
     if (input == null) return null;
-
-    char[] chars = input.toCharArray();
-    int left = 0;
-    int right = chars.length - 1;
-
+    int[] codePoints = input.codePoints().toArray();
+    int left = 0, right = codePoints.length - 1;
     while (left < right) {
-        if (chars[left] == ' ') {
-            left++;
-            continue;
-        }
-        if (chars[right] == ' ') {
-            right--;
-            continue;
-        }
-
-        char temp = chars[left];
-        chars[left] = chars[right];
-        chars[right] = temp;
+        if (codePoints[left] == ' ') { left++; continue; }
+        if (codePoints[right] == ' ') { right--; continue; }
+        int temp = codePoints[left];
+        codePoints[left] = codePoints[right];
+        codePoints[right] = temp;
         left++;
         right--;
     }
-    return new String(chars);
+    return new String(codePoints, 0, codePoints.length);
 }
 ```
 
 🎯 **Explanation:** Move two pointers inward. Skip a space without moving it; swap only non-space characters. Use `continue`, not `break`.
 
-⚠️ **Edge cases:** null, empty string, one character, all spaces, leading/trailing spaces, repeated spaces. This implementation treats ASCII space only; use `Character.isWhitespace` if tabs/newlines should also remain fixed.
+⚠️ **Edge cases:** null, empty string, one code point, supplementary Unicode characters, all spaces, leading/trailing spaces and repeated spaces. This implementation preserves literal ASCII spaces only; use `Character.isWhitespace(codePoint)` if all Java whitespace code points should remain fixed.
 
 **Complexity:** O(n) time, O(n) extra space for the mutable character array.
 
@@ -2293,7 +2287,7 @@ static String reverseKeepingSpaces(String input) {
 ```java
 static String reverseWords(String input) {
     if (input == null || input.isBlank()) return "";
-    String[] words = input.trim().split("\\s+");
+    String[] words = input.strip().split("\\s+", Pattern.UNICODE_CHARACTER_CLASS);
     Collections.reverse(Arrays.asList(words));
     return String.join(" ", words);
 }
@@ -2334,18 +2328,15 @@ static boolean isPalindrome(String value) {
 💻 **Code**
 
 ```java
-static Character firstNonRepeating(String input) {
-    if (input == null) return null;
+static OptionalInt firstNonRepeatingCodePoint(String input) {
+    if (input == null || input.isEmpty()) return OptionalInt.empty();
 
-    Map<Character, Integer> counts = new LinkedHashMap<>();
-    for (char c : input.toCharArray()) {
-        counts.merge(c, 1, Integer::sum);
-    }
-
-    for (var entry : counts.entrySet()) {
-        if (entry.getValue() == 1) return entry.getKey();
-    }
-    return null;
+    Map<Integer, Integer> counts = new LinkedHashMap<>();
+    input.codePoints().forEach(cp -> counts.merge(cp, 1, Integer::sum));
+    return counts.entrySet().stream()
+            .filter(entry -> entry.getValue() == 1)
+            .mapToInt(Map.Entry::getKey)
+            .findFirst();
 }
 ```
 
@@ -2360,11 +2351,10 @@ static Character firstNonRepeating(String input) {
 💻 **Code**
 
 ```java
-static Map<Character, Long> characterFrequency(String input) {
+static Map<Integer, Long> characterFrequency(String input) {
     if (input == null) return Map.of();
 
-    return input.chars()
-            .mapToObj(c -> (char) c)
+    return input.codePoints().boxed()
             .collect(Collectors.groupingBy(
                     Function.identity(),
                     LinkedHashMap::new,
@@ -2385,16 +2375,17 @@ static Map<Character, Long> characterFrequency(String input) {
 ```java
 static boolean areAnagrams(String first, String second) {
     if (first == null || second == null) return false;
-    if (first.length() != second.length()) return false;
+    int[] left = first.codePoints().toArray();
+    int[] right = second.codePoints().toArray();
+    if (left.length != right.length) return false;
 
-    Map<Character, Integer> counts = new HashMap<>();
-    for (char c : first.toCharArray()) counts.merge(c, 1, Integer::sum);
-
-    for (char c : second.toCharArray()) {
-        Integer count = counts.get(c);
+    Map<Integer, Integer> counts = new HashMap<>();
+    for (int cp : left) counts.merge(cp, 1, Integer::sum);
+    for (int cp : right) {
+        Integer count = counts.get(cp);
         if (count == null) return false;
-        if (count == 1) counts.remove(c);
-        else counts.put(c, count - 1);
+        if (count == 1) counts.remove(cp);
+        else counts.put(cp, count - 1);
     }
     return counts.isEmpty();
 }
@@ -2499,9 +2490,13 @@ static int missingNumber1ToN(int[] values, int n) {
 
     long expected = (long) n * (n + 1) / 2;
     long actual = 0;
+    Set<Integer> seen = new HashSet<>();
     for (int value : values) {
         if (value < 1 || value > n) {
             throw new IllegalArgumentException("Out-of-range value: " + value);
+        }
+        if (!seen.add(value)) {
+            throw new IllegalArgumentException("Duplicate value: " + value);
         }
         actual += value;
     }
@@ -2525,9 +2520,11 @@ static int[] twoSum(int[] values, int target) {
 
     Map<Integer, Integer> indexByValue = new HashMap<>();
     for (int i = 0; i < values.length; i++) {
-        int complement = target - values[i];
-        Integer previous = indexByValue.get(complement);
-        if (previous != null) return new int[]{previous, i};
+        long complement = (long) target - values[i];
+        if (complement >= Integer.MIN_VALUE && complement <= Integer.MAX_VALUE) {
+            Integer previous = indexByValue.get((int) complement);
+            if (previous != null) return new int[]{previous, i};
+        }
         indexByValue.putIfAbsent(values[i], i);
     }
     return new int[0];
@@ -2536,7 +2533,7 @@ static int[] twoSum(int[] values, int target) {
 
 🎯 **Explanation:** Store previously seen values and check whether the complement exists.
 
-⚠️ **Edge cases:** no solution, duplicates, negative numbers, integer overflow in subtraction. For arbitrary int values, use `long` for complement and compare safely.
+⚠️ **Edge cases:** no solution, duplicates, negative numbers and integer-boundary values. The implementation widens subtraction to `long` before checking whether the complement can be represented as an `int`.
 
 **Complexity:** O(n) expected time, O(n) space.
 
