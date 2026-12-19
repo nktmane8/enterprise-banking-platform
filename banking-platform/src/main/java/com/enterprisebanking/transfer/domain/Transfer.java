@@ -86,7 +86,7 @@ public final class Transfer {
         if (!id.equals(next.id)) {
             throw new IllegalArgumentException("Transfer id cannot change during update");
         }
-        if (!request.equals(next.request)) {
+        if (!request.isEquivalentTo(next.request)) {
             throw new IllegalArgumentException("Transfer request cannot change during update");
         }
         if (!createdAt.equals(next.createdAt)) {
