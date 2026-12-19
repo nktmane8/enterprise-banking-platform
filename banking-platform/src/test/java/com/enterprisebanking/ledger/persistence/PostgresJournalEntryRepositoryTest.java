@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.dao.DataAccessException;
+import org.springframework.jdbc.core.ConnectionCallback;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -18,6 +19,8 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.math.BigDecimal;
+import java.sql.SQLException;
+import java.sql.Statement;
 import java.time.Instant;
 import java.util.Currency;
 import java.util.List;
@@ -52,8 +55,23 @@ class PostgresJournalEntryRepositoryTest {
     private JdbcJournalEntryRepository repository;
 
     @BeforeEach
-    void clearJournal() {
+    void clearJournalAndConfigureRuntimeRole() {
         jdbcTemplate.execute("truncate table journal_line, journal_entry cascade");
+        jdbcTemplate.execute("""
+                DO $$
+                BEGIN
+                    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'banking_app_runtime') THEN
+                        CREATE ROLE banking_app_runtime NOLOGIN;
+                    END IF;
+                END
+                $$;
+                """);
+        jdbcTemplate.execute("GRANT USAGE ON SCHEMA public TO banking_app_runtime");
+        jdbcTemplate.execute("GRANT SELECT, INSERT ON journal_entry, journal_line TO banking_app_runtime");
+        jdbcTemplate.execute("""
+                REVOKE UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER
+                ON journal_entry, journal_line FROM banking_app_runtime
+                """);
     }
 
     @Test
@@ -108,6 +126,39 @@ class PostgresJournalEntryRepositoryTest {
     }
 
     @Test
+    void rollsBackJournalHeaderWhenALineInsertFails() {
+        JournalEntry entry = postedJournal("JRN-ROLLBACK");
+        jdbcTemplate.execute("""
+                CREATE OR REPLACE FUNCTION fail_second_journal_line()
+                RETURNS trigger LANGUAGE plpgsql AS $$
+                BEGIN
+                    IF NEW.line_number = 2 THEN
+                        RAISE EXCEPTION 'simulated journal line persistence failure';
+                    END IF;
+                    RETURN NEW;
+                END;
+                $$;
+                """);
+        jdbcTemplate.execute("""
+                CREATE TRIGGER trg_test_fail_second_journal_line
+                BEFORE INSERT ON journal_line
+                FOR EACH ROW EXECUTE FUNCTION fail_second_journal_line();
+                """);
+
+        try {
+            assertThrows(DataAccessException.class, () -> repository.savePosted(entry));
+        } finally {
+            jdbcTemplate.execute("DROP TRIGGER IF EXISTS trg_test_fail_second_journal_line ON journal_line");
+            jdbcTemplate.execute("DROP FUNCTION IF EXISTS fail_second_journal_line()");
+        }
+
+        assertEquals(0L, count("journal_entry"),
+                "The journal header must roll back when any line insert fails");
+        assertEquals(0L, count("journal_line"),
+                "No partial journal lines may remain after rollback");
+    }
+
+    @Test
     void databaseRejectsUpdatesAndDeletesOfPostedJournalHeaders() {
         JournalEntry entry = postedJournal("JRN-IMMUTABLE");
         repository.savePosted(entry);
@@ -131,6 +182,27 @@ class PostgresJournalEntryRepositoryTest {
                 "update journal_line set amount = 1 where id = ?", lineId));
         assertThrows(DataAccessException.class, () -> jdbcTemplate.update(
                 "delete from journal_line where id = ?", lineId));
+    }
+
+    @Test
+    void runtimeRoleCannotUpdateDeleteOrTruncateJournalRecords() {
+        jdbcTemplate.execute((ConnectionCallback<Void>) connection -> {
+            try (Statement statement = connection.createStatement()) {
+                statement.execute("SET ROLE banking_app_runtime");
+                try {
+                    assertThrows(SQLException.class,
+                            () -> statement.execute("UPDATE journal_entry SET description = 'tampered'"));
+                    assertThrows(SQLException.class,
+                            () -> statement.execute("DELETE FROM journal_line"));
+                    assertThrows(SQLException.class,
+                            () -> statement.execute("TRUNCATE TABLE journal_entry"));
+                    statement.execute("SELECT count(*) FROM journal_entry");
+                } finally {
+                    statement.execute("RESET ROLE");
+                }
+            }
+            return null;
+        });
     }
 
     private long count(String table) {

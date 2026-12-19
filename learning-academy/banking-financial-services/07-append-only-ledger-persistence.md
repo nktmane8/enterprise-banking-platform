@@ -6,7 +6,7 @@
 - Enforce journal-reference and reversal uniqueness in PostgreSQL.
 - Explain why application-only immutability is insufficient.
 - Distinguish domain validation from database integrity guarantees.
-- Identify remaining controls before ledger posting is production-ready.
+- Apply least-privilege runtime roles and separate schema ownership.
 
 ## 1. Domain validation versus durable guarantees
 
@@ -21,9 +21,11 @@ The header and all lines are inserted in one transaction. A line-insert failure 
 
 ## 3. Append-only enforcement
 
-Java visibility and repository conventions cannot protect rows from another SQL client or an accidental update path. PostgreSQL triggers reject UPDATE and DELETE operations on journal headers and lines.
+Java visibility and repository conventions cannot protect rows from another SQL client or an accidental update path. PostgreSQL triggers reject UPDATE and DELETE operations on journal headers and lines. A PostgreSQL integration test deliberately fails the second line insert and verifies that neither the header nor the first line survives.
 
-Row-level triggers do not block TRUNCATE. The runtime database role must therefore be separate from the Liquibase migration owner and must not own the tables or have TRUNCATE, ALTER, trigger-management or schema-owner privileges. Privileged database administrators remain part of the trust boundary and require audited access.
+Row-level triggers do not block TRUNCATE. The application runtime role must therefore be separate from the Liquibase schema-owner role and must not own the tables or have UPDATE, DELETE, TRUNCATE, REFERENCES or TRIGGER privileges. The SQL policy is in `docs/operations/postgresql/ledger-runtime-role.sql`. A deployment administrator grants the NOLOGIN runtime role to the actual environment-managed service LOGIN role. Keep credentials outside source control.
+
+Privileged database administrators and schema owners remain part of the trust boundary and require audited access.
 
 ## 4. Posting path
 
@@ -43,7 +45,7 @@ Duplicate reference and duplicate reversal violations are translated to a domain
 - Account balance authorization and concurrent debit protection are not implemented.
 - Idempotent posting command reservations and a transactional outbox are pending.
 - Reconciliation, balance projections, audit export and disaster recovery are pending.
-- Legal-entity/tenant scoping of references must be designed before multi-entity deployment.
+- Legal-entity/tenant scoping of references must be designed before a multi-entity deployment.
 
 ## 6. Senior interview questions
 
@@ -51,5 +53,5 @@ Duplicate reference and duplicate reversal violations are translated to a domain
 2. How does a unique index prevent two concurrent reversal requests from both succeeding?
 3. What happens if the header insert succeeds but one line insert fails?
 4. Why is a posted-journal balance check not equivalent to a database constraint?
-5. How would you evolve this schema for multiple legal entities and ledgers?
+5. Why must the application runtime role not own its ledger tables?
 6. How would you atomically publish a JournalPosted event without dual-write risk?
