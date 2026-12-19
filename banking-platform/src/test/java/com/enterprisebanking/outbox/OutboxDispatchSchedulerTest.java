@@ -41,6 +41,8 @@ class OutboxDispatchSchedulerTest {
         assertThrows(IllegalArgumentException.class,
                 () -> new OutboxDispatchScheduler(service, "worker", 0, Duration.ofSeconds(1)));
         assertThrows(IllegalArgumentException.class,
+                () -> new OutboxDispatchScheduler(service, "worker", 1_001, Duration.ofSeconds(1)));
+        assertThrows(IllegalArgumentException.class,
                 () -> new OutboxDispatchScheduler(service, "worker", 1, Duration.ZERO));
     }
 }
