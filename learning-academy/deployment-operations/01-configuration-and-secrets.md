@@ -18,9 +18,11 @@ Do not bake environment-specific values into the JAR or container image. Configu
 
 ### Choose a learning path
 
-- **Application developer:** start with configuration categories, JNDI, Vault, Spring Boot properties and the Kubernetes config-tree example.
-- **Platform/release engineer:** focus on Git/CI, Jenkins, containers, server configuration, workload identity and rollout controls.
-- **Lead/owner:** review the target comparison, failure handling, trade-offs, access ownership and interview answers before approving a deployment design.
+- **Application developer:** learn Java 17 configuration basics, then Spring Boot configuration and validation; add JNDI, LDAP or secret-provider integration only when the chosen runtime requires it.
+- **Platform/release engineer:** follow the Java/Spring build first, then Git/GitHub Actions, Jenkins if selected, one server/container target, and finally Kubernetes or cloud deployment.
+- **Lead/owner:** review the sequential roadmap, target comparison, failure handling, trade-offs and access ownership before approving a deployment design.
+
+For the recommended Java-first progression and prerequisites, follow the [track learning sequence](README.md#learning-sequence). In particular, learn Java configuration before Spring Boot binding, learn LDAP only after Spring Security basics, and treat JNDI as an optional managed-server integration rather than a required step.
 
 ### Why a bank needs it and who uses it
 
