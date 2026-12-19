@@ -28,7 +28,7 @@ Use a disposable local PostgreSQL database and Kafka broker, then set:
 - `BANKING_OUTBOX_MAXIMUM_RETRY_DELAY=1m`
 - `BANKING_OUTBOX_MAXIMUM_ATTEMPTS=5`
 
-The dispatcher fails fast if scheduling is enabled without the Kafka-backed dispatch service. Use a unique host/pod prefix; the scheduler adds a per-process UUID to the lease owner.
+The scheduler is registered only when both Kafka and outbox flags are true; setting either flag alone does not start a worker. Use a unique host/pod prefix; the scheduler adds a per-process UUID to the lease owner.
 
 ## Dispatch lifecycle
 
