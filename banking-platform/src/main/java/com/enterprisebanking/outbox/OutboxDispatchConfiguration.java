@@ -3,6 +3,7 @@ package com.enterprisebanking.outbox;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.convert.DurationStyle;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -23,9 +24,11 @@ public class OutboxDispatchConfiguration {
     @Bean
     @ConditionalOnMissingBean(OutboxRetryPolicy.class)
     OutboxRetryPolicy outboxRetryPolicy(
-            @Value("${banking.messaging.outbox.initial-retry-delay:1s}") Duration initialDelay,
-            @Value("${banking.messaging.outbox.maximum-retry-delay:1m}") Duration maximumDelay) {
-        return new OutboxRetryPolicy(initialDelay, maximumDelay);
+            @Value("${banking.messaging.outbox.initial-retry-delay:1s}") String initialDelay,
+            @Value("${banking.messaging.outbox.maximum-retry-delay:1m}") String maximumDelay) {
+        return new OutboxRetryPolicy(
+                DurationStyle.detectAndParse(initialDelay),
+                DurationStyle.detectAndParse(maximumDelay));
     }
 
     @Bean
