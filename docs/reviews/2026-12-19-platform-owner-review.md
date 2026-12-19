@@ -55,7 +55,7 @@ This is a focused owner review of the current mainline architecture and critical
 
 **Finding:** the updated PR #29 now adds Jakarta Bean Validation for idempotency-key length, UUID/currency formats and bounded decimal amount strings, with a stable 400 response and a precision-overflow controller test. Request-body size limits, per-customer rate limits, API gateway policy and HTTP-level security filter-chain tests are still absent.
 
-**Disposition:** partially addressed on the updated PR #29 head; its new CI run is pending. Add payload-size and abuse controls, authenticated HTTP integration tests and rate/velocity controls before public exposure. The current API tests use standalone MockMvc and do not validate a real security chain.
+**Disposition:** Bean Validation and bounded amount/key/identifier formats were added to PR #29, whose updated exact-head CI passed and which has merged. Payload-size and abuse controls, authenticated HTTP integration tests and rate/velocity controls remain open before public exposure. The current API tests use standalone MockMvc and do not validate a real security chain.
 
 ### P2 — Local runtime instructions were incomplete
 
@@ -93,7 +93,7 @@ Review conditions:
 3. Verify all response/error mappings and test malformed identifiers, unsupported currencies, missing fields and request-size rejection.
 4. Do not claim that a passing standalone controller test validates the authentication filter chain.
 
-**Review outcome:** CI passed; PR review is not an automatic approval. Merge only after the remaining API contract review is resolved or explicitly accepted as a non-production learning slice with the deployment block retained.
+**Review outcome:** PR #29 merged after exact-head CI run #50470384224 passed and an owner review comment was recorded. It is accepted as a controlled learning/integration slice only; the deployment block remains in force until authentication and abuse controls are implemented.
 
 ## Target coverage assessment
 
