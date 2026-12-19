@@ -1,0 +1,128 @@
+# Platform owner review — 2026-12-19
+
+## Executive decision
+
+**Overall status: foundation is progressing, but the repository does not yet meet the full enterprise banking platform target and is not production deployable.**
+
+The Java 17 build and the exact-head CI for PR #29 pass. That is useful evidence, but it does not establish security readiness, complete message delivery, operational readiness, or completion of the planned product capabilities.
+
+This is a focused owner review of the current mainline architecture and critical money-movement, ledger, outbox/inbox, Kafka and webhook paths, plus the proposed internal-transfer REST API in PR #29. It is not a line-by-line certification of every Java source file or every learning document. The remaining work is explicitly listed below rather than being represented as complete.
+
+## Reviewed areas
+
+- Repository baseline, project tracker, skills inventory and local startup guidance.
+- Java 17 / Spring Boot Maven build and GitHub Actions CI.
+- Transfer request, amount, idempotency, lifecycle and orchestration boundaries.
+- PostgreSQL account locking, balance projections, journal persistence and Liquibase migrations.
+- Outbox claim/lease/retry implementation, Kafka publisher/listener and inbox transaction.
+- Reconciliation service and webhook HMAC/subscription persistence foundations.
+- PR #29 request/response DTOs, controller, exception mapping, tests, ADR, sequence diagram and BFS lesson.
+- Status consistency across the legacy project reports and webhook delivery report.
+
+## Findings and disposition
+
+### P1 — Money-domain precision did not match PostgreSQL storage
+
+**Finding:** transfer and ledger amount value objects enforced currency fraction digits but did not cap integral digits. The persistence schema uses `NUMERIC(19,4)`, which supports at most 15 integral digits. An oversized valid Java amount could therefore pass domain validation and fail later with a database numeric overflow.
+
+**Disposition:** fixed on this review branch. `TransferAmount` and `LedgerAmount` now reject values exceeding 15 integral digits. Boundary tests cover the largest supported range and the first overflowing range. The CI run for this branch is still required.
+
+### P1 — Customer-facing transfer API has no authentication implementation
+
+**Finding:** PR #29 correctly obtains the actor from the servlet `Principal` and fails closed when it is missing or not a UUID. However, the application does not yet configure Spring Security/OAuth2 resource-server authentication, token signature/issuer/audience/expiry validation, scope mapping, or a trusted mapping from identity subject to internal `CustomerId`.
+
+**Disposition:** documented, not implemented. This is a **deployment blocker**, not something a controller-only test can solve. Do not expose this endpoint to untrusted clients until the identity integration and security tests are merged.
+
+### P1 — Outbox persistence is present, but a managed dispatcher is not wired
+
+**Finding:** `OutboxDispatchService` has no Spring component annotation and no registration/scheduler/worker reference was found in the current source tree. The outbox row is written atomically with transfer posting, but the current application does not demonstrate a running worker that claims and publishes those rows.
+
+**Disposition:** remains open. Add an explicitly managed worker or scheduled job, bounded batch/lease configuration, shutdown behaviour, metrics, and PostgreSQL integration tests proving multi-worker claim and lease recovery. Until then describe the outbox as persisted, not as end-to-end delivered.
+
+### P1 — Kafka poison-message and recovery policy is incomplete
+
+**Finding:** the listener rejects malformed headers/envelopes by throwing, but no explicit container error-handler, bounded retry/backoff, dead-letter topic policy, replay governance or operational alert path was found in the reviewed configuration.
+
+**Disposition:** remains open. Add and test retry classification, poison-message quarantine/DLQ, offset/acknowledgement semantics and replay procedures. Keep consumer idempotency, but do not equate inbox deduplication with complete consumer operations.
+
+### P1 — Transfer HTTP boundary needs explicit request constraints and abuse controls
+
+**Finding:** PR #29 has hand-written null/blank parsing and domain validation, but no Bean Validation contract (`@Valid` / constraints), request-size limit, per-customer rate limit, API gateway policy or HTTP-level security filter-chain tests.
+
+**Disposition:** remains open. Add bounded field lengths and payload size, validation tests, authenticated HTTP integration tests and rate/velocity controls before public exposure. The current API tests use standalone MockMvc and do not validate a real security chain.
+
+### P2 — Local runtime instructions were incomplete
+
+**Finding:** the README's direct `spring-boot:run` command did not state that PostgreSQL must already be provisioned and configured. The default application configuration contains no local database URL or credentials, and there is no committed local PostgreSQL Compose environment.
+
+**Disposition:** README now states the PostgreSQL 16 prerequisite and the Spring datasource environment variables. A reproducible local Compose setup remains open; credentials must remain local and must never be committed.
+
+### P2 — Delivery documentation had conflicting sources of truth
+
+**Finding:** legacy `docs/PROJECT_PROGRESS.md` and `docs/PROJECT_TRACKER.md` contain old PR states and milestones. The webhook delivery status also said PR #26 was still open even though it had been closed.
+
+**Disposition:** `docs/progress.md` remains the sole delivery-status source. The two legacy reports now carry historical/superseded banners, the webhook report is reconciled to merged PRs #18 and #27, and the skills matrix points to the canonical tracker.
+
+### P2 — CI is a build/test gate, not a full engineering quality gate
+
+**Finding:** current GitHub Actions runs Maven `clean verify`. It does not yet enforce static analysis, formatting, dependency/SCA scanning, secret scanning, coverage thresholds, mutation testing, container scanning or deployment validation.
+
+**Disposition:** remains open. Add quality/security gates incrementally with explicit thresholds and documented false-positive handling.
+
+## PR #29 review
+
+**PR:** [#29 — integrate salvaged authenticated internal transfer REST API](https://github.com/nktmane8/enterprise-banking-platform/pull/29)
+
+Positive observations:
+- Actor identity is not accepted from the JSON body.
+- The controller delegates to the existing transactional orchestration service.
+- Replay semantics are distinguished from a new command.
+- Error codes are stable and the DTOs do not expose persistence entities.
+- The PR includes focused controller tests, an ADR, sequence diagram and BFS lesson.
+- The PR's exact-head Java CI run [#50469555618](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50469555618) passed.
+
+Review conditions:
+1. Keep the public-deployment block for missing authentication integration visible in the PR and release notes.
+2. Add bounded HTTP request validation, maximum amount/field sizes and HTTP integration tests before treating the API as externally consumable.
+3. Verify all response/error mappings and test malformed identifiers, unsupported currencies, missing fields and request-size rejection.
+4. Do not claim that a passing standalone controller test validates the authentication filter chain.
+
+**Review outcome:** CI passed; PR review is not an automatic approval. Merge only after the remaining API contract review is resolved or explicitly accepted as a non-production learning slice with the deployment block retained.
+
+## Target coverage assessment
+
+| Target capability | Current evidence | Owner assessment |
+|---|---|---|
+| Java 17 / Spring Boot foundation | Maven module, domain code and CI | Partial |
+| Transfer idempotency and lifecycle | PostgreSQL persistence and integration tests | Implemented slice; needs further recovery/operational validation |
+| Atomic internal transfer and ledger posting | PostgreSQL orchestration, account locks, journal and outbox transaction | Implemented slice; needs broader limits/reconciliation and operational evidence |
+| REST transfer API | PR #29, CI passed | Learning/integration slice; not externally deployable |
+| Kafka outbox/inbox | Publisher/listener/inbox foundations | Partial; dispatcher worker and DLQ/recovery policy missing |
+| Webhook HMAC and persistence | PRs #18 and #27 merged | Foundation only; delivery, SSRF and key lifecycle missing |
+| PostgreSQL | Liquibase and Testcontainers coverage | Partial; provisioning, runtime roles and broader data-access patterns remain |
+| Redis / RabbitMQ / JMS | No production implementation found in current source tree | Planned / unverified |
+| React + TypeScript | No frontend implementation found in current source tree | Planned / unverified |
+| Docker / Kubernetes / deployment | No complete deployment artefacts found in current source tree | Planned / unverified |
+| Security / identity | No resource-server integration found | Release blocker for customer-facing APIs |
+| Observability / SLO operations | Actuator baseline and learning material | Partial; metrics, tracing, dashboards and alert/runbook evidence remain |
+| BFS curriculum | Lessons and BFS index exist | Partial; broad banking domains/workflows remain |
+| DSA curriculum | BFS and DFS lessons exist | Partial; remaining DSA progression is not complete |
+| Rewards, catalogue, orders, BBPS, loans, cards, fraud | Primarily target-scope statements and learning roadmap | Not implemented / unverified |
+
+## Prioritized owner backlog
+
+1. **Security foundation:** Spring Security OAuth2 resource server, stable principal-to-customer mapping, method/API authorization, validation tests and audit correlation.
+2. **Transfer API contract:** Bean Validation, input/body bounds, OpenAPI, authenticated HTTP integration tests, idempotency header/body decision and abuse controls.
+3. **Outbox worker:** managed dispatch lifecycle, lease/retry configuration, multi-worker tests, metrics and safe shutdown.
+4. **Kafka recovery:** error handler, retry/backoff, DLQ, replay controls, schema/version validation and poison-message tests.
+5. **Money boundaries:** maximum account-balance projection constraints and predictable business errors for destination credit overflow.
+6. **Runtime reproducibility:** PostgreSQL Compose profile, documented schema/runtime roles, health/readiness and startup tests.
+7. **Quality gates:** formatting, static analysis, dependency/SCA, secret scanning, coverage and security tests.
+8. **Feature delivery:** proceed through the canonical dependency sequence; do not mark Redis, RabbitMQ, UI, Kubernetes, rewards, orders or other target capabilities complete without code and evidence.
+
+## Review branch changes
+
+- Align transfer and ledger amount domain limits with `NUMERIC(19,4)`.
+- Add regression tests for accepted and rejected precision boundaries.
+- Correct README startup prerequisites and canonical progress link.
+- Reconcile current progress, webhook delivery status and legacy-document banners.
