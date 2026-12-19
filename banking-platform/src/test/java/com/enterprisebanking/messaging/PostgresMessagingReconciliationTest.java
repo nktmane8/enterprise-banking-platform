@@ -1,0 +1,351 @@
+package com.enterprisebanking.messaging;
+
+import com.enterprisebanking.ledger.domain.EntrySide;
+import com.enterprisebanking.ledger.domain.JournalEntry;
+import com.enterprisebanking.ledger.domain.JournalLine;
+import com.enterprisebanking.ledger.domain.LedgerAccountId;
+import com.enterprisebanking.ledger.domain.LedgerAmount;
+import com.enterprisebanking.ledger.persistence.JdbcJournalEntryRepository;
+import com.enterprisebanking.reconciliation.ReconciliationResult;
+import com.enterprisebanking.reconciliation.ReconciliationService;
+import com.enterprisebanking.inbox.InboxProcessingService;
+import com.enterprisebanking.outbox.DispatchBatchResult;
+import com.enterprisebanking.outbox.OutboxDispatchService;
+import com.enterprisebanking.outbox.OutboxEvent;
+import com.enterprisebanking.outbox.OutboxEventPublisher;
+import com.enterprisebanking.outbox.OutboxRetryPolicy;
+import com.enterprisebanking.outbox.JdbcOutboxRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+
+import java.math.BigDecimal;
+import java.sql.Timestamp;
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.util.Currency;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+@Testcontainers
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
+class PostgresMessagingReconciliationTest {
+    private static final Instant NOW = Instant.parse("2026-12-19T07:00:00Z");
+    private static final Currency INR = Currency.getInstance("INR");
+    private static final UUID BANK_ACCOUNT_ID =
+            UUID.fromString("00000000-0000-0000-0000-000000000401");
+    private static final LedgerAccountId CASH_LEDGER =
+            new LedgerAccountId(UUID.fromString("00000000-0000-0000-0000-000000000402"));
+    private static final LedgerAccountId CUSTOMER_LEDGER =
+            new LedgerAccountId(UUID.fromString("00000000-0000-0000-0000-000000000403"));
+
+    @Container
+    static final PostgreSQLContainer<?> POSTGRES =
+            new PostgreSQLContainer<>("postgres:16-alpine");
+
+    @DynamicPropertySource
+    static void configurePostgres(DynamicPropertyRegistry registry) {
+        registry.add("spring.datasource.url", POSTGRES::getJdbcUrl);
+        registry.add("spring.datasource.username", POSTGRES::getUsername);
+        registry.add("spring.datasource.password", POSTGRES::getPassword);
+        registry.add("spring.datasource.driver-class-name", POSTGRES::getDriverClassName);
+        registry.add("spring.liquibase.enabled", () -> true);
+    }
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
+    @Autowired
+    private JdbcJournalEntryRepository journalRepository;
+
+    @Autowired
+    private JdbcOutboxRepository outboxRepository;
+
+    @Autowired
+    private InboxProcessingService inboxProcessingService;
+
+    @Autowired
+    private ReconciliationService reconciliationService;
+
+    @BeforeEach
+    void resetAndSeedLedger() {
+        jdbcTemplate.execute("""
+                TRUNCATE TABLE inbox_message, reconciliation_exception, reconciliation_run,
+                    outbox_event, bank_account, ledger_account, transfer_lifecycle,
+                    transfer_idempotency, journal_line, journal_entry CASCADE
+                """);
+        jdbcTemplate.execute("""
+                CREATE TABLE IF NOT EXISTS inbox_test_effect (
+                    event_id uuid PRIMARY KEY
+                )
+                """);
+        jdbcTemplate.execute("TRUNCATE TABLE inbox_test_effect");
+
+        insertLedgerAccount(CASH_LEDGER, "RECON-CASH", "ASSET");
+        insertLedgerAccount(CUSTOMER_LEDGER, "RECON-CUSTOMER", "LIABILITY");
+        jdbcTemplate.update("""
+                insert into bank_account (
+                    id, customer_id, account_type, currency, status,
+                    ledger_account_id, available_balance, version, opened_at
+                ) values (?, ?, 'SAVINGS', 'INR', 'ACTIVE', ?, 100.00, 1, ?)
+                """, BANK_ACCOUNT_ID,
+                UUID.fromString("00000000-0000-0000-0000-000000000404"),
+                CUSTOMER_LEDGER.value(), Timestamp.from(NOW));
+
+        JournalEntry opening = JournalEntry.draft(
+                "RECON-OPENING-001",
+                "Reconciliation opening balance",
+                NOW,
+                List.of(
+                        new JournalLine(CASH_LEDGER, EntrySide.DEBIT,
+                                new LedgerAmount(new BigDecimal("100.00"), INR)),
+                        new JournalLine(CUSTOMER_LEDGER, EntrySide.CREDIT,
+                                new LedgerAmount(new BigDecimal("100.00"), INR))));
+        opening.post();
+        journalRepository.savePosted(opening);
+    }
+
+    @Test
+    void outboxDispatcherPublishesAndMarksTheEventPublished() {
+        UUID eventId = insertOutboxEvent("OutboxPublished");
+        AtomicInteger published = new AtomicInteger();
+        OutboxEventPublisher publisher = event -> published.incrementAndGet();
+        OutboxDispatchService dispatcher = dispatcher(publisher, 3);
+
+        DispatchBatchResult result = dispatcher.dispatchBatch(
+                "worker-publish", 10, Duration.ofSeconds(30));
+
+        assertEquals(1, result.claimedCount());
+        assertEquals(1, result.publishedCount());
+        assertEquals(0, result.retryScheduledCount());
+        assertEquals(1, published.get());
+        assertEquals("PUBLISHED", outboxStatus(eventId));
+    }
+
+    @Test
+    void publisherFailureSchedulesRetryWithoutLosingTheOutboxEvent() {
+        UUID eventId = insertOutboxEvent("OutboxRetry");
+        OutboxEventPublisher publisher = event -> {
+            throw new IllegalStateException("simulated broker outage");
+        };
+        OutboxDispatchService dispatcher = dispatcher(publisher, 3);
+
+        DispatchBatchResult result = dispatcher.dispatchBatch(
+                "worker-retry", 10, Duration.ofSeconds(30));
+
+        assertEquals(1, result.claimedCount());
+        assertEquals(1, result.retryScheduledCount());
+        assertEquals("PENDING", outboxStatus(eventId));
+        assertEquals(1, outboxAttemptCount(eventId));
+        assertEquals(Timestamp.from(NOW.plusSeconds(5)),
+                jdbcTemplate.queryForObject(
+                        "select next_attempt_at from outbox_event where event_id = ?",
+                        Timestamp.class, eventId));
+        assertEquals("IllegalStateException", jdbcTemplate.queryForObject(
+                "select last_error from outbox_event where event_id = ?",
+                String.class, eventId));
+    }
+
+    @Test
+    void exhaustedOutboxRetriesMoveEventToTerminalFailedState() {
+        UUID eventId = insertOutboxEvent("OutboxDeadLetter");
+        OutboxEventPublisher publisher = event -> {
+            throw new IllegalStateException("simulated broker outage");
+        };
+        OutboxDispatchService dispatcher = dispatcher(publisher, 1);
+
+        DispatchBatchResult result = dispatcher.dispatchBatch(
+                "worker-dead-letter", 10, Duration.ofSeconds(30));
+
+        assertEquals(1, result.deadLetteredCount());
+        assertEquals("FAILED", outboxStatus(eventId));
+        assertEquals(1, outboxAttemptCount(eventId));
+    }
+
+    @Test
+    void expiredOutboxLeaseCanBeReclaimedByAnotherWorker() {
+        UUID eventId = insertOutboxEvent("OutboxLeaseRecovery");
+
+        List<OutboxEvent> firstClaim = outboxRepository.claimDue(
+                "worker-crashed", NOW, Duration.ofSeconds(10), 10);
+        List<OutboxEvent> recovered = outboxRepository.claimDue(
+                "worker-recovery", NOW.plusSeconds(11), Duration.ofSeconds(10), 10);
+
+        assertEquals(1, firstClaim.size());
+        assertEquals(1, recovered.size());
+        assertEquals(eventId, recovered.get(0).eventId());
+        assertEquals(2, recovered.get(0).attemptCount());
+        assertEquals("worker-recovery", jdbcTemplate.queryForObject(
+                "select lock_owner from outbox_event where event_id = ?",
+                String.class, eventId));
+    }
+
+    @Test
+    void concurrentOutboxWorkersClaimDisjointEvents() throws Exception {
+        insertOutboxEvent("OutboxConcurrentA");
+        insertOutboxEvent("OutboxConcurrentB");
+        ExecutorService executor = Executors.newFixedThreadPool(2);
+        CountDownLatch ready = new CountDownLatch(2);
+        CountDownLatch start = new CountDownLatch(1);
+        try {
+            Future<List<OutboxEvent>> first = executor.submit(() -> claimAfterBarrier(
+                    "worker-a", ready, start));
+            Future<List<OutboxEvent>> second = executor.submit(() -> claimAfterBarrier(
+                    "worker-b", ready, start));
+
+            assertTrue(ready.await(10, TimeUnit.SECONDS));
+            start.countDown();
+            UUID firstId = first.get(20, TimeUnit.SECONDS).get(0).eventId();
+            UUID secondId = second.get(20, TimeUnit.SECONDS).get(0).eventId();
+            assertFalse(firstId.equals(secondId));
+        } finally {
+            start.countDown();
+            executor.shutdownNow();
+            assertTrue(executor.awaitTermination(10, TimeUnit.SECONDS));
+        }
+    }
+
+    @Test
+    void inboxProcessesAnEventOnlyOncePerConsumer() {
+        UUID eventId = UUID.randomUUID();
+        String payload = "{\"type\":\"AccountChanged\"}";
+
+        boolean first = inboxProcessingService.processOnce(
+                "account-projection", eventId, payload,
+                () -> jdbcTemplate.update(
+                        "insert into inbox_test_effect(event_id) values (?)", eventId));
+        boolean replay = inboxProcessingService.processOnce(
+                "account-projection", eventId, payload,
+                () -> jdbcTemplate.update(
+                        "insert into inbox_test_effect(event_id) values (?)", eventId));
+
+        assertTrue(first);
+        assertFalse(replay);
+        assertEquals(1L, count("inbox_message"));
+        assertEquals(1L, count("inbox_test_effect"));
+        assertEquals("PROCESSED", jdbcTemplate.queryForObject(
+                "select status from inbox_message where consumer_name = ? and event_id = ?",
+                String.class, "account-projection", eventId));
+    }
+
+    @Test
+    void inboxRegistrationAndHandlerEffectsRollbackTogetherOnFailure() {
+        UUID eventId = UUID.randomUUID();
+
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalStateException.class,
+                () -> inboxProcessingService.processOnce(
+                        "account-projection", eventId, "{\"type\":\"AccountChanged\"}",
+                        () -> {
+                            jdbcTemplate.update(
+                                    "insert into inbox_test_effect(event_id) values (?)", eventId);
+                            throw new IllegalStateException("simulated consumer failure");
+                        }));
+
+        assertEquals(0L, count("inbox_message"));
+        assertEquals(0L, count("inbox_test_effect"));
+    }
+
+    @Test
+    void reconciliationCompletesWithoutDifferencesForConsistentLedgerAndProjection() {
+        ReconciliationResult result = reconciliationService.reconcile();
+
+        assertNotNull(result.runId());
+        assertEquals(1, result.accountCount());
+        assertEquals(0, result.discrepancyCount());
+        assertEquals("COMPLETED", jdbcTemplate.queryForObject(
+                "select status from reconciliation_run where run_id = ?",
+                String.class, result.runId()));
+        assertEquals(0L, count("reconciliation_exception"));
+    }
+
+    @Test
+    void reconciliationRecordsProjectionDriftWithoutSilentlyChangingTheBalance() {
+        jdbcTemplate.update("update bank_account set available_balance = 99.00 where id = ?",
+                BANK_ACCOUNT_ID);
+
+        ReconciliationResult result = reconciliationService.reconcile();
+
+        assertEquals(1, result.discrepancyCount());
+        assertEquals(1L, count("reconciliation_exception"));
+        assertEquals(0, jdbcTemplate.queryForObject(
+                "select difference from reconciliation_exception where run_id = ?",
+                BigDecimal.class, result.runId()).compareTo(new BigDecimal("-1.00")));
+        assertEquals(0, jdbcTemplate.queryForObject(
+                "select available_balance from bank_account where id = ?",
+                BigDecimal.class, BANK_ACCOUNT_ID).compareTo(new BigDecimal("99.00")));
+    }
+
+    private OutboxDispatchService dispatcher(OutboxEventPublisher publisher, int maxAttempts) {
+        return new OutboxDispatchService(
+                outboxRepository,
+                publisher,
+                Clock.fixed(NOW, ZoneOffset.UTC),
+                new OutboxRetryPolicy(Duration.ofSeconds(5), Duration.ofMinutes(1)),
+                maxAttempts);
+    }
+
+    private List<OutboxEvent> claimAfterBarrier(
+            String worker,
+            CountDownLatch ready,
+            CountDownLatch start) throws Exception {
+        ready.countDown();
+        if (!start.await(10, TimeUnit.SECONDS)) {
+            throw new IllegalStateException("Timed out waiting for concurrent claim start");
+        }
+        return outboxRepository.claimDue(worker, NOW, Duration.ofSeconds(30), 1);
+    }
+
+    private UUID insertOutboxEvent(String eventType) {
+        UUID eventId = UUID.randomUUID();
+        jdbcTemplate.update("""
+                insert into outbox_event (
+                    event_id, aggregate_type, aggregate_id, event_type, payload,
+                    status, attempt_count, created_at, next_attempt_at
+                ) values (?, 'TEST', ?, ?, ?::jsonb, 'PENDING', 0, ?, ?)
+                """, eventId, UUID.randomUUID(), eventType, "{\"test\":true}",
+                Timestamp.from(NOW), Timestamp.from(NOW));
+        return eventId;
+    }
+
+    private void insertLedgerAccount(LedgerAccountId id, String code, String category) {
+        jdbcTemplate.update("""
+                insert into ledger_account (id, code, name, category, status, opened_at)
+                values (?, ?, ?, ?, 'ACTIVE', ?)
+                """, id.value(), code, code, category, Timestamp.from(NOW));
+    }
+
+    private String outboxStatus(UUID eventId) {
+        return jdbcTemplate.queryForObject(
+                "select status from outbox_event where event_id = ?", String.class, eventId);
+    }
+
+    private int outboxAttemptCount(UUID eventId) {
+        return jdbcTemplate.queryForObject(
+                "select attempt_count from outbox_event where event_id = ?", Integer.class, eventId);
+    }
+
+    private long count(String table) {
+        return jdbcTemplate.queryForObject("select count(*) from " + table, Long.class);
+    }
+}

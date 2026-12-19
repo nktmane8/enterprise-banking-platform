@@ -39,9 +39,9 @@ The outbox publisher still needs polling/lease/retry and a broker adapter. Deliv
 
 ## 6. Production gaps
 
-- Outbox dispatcher, lease recovery, bounded retry, dead-letter handling and broker integration.
-- Inbox deduplication and consumer transaction boundary.
-- Reconciliation of bank-account balance projections against posted journal lines.
+- Live broker adapter and scheduled worker lifecycle; lease recovery, bounded retry and terminal FAILED handling are implemented.
+- Consumer-specific inbox deduplication and local transaction boundary are implemented; external consumer adapters remain future work.
+- Repeatable-read reconciliation of bank-account balance projections against posted journal lines is implemented; case management and alerting remain future work.
 - Account opening/closure workflows and secure administration roles.
 - Daily limits, holds, overdraft policy, fees, AML/fraud decisions and audit evidence.
 - Cross-currency FX and external payment-rail uncertainty/reconciliation.
