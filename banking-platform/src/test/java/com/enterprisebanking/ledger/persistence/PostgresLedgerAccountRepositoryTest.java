@@ -102,6 +102,19 @@ class PostgresLedgerAccountRepositoryTest {
     }
 
     @Test
+    void databaseRejectsCreatingAnAlreadyClosedAccount() {
+        assertThrows(DataAccessException.class, () -> jdbcTemplate.update("""
+                insert into ledger_account (
+                    id, ledger_id, code, name, category, status, opened_at, closed_at
+                ) values (?, ?, 'CLOSED-001', 'Closed account', 'ASSET', 'CLOSED', ?, ?)
+                """,
+                UUID.randomUUID(),
+                LEDGER_A.value(),
+                java.sql.Timestamp.from(OPENED_AT),
+                java.sql.Timestamp.from(OPENED_AT.plusSeconds(60))));
+    }
+
+    @Test
     void databaseRejectsMutationAndDeletionOutsideTheAllowedCloseTransition() {
         LedgerAccount active = account(LEDGER_A,
                 "30000000-0000-0000-0000-000000000001", "CASH-001");
