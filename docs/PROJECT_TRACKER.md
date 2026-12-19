@@ -50,7 +50,7 @@ A learning document is not the same as executable application functionality. A p
 
 | Item | Evidence / current state | Ownership and next action |
 |---|---|---|
-| Internal transfer REST API | Open PR #25; head `304992b161e6e05014ddc088a0f764dcddc4fb8e`; CI run #50464326581 passed on that head | Integrated on `integration/pr25-pr26-current-main-2026-12-19`; current-branch tests and CI remain pending. The original PR still conflicts with current main. Trusted identity-provider integration remains out of scope. |
+| Internal transfer REST API | Open PR #25; head `304992b161e6e05014ddc088a0f764dcddc4fb8e`; CI run #50464326581 passed on that head | Integrated on `integration/pr25-pr26-current-main-2026-12-19`; focused controller tests passed (8 tests, JDK 23 compiling with release 17). Full current-head CI remains pending. The original PR still conflicts with current main. Trusted identity-provider integration remains out of scope. |
 | Workstream reconciliation | Open PR #26; head `0c42f0f7c224511e6cadcda4c3a20049a4ba90fd`; CI run #50464684206 passed on that head | Its stale inventory was rebuilt against current main on the integration branch. The original PR still conflicts with current main. |
 | Ledger account persistence | Branch `feature/ledger/account-chart-persistence-2026-12-19`, head `4da9323a47f60f733a2f0643459e81ac341ee650`; focused Java 17 tests passed (23 tests) | No PR is open. PostgreSQL/Testcontainers validation remains pending; do not mark complete until the branch is reviewed and merged. |
 

@@ -27,7 +27,7 @@ PRs #18, #23, #24 and #27 are merged. PRs #19–#22 are also merged. They are no
 - PR #25's REST adapter is integrated on a fresh branch from current main. `pom.xml` preserves Kafka and Testcontainers dependencies and adds Spring Web.
 - PR #26's stale tracker snapshots were not copied over current main. The active-workstream inventory was rebuilt from live PR state and exact-head CI results.
 - Shared progress/tracker files now distinguish merged PRs from the two still-open original PRs.
-- Focused Java 17 tests and CI for the integration branch remain pending. The old PR checks do not validate this combined head.
+- Focused controller tests pass (8 tests; JDK 23 compiling with release 17). Full current-head CI remains pending; the old PR checks do not validate this combined head.
 - Keep PR #25 and #26 open until the integrated result is reviewed and merged through the repository's normal PR process.
 
 ## Boundaries and limitations

@@ -2,7 +2,7 @@
 
 This document distinguishes repository changes from planned work. A feature is not considered complete merely because it appears on the roadmap.
 
-> **Latest verified state (2026-12-19):** main is `90a4997686a82e790c3ee915440013e096422998`. PRs #18, #23, #24 and #27 are merged; PRs #25 and #26 remain open and conflict with main. Their recorded CI runs passed on old heads, not on the synchronized integration branch. The integration branch `integration/pr25-pr26-current-main-2026-12-19` now contains the REST API and a rebuilt workstream inventory; its tests and CI are not yet complete.
+> **Latest verified state (2026-12-19):** main is `90a4997686a82e790c3ee915440013e096422998`. PRs #18, #23, #24 and #27 are merged; PRs #25 and #26 remain open and conflict with main. Their recorded CI runs passed on old heads, not on the synchronized integration branch. The integration branch `integration/pr25-pr26-current-main-2026-12-19` now contains the REST API and rebuilt workstream inventory; its focused controller tests pass (8 tests, JDK 23 with release 17), while full current-head CI remains pending.
 
 ## Repository foundation
 
