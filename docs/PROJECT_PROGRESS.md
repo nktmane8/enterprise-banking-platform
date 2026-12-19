@@ -19,10 +19,19 @@ This document distinguishes repository changes from planned work. A feature is n
 | DSA graph lessons | Breadth-First Search and Depth-First Search lessons committed; DFS branch CI passed | learning-academy/dsa/ |
 | Java/JVM learning | JVM runtime memory lesson committed; Java 17 CI passed | learning-academy/java/lesson-03-jvm-runtime-memory.md |
 | Parallel branch workflow | Branching, PR, quality gate and merge policy documented | docs/engineering/PARALLEL_BRANCH_WORKFLOW.md |
+| Durable transfer idempotency reservation | Merged to `main` in PR #14 | JDBC repository and Liquibase schema; 67-test local gate and Java 17 CI passed |
 | Production engineering scenario playbook | 20 scenario families committed; PR #5 CI passed and PR merged | [Playbook](learning-academy/production-engineering/README.md) / [PR #5](https://github.com/nktmane8/enterprise-banking-platform/pull/5) |
 | Spring webhook lesson | Merged after PR #6 CI passed | learning-academy/spring/lesson-01-webhooks.md |
 | AWS Lambda/serverless lesson | Merged after PR #6 CI passed | learning-academy/aws/lesson-01-lambda-serverless.md |
 | Java 17 GitHub Actions workflow | Committed and triggered on pushes | .github/workflows/ci.yml |
+
+## Agent handoff and parallel-work automation
+
+The current idempotency workstream is owned by `feature/transfer/postgresql-idempotency` with PR #14. Its rebased merge commit is `ac8b41e`; local Maven verification passes 67 tests, and final CI is pending. The ledger chart-of-accounts branch is owned separately and must not be modified by this idempotency workstream.
+
+PR #13 is an independent production-observability documentation workstream. It remains open until its actual CI result is available.
+
+Future agents must update this progress report and `docs/PROJECT_TRACKER.md` in their feature PR, never on `main`. They must record exact branch, commit, PR, test count and CI run result. Planned, implemented, tested, merged and deployable statuses remain separate.
 
 ## Current milestone: M5 foundation — ledger domain slice
 

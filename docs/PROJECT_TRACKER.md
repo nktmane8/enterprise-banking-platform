@@ -36,16 +36,14 @@ A learning document is not the same as executable application functionality. A p
 | Application startup smoke test | Merged in PR #8; Java 17 context test and Actuator HealthEndpoint assertion passed | [PR #8](https://github.com/nktmane8/enterprise-banking-platform/pull/8); [CI run #50445998071](https://github.com/actions/runs/50445998071). HTTP endpoint/deployment checks remain pending |
 | Transfer request domain | Merged in PR #9; Java 17 CI passed | [PR #9](https://github.com/nktmane8/enterprise-banking-platform/pull/9); [CI run #50446455109](https://github.com/actions/runs/50446455109). Request validation and fingerprinting only; durable idempotency remains pending |
 | Transfer lifecycle state machine | Merged in PR #10; Java 17 CI passed | [PR #10](https://github.com/nktmane8/enterprise-banking-platform/pull/10); [CI run #50446736244](https://github.com/actions/runs/50446736244). In-memory lifecycle only; durable persistence and orchestration remain pending |
+| Durable transfer idempotency reservation | Merged in PR #14; Java 17 CI and 67-test local verification passed | [PR #14](https://github.com/nktmane8/enterprise-banking-platform/pull/14); PostgreSQL/Testcontainers validation remains pending |
 
 ## 2. In progress
 
 | Item | Evidence / current state | Ownership and next action |
 |---|---|---|
-| Durable PostgreSQL transfer idempotency | [PR #14](https://github.com/nktmane8/enterprise-banking-platform/pull/14) on `feature/transfer/postgresql-idempotency`; rebased head and 67-test local verification are recorded | Final CI, review and merge; PostgreSQL/Testcontainers validation remains pending |
 | Chart of accounts domain foundation | [PR #15](https://github.com/nktmane8/enterprise-banking-platform/pull/15) on `feature/ledger-chart-of-accounts` | Independent ledger-scope workstream; persistence and posting validation remain pending |
 | Production observability learning | [PR #13](https://github.com/nktmane8/enterprise-banking-platform/pull/13) on `feature/observability-slo-foundations` | Resolve/rebase shared documentation, pass CI and merge after review |
-
-Transfer request domain (PR #9) and transfer lifecycle state machine (PR #10) are merged. Their persistence, orchestration and concurrency guarantees remain unfinished.
 
 ## 3. Pending / To do — prioritized execution queue
 
