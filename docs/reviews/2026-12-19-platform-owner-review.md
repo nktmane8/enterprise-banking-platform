@@ -41,9 +41,9 @@ This is a focused owner review of the current mainline architecture and critical
 
 ### P1 — Kafka poison-message and recovery policy is incomplete
 
-**Finding:** the listener rejects malformed headers/envelopes by throwing, but no explicit container error-handler, bounded retry/backoff, dead-letter topic policy, replay governance or operational alert path was found in the reviewed configuration.
+**Finding:** an explicit `DefaultErrorHandler` is configured with bounded fixed backoff and a `DeadLetterPublishingRecoverer`; malformed `IllegalArgumentException` messages are classified as non-retryable and routed to a `.DLT` topic. However, the reviewed repository does not provision that DLT topic, demonstrate a tested DLT publish/replay workflow, or provide operational alerting and retention controls.
 
-**Disposition:** remains open. Add and test retry classification, poison-message quarantine/DLQ, offset/acknowledgement semantics and replay procedures. Keep consumer idempotency, but do not equate inbox deduplication with complete consumer operations.
+**Disposition:** partially implemented. Add broker-backed tests for retry exhaustion and DLT routing, provision/configure the DLT topic and replication/retention policy, document controlled replay, and expose DLT/consumer lag/error metrics. Keep consumer idempotency, but do not equate inbox deduplication with complete consumer operations.
 
 ### P1 — Transfer HTTP boundary needs explicit request constraints and abuse controls
 
