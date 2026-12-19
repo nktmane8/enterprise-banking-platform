@@ -77,6 +77,7 @@ BFS means Banking and Financial Services here. It is separate from DSA.
 - [Lesson 01 — Money and currency precision](java/lesson-01-money-and-currency.md)
 - [Lesson 02 — Account lifecycle](java/lesson-02-account-lifecycle.md)
 - [Lesson 03 — JVM runtime memory](java/lesson-03-jvm-runtime-memory.md)
+- [Lesson 05 — Java 17 OOP fundamentals](java/lesson-05-java-oop-fundamentals.md)
 - [Lesson 06 — Object equality, hashCode and immutability](java/lesson-06-equals-hashcode-immutability.md)
 
 Executable Java labs live in the separate java-learning-labs Maven project. The repository is learning-only; see [the project policy](../docs/LEARNING_ONLY_POLICY.md).
