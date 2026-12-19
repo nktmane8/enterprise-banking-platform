@@ -68,7 +68,7 @@ public class OutboxDispatchService {
                 continue;
             }
 
-            repository.markPublished(event.eventId(), workerId, clock.instant());
+            repository.markPublished(event.eventId(), workerId, event.attemptCount(), clock.instant());
             published++;
         }
 
