@@ -119,7 +119,7 @@ class JwtDecoderValidationTest {
     }
 
     @Test
-    void rejectsMalformedToken() {
+    void rejectsNonCompactToken() {
         assertThrows(JwtException.class, () -> decoder.decode("not-a-compact-jwt"));
     }
 
