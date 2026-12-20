@@ -322,10 +322,11 @@ Additional branches reported on 2026-12-19:
 
 ## Current unfinished-work reconciliation — 2026-12-20
 
+- Full inventory and prioritized unfinished-work register: [Unfinished Work and Branch Reconciliation](engineering/UNFINISHED_WORK_RECONCILIATION_2026-12-20.md).
 - Verified main: `25eeb95a7499ff2586b4cc356db17864a94c32c4`. PR #82 post-merge CI run [#50614845429](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50614845429) passed both Java 17 and Java 21 jobs.
-- Current remote inventory: 82 branches total (81 non-main), 82 closed pull requests (68 merged, 14 closed without merge), zero open pull requests and zero open issues. The 509-entry recursive Git tree is not a line-by-line quality audit.
+- Baseline inventory before creating this reconciliation branch: 82 branches total (81 non-main), 82 closed pull requests (68 merged, 14 closed without merge), zero open pull requests and zero open issues. The 509-entry recursive Git tree is not a line-by-line quality audit. The reconciliation branch is an additional temporary branch until merged.
 - The 14 closed/unmerged PRs are superseded or intentionally rejected variants: #25→#29; #26 stale tracker snapshot; #35/#40→#41; #37→#39; #42→#43; #46/#47/#50→#51; #49→#52; #56/#58→#59; #63→#68 for concurrency tests/ADR only (detached debit-policy classes intentionally not merged); #65→#66/#68. No closed PR is still open work merely because its branch remains.
-- The 40 non-main branches without a merged PR are legacy/no-PR or superseded branches already dispositioned in [the branch audit](engineering/BRANCH_AUDIT_2026-12-19.md). The 13 later branches associated with PRs #70–#82 all have merged PRs. No unique unreviewed implementation was identified in the recorded branch dispositions.
+- At baseline, the 40 non-main branches without a merged PR were legacy/no-PR or superseded branches already dispositioned in [the branch audit](engineering/BRANCH_AUDIT_2026-12-19.md). The 13 later branches associated with PRs #70–#82 all have merged PRs. No unique unreviewed implementation was identified in the recorded branch dispositions.
 - Remote branch deletion was not performed: the available GitHub integration does not expose a branch/ref DELETE operation. Branches remain preserved; do not claim a main-only remote.
 - Java Core: Generics (track order 6) is merged through PR #69; Lambdas (order 7) is merged through PR #82. Their authored lessons/labs are present and Java 17/21 CI has passed. Learner practice is separate from repository implementation. Stream API and Collectors (order 8) is the next Core Java lesson; it is not started by this reconciliation.
 - Engineering Leadership: lessons 02–06 are authored; learner practice and advanced Lesson 01 remain pending.
