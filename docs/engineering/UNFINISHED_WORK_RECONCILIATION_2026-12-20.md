@@ -49,7 +49,7 @@ No stale branch was merged merely to reduce the branch count. The connected GitH
 
 ### P1 — Core Java and learning completion
 
-1. Core Java order 8 (Stream API and Collectors) has now been authored on branch `java/lesson-12-stream-api-collectors`; exact-head CI and merge are pending.
+1. Core Java order 8 (Stream API and Collectors) is authored in [PR #84](https://github.com/nktmane8/enterprise-banking-platform/pull/84); exact-head CI and merge are pending.
 2. Review the existing JVM runtime memory lesson and expand class loading, JIT, garbage collection and diagnostic tooling where needed.
 3. Continue Java topics in order: Streams, Optional/null-safety, records/sealed classes/pattern matching, JMM/concurrency, executors/CompletableFuture/virtual-thread comparison, class loading/reflection, I/O/NIO and profiling/GC.
 4. DSA remains Learning — partial. Convert the pattern/formula guide and BFS/DFS lessons into progressive executable Java 17 solutions with JUnit tests, complexity, overflow and edge-case coverage.
