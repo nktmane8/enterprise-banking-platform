@@ -1,4 +1,4 @@
-# Interview Frequency Priorities and Production Scenarios
+# Interview Topic Priorities and Production Scenarios
 
 This guide provides general-public revision priorities and synthetic production-scenario practice for 12 technical topics. Its general questions and scenarios are not derived from any candidate's resume, personal profile, employment history, private interview transcript or prior conversation. Use the [public research register](PUBLIC_RESEARCH_SOURCES.md) for source hierarchy and curation policy.
 
