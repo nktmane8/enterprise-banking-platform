@@ -83,6 +83,29 @@ For important questions, provide both:
 
 Scale depth to the topic; do not force irrelevant complexity analysis or code into conceptual questions. Answers must fit the actual implementation. Label hypothetical or planned designs as such. Distinguish API/JDK guarantees from implementation details and application recommendations. Include meaningful edge cases, operational signals and senior follow-ups where relevant. Avoid memorized slogans and unsupported claims.
 
+
+## Mandatory project learning, architecture and career-development objective
+
+The project is not merely a code sample or a collection of passing tests. Its primary educational outcome is that a developer or architect can enter the repository, understand the banking problem and system design, trace the implementation, run the learning exercises, and use the code as a reference for building their own skills. This objective applies to the whole repository and must shape feature design, documentation, lessons, tests and review.
+
+Every substantial capability must connect these layers:
+1. **Banking domain:** explain the business process, actors, lifecycle, terminology, rules, controls and realistic failure scenarios using synthetic examples.
+2. **System design:** explain requirements and non-functional requirements; module/service boundaries; data ownership and flows; APIs/events; transaction boundaries; consistency; security; resilience; scalability; observability; and relevant architecture decisions and trade-offs.
+3. **Working implementation:** link the explanation to actual source files, configuration, schema/migrations, API contracts, events and executable examples. Clearly label planned or illustrative designs that are not implemented.
+4. **Verification:** show how to build and run the relevant local learning slice, the tests that prove its behaviour, expected results, debugging steps and known limitations. Keep commands accurate and reproducible in the supported local/disposable environment.
+5. **Learning and career progression:** teach concepts progressively, explain why choices were made and compare alternatives. Include developer-level implementation work and lead/architect-level ownership, risk, sequencing, review and decision-making.
+
+Maintain a coherent curriculum spanning **12–20 substantial technical skill areas**, using `docs/TECHNICAL_SKILLS_MATRIX.md` as the inventory and source of truth. The matrix must distinguish learning material, hands-on implementation, test evidence and operational/design understanding; do not count a technology name or a superficial overview as mastery. For each skill area, provide or link to: prerequisites, concept explanation, banking use case, relevant code path, practical exercise, verification/test evidence, common failure modes, alternatives/trade-offs and senior-level discussion. Include the actual stack and concepts evidenced by the repository; do not claim every listed technology is integrated merely because it appears in a roadmap.
+
+The learning path must support progression from developer to technical lead and architect:
+- **Developer:** navigate the repository, understand a feature end to end, implement a scoped change, write meaningful tests, debug failures and document the result.
+- **Senior developer / lead:** decompose requirements, review designs and code, manage dependencies, protect invariants, plan delivery, mentor contributors, assess risks and coordinate cross-module changes.
+- **Architect:** derive functional and non-functional requirements, model domain and system boundaries, produce context/container/component/sequence/data-flow views where useful, evaluate architecture styles and technology choices, record ADRs, reason about consistency/security/resilience/scale/cost/operability, and explain trade-offs and evolution paths.
+
+A new major capability or learning track is not accepted as educationally complete until its documentation is navigable and consistent with the actual code; a reader can identify prerequisites and follow the concept-to-design-to-code-to-test path; examples and commands are validated or explicitly marked unverified; the skills matrix and learning navigation are updated; and lead/architect implications and limitations are explained where relevant. Reviewers must assess whether a newcomer can learn from and use the repository, not only whether the implementation compiles.
+
+The repository remains a **learning-only simulated banking platform**. “Use this project code” means study, run and adapt the educational code in safe personal or disposable learning environments; it does not authorize production banking use, real customer data, real funds, live financial integrations or deployment. Career preparation is an educational objective, not a guarantee of promotion or employment.
+
 ## Mandatory P0–P10 acceptance rule
 
 Every feature, defect fix, refactor that changes behaviour, and P0–P10 phase claim MUST follow the [P0–P10 Master Acceptance Standard](docs/P0_P10_MASTER_ACCEPTANCE_STANDARD.md). This is a required engineering gate, not optional documentation.
