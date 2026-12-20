@@ -1,6 +1,6 @@
 # DevOps and Cloud Platform — Interview Questions and Model Answers
 
-Examples are platform-neutral with Kubernetes/AWS terminology where useful. Verify command flags and managed-service behaviour against the deployed versions and provider.
+Examples are platform-neutral with Kubernetes/AWS terminology where useful. Verify command flags and managed-service behaviour against the deployed versions and provider. **Repository boundary:** container, Kubernetes and AWS material here is general learning guidance. It is not evidence that the banking platform is deployed to production AWS/Kubernetes or has production disaster-recovery readiness.
 
 ## What are the stages of a CI/CD pipeline?
 
