@@ -58,10 +58,10 @@ This is a repository inventory and cross-guide consistency audit with focused te
 - Verified that the story workbook covers 19 Academy topic families and 21 initial user stories and points to the corresponding curriculum/lesson areas.
 - Verified that the scenario answer guide contains two scenarios and two answered follow-ups for each of the 24 scenarios (48 follow-up Q&As total).
 - Verified Maven compiler release and application Java version are both 17. PR #78 exact-head CI [#50586038111](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50586038111) passed both Maven modules on Temurin 17 and 21; Java 17 remains the release target.
-- DSA prefix-sum example compiled with javac --release 17 and passed five targeted cases. Internal relative links and Markdown fences were checked across the DSA/interview navigation files.
+- DSA prefix-sum example compiled with javac --release 17 and passed six targeted cases, including checked subtraction overflow. Internal relative links and Markdown fences were checked across the DSA/interview navigation files.
 - The PR changes are documentation and navigation. No new executable Java source was added; the repository CI still compiles and tests both existing Maven modules.
 - The new planned stories have not been implemented by this documentation PR. Their acceptance criteria define future implementation and test evidence; they must not be marked Done merely because they are listed.
-- Java 21 is treated as an optional comparison track, not a validated repository build target.
+- Java 21 runtime compatibility for Java 17-targeted source is validated by the PR #78 Temurin 21 CI job; Java 21-only APIs remain optional comparison material and are not part of the Java 17 release target.
 - Cloud, multi-pod Redis, broker and production-like Kubernetes behaviour is not validated by a Java-only CI run. Those require their explicitly named disposable integration environments.
 
 ## Status
@@ -72,4 +72,4 @@ This is a repository inventory and cross-guide consistency audit with focused te
 - PR #78 merge: completed at 0ac4b6ff34068e3d4a16d1869fc80f672ebdf988.
 - Post-merge main CI: passed (run #50586177659) for the PR #78 merge commit.
 
-Update this report after the PR is merged and the exact main-commit CI result is verified.
+This report is reconciled through the PR #78 merge and its successful main CI. The separate tracker-reconciliation PR #79 status is maintained in docs/progress.md.
