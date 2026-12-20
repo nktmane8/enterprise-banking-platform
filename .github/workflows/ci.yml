@@ -31,6 +31,10 @@ jobs:
       - name: Verify isolated Java learning labs
         run: mvn --batch-mode --no-transfer-progress -f java-learning-labs/pom.xml clean verify
 
-      - name: Verify simulated banking application
+      - name: Run banking unit-test gate before container integration tests
+        working-directory: banking-platform
+        run: mvn --batch-mode --no-transfer-progress clean test -Dtest='!Postgres*Test,!*IntegrationTest'
+
+      - name: Verify simulated banking application (unit and integration tests)
         working-directory: banking-platform
         run: mvn --batch-mode --no-transfer-progress clean verify
