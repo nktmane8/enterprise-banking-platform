@@ -56,6 +56,7 @@ For exact average, aggregate sum and count and apply an explicit scale/rounding 
 ```java
 record SalaryStats(BigDecimal total, long count) {
     BigDecimal average(int scale) {
+        if (count <= 0) throw new IllegalStateException("no employees in group");
         return total.divide(BigDecimal.valueOf(count), scale, RoundingMode.HALF_UP);
     }
 }
