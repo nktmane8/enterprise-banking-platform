@@ -31,6 +31,21 @@ Prefer synchronized for straightforward critical sections. Choose ReentrantLock 
 Use it when you need timed or interruptible lock acquisition, multiple Conditions, or optional fairness. Otherwise synchronized is simpler and releases the monitor automatically on scope exit. Always release explicit locks in finally and measure before selecting a more complex primitive.
 
 
+
+## What is the difference between a process and a thread?
+
+A process is an operating-system execution and resource-isolation unit with its own address space and process-level resources. A thread is an execution path within a process; threads in the same process share heap and process resources but have their own call stacks and scheduling state. Threads communicate through shared memory, which is efficient but creates synchronization and visibility requirements.
+
+A process boundary provides stronger isolation but usually requires inter-process communication. Threads are lighter-weight in many environments, but a failure or memory corruption in one thread can affect the entire process. Java platform threads map to operating-system threads in common JVM implementations; Java virtual threads are JVM-managed lightweight threads introduced as a final feature in Java 21.
+
+**Further question: Does creating more threads always increase throughput?**
+
+No. CPU-bound work is limited by available cores, while blocking workloads are limited by downstream resources and concurrency budgets. Excess threads add scheduling, memory and contention overhead; use measurements and bounded resource controls.
+
+**Further question: What is shared between threads in one Java process?**
+
+Heap objects, static fields and process resources are shared when references are accessible. Each thread has its own stack and program counter. Shared mutable state must be protected using synchronization, locks, atomics or immutable message passing.
+
 ## volatile versus AtomicInteger
 
 **Model answer**
@@ -137,6 +152,21 @@ The numbers are illustrative, not universal. Size pools based on workload type, 
 
 Use a bounded CPU pool near available processor capacity for CPU-bound work. For blocking I/O, size against measured wait time, concurrency limits and downstream capacity; virtual threads can simplify blocking code but do not create database connections. Separate bulkheads by dependency, bound queues, reject or shed load deliberately, and monitor queue wait, active threads and rejection.
 
+
+
+## Runnable versus Callable and Future
+
+Runnable represents a task that returns no result and cannot declare checked exceptions in its run() method. Callable returns a value and can throw checked exceptions. Submitting a Callable to an ExecutorService typically returns a Future, which represents completion and allows result retrieval, cancellation and status checks. Future.get() blocks until completion and wraps task failure in ExecutionException.
+
+Use a bounded executor and define rejection, timeout and shutdown policies. A Future timeout does not guarantee the underlying operation has stopped; cancellation is cooperative and the task/client must respond to interruption or cancellation. For dependent asynchronous stages, CompletableFuture offers composition APIs, but executor choice and failure propagation remain important.
+
+**Further question: What is the difference between submit() and execute()?**
+
+execute() accepts a Runnable and does not return a Future. submit() accepts Runnable or Callable and returns a Future, allowing the caller to observe completion and exceptions through that Future. Unobserved submitted-task failures can be easy to miss.
+
+**Further question: Does Future.cancel(true) forcibly stop a running task?**
+
+No. It requests interruption when possible. The task must cooperate by checking interruption or calling interruptible APIs; code that ignores interruption may continue running. Always design bounded timeouts and cleanup behaviour.
 
 ## Deadlock, livelock and starvation
 
