@@ -14,6 +14,21 @@ Do not expose SQL, stack traces, internal hostnames, tokens or database identifi
 No. Map expected domain and validation failures to stable 4xx responses, authentication/authorization failures to 401/403, and unexpected failures to a generic 500 response. Do not expose stack traces, SQL details or secrets to clients; log diagnostic details once with a correlation identifier.
 
 
+
+## What are Inversion of Control and Dependency Injection?
+
+Inversion of Control means the framework or container manages object creation and lifecycle rather than each class constructing its dependencies directly. Dependency Injection is a common way to provide those dependencies, usually through constructors, setters or fields. In Spring, the ApplicationContext creates and configures beans, resolves their dependencies and applies lifecycle callbacks and post-processors.
+
+Constructor injection makes required dependencies explicit, supports immutable fields and makes unit testing straightforward. Prefer it for mandatory collaborators. Avoid service-locator patterns and field injection when they hide dependencies or make object construction difficult to reason about.
+
+**Further question: Why is constructor injection usually preferred?**
+
+It makes required dependencies visible in the type's constructor, supports final fields and prevents a partially constructed object with missing collaborators. Tests can instantiate the class directly without reflection or a Spring context.
+
+**Further question: Does Dependency Injection automatically make an application loosely coupled?**
+
+No. It moves object construction and wiring to a container, but abstractions and responsibilities still determine coupling. Injecting a concrete class everywhere can preserve strong coupling; design stable interfaces around genuine variation or boundaries.
+
 ## What causes circular dependencies in Spring?
 
 A circular dependency occurs when bean A requires B while B requires A, directly or through a chain. Constructor injection exposes the cycle early and normally fails because neither bean can be constructed first. Setter/field injection and early singleton references may allow some cycles depending on configuration, but relying on that behaviour creates fragile lifecycle coupling and may be disallowed by Boot defaults.
@@ -152,6 +167,21 @@ Prefer explicit properties and documented extension points over relying on undoc
 
 Inspect the condition evaluation report, application logs and auto-configuration imports for the Spring Boot version in use. Check classpath conditions, property names, bean-presence conditions and ordering. Prefer explicit configuration over relying on undocumented assumptions about auto-configuration order.
 
+
+
+## What is the difference between @Component, @Service, @Repository and @Controller?
+
+These annotations register classes as Spring-managed components when component scanning includes their packages. @Component is the generic stereotype; @Service communicates application/service-layer intent; @Repository identifies persistence components and participates in persistence exception translation; @Controller identifies MVC controller components, while @RestController combines controller semantics with response-body handling.
+
+The specialized stereotypes improve readability and allow framework-specific behaviour, but they do not create different bean scopes by themselves. Use constructor injection and keep controllers focused on transport concerns, services on use-case orchestration and repositories on persistence.
+
+**Further question: What is the difference between @Bean and @Component?**
+
+@Component is placed on a class discovered by component scanning. @Bean is placed on a method in a configuration class and explicitly registers the object returned by that method. Use @Bean for third-party classes, factory construction or configuration that cannot be annotated directly.
+
+**Further question: Does @Repository guarantee that every database exception is translated?**
+
+It enables Spring's persistence exception-translation infrastructure when the relevant post-processor and persistence integration are configured. Translation depends on the technology and integration path; verify the actual exception types and do not assume every low-level failure becomes the same data-access exception.
 
 ## Spring AOP proxy limitations
 
