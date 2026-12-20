@@ -1,0 +1,65 @@
+# Issue #89 — Senior Interview Answer Audit and Validation
+
+**GitHub issue:** https://github.com/nktmane8/enterprise-banking-platform/issues/89  
+**Working branch:** `academy/issue-89-senior-interview-answers`  
+**Baseline:** `main` at `5e337877737e47bc00a30eb941ac004b42d459bd`  
+**Status:** In progress — baseline inventory recorded; substantive topic review and verification remain open.
+
+## Purpose
+
+Track the audit and completion of the 12 public, topic-wise senior Java/backend interview guides. This record is an execution ledger, not evidence that the guides have already passed review. Existing questions must be preserved; additions and corrections must be tied to concrete findings.
+
+## Baseline inventory
+
+The counts below are the number of level-two/level-three Markdown sections in each file at the baseline commit. They are inventory indicators, **not counts of validated questions or completed answers**.
+
+| Topic | Guide | Baseline sections | Audit status |
+|---|---|---:|---|
+| Java Core and OOP | [01](../../learning-academy/interview-preparation/topics/01-java-core-oop.md) | 15 | Not audited |
+| Collections Framework | [02](../../learning-academy/interview-preparation/topics/02-collections-framework.md) | 11 | Not audited |
+| Concurrency and multithreading | [03](../../learning-academy/interview-preparation/topics/03-concurrency-multithreading.md) | 14 | Not audited |
+| Streams and functional programming | [04](../../learning-academy/interview-preparation/topics/04-java-streams-functional.md) | 13 | Not audited |
+| Spring Framework and Spring Boot | [05](../../learning-academy/interview-preparation/topics/05-spring-framework-boot.md) | 13 | Not audited |
+| JPA, Hibernate and SQL | [06](../../learning-academy/interview-preparation/topics/06-jpa-hibernate-sql.md) | 13 | Not audited |
+| Microservices and distributed systems | [07](../../learning-academy/interview-preparation/topics/07-microservices-distributed-systems.md) | 15 | Not audited |
+| Messaging and Kafka | [08](../../learning-academy/interview-preparation/topics/08-messaging-kafka.md) | 11 | Not audited |
+| Application security | [09](../../learning-academy/interview-preparation/topics/09-application-security.md) | 12 | Not audited |
+| DevOps, cloud and platform engineering | [10](../../learning-academy/interview-preparation/topics/10-devops-cloud-platform.md) | 11 | Not audited |
+| System design | [11](../../learning-academy/interview-preparation/topics/11-system-design.md) | 10 | Not audited |
+| Coding and DSA | [12](../../learning-academy/interview-preparation/topics/12-coding-and-dsa.md) | 10 | Not audited |
+
+## Execution sequence
+
+1. **Inventory and preserve:** capture all existing question headings, examples, links and follow-ups before editing. Do not silently delete or rename a question.
+2. **Topic audit:** inspect each answer for technical accuracy, depth, missing assumptions, production relevance, failure modes, trade-offs, security, observability and senior-level probing.
+3. **Research:** verify version-sensitive and normative claims against primary sources (Java/JDK specifications and API docs, Spring documentation, Jakarta specifications, database/vendor docs, Kafka documentation, Kubernetes/AWS documentation and relevant standards).
+4. **Improve:** add or correct connected, natural model answers. Do not expose an authoring checklist as answer headings. Use Java 17-compatible code unless a topic explicitly requires a later version; label that version boundary.
+5. **Coding validation:** compile runnable Java examples where feasible; add or run focused tests for boundary cases, null/empty inputs, overflow, concurrency and stated complexity.
+6. **Cross-topic consistency:** check terminology, version claims, repeated questions, links, examples and architecture trade-offs across all 12 guides.
+7. **Evidence and completion:** update this ledger with exact files changed, sources consulted, commands/tests and results. Update the Academy index and progress tracker in the same PR. Close issue #89 only after every acceptance criterion is evidenced and exact-head CI/review are green.
+
+## Answer quality checks
+
+For each substantive technical answer, reviewers must be able to identify from the prose:
+
+- The concept and the production problem it solves.
+- Internal mechanics and execution/lifecycle flow.
+- A correct Java 17/framework-specific example where it materially helps.
+- Correctness invariants, failure modes, edge cases and complexity where relevant.
+- Alternatives, trade-offs and practical best practices.
+- Operational implications: monitoring, security, performance, resilience and scale where relevant.
+- Senior-level follow-up questions with substantive answers.
+
+For each DSA answer, additionally verify intuition, pattern, invariant, dry run, optimized Java 17 implementation, time/space complexity, overflow and boundary handling, and alternatives.
+
+## Evidence log
+
+| Date (UTC) | Activity | Evidence / result |
+|---|---|---|
+| 2026-12-21 | Reopened issue #89 after it had been incorrectly closed as Not planned. | GitHub issue state confirmed Open. |
+| 2026-12-21 | Created isolated working branch from the recorded main baseline. | `academy/issue-89-senior-interview-answers`; baseline SHA above. |
+| 2026-12-21 | Inventoried the 12 topic guides and recorded their section counts. | Counts above; no topic is marked audited or complete yet. |
+
+## Completion status
+
+**No topic is marked complete in this initial audit record.** The inventory is the first deliverable only. Continue with the question-by-question review and record topic-level evidence before marking any guide verified.
