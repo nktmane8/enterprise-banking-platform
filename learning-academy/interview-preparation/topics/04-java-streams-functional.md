@@ -69,6 +69,12 @@ List<LineItem> allItems = orders.stream()
 
 Close resource-backed streams (for example, Files.lines) with try-with-resources. Do not return a stream backed by a resource that has already been closed.
 
+
+**Further question: When does flatMap outperform a nested loop, and when is a loop clearer?**
+
+flatMap is expressive when each input naturally maps to a stream of outputs and the pipeline remains readable. It is not inherently faster; nested loops may be clearer for indexed access, early exits, complex state or performance-sensitive hot paths. Benchmark representative data before choosing on speed.
+
+
 ## reduce versus collect
 
 `reduce` combines elements into a single value using an associative accumulator (and, for parallel reduction, a compatible combiner). It is suited to immutable reductions such as sum/product or combining values into one result.
@@ -76,6 +82,12 @@ Close resource-backed streams (for example, Files.lines) with try-with-resources
 `collect` uses a mutable reduction container and a Collector with supplier, accumulator, combiner and optional finisher. It is suited to building lists, maps and grouped summaries. Do not use reduce with a mutable identity such as ArrayList; use collect instead.
 
 For parallel correctness, the reduction must be associative and the combiner must correctly merge partial results. Floating-point addition is not mathematically associative due to rounding, so parallel sums can differ slightly from sequential sums.
+
+
+
+**Further question: Why must a parallel reduction be associative?**
+
+The runtime may split input into partitions and combine partial results in a different grouping. Associativity means regrouping does not change the result, so (a op b) op c equals a op (b op c). Subtraction and floating-point addition do not satisfy exact mathematical associativity; use an operation and numeric model whose semantics tolerate parallel regrouping.
 
 
 ### What must a custom Collector guarantee?
@@ -106,6 +118,12 @@ String result = values.stream().collect(joiningWithPipe);
 This collector is intended for ordered sequential or partition-and-combine use; StringJoiner correctly preserves delimiters even when an input element is an empty string. It does not declare `CONCURRENT`. Its combiner preserves the order in which the left and right partial results are combined. A production collector must also define null handling, escaping/delimiter rules and memory limits if the input is untrusted or large.
 
 **Senior follow-up:** Why can a collector that mutates a private ArrayList still be correct in a parallel stream? Because non-concurrent parallel collection can use isolated containers per partition and combine them; it does not require every accumulator call to share one container.
+
+
+**Further question: Explain the supplier, accumulator, combiner and finisher contract.**
+
+The supplier creates a fresh accumulation container; the accumulator incorporates one element; the combiner merges two partial containers; and the finisher converts accumulated state to the result. Identity and associativity constraints ensure partitioned and sequential reductions are equivalent. Declare CONCURRENT or UNORDERED only when the implementation truly satisfies those semantics.
+
 
 ## What is a functional interface?
 
@@ -138,6 +156,12 @@ They can be slower when:
 
 Benchmark with representative data and production-like concurrency. Do not use parallel streams as an ad hoc replacement for a bounded executor or as a way to parallelize database calls without controlling connection-pool pressure.
 
+
+**Further question: How would you prevent a parallel stream from overwhelming a database?**
+
+Do not issue unbounded blocking database calls from a parallel stream. Prefer batching, bounded executors, explicit concurrency limits and database-side joins/aggregation. The common ForkJoinPool is shared process capacity, not a database admission controller.
+
+
 ## Encounter order and findFirst versus findAny
 
 Ordered streams preserve encounter order for operations that require it. `findFirst` honours encounter order and may constrain parallel execution. `findAny` may return any matching element and can be more flexible for parallel processing. Calling `unordered()` can enable optimizations only when the application does not require the original order.
@@ -150,6 +174,12 @@ Optional is primarily intended as a return type for a possibly absent value, not
 
 Avoid calling `get()` without checking presence. Do not use Optional.get as a substitute for domain-specific error handling.
 
+
+**Further question: What is the difference between Stream.toList() and Collectors.toList()?**
+
+Stream.toList() returns an unmodifiable list (Java 16+). Collectors.toList() makes no guarantee about the concrete list type or mutability. If mutability or a specific implementation is required, request it explicitly with toCollection(ArrayList::new).
+
+
 ## Performance and correctness checklist
 
 - Prefer primitive streams (`IntStream`, `LongStream`, `DoubleStream`) when they avoid boxing in numeric pipelines.
@@ -160,11 +190,8 @@ Avoid calling `get()` without checking presence. Do not use Optional.get as a su
 - Do not assume a parallel stream is faster or safe for side effects.
 - Close I/O-backed streams and handle exceptions at the boundary.
 
-## Senior/Staff/Architect follow-ups
 
-1. Explain the Collector supplier/accumulator/combiner/finisher contract.
-2. Why must a parallel reduction be associative?
-3. When does flatMap outperform a nested loop, and when is a loop clearer?
-4. How would you prevent a parallel stream from overwhelming a downstream database?
-5. What is the difference between Stream.toList() and Collectors.toList()?
-6. How would you profile a stream pipeline before optimizing it?
+**Further question: How would you profile a stream pipeline before optimizing it?**
+
+Measure end-to-end throughput and latency with representative input sizes and distributions, use JMH for isolated JVM microbenchmarks, and inspect allocation/CPU profiles. Check boxing, repeated traversal, stateful operations, poor splitting and contention. Preserve semantics and add correctness tests before comparing alternatives.
+
