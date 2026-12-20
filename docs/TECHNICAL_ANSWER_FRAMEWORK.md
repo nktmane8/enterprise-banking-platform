@@ -1,4 +1,4 @@
-# Senior Java Interview Answer Standard
+# Technical Interview Answer Standard
 
 ## Purpose and audience
 
@@ -49,10 +49,11 @@ Cover these seven dimensions in this logical progression, but do not reproduce t
    - Explain scaling limits, bottlenecks, dependency capacity and runbook/rollback considerations.
    - Do not imply a learning-only example has been deployed or operationally validated.
 
-7. **Senior-Level Interview Follow-up Questions with Detailed Answers**
-   - Include probing questions on internals, correctness, scale, failure recovery and architecture judgement.
-   - Provide substantive answers, not just a list of questions.
-   - Include Developer perspective (code, data, transaction, tests) and Lead/Architect perspective (boundaries, trade-offs, ownership, risk, rollout) where relevant.
+7. **Further Questions with Answers**
+   - After each main question and answer, add closely related probing questions that deepen the same concept.
+   - Answer every follow-up immediately below its question; never leave a question as an unanswered prompt.
+   - Let the sequence progress naturally from foundational understanding through implementation, troubleshooting, production trade-offs and architecture reasoning.
+   - Do not label questions or answers by experience level, job title or seniority. Do not create a separate follow-up-question section at the end of a topic.
 
 ## Additional content requirements for coding and DSA problems
 
@@ -109,5 +110,5 @@ Tests should cover normal, boundary and adversarial cases. Prefer checked arithm
 - Are invariants, complexity, edge cases and failure semantics explicit?
 - Are alternatives and decision criteria defended?
 - Are operations, monitoring, security and scalability covered?
-- Are follow-ups answered at Developer and Lead/Architect depth?
+- Are relevant follow-up questions placed immediately after each main answer and fully answered?
 - Are claims consistent with repository code, official contracts and available evidence?
