@@ -57,7 +57,7 @@ class ReconciliationServiceTest {
     }
 
     @Test
-    void completesRunWhenEveryProjectionMatchesPostedLedgerBalance() {
+    void completesRunWhenEveryProjectionMatchesPostedLedgerBalance() throws SQLException {
         stubDifferences(List.of());
 
         ReconciliationResult result = service.reconcile();
@@ -73,7 +73,7 @@ class ReconciliationServiceTest {
     }
 
     @Test
-    void recordsExactPositiveAndNegativeProjectionDifferencesWithoutCorrectingBalances() {
+    void recordsExactPositiveAndNegativeProjectionDifferencesWithoutCorrectingBalances() throws SQLException {
         stubDifferences(List.of(
                 new DifferenceRow(BANK_ACCOUNT_ID, LEDGER_ACCOUNT_ID, "INR",
                         new BigDecimal("125.00"), new BigDecimal("100.00")),
@@ -108,7 +108,7 @@ class ReconciliationServiceTest {
     }
 
     @Test
-    void refusesToCompleteRunWhenRunningStateWasNotUpdated() {
+    void refusesToCompleteRunWhenRunningStateWasNotUpdated() throws SQLException {
         stubDifferences(List.of());
         doReturn(0).when(jdbcTemplate).update(
                 contains("set status = 'COMPLETED'"), any(Object[].class));
@@ -128,7 +128,7 @@ class ReconciliationServiceTest {
     }
 
     @SuppressWarnings({"rawtypes", "unchecked"})
-    private void stubDifferences(List<DifferenceRow> rows) {
+    private void stubDifferences(List<DifferenceRow> rows) throws SQLException {
         doAnswer(invocation -> {
             RowMapper mapper = invocation.getArgument(1);
             List<Object> mapped = new ArrayList<>();
