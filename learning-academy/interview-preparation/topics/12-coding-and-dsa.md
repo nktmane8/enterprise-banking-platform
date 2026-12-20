@@ -210,6 +210,100 @@ Marking on enqueue ensures each vertex enters the queue at most once, preventing
 For unweighted graphs, BFS finds shortest paths by edge count. For non-negative weighted edges, use Dijkstra; with negative edges, Bellman-Ford can handle them and detect reachable negative cycles. For disconnected graphs, start a traversal from each unvisited vertex to cover every component.
 
 
+## Find two numbers whose sum equals a target
+
+Use a hash map from value to an earlier index. For each element, calculate the required complement and check whether it has already appeared; if so, the pair is found. This avoids checking every pair.
+
+```java
+static int[] twoSum(int[] values, int target) {
+    if (values == null) throw new IllegalArgumentException("values is null");
+    Map<Integer, Integer> earlierIndex = new HashMap<>();
+    for (int i = 0; i < values.length; i++) {
+        long complement = (long) target - values[i];
+        if (complement >= Integer.MIN_VALUE && complement <= Integer.MAX_VALUE) {
+            Integer previous = earlierIndex.get((int) complement);
+            if (previous != null) return new int[]{previous, i};
+        }
+        earlierIndex.putIfAbsent(values[i], i);
+    }
+    return new int[0];
+}
+```
+
+The invariant is that the map contains an index for every value in the processed prefix. For values [2,7,11,15] and target 9, the first iteration stores 2→0; at 7, the complement is 2 and the answer is [0,1]. The long complement calculation prevents overflow before checking the int range. Expected time is O(n), auxiliary space O(n). This returns the first pair found during a left-to-right scan and an empty array if none exists.
+
+**Further question: Why store the current value after checking its complement?**
+
+Checking first prevents using the same array element twice when the target is twice that value. For example, a single 3 with target 6 must not match itself; two occurrences of 3 can match when the second is processed.
+
+**Further question: What if multiple valid pairs exist?**
+
+The returned pair depends on scan order and the stored-index policy. Define whether any pair, the earliest second index, lexicographically smallest pair or all pairs are required; that requirement may change the algorithm and storage strategy.
+
+## Binary search in a sorted array
+
+Binary search repeatedly compares the target with the middle element and discards the half that cannot contain the target. The input must be sorted according to the same ordering used by the comparison.
+
+```java
+static int binarySearch(int[] values, int target) {
+    if (values == null) throw new IllegalArgumentException("values is null");
+    int low = 0, high = values.length - 1;
+    while (low <= high) {
+        int mid = low + (high - low) / 2;
+        if (values[mid] == target) return mid;
+        if (values[mid] < target) low = mid + 1;
+        else high = mid - 1;
+    }
+    return -1;
+}
+```
+
+The invariant is that if the target exists, at least one matching index remains inside [low, high]. Each comparison removes a half that cannot contain it. For [1,3,5,7,9] and target 7, inspect 5, move low right, then inspect 7 and return its index. Time is O(log n), auxiliary space O(1). With duplicates, this returns an arbitrary matching index, not necessarily the first or last.
+
+**Further question: How do you find the first occurrence when duplicates exist?**
+
+When values[mid] is at least the target, record a candidate if equal and continue searching the left half by setting high = mid - 1. Return the recorded candidate after the loop. This preserves O(log n) time.
+
+**Further question: Why calculate mid as low + (high - low) / 2?**
+
+The expression avoids the potential integer overflow in (low + high) / 2 when both indexes are large. The difference is bounded by the valid array index range.
+
+## Validate balanced parentheses
+
+Use a stack to remember opening brackets. When a closing bracket arrives, it must match the most recent unmatched opener. At the end, the stack must be empty. This implementation accepts only the three bracket types and rejects other characters.
+
+```java
+static boolean hasBalancedBrackets(String input) {
+    if (input == null) throw new IllegalArgumentException("input is null");
+    Deque<Character> stack = new ArrayDeque<>();
+    for (char ch : input.toCharArray()) {
+        if (ch == '(' || ch == '[' || ch == '{') {
+            stack.push(ch);
+        } else if (ch == ')' || ch == ']' || ch == '}') {
+            if (stack.isEmpty()) return false;
+            char open = stack.pop();
+            if ((ch == ')' && open != '(')
+                    || (ch == ']' && open != '[')
+                    || (ch == '}' && open != '{')) return false;
+        } else {
+            throw new IllegalArgumentException("unexpected character: " + ch);
+        }
+    }
+    return stack.isEmpty();
+}
+```
+
+The invariant is that the stack contains exactly the unmatched opening brackets from the processed prefix, in nesting order. For "([{}])", each closer matches and removes the top opener; for "([)]", the closing parenthesis does not match the most recent opening square bracket, so the input is rejected. Time is O(n), auxiliary space O(n) in the worst case.
+
+**Further question: Why is a counter sufficient for parentheses but not for mixed bracket types?**
+
+For only one bracket type, a counter tracks unmatched opens and rejects a close when the count is zero. Mixed bracket types require knowing which opener came most recently, so a stack is needed to validate nesting order.
+
+**Further question: What should the algorithm do with non-bracket characters?**
+
+That is an input-contract decision. This implementation rejects them; another problem may require ignoring ordinary text and validating only bracket characters. State the policy explicitly rather than silently accepting unexpected input.
+
+
 ## LRU cache design
 
 A least-recently-used cache evicts the entry that has gone unused for the longest time. A classic implementation combines a hash map with a doubly linked list so lookup, promotion and eviction are O(1) on average. Java's access-order `LinkedHashMap` already maintains this ordering and is a concise Java 17 implementation:
