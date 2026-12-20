@@ -35,7 +35,7 @@ These questions provide a structure, checklist and probing prompts—not a ready
 
 ## Interview revision priorities
 
-Use the [frequency priorities and production scenarios](../../docs/interview-preparation/interview-frequency-and-scenarios.md) alongside these topic guides. The linked guide classifies the 12 major topics and provides two production scenarios per topic. For complete worked responses and interviewer probing, use [Production Scenario Model Answers and Follow-ups](../../docs/interview-preparation/production-scenario-model-answers-and-follow-ups.md), which includes model answers and two answered follow-ups for each scenario topic.
+Use the [frequency priorities and production scenarios](../../docs/interview-preparation/interview-frequency-and-scenarios.md) and [Expected High-Yield Questions and Answers](../../docs/interview-preparation/expected-high-yield-questions-and-answers.md) alongside these topic guides. Expected questions are preparation prompts, not transcript-confirmed questions. The linked guide classifies the 12 major topics and provides two production scenarios per topic. For complete worked responses and interviewer probing, use [Production Scenario Model Answers and Follow-ups](../../docs/interview-preparation/production-scenario-model-answers-and-follow-ups.md), which includes model answers and two answered follow-ups for each scenario topic.
 
 ## Technical answer standard
 
