@@ -1,6 +1,6 @@
 # System Design Interview Guide
 
-Use this guide to reason from requirements to a defensible architecture. Avoid introducing technologies before identifying the bottleneck or invariant they solve. All examples are educational and use synthetic data.
+Use this guide to reason from requirements to a defensible architecture. Avoid introducing technologies before identifying the bottleneck or invariant they solve. All examples are educational and use synthetic data. **Repository boundary:** the designs below are reference solutions for interview practice, not claims that these systems are currently deployed; the banking platform is a modular-monolith learning implementation.
 
 ## Design a high-volume transaction processing platform
 
