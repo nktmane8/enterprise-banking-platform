@@ -43,7 +43,7 @@ Use the [frequency priorities and production scenarios](../../docs/interview-pre
 
 ## Mandatory interview answer standard
 
-Use the [technical answer standard](../../docs/TECHNICAL_ANSWER_FRAMEWORK.md) and [reusable interview answer template](../../docs/interview-preparation/SENIOR_INTERVIEW_ANSWER_TEMPLATE.md). Substantial technical answers must explain the concept and production context, internal working, implementation, correctness and failure modes, trade-offs, operational concerns and relevant further questions. Keep the progression natural rather than exposing a fixed framework as headings. Do not collapse answers into What/How/Used or What/How/When summaries. Coding/DSA answers additionally require intuition, pattern, formula, invariant, dry run, optimized Java 17 code, complexity, edge/overflow handling and alternatives.
+Use the [technical answer standard](../../docs/TECHNICAL_ANSWER_FRAMEWORK.md) and [reusable interview answer template](../../docs/interview-preparation/INTERVIEW_ANSWER_AUTHORING_GUIDE.md). Substantial technical answers must explain the concept and production context, internal working, implementation, correctness and failure modes, trade-offs, operational concerns and relevant further questions. Keep the progression natural rather than exposing a fixed framework as headings. Do not collapse answers into What/How/Used or What/How/When summaries. Coding/DSA answers additionally require intuition, pattern, formula, invariant, dry run, optimized Java 17 code, complexity, edge/overflow handling and alternatives.
 
 Prefer Java 17-compatible examples unless another version is requested. Label version-specific behaviour and avoid presenting assumptions as framework guarantees.
 
