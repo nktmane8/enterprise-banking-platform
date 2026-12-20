@@ -130,7 +130,7 @@ A concurrent reduction is only eligible when the stream is parallel, the collect
 ```java
 Collector<String, StringJoiner, String> joiningWithPipe =
     Collector.of(
-        StringJoiner::new,
+        () -> new StringJoiner("|"),
         StringJoiner::add,
         StringJoiner::merge,
         StringJoiner::toString
@@ -139,7 +139,7 @@ Collector<String, StringJoiner, String> joiningWithPipe =
 String result = values.stream().collect(joiningWithPipe);
 ```
 
-This collector is intended for ordered sequential or partition-and-combine use; StringJoiner correctly preserves delimiters even when an input element is an empty string. It does not declare `CONCURRENT`. Its combiner preserves the order in which the left and right partial results are combined. A production collector must also define null handling, escaping/delimiter rules and memory limits if the input is untrusted or large.
+This collector is intended for ordered sequential or partition-and-combine use and joins values with a pipe delimiter; StringJoiner correctly preserves delimiters even when an input element is an empty string. It does not declare `CONCURRENT`. Its combiner preserves the order in which the left and right partial results are combined. A production collector must also define null handling, escaping/delimiter rules and memory limits if the input is untrusted or large.
 
 **Further question:** Why can a collector that mutates a private ArrayList still be correct in a parallel stream? Because non-concurrent parallel collection can use isolated containers per partition and combine them; it does not require every accumulator call to share one container.
 
