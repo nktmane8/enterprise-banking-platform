@@ -16,9 +16,9 @@ The counts below are the number of level-two/level-three Markdown sections in ea
 | Topic | Guide | Baseline sections | Audit status |
 |---|---|---:|---|
 | Java Core and OOP | [01](../../learning-academy/interview-preparation/topics/01-java-core-oop.md) | 15 | Not audited |
-| Collections Framework | [02](../../learning-academy/interview-preparation/topics/02-collections-framework.md) | 11 | Not audited |
+| Collections Framework | [02](../../learning-academy/interview-preparation/topics/02-collections-framework.md) | 11 | Initial review + expansion; validation pending |
 | Concurrency and multithreading | [03](../../learning-academy/interview-preparation/topics/03-concurrency-multithreading.md) | 14 | Not audited |
-| Streams and functional programming | [04](../../learning-academy/interview-preparation/topics/04-java-streams-functional.md) | 13 | Not audited |
+| Streams and functional programming | [04](../../learning-academy/interview-preparation/topics/04-java-streams-functional.md) | 13 | Initial review + expansion; validation pending |
 | Spring Framework and Spring Boot | [05](../../learning-academy/interview-preparation/topics/05-spring-framework-boot.md) | 13 | Not audited |
 | JPA, Hibernate and SQL | [06](../../learning-academy/interview-preparation/topics/06-jpa-hibernate-sql.md) | 13 | Not audited |
 | Microservices and distributed systems | [07](../../learning-academy/interview-preparation/topics/07-microservices-distributed-systems.md) | 15 | Not audited |
@@ -59,7 +59,7 @@ For each DSA answer, additionally verify intuition, pattern, invariant, dry run,
 | 2026-12-21 | Reopened issue #89 after it had been incorrectly closed as Not planned. | GitHub issue state confirmed Open. |
 | 2026-12-21 | Created isolated working branch from the recorded main baseline. | `academy/issue-89-senior-interview-answers`; baseline SHA above. |
 | 2026-12-21 | Inventoried all 12 topic guides and recorded their section counts. | Counts above; inventory is not completion evidence. |
-| 2026-12-21 | First-pass review and answer expansion for Collections and Streams. | Added the ConcurrentHashMap.computeIfAbsent atomicity/side-effect boundary and Collector supplier/accumulator/combiner/finisher/characteristics contract. Primary Java SE 17 API sources checked. Code snippets are illustrative and still require repository-level validation where executable. |
+| 2026-12-21 | First-pass review and answer expansion for Collections and Streams. | Added the ConcurrentHashMap.computeIfAbsent atomicity/side-effect boundary and Collector supplier/accumulator/combiner/finisher/characteristics contract. Primary Java SE 17 API sources checked: [ConcurrentHashMap](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html), [Collector](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/stream/Collector.html), and [Stream package guidance](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/stream/package-summary.html). Code snippets are illustrative and still require repository-level validation where executable. |
 
 ## Completion status
 
