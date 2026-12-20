@@ -1,6 +1,6 @@
 # Project Progress Tracker
 
-Last reconciled: 2026-12-21 (main at `8305fc8d2e112e294cfcafdf2028a962ac83047f`; PRs #96 and #97 merged; exact-head CI runs [#50675157097](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50675157097) and [#50676484812](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50676484812) and post-merge main CI [#50676962584](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50676962584) passed on Java 17 and Java 21)
+Last reconciled: 2026-12-21 (main at `5db73caee119d154a42888d803f07dd9a2a89f8f`; PRs #95, #96 and #97 merged; PR #95 exact-head CI [#50678068189](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50678068189) passed Java 17/21 unit and full verification; post-merge main CI [#50678353209](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50678353209) is queued)
 Source of truth: this file on `main`. Legacy `docs/PROJECT_PROGRESS.md` and `docs/PROJECT_TRACKER.md` are historical snapshots; do not use them to infer current PR status. Update it in the same PR as meaningful project work.
 Rule: a topic is eligible to start only when every dependency is marked **Done**. **Unverified** is not Done.
 
@@ -9,11 +9,11 @@ Rule: a topic is eligible to start only when every dependency is marked **Done**
 | Item | Current value |
 |---|---|
 | Default branch | `main` |
-| Verified main commit at latest reconciliation | `8305fc8d2e112e294cfcafdf2028a962ac83047f` |
+| Verified main commit at latest reconciliation | `5db73caee119d154a42888d803f07dd9a2a89f8f` |
 | Java baseline | Java 17 |
 | Backend baseline | Spring Boot / Maven |
 | Test baseline | JUnit 5, Mockito; Testcontainers for integration tests |
-| Main CI at recorded commit | Java CI run [#50676962584](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50676962584) for `8305fc8d` completed successfully: Java 17/21 unit gates and full banking verification |
+| Main CI at recorded commit | Java CI run [#50678353209](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50678353209) for `5db73cae` is queued; post-merge validation pending |
 | Project purpose | Learning platform only; no production deployment, real integrations or live financial activity |
 | Financial safety | Synthetic data only; disposable local/test infrastructure; no secrets or real PII |
 
@@ -379,15 +379,15 @@ Additional branches reported on 2026-12-19:
 
 ### Main branch and merged governance / Academy foundation
 
-- Current main: `8305fc8d2e112e294cfcafdf2028a962ac83047f`.
+- Current main: `5db73caee119d154a42888d803f07dd9a2a89f8f`.
 - [PR #96 — P0–P10 acceptance governance](https://github.com/nktmane8/enterprise-banking-platform/pull/96) merged at `9c4ee0c9883c4828e9c802f9a468031661238c1e`. Its exact-head Java CI run [#50675157097](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50675157097) passed both Java 17/21 unit gates and full banking verification.
 - [PR #97 — connected Academy foundation](https://github.com/nktmane8/enterprise-banking-platform/pull/97) merged at `8305fc8d2e112e294cfcafdf2028a962ac83047f`. Its exact-head Java CI run [#50676484812](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50676484812) passed both Java 17/21 unit gates and full banking verification.
 - Post-merge main CI [#50676962584](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50676962584) passed all four jobs: Java 17/21 unit gates and Java 17/21 full banking verification.
 
 ### Active application P0 work
 
-- [PR #95 — P0 recovery evidence](https://github.com/nktmane8/enterprise-banking-platform/pull/95), branch `test/p0-recovery-rebased-main-2026-12-21`, current head `38534a014e2c1cec36777870075633e496217a21`.
-- Latest exact-head Java CI [#50678068189](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50678068189) is queued at this reconciliation. Previous run [#50677784429](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50677784429) passed both Java 17/21 unit gates but failed full verification because the PostgreSQL reconciliation trigger function had an invalid dollar-quote delimiter; the trigger DDL was corrected on the current head.
+- [PR #95 — P0 recovery evidence](https://github.com/nktmane8/enterprise-banking-platform/pull/95), branch `test/p0-recovery-rebased-main-2026-12-21`, merged at `5db73caee119d154a42888d803f07dd9a2a89f8f` (tested head `38534a014e2c1cec36777870075633e496217a21`).
+- Exact-head Java CI [#50678068189](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50678068189) passed all four jobs: Java 17/21 unit gates and Java 17/21 full verification. Each full-verification job reports 247 tests, zero failures and zero errors. Post-merge main CI [#50678353209](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50678353209) is queued.
 - New regression tests cover lost HTTP response after commit, an actual transfer during PostgreSQL repeatable-read reconciliation, first-failure Kafka non-retryable DLT routing, and PostgreSQL deadlock-victim recovery with safe idempotent retry.
 - The lost-HTTP-response test and deadlock-victim test passed in the previous full-verification attempt on both Java versions; the Kafka first-failure DLT test passed both unit gates. The real-transfer-during-reconciliation test did not execute because its trigger DDL failed to parse. These additions remain **Implemented — unverified** until the current head passes both Java-version unit and container-backed full-verification jobs. Do not merge or mark P0 Done yet.
 - [Issue #88](https://github.com/nktmane8/enterprise-banking-platform/issues/88) is the active P0 evidence register and records the exact PR/head/CI state.
