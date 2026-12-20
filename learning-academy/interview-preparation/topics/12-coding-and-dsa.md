@@ -104,6 +104,12 @@ static List<Integer> topKFrequent(int[] values, int k) {
 
 Let n be input length and u distinct count. Expected time O(n + u log k), space O(u + k). This implementation returns fewer than k values when there are fewer than k distinct values. With the final reverse, equal-frequency values are returned in ascending numeric-key order; state the required tie policy in an interview.
 
+
+**Further question: When does a heap beat sorting for top-K?**
+
+A size-k heap is useful when k is much smaller than the number of distinct values u, giving O(u log k) selection after counting. Sorting all u entries costs O(u log u) but can be simpler and faster when k is close to u or deterministic full ordering is required. Benchmark and state tie-breaking rules.
+
+
 ## Merge overlapping intervals
 
 Sort intervals by start, then scan once while maintaining the current merged range. Merge when next.start <= current.end (this treats touching endpoints as overlapping); otherwise emit and start a new range.
@@ -142,6 +148,12 @@ static List<Interval> mergeIntervals(List<Interval> input) {
 
 Time O(n log n), space O(n) for sorting/output. Clarify whether touching endpoints should merge and whether input may be mutated.
 
+
+**Further question: How would you adapt interval merging for streaming input?**
+
+If intervals arrive sorted by start, keep only the current merged interval and emit it when the next interval no longer overlaps, using O(1) working state. If input is unsorted and cannot be buffered or externally sorted, exact merging generally requires retaining or sorting enough state; define ordering and memory constraints first.
+
+
 ## Breadth-first search (BFS)
 
 BFS explores vertices in increasing distance (number of edges) from a source in an unweighted graph. A queue drives the frontier; mark a vertex visited when enqueuing, not when dequeuing, to prevent duplicate queue entries.
@@ -168,9 +180,27 @@ static List<Integer> bfs(Map<Integer, List<Integer>> graph, int source) {
 
 Time O(V + E), space O(V) for visited/queue/output. This visits only the source's reachable component. For disconnected graphs, loop over all vertices and start BFS for each unvisited vertex. BFS finds shortest paths by edge count in unweighted graphs; use Dijkstra for non-negative weighted edges and Bellman-Ford when negative edges are allowed (with negative-cycle handling).
 
+
+**Further question: Why mark a BFS node visited when enqueuing rather than when dequeuing?**
+
+Marking on enqueue ensures each vertex enters the queue at most once, preventing duplicate work and keeping queue space bounded by the number of vertices. In an unweighted graph, the first discovery also gives the shortest edge-count distance.
+
+
+
+**Further question: What changes when a graph is weighted or disconnected?**
+
+For unweighted graphs, BFS finds shortest paths by edge count. For non-negative weighted edges, use Dijkstra; with negative edges, Bellman-Ford can handle them and detect reachable negative cycles. For disconnected graphs, start a traversal from each unvisited vertex to cover every component.
+
+
 ## LRU cache design
 
 A classic O(1) average LRU uses a HashMap from key to doubly linked-list node and a list ordered from least-recently-used to most-recently-used. get moves a node to the tail; put updates/inserts and evicts the head when capacity is exceeded. Java's access-order LinkedHashMap provides a concise single-threaded implementation; concurrent production use needs a thread-safe cache design, bounded memory/weight, expiry and metrics.
+
+
+**Further question: How would you make an LRU cache safe under concurrency and bounded by weight?**
+
+A simple synchronized LinkedHashMap serializes access but can become a contention point and does not provide TTL/weight policy automatically. Prefer a mature cache library with concurrency control, maximum weight, expiry, loader coalescing and metrics; define eviction semantics and test races between load, invalidate and expiry.
+
 
 ## Complexity reference
 
@@ -185,6 +215,12 @@ A classic O(1) average LRU uses a HashMap from key to doubly linked-list node an
 | Comparison sort | O(n log n) | General lower bound for comparison sorting |
 | Binary search | O(log n) | Requires sorted/searchable monotonic range |
 
+
+**Further question: Which algorithmic assumptions change when input is too large for memory?**
+
+You may need streaming algorithms, external sorting, partitioning, sketches or database/distributed processing. Revisit whether exact answers are required, whether multiple passes are possible, and how to bound state. Include I/O and network costs rather than quoting CPU complexity alone.
+
+
 ## Java-specific correctness checks
 
 - Prefer long when intermediate integer arithmetic can overflow.
@@ -195,12 +231,3 @@ A classic O(1) average LRU uses a HashMap from key to doubly linked-list node an
 - State whether input mutation is allowed.
 - For concurrent structures, explain synchronization and visibility, not just the collection name.
 - Validate null, empty, duplicate, negative, overflow and extreme-size cases according to the problem contract.
-
-## Senior/Staff/Architect follow-ups
-
-1. Why mark a BFS node visited when enqueuing rather than when dequeuing?
-2. When does a heap beat sorting for top-K?
-3. How would you adapt interval merging for streaming input?
-4. What changes when a graph is weighted or disconnected?
-5. How would you make an LRU cache safe under concurrency and bounded by weight?
-6. Which algorithmic assumptions change when input is too large for memory?
