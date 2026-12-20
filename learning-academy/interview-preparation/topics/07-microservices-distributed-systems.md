@@ -140,16 +140,19 @@ Saga commits local transactions and uses compensations, improving autonomy and l
 Use it only when all participants support a compatible transaction coordinator and the blocking/availability trade-offs are acceptable. Across independently operated services, a Saga with durable steps and compensations is often more practical, though it does not provide one global ACID transaction.
 
 
-## Optimistic versus pessimistic locking
+## How do you protect shared state across multiple service replicas?
 
-Optimistic locking detects conflicting updates at write/commit time, often through a version column. It suits low-conflict workloads and allows concurrent reads. Pessimistic locking acquires database locks earlier and makes conflicting transactions wait or fail; it can suit hot rows but raises deadlock and pool pressure risks.
+A Java monitor or ReentrantLock coordinates threads only inside one JVM; it cannot protect a resource accessed by several service instances. For database-owned state, prefer database-enforced invariants such as unique constraints, version columns, row locks or atomic conditional updates. These remain authoritative even when requests arrive at different replicas.
 
-For invariants such as no overdraft, combine the correct database isolation/locking approach with atomic conditional updates and constraints. A Java synchronized block only protects threads within one JVM and cannot protect multiple service replicas.
+A distributed lease can coordinate work that is not naturally protected by one database transaction, but it must handle expiry, pauses, network partitions and stale owners. Use fencing tokens validated by the protected resource, stable idempotency keys and reconciliation. Avoid introducing a distributed lock when a database constraint or atomic update expresses the invariant more simply.
 
+**Further question: Why is a database constraint often stronger than an application-level distributed lock?**
 
-**Further question: How do you choose between optimistic and pessimistic locking?**
+The database constraint is enforced by the resource that owns the data and applies to every writer, including other services and maintenance jobs. A distributed lock only coordinates clients that obey the lock protocol; it cannot prevent a rogue or stale writer unless the database validates a fencing/version condition.
 
-Optimistic locking suits low-conflict workloads where retries are acceptable; a version column detects concurrent changes. Pessimistic locking can protect highly contended critical sections but holds database locks and can reduce throughput or deadlock. Measure contention and design bounded retry behaviour.
+**Further question: When is a distributed lease appropriate?**
+
+Use one when coordinating work across processes that cannot be protected by a single database transaction, such as scheduling a singleton maintenance task. The lease must expire safely, renew under a deadline and issue monotonically increasing fencing tokens; the protected resource must reject stale tokens.
 
 
 ## Distributed scheduler lock and leases
