@@ -37,6 +37,12 @@ Spring Kafka's KafkaTemplate sends a ProducerRecord containing topic, optional k
 
 The send operation is asynchronous. Observe its completion/failure callback or returned future; do not assume a successful method return means the broker durably accepted the record. Define timeout and error handling and include trace/correlation identifiers in headers.
 
+
+**Further question: Why must event schemas be versioned and validated?**
+
+Producers and consumers deploy independently, so incompatible changes can break consumers that still read older events. Use a schema registry or explicit contract tests, choose compatibility rules, and make optional/additive evolution deliberate.
+
+
 ## Consumer groups, offsets and rebalancing
 
 Consumers poll records and commit offsets. The committed offset represents the next record to consume for a partition. Auto-commit can commit progress before processing has durably completed, causing message loss from the application's perspective after a crash. Manual or container-managed acknowledgements allow commit after successful processing, but duplicates remain possible if a crash occurs after side effect commit and before offset commit.
@@ -57,6 +63,12 @@ The consumer can be considered unresponsive and removed from the group, triggeri
 - A database write or external HTTP/payment side effect is outside Kafka's transaction. Kafka EOS does not make arbitrary external systems exactly once.
 
 For database-backed consumers, use a stable event ID with a unique inbox/deduplication record in the same DB transaction as the business effect. Commit the Kafka offset only after that transaction commits. This yields effectively-once business effects under the defined idempotency boundary, while the transport can still redeliver.
+
+
+**Further question: What does exactly-once mean in a Kafka application?**
+
+Kafka transactions can atomically publish records and commit consumed offsets within Kafka's transactional boundary. They do not automatically include an external database or HTTP side effect. For those, use idempotency, outbox/inbox patterns or a workflow with explicit reconciliation.
+
 
 ## Idempotent consumer pattern
 
@@ -97,6 +109,12 @@ Kafka is a partitioned retained log: consumers track offsets and can replay with
 
 Neither is universally “faster” or “more reliable.” Compare delivery semantics, ordering scope, replay/retention, routing, queue backpressure, message size, operational model and team expertise.
 
+
+**Further question: Can Kafka replace every queue broker?**
+
+No. Kafka's retained partitioned log and replay model is strong for event streams and consumer-driven offsets. Queue brokers often provide richer routing, per-message acknowledgement and work-queue patterns. Compare retention, replay, ordering, routing, latency, operations and consumer requirements.
+
+
 ## Backpressure and consumer lag
 
 Consumer lag is the distance between the log end and the consumer group's committed/current position; it is not by itself proof of a problem. Track lag growth rate, oldest unprocessed event age, processing latency, poll rate, rebalance count and downstream saturation.
@@ -112,3 +130,9 @@ The consumer may be blocked on database connections, remote calls, lock waits, r
 ## Schema evolution and event contracts
 
 Events are durable contracts that may outlive the producer version. Add optional fields with safe defaults, avoid reinterpreting existing fields, preserve semantic meaning and define compatibility policy. Consumers should tolerate unknown optional fields where the format permits. Use schema registry or equivalent validation for multi-team ecosystems. Include event ID, event type/version, occurred-at, aggregate key/version and correlation/causation metadata where useful.
+
+
+**Further question: What is a safe event-field removal process?**
+
+First stop producing the field, deploy consumers that tolerate its absence, wait until all deployed consumers and retained replay horizons no longer require it, then remove it in a new compatible schema version. Verify compatibility in CI and consider historical events that may be replayed.
+
