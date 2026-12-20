@@ -8,9 +8,21 @@ Kafka and RabbitMQ decouple producer and consumer in time. Kafka is a replicated
 
 Use synchronous calls for bounded queries or commands requiring an immediate response. Use messaging for asynchronous workflows, fan-out, buffering and resilience to temporary consumer unavailability. Avoid turning every interaction into an event; asynchronous systems add eventual consistency, duplicate handling, tracing and operational complexity.
 
+
+**Further question: Why is retry unsafe for a non-idempotent payment request?**
+
+The first attempt may have committed even though its response was lost. A retry can create a second debit unless the service stores a durable idempotency key and returns the original result for the same logical command. The key must be scoped, persisted atomically with the business effect, and retained for the required retry horizon.
+
+
 ## REST versus SOAP
 
 REST is an architectural style commonly implemented with HTTP resources, representations and standard methods/status codes; it is not itself a wire protocol. SOAP is a formal XML messaging protocol with an envelope, header/body and fault model, often used with WS-* standards such as WS-Security. REST/JSON is common for web/mobile APIs; SOAP can remain appropriate where formal contracts, legacy interoperability or WS-* capabilities are required.
+
+
+**Further question: What is the operational difference between Kafka's log model and RabbitMQ's queue model?**
+
+Kafka retains an ordered log per partition and consumers track offsets, allowing replay within retention. RabbitMQ routes messages to queues where acknowledgements and queue semantics govern delivery/removal. Their ordering, retention, replay, routing and operational models differ; choose based on workload semantics, not a simplistic throughput claim.
+
 
 ## What is an API Gateway?
 
@@ -36,11 +48,23 @@ Set an end-to-end deadline and allocate smaller budgets to each downstream call.
 
 Do not retry validation errors, authorization failures or deterministic business rejections. A timeout does not prove the remote operation failed; it may have completed after the caller stopped waiting. For commands, persist a stable request identity and expose status/reconciliation for unknown outcomes.
 
+
+**Further question: How do you distinguish a timeout from a definite command failure?**
+
+A timeout means the caller did not receive a result within its deadline; the remote operation may have committed. Treat it as an unknown outcome until queried by a stable command/idempotency reference. A validated business rejection is a definite outcome; a transport timeout is not.
+
+
 ## Bulkhead and backpressure
 
 Bulkheads isolate resource pools or concurrency budgets so one slow dependency does not consume all application capacity. Use separate bounded executors, semaphores or client connection pools for independent dependencies. Backpressure propagates overload to producers or rejects work before queues become unbounded.
 
 Monitor active calls, pending queue depth, rejected tasks, pool wait, timeouts and per-dependency latency. A queue only delays overload if arrival rate remains above service rate; size it against latency and memory budgets, not as an unlimited buffer.
+
+
+**Further question: How would you stop a single slow downstream from exhausting all request capacity?**
+
+Give that dependency a bounded concurrency bulkhead, short deadline, bounded queue and circuit breaker; propagate cancellation where possible and return a controlled overload response. Keep separate capacity for unrelated dependencies and observe queue wait, in-flight calls, timeouts and rejection rates.
+
 
 ## Saga choreography versus orchestration
 
@@ -49,6 +73,12 @@ A Saga is a sequence of local transactions with compensating actions for busines
 Choreography reduces central workflow control but can make end-to-end flow harder to visualize, evolve and debug. Orchestration improves explicit state/timeout/retry management but introduces coordinator ownership and availability requirements. Compensation is a new business action, not a time reversal: a refund does not erase the original payment event.
 
 Define durable workflow state, idempotent commands/consumers, timeout handling, retry policy, compensation semantics, unknown outcomes and reconciliation. Never assume event order across unrelated Kafka partitions.
+
+
+**Further question: How do you choose Saga compensation semantics for a partially completed transfer?**
+
+Define each step's durable state and whether its effect is reversible, compensatable or requires manual repair. A compensation is a new business action, not time travel; for financial postings it is usually a linked reversal/adjustment rather than deletion. Persist progress and make each step and compensation idempotent.
+
 
 ## Two-Phase Commit versus Saga
 
@@ -68,6 +98,12 @@ A distributed job lock can use a database lease row, advisory lock or vetted sch
 
 Jobs must be idempotent because duplicate execution can occur around process pauses, network partitions and lease expiry. Monitor missed schedules, lease renewals, run duration and overlapping executions.
 
+
+**Further question: What does a fencing token protect that a lease alone does not?**
+
+A lease can expire while an old worker is paused; that worker may later resume and still attempt a write. A monotonically increasing fencing token lets the protected resource reject operations from stale lease holders. The resource must validate the token; a lock service alone cannot fence an external database or API.
+
+
 ## Prevent downstream slowness from exhausting request threads
 
 Use strict connect/read/overall deadlines, bounded concurrency, bulkheads, bounded queues, circuit breakers and load shedding. Do not block servlet request threads indefinitely or retry without a budget. For non-interactive work, accept a durable command and process asynchronously. In Java 21, virtual threads reduce the cost of blocking concurrency but do not remove database/remote capacity limits.
@@ -83,12 +119,3 @@ Delivery is typically at-least-once: a crash after broker publish but before ack
 CQRS separates command handling (state changes and invariant enforcement) from query models optimized for reads. It can improve independent scaling and read shape but adds projection lag, replay/versioning and operational complexity. Do not adopt it merely to create more services.
 
 Eventual consistency means replicas/projections may converge after a delay. APIs should expose meaningful status, version or freshness metadata where needed. Reconciliation detects divergence; it is not a substitute for correct command-side invariants.
-
-## Senior/Staff/Architect follow-ups
-
-1. How do you distinguish a timeout from a definite command failure?
-2. Why is retry unsafe for a non-idempotent payment request?
-3. What does a fencing token protect that a lease alone does not?
-4. How do you choose Saga compensation semantics for a partially completed transfer?
-5. What is the operational difference between Kafka's log model and RabbitMQ's queue model?
-6. How would you stop a single slow downstream from exhausting all request capacity?
