@@ -8,6 +8,12 @@ A topic is a named append-only log split into partitions. Each partition is orde
 
 Kafka guarantees order within a partition, not across a topic's partitions. If events for one account must be processed in order, use a stable account ID as the message key so those events map to the same partition. Increasing partition count can change key-to-partition mapping and affect ordering during migration; plan partition expansion for ordering-sensitive workloads.
 
+
+**Further question: How would you change partition count for an ordering-sensitive account event stream?**
+
+Increasing partitions can remap keys and split a key's historical events across partitions, so per-key ordering across the transition may be disrupted. Plan a controlled migration with a new topic/version, producer cutover, consumer drain and reconciliation, or another explicit ordering strategy. Do not assume the old and new partition mapping preserves order.
+
+
 ## Producer configuration and acknowledgements
 
 For durable production, commonly evaluate:
@@ -18,6 +24,12 @@ For durable production, commonly evaluate:
 - Replication factor and `min.insync.replicas`: broker-side durability policy.
 
 `acks=all` is only as strong as ISR and broker configuration. If the ISR falls below min.insync.replicas, writes can fail rather than silently weakening durability. Monitor under-replicated partitions, offline partitions, ISR shrink/expand and produce error rates.
+
+
+**Further question: What exactly does Kafka's idempotent producer guarantee—and what does it not guarantee?**
+
+It prevents duplicate log entries caused by producer retries within the producer's supported session/sequence semantics. It does not make arbitrary database side effects exactly once, deduplicate application-level commands across unrelated producer sessions, or guarantee end-to-end exactly-once processing by itself.
+
 
 ## KafkaTemplate and serialization
 
@@ -30,6 +42,12 @@ The send operation is asynchronous. Observe its completion/failure callback or r
 Consumers poll records and commit offsets. The committed offset represents the next record to consume for a partition. Auto-commit can commit progress before processing has durably completed, causing message loss from the application's perspective after a crash. Manual or container-managed acknowledgements allow commit after successful processing, but duplicates remain possible if a crash occurs after side effect commit and before offset commit.
 
 A rebalance redistributes partitions when group membership or subscription changes. Processing that takes longer than poll interval can trigger rebalances and duplicate work. Tune max.poll.interval, max.poll.records, session/heartbeat settings and processing model together. Keep polling responsive; pause partitions or hand off to bounded workers carefully while preserving per-partition order.
+
+
+**Further question: What happens if processing exceeds max.poll.interval.ms?**
+
+The consumer can be considered unresponsive and removed from the group, triggering a rebalance. Work already performed may be repeated if its offset was not committed. Bound processing time, use pause/resume or suitable batch sizes, and commit only after durable processing according to the chosen delivery model.
+
 
 ## At-most-once, at-least-once and exactly-once
 
@@ -53,6 +71,12 @@ Within one database transaction: insert event ID; if uniqueness conflict indicat
 
 For a payment command, use a stable idempotency key, enforce uniqueness in the database and return the previously recorded outcome for a duplicate request. Do not generate a new ID for every retry.
 
+
+**Further question: How would you implement database idempotency and offset commit safely?**
+
+Within one database transaction, insert a unique event/consumer identity and apply the business effect; commit the Kafka offset only after that transaction commits. If the process crashes before offset commit, redelivery hits the unique key and does not repeat the effect. If the effect is in another system, use that system's idempotency mechanism or an outbox/workflow.
+
+
 ## Retry and Dead Letter Topic (DLT)
 
 Retry transient failures with bounded attempts and backoff. Avoid retrying poison messages forever or blocking an entire partition behind one failing record. A DLT captures records that exhausted retry policy with original topic/partition/offset, exception classification, failure timestamp and correlation data.
@@ -60,6 +84,12 @@ Retry transient failures with bounded attempts and backoff. Avoid retrying poiso
 A DLT is not automatic recovery. Define who inspects it, how corrected events are replayed, how duplicate effects are prevented, how ordering is restored and how replay is audited. Do not automatically replay every DLT record into production without validation and rate controls.
 
 Distinguish deserialization failures from business processing failures. A deserialization error may occur before a typed listener receives the record; configure an appropriate error-handling deserializer/container strategy.
+
+
+**Further question: Why can DLT replay violate business ordering?**
+
+A failed earlier event may be replayed after later events for the same key have already been applied. Preserve key/partition intent, define whether later events must be paused, and use sequence/version checks or reconciliation. Replay should be bounded, authorized, idempotent and audited—not an indiscriminate bulk republish.
+
 
 ## Kafka versus RabbitMQ
 
@@ -73,15 +103,12 @@ Consumer lag is the distance between the log end and the consumer group's commit
 
 Scale consumers only when there are unassigned partitions and downstream capacity. Adding consumers beyond partition count does not increase active partition parallelism. If a database is saturated, more consumers can make lag and failures worse. Use bounded concurrency, pause/resume, rate limits and capacity-aware autoscaling.
 
+
+**Further question: How can consumer lag rise even when CPU is low?**
+
+The consumer may be blocked on database connections, remote calls, lock waits, rate limits, rebalance churn or partition skew. Inspect per-partition lag, poll/processing duration, downstream latency, pool saturation and paused partitions before increasing consumer count.
+
+
 ## Schema evolution and event contracts
 
 Events are durable contracts that may outlive the producer version. Add optional fields with safe defaults, avoid reinterpreting existing fields, preserve semantic meaning and define compatibility policy. Consumers should tolerate unknown optional fields where the format permits. Use schema registry or equivalent validation for multi-team ecosystems. Include event ID, event type/version, occurred-at, aggregate key/version and correlation/causation metadata where useful.
-
-## Senior/Staff/Architect follow-ups
-
-1. What exactly does Kafka idempotent producer guarantee—and what does it not guarantee?
-2. How can consumer lag rise even when CPU is low?
-3. What happens if processing exceeds max.poll.interval.ms?
-4. Why can a DLT replay violate business ordering?
-5. How would you implement database idempotency and offset commit safely?
-6. How would you change partition count for an ordering-sensitive account event stream?
