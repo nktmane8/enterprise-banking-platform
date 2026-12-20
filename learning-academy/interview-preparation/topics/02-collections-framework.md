@@ -57,6 +57,28 @@ This pattern is useful for high-contention counters. LongAdder spreads updates a
 
 ConcurrentHashMap rejects null keys and values. Null rejection avoids ambiguity because null is used to represent absence in several operations. Do not assume a concurrent map provides ordering or atomicity across multiple keys.
 
+
+### What exactly is atomic about ConcurrentHashMap.computeIfAbsent?
+
+For \`ConcurrentHashMap\`, the mapping operation for a missing key is atomic: within one invocation, the mapping function is invoked once if the key is absent, and not invoked if a non-null mapping is already present. Other updates may be delayed while the computation is in progress. The function must therefore be short, simple and must not modify the same map during computation; a detectable recursive update can fail with \`IllegalStateException\`.
+
+This is stronger than assuming that every implementation of the \`Map\` interface provides the same guarantee. The default \`Map.computeIfAbsent\` contract does not itself promise atomicity; the concrete implementation documents its concurrency semantics. Do not generalise ConcurrentHashMap's guarantee to every ConcurrentMap implementation.
+
+\`\`\`java
+ConcurrentHashMap<String, Config> configs = new ConcurrentHashMap<>();
+
+Config config = configs.computeIfAbsent(
+    tenantId,
+    id -> loadSmallLocalConfiguration(id)
+);
+\`\`\`
+
+The loader above should be bounded and side-effect-safe. Do not perform a slow remote call, acquire unrelated locks, recursively update the map or perform a payment/database transaction inside the mapping function. For slow I/O, use an explicit in-flight future/cache design with timeouts, failure removal and duplicate-load policy rather than holding up map updates during the computation.
+
+The map safely publishes the value placed into it, but it does not make later mutation of that value safe. Prefer immutable values, or give the value its own concurrency policy.
+
+**Senior follow-up:** Is \`computeIfAbsent\` exactly-once execution for the business operation? No. Its guarantee is local to the map operation and key; it is not a distributed lock, durable idempotency key or transaction across services.
+
 ## What is the difference between synchronizedMap and ConcurrentHashMap?
 
 **Model answer**
