@@ -6,6 +6,13 @@ import com.enterprisebanking.ledger.domain.JournalLine;
 import com.enterprisebanking.ledger.domain.LedgerAccountId;
 import com.enterprisebanking.ledger.domain.LedgerAmount;
 import com.enterprisebanking.ledger.persistence.JdbcJournalEntryRepository;
+import com.enterprisebanking.account.domain.AccountId;
+import com.enterprisebanking.account.domain.TransferAmount;
+import com.enterprisebanking.customer.domain.CustomerId;
+import com.enterprisebanking.transfer.application.TransferExecutionResult;
+import com.enterprisebanking.transfer.application.TransferOrchestrationService;
+import com.enterprisebanking.transfer.domain.IdempotencyKey;
+import com.enterprisebanking.transfer.domain.TransferRequest;
 import com.enterprisebanking.reconciliation.ReconciliationResult;
 import com.enterprisebanking.reconciliation.ReconciliationService;
 import com.enterprisebanking.inbox.InboxProcessingService;
@@ -16,11 +23,27 @@ import com.enterprisebanking.outbox.OutboxEvent;
 import com.enterprisebanking.outbox.OutboxEventPublisher;
 import com.enterprisebanking.outbox.OutboxRetryPolicy;
 import com.enterprisebanking.outbox.JdbcOutboxRepository;
+import com.enterprisebanking.messaging.kafka.KafkaOutboxEventPublisher;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.apache.kafka.clients.admin.AdminClient;
+import org.apache.kafka.clients.admin.NewTopic;
+import org.apache.kafka.clients.consumer.ConsumerConfig;
+import org.apache.kafka.clients.consumer.KafkaConsumer;
+import org.apache.kafka.clients.producer.ProducerConfig;
+import org.apache.kafka.common.TopicPartition;
+import org.apache.kafka.common.serialization.StringDeserializer;
+import org.apache.kafka.common.serialization.StringSerializer;
+import org.springframework.kafka.core.DefaultKafkaProducerFactory;
+import org.springframework.kafka.core.KafkaTemplate;
+import org.testcontainers.kafka.KafkaContainer;
+import org.testcontainers.utility.DockerImageName;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.PostgreSQLContainer;
@@ -35,6 +58,8 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.Currency;
 import java.util.List;
+import java.util.Map;
+import java.util.Properties;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
@@ -89,6 +114,12 @@ class PostgresMessagingReconciliationTest {
     @Autowired
     private ReconciliationService reconciliationService;
 
+    @Autowired
+    private TransferOrchestrationService transferOrchestrationService;
+
+    @Autowired
+    private PlatformTransactionManager transactionManager;
+
     @BeforeEach
     void resetAndSeedLedger() {
         jdbcTemplate.execute("""
@@ -142,6 +173,93 @@ class PostgresMessagingReconciliationTest {
         assertEquals(0, result.retryScheduledCount());
         assertEquals(1, published.get());
         assertEquals("PUBLISHED", outboxStatus(eventId));
+    }
+
+    @Test
+    void postgresOutboxAndKafkaRedeliverWhenBrokerAcknowledgementIsLost() throws Exception {
+        try (KafkaContainer kafka = new KafkaContainer(
+                DockerImageName.parse("apache/kafka-native:3.8.0"))) {
+            kafka.start();
+            String topic = "banking.outbox.e2e";
+            try (AdminClient admin = AdminClient.create(Map.of(
+                    "bootstrap.servers", kafka.getBootstrapServers()))) {
+                admin.createTopics(List.of(new NewTopic(topic, 1, (short) 1)))
+                        .all().get();
+            }
+
+            Map<String, Object> producerProperties = Map.of(
+                    ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, kafka.getBootstrapServers(),
+                    ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class,
+                    ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, StringSerializer.class,
+                    ProducerConfig.ACKS_CONFIG, "all",
+                    ProducerConfig.ENABLE_IDEMPOTENCE_CONFIG, true);
+            DefaultKafkaProducerFactory<Object, Object> producerFactory =
+                    new DefaultKafkaProducerFactory<>(producerProperties);
+            try {
+                KafkaTemplate<Object, Object> template = new KafkaTemplate<>(producerFactory);
+                KafkaOutboxEventPublisher brokerPublisher =
+                        new KafkaOutboxEventPublisher(template, topic, Duration.ofSeconds(10));
+                UUID eventId = insertOutboxEvent("OutboxKafkaRedelivery");
+                AtomicInteger attempts = new AtomicInteger();
+                OutboxEventPublisher lostAcknowledgement = event -> {
+                    brokerPublisher.publish(event);
+                    if (attempts.incrementAndGet() == 1) {
+                        throw new IllegalStateException(
+                                "simulated acknowledgement loss after broker accepted the record");
+                    }
+                };
+
+                OutboxDispatchService firstAttempt = new OutboxDispatchService(
+                        outboxRepository, lostAcknowledgement, Clock.fixed(NOW, ZoneOffset.UTC),
+                        new OutboxRetryPolicy(Duration.ofSeconds(5), Duration.ofMinutes(1)), 3);
+                DispatchBatchResult firstResult = firstAttempt.dispatchBatch(
+                        "worker-kafka-e2e", 10, Duration.ofSeconds(30));
+                assertEquals(1, firstResult.retryScheduledCount());
+                assertEquals("PENDING", outboxStatus(eventId));
+
+                OutboxDispatchService redelivery = new OutboxDispatchService(
+                        outboxRepository, brokerPublisher,
+                        Clock.fixed(NOW.plusSeconds(5), ZoneOffset.UTC),
+                        new OutboxRetryPolicy(Duration.ofSeconds(5), Duration.ofMinutes(1)), 3);
+                DispatchBatchResult retryResult = redelivery.dispatchBatch(
+                        "worker-kafka-e2e", 10, Duration.ofSeconds(30));
+                assertEquals(1, retryResult.publishedCount());
+                assertEquals("PUBLISHED", outboxStatus(eventId));
+
+                Properties consumerProperties = new Properties();
+                consumerProperties.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG,
+                        kafka.getBootstrapServers());
+                consumerProperties.put(ConsumerConfig.GROUP_ID_CONFIG,
+                        "banking-outbox-e2e-test");
+                consumerProperties.put(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "earliest");
+                consumerProperties.put(ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG, false);
+                consumerProperties.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG,
+                        StringDeserializer.class);
+                consumerProperties.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG,
+                        StringDeserializer.class);
+                try (KafkaConsumer<String, String> consumer = new KafkaConsumer<>(consumerProperties)) {
+                    consumer.assign(List.of(new TopicPartition(topic, 0)));
+                    long deadline = System.nanoTime() + Duration.ofSeconds(10).toNanos();
+                    List<org.apache.kafka.clients.consumer.ConsumerRecord<String, String>> received =
+                            new java.util.ArrayList<>();
+                    while (System.nanoTime() < deadline && received.size() < 2) {
+                        var records = consumer.poll(Duration.ofMillis(250));
+                        records.records(topic).forEach(received::add);
+                    }
+                    assertEquals(2, received.size(),
+                            "A broker-accepted event with a lost acknowledgement must be redelivered");
+                    for (var record : received) {
+                        assertEquals(eventId.toString(), new String(
+                                record.headers().lastHeader("event-id").value(),
+                                java.nio.charset.StandardCharsets.UTF_8));
+                        assertEquals(new ObjectMapper().readTree("{\"test\":true}"),
+                                new ObjectMapper().readTree(record.value()));
+                    }
+                }
+            } finally {
+                producerFactory.destroy();
+            }
+        }
     }
 
     @Test
@@ -317,6 +435,100 @@ class PostgresMessagingReconciliationTest {
         assertEquals(0, jdbcTemplate.queryForObject(
                 "select available_balance from bank_account where id = ?",
                 BigDecimal.class, BANK_ACCOUNT_ID).compareTo(new BigDecimal("99.00")));
+    }
+
+    @Test
+    void reconciliationUsesOneRepeatableReadSnapshotWhileTransferCommitsConcurrently() throws Exception {
+        LedgerAccountId destinationLedger = new LedgerAccountId(
+                UUID.fromString("00000000-0000-0000-0000-000000000410"));
+        UUID destinationAccount = UUID.fromString(
+                "00000000-0000-0000-0000-000000000409");
+        UUID destinationCustomer = UUID.fromString(
+                "00000000-0000-0000-0000-000000000408");
+        insertLedgerAccount(destinationLedger, "RECON-DESTINATION", "LIABILITY");
+        jdbcTemplate.update("""
+                insert into bank_account (
+                    id, customer_id, account_type, currency, status,
+                    ledger_account_id, available_balance, version, opened_at
+                ) values (?, ?, 'SAVINGS', 'INR', 'ACTIVE', ?, 0.00, 1, ?)
+                """, destinationAccount, destinationCustomer,
+                destinationLedger.value(), Timestamp.from(NOW));
+
+        ExecutorService executor = Executors.newSingleThreadExecutor();
+        try {
+            jdbcTemplate.execute("""
+                    CREATE OR REPLACE FUNCTION delay_reconciliation_snapshot_test()
+                    RETURNS trigger LANGUAGE plpgsql
+                    AS 'BEGIN PERFORM pg_sleep(3); RETURN NEW; END;';
+                    """);
+            jdbcTemplate.execute("""
+                    CREATE TRIGGER trg_delay_reconciliation_snapshot_test
+                    BEFORE INSERT ON reconciliation_run
+                    FOR EACH ROW EXECUTE FUNCTION delay_reconciliation_snapshot_test();
+                    """);
+
+            Future<ReconciliationResult> reconciliation = executor.submit(
+                    reconciliationService::reconcile);
+            // Wait until PostgreSQL confirms the reconciliation INSERT trigger is
+            // sleeping. The INSERT statement has already acquired the repeatable-read
+            // snapshot before the concurrent transfer is allowed to start.
+            long snapshotDeadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+            boolean snapshotHeld = false;
+            while (System.nanoTime() < snapshotDeadline) {
+                Long sleepingReconciliation = jdbcTemplate.queryForObject("""
+                        select count(*)
+                        from pg_stat_activity
+                        where state = 'active'
+                          and wait_event = 'PgSleep'
+                          and lower(query) like 'insert into reconciliation_run%'
+                        """, Long.class);
+                if (sleepingReconciliation != null && sleepingReconciliation > 0) {
+                    snapshotHeld = true;
+                    break;
+                }
+                Thread.sleep(25);
+            }
+            assertTrue(snapshotHeld,
+                    "The reconciliation transaction must hold its snapshot before the transfer begins");
+
+            TransferRequest transferRequest = new TransferRequest(
+                    new CustomerId(UUID.fromString(
+                            "00000000-0000-0000-0000-000000000404")),
+                    new IdempotencyKey("reconciliation-concurrent-transfer"),
+                    new AccountId(BANK_ACCOUNT_ID),
+                    INR,
+                    new AccountId(destinationAccount),
+                    INR,
+                    new TransferAmount(new BigDecimal("20.00"), INR));
+            TransferExecutionResult transfer = transferOrchestrationService.execute(transferRequest);
+            assertFalse(transfer.replayed());
+
+            ReconciliationResult result = reconciliation.get(10, TimeUnit.SECONDS);
+            assertEquals(2, result.accountCount(),
+                    "The run must include both accounts from its original snapshot");
+            assertEquals(0, result.discrepancyCount(),
+                    "The atomic transfer must not appear partially in a repeatable-read snapshot");
+            assertEquals(2L, count("bank_account"));
+            assertEquals(2L, count("journal_entry"),
+                    "The transfer journal must commit even while reconciliation is running");
+            assertEquals(1L, jdbcTemplate.queryForObject(
+                    "select count(*) from journal_entry where reference like 'TRANSFER:%'", Long.class));
+            assertEquals(1L, count("outbox_event"));
+            assertEquals(0, jdbcTemplate.queryForObject(
+                    "select available_balance from bank_account where id = ?",
+                    BigDecimal.class, BANK_ACCOUNT_ID).compareTo(new BigDecimal("80.00")));
+            assertEquals(0, jdbcTemplate.queryForObject(
+                    "select available_balance from bank_account where id = ?",
+                    BigDecimal.class, destinationAccount).compareTo(new BigDecimal("20.00")));
+            assertEquals(0L, count("reconciliation_exception"));
+        } finally {
+            jdbcTemplate.execute(
+                    "DROP TRIGGER IF EXISTS trg_delay_reconciliation_snapshot_test ON reconciliation_run");
+            jdbcTemplate.execute(
+                    "DROP FUNCTION IF EXISTS delay_reconciliation_snapshot_test()");
+            executor.shutdownNow();
+            assertTrue(executor.awaitTermination(10, TimeUnit.SECONDS));
+        }
     }
 
     private OutboxDispatchService dispatcher(OutboxEventPublisher publisher, int maxAttempts) {
