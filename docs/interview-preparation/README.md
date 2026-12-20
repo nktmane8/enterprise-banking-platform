@@ -4,7 +4,7 @@ This section consolidates interview questions and senior-level preparation answe
 
 ## Main question bank
 
-- [Expected High-Yield Questions and Answers](expected-high-yield-questions-and-answers.md): the general-public question bank, curated from public technical sources and role-level competencies. It does not use candidate-specific information or private transcripts.
+- [General Senior Java Questions and Model Answers](expected-high-yield-questions-and-answers.md): the general-public question bank, curated from public technical sources and role-level competencies. It does not use candidate-specific information or private transcripts.
 - [Public Research Sources and Question Curation Policy](PUBLIC_RESEARCH_SOURCES.md): source hierarchy, research method, evidence labels and privacy boundary.
 
 **Isolated historical archive:** [Interview Master](interview-master.md) and [Transcript-Derived Model Answers](transcript-derived-model-answers.md) contain user-supplied interview material. They are not inputs to the general-public question bank and should not be included in a public release unless separately reviewed and sanitized with explicit authorization.
