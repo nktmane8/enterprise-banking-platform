@@ -49,7 +49,7 @@ static String reverseKeepingSpaces(String input) {
 }
 ```
 
-Time O(n), auxiliary space O(n) for the code-point array. This handles supplementary code points without splitting surrogate pairs, but it does not preserve full grapheme clusters (for example, a base letter plus combining mark). All code points classified as whitespace by Character.isWhitespace remain at their original positions; define a different Unicode whitespace policy if the input contract requires one.
+Think of the input as fixed whitespace slots with movable non-whitespace code points. The invariant is that every position outside the current [left, right] window is already final, and every whitespace code point remains at its original index. For `a b c`, the swaps produce `c b a`; the middle space is never moved. The code-point array makes the operation O(n) time and O(n) auxiliary space. Supplementary code points are not split, but grapheme clusters (such as a letter plus combining mark) may still be split semantically; use Unicode grapheme segmentation if that is the actual requirement. `Character.isWhitespace` defines the whitespace policy used here.
 
 
 **Further question: Does reversing a Java String reverse user-perceived characters correctly?**
@@ -81,7 +81,7 @@ static long largestPrimeFactor(long value) {
 }
 ```
 
-Time O(√n) worst case, O(1) auxiliary space. Test prime input, powers of two, repeated factors and large values. The method accepts positive long values only; the result for 1 is undefined and rejected.
+The invariant is that all prime factors removed so far are represented by `largest`, while `n` contains only factors not yet processed. For 84, remove two twice (remaining 21), remove three (remaining 7), then stop because no divisor up to the square root remains; the residual 7 is prime. The loop condition `divisor <= n / divisor` avoids multiplication overflow. Worst-case time is O(√n), auxiliary space O(1). Test a prime, a power of two, repeated factors, 2, and Long.MAX_VALUE. Values below two are rejected.
 
 
 **Further question: How do you avoid overflow in the factorization loop?**
@@ -120,7 +120,7 @@ static List<Integer> topKFrequent(int[] values, int k) {
 }
 ```
 
-Let n be input length and u distinct count. Expected time O(n + u log k), space O(u + k). This implementation returns fewer than k values when there are fewer than k distinct values. With the final reverse, equal-frequency values are returned in ascending numeric-key order; state the required tie policy in an interview.
+Use a frequency map followed by a size-k min-heap: the heap invariant is that it contains the best k candidates seen so far, with the least desirable candidate at its root. For `[1,1,1,2,2,3]` and k=2, the counts are 1→3, 2→2, 3→1; the heap discards 3 and returns 1 and 2. Expected time is O(n + u log k), space O(u + k), where u is the number of distinct values. If k exceeds u, all distinct values are returned. Equal-frequency values are returned in ascending numeric-key order after the final reverse; make this tie rule part of the API contract.
 
 
 **Further question: When does a heap beat sorting for top-K?**
@@ -164,7 +164,7 @@ static List<Interval> mergeIntervals(List<Interval> input) {
 }
 ```
 
-Time O(n log n), space O(n) for sorting/output. Clarify whether touching endpoints should merge and whether input may be mutated.
+Sorting establishes nondecreasing start positions. The scan invariant is that `start..end` is the merged union of all intervals processed since the last emitted range. For `[(1,3),(2,6),(8,10),(15,18)]`, the first two merge to `(1,6)`, while the remaining intervals are emitted separately. Sorting costs O(n log n); the result and sorted copy require O(n) space. This implementation treats touching endpoints as overlapping (`next.start() <= end`) and does not mutate the input list.
 
 
 **Further question: How would you adapt interval merging for streaming input?**
@@ -196,7 +196,7 @@ static List<Integer> bfs(Map<Integer, List<Integer>> graph, int source) {
 }
 ```
 
-Time O(V + E), space O(V) for visited/queue/output. This visits only the source's reachable component. For disconnected graphs, loop over all vertices and start BFS for each unvisited vertex. BFS finds shortest paths by edge count in unweighted graphs; use Dijkstra for non-negative weighted edges and Bellman-Ford when negative edges are allowed (with negative-cycle handling).
+The queue contains discovered vertices whose neighbours have not yet all been explored; `visited` is updated at enqueue time, so each vertex enters the queue at most once. For edges 1→2, 1→3, 2→4 and 3→4, starting at 1 visits `[1,2,3,4]`; vertex 4 is enqueued only once. Time is O(V+E) over the reachable component and auxiliary space is O(V). The method visits only vertices reachable from `source`; for a disconnected graph, start a BFS from every still-unvisited vertex. BFS gives shortest paths by edge count in unweighted graphs; use Dijkstra for non-negative weights or Bellman–Ford when negative weights are allowed.
 
 
 **Further question: Why mark a BFS node visited when enqueuing rather than when dequeuing?**
@@ -212,7 +212,26 @@ For unweighted graphs, BFS finds shortest paths by edge count. For non-negative 
 
 ## LRU cache design
 
-A classic O(1) average LRU uses a HashMap from key to doubly linked-list node and a list ordered from least-recently-used to most-recently-used. get moves a node to the tail; put updates/inserts and evicts the head when capacity is exceeded. Java's access-order LinkedHashMap provides a concise single-threaded implementation; concurrent production use needs a thread-safe cache design, bounded memory/weight, expiry and metrics.
+A least-recently-used cache evicts the entry that has gone unused for the longest time. A classic implementation combines a hash map with a doubly linked list so lookup, promotion and eviction are O(1) on average. Java's access-order `LinkedHashMap` already maintains this ordering and is a concise Java 17 implementation:
+
+```java
+final class LruCache<K, V> extends LinkedHashMap<K, V> {
+    private final int capacity;
+
+    LruCache(int capacity) {
+        super(Math.max(1, capacity), 0.75f, true);
+        if (capacity < 1) throw new IllegalArgumentException("capacity must be positive");
+        this.capacity = capacity;
+    }
+
+    @Override
+    protected boolean removeEldestEntry(Map.Entry<K, V> eldest) {
+        return size() > capacity;
+    }
+}
+```
+
+The access-order flag makes a successful `get` move the entry to most-recently-used position. With capacity two, `put(A)`, `put(B)`, `get(A)`, `put(C)` evicts B because A was just accessed. The invariant is that iteration order runs from least recently used to most recently used and the map never retains more than `capacity` entries after a put. Expected get/put time is O(1); space is O(capacity). This class is not thread-safe. A synchronized wrapper serializes access and iteration still requires synchronizing on the wrapper; a production cache may need bounded weight, TTL, load coalescing and metrics.
 
 
 **Further question: How would you make an LRU cache safe under concurrency and bounded by weight?**
