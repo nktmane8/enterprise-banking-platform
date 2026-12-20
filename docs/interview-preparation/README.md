@@ -14,9 +14,12 @@ This section consolidates interview questions and senior-level preparation answe
 - [DSA Coding Patterns and Formula Reference](../../learning-academy/dsa/coding-patterns-and-formula-reference.md): pattern recognition, formulas, complexity, edge cases, mappings for coding tasks 1–36 and expected coding model answers.
 - [Expected High-Yield Questions and Answers](expected-high-yield-questions-and-answers.md): 24 expected/general Senior Java interview questions across 12 topics, answered with mechanisms, use cases, correctness, complexity, trade-offs and operations. Kept separate from transcript-derived questions.
 
-## Technical answer standard
+## Mandatory senior interview answer standard
 
-Technical model answers should naturally explain concepts, internal mechanisms, practical implementation, correctness and performance, alternatives, and relevant production operations. The linked editorial guidance is for authors and reviewers only; do not mention it or present it as a formula in interview answers.
+- [Seven-section technical answer quality standard](../TECHNICAL_ANSWER_FRAMEWORK.md): mandatory structure for substantial Senior Java / Technical Lead / Staff / Solution Architect answers.
+- [Reusable senior interview answer template](SENIOR_INTERVIEW_ANSWER_TEMPLATE.md): copy-ready structure for technical and coding/DSA answers.
+
+Substantial answers must cover all seven sections in order: Concept and Production Context; Internal Working and Execution Flow; Production-Grade Java Implementation; Failure Scenarios, Correctness, Complexity and Edge Cases; Trade-offs, Alternatives and Best Practices; Production Operations, Monitoring, Security and Scalability; Senior-Level Interview Follow-up Questions with Detailed Answers. Coding answers add intuition, DSA pattern, formula, invariant, dry run, optimized Java 17 code, complexity, edge/overflow handling and alternatives. Do not use simplified What/How/Used or What/How/When answers.
 
 ## How to use this material
 
