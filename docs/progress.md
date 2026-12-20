@@ -1,6 +1,6 @@
 # Project Progress Tracker
 
-Last reconciled: 2026-12-20 (main at `48cb46bec95747bb17f111ca57a9cc6b02d47026`; PRs #74–#77 merged; PR #77 exact-head CI [#50527100558](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50527100558) passed; post-merge main CI [#50585421623](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50585421623) running at last check)
+Last reconciled: 2026-12-20 (main at `48cb46bec95747bb17f111ca57a9cc6b02d47026`; PRs #74–#77 merged; PR #77 exact-head CI [#50527100558](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50527100558) passed; post-merge main CI [#50585421623](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50585421623) passed)
 Source of truth: this file on `main`. Legacy `docs/PROJECT_PROGRESS.md` and `docs/PROJECT_TRACKER.md` are historical snapshots; do not use them to infer current PR status. Update it in the same PR as meaningful project work.
 Rule: a topic is eligible to start only when every dependency is marked **Done**. **Unverified** is not Done.
 
@@ -13,7 +13,7 @@ Rule: a topic is eligible to start only when every dependency is marked **Done**
 | Java baseline | Java 17 |
 | Backend baseline | Spring Boot / Maven |
 | Test baseline | JUnit 5, Mockito; Testcontainers for integration tests |
-| Main CI at recorded commit | Java CI run [#50585421623](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50585421623) for `48cb46be` was in progress at last check; post-merge result pending |
+| Main CI at recorded commit | Java CI run [#50585421623](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50585421623) for `48cb46be` completed successfully |
 | Project purpose | Learning platform only; no production deployment, real integrations or live financial activity |
 | Financial safety | Synthetic data only; disposable local/test infrastructure; no secrets or real PII |
 
@@ -272,15 +272,15 @@ Additional branches reported on 2026-12-19:
 ## Repository audit and DSA pattern/formula reference — 2026-12-20
 
 - PR #77 merged at `48cb46bec95747bb17f111ca57a9cc6b02d47026`. Exact PR-head CI [#50527100558](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50527100558) passed on `be34054d09145746e493da94c2e47ac975866ce3`; both Java learning labs and simulated banking application checks succeeded.
-- Post-merge main CI [#50585421623](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50585421623) was running at the last check. Do not mark it passed until the run completes successfully.
+- Post-merge main CI [#50585421623](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50585421623) completed successfully for merge commit `48cb46bec95747bb17f111ca57a9cc6b02d47026`.
 - Recursive tree inventory at the PR #77 merge commit: 377 tracked files, 222 Markdown, 131 Java, 40 Java test-like files, 181 Academy Markdown files, 49 docs, 18 Java-learning-lab files and 125 banking-platform files.
 - Added `learning-academy/dsa/README.md` and `coding-patterns-and-formula-reference.md`: pattern cues, prefix/difference-sum formulae, sliding windows, two pointers, binary search, stack/heap, intervals, BFS/DFS, topological sort, DSU, backtracking, DP, greedy, trie, bit manipulation and safe numeric formulae.
 - Mapped coding tasks 1–36 to the underlying DSA pattern, algorithmic invariant, formula or application concept. Added expected/general model answers with What/How/Used/Correctness & Complexity/Trade-offs/Production sections.
 - Kept expected questions separate from transcript-derived questions. Qualitative priority labels are revision guidance, not measured probabilities.
 - Cross-linked the DSA reference from the root README, Academy index, coding topic guide and interview index. Updated the skills matrix to keep DSA at Learning — partial; no executable DSA lab or test status was inferred from documentation.
 - Repository audit report: `docs/engineering/repository-academy-audit-2026-12-20.md`. It records inventory, navigation/traceability checks, Java 17/21 compatibility boundaries and explicit unverified work.
-- Current branch: `docs/dsa-pattern-formula-reference-2026-12-20`. PR #78 is the dedicated review path; exact-head CI, merge and post-merge main CI are pending.
+- Current branch: `docs/dsa-pattern-formula-reference-2026-12-20`. [PR #78](https://github.com/nktmane8/enterprise-banking-platform/pull/78) is the dedicated review path; exact-head CI, merge and post-merge main CI are pending.
 - **Completed:** PR #77 exact-head CI; PR #77 merge; repository inventory; DSA reference authoring and index cross-links.
-- **Pending:** PR #77 post-merge main CI; PR #78 exact-head CI/review/merge; PR #78 post-merge main CI.
+- **Pending:** PR #78 exact-head CI/review/merge; PR #78 post-merge main CI.
 - **Unverified:** Java 21 build compatibility; line-by-line review of all 131 Java files and 40 test files; external broker/database/cache/cloud runtime integration; complete security assurance.
 - **Failed:** no new failure recorded in this workstream. Missing evidence is not a pass.
