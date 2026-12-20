@@ -119,6 +119,38 @@ class JwtDecoderValidationTest {
     }
 
     @Test
+    void rejectsMalformedToken() {
+        assertThrows(JwtException.class, () -> decoder.decode("not-a-compact-jwt"));
+    }
+
+    @Test
+    void acceptsTokenAfterJwksSigningKeyRotation() throws Exception {
+        KeyPairGenerator generator = KeyPairGenerator.getInstance("RSA");
+        generator.initialize(2048);
+        KeyPair rotatedKey = generator.generateKeyPair();
+        RSAKey rotatedPublicJwk = new RSAKey.Builder(
+                (java.security.interfaces.RSAPublicKey) rotatedKey.getPublic())
+                .keyID("rotated-key")
+                .build();
+        jwks.set(new JWKSet(rotatedPublicJwk).toString());
+
+        Instant now = Instant.now();
+        JWTClaimsSet claims = new JWTClaimsSet.Builder()
+                .issuer(ISSUER)
+                .subject("synthetic-rotated-subject")
+                .audience(List.of(AUDIENCE))
+                .issueTime(Date.from(now.minusSeconds(5)))
+                .expirationTime(Date.from(now.plusSeconds(300)))
+                .build();
+        SignedJWT rotatedJwt = new SignedJWT(
+                new JWSHeader.Builder(JWSAlgorithm.RS256).keyID("rotated-key").build(),
+                claims);
+        rotatedJwt.sign(new RSASSASigner(rotatedKey.getPrivate()));
+
+        assertDoesNotThrow(() -> decoder.decode(rotatedJwt.serialize()));
+    }
+
+    @Test
     void rejectsExpiredToken() throws Exception {
         assertThrows(JwtException.class, () -> decoder.decode(token(
                 ISSUER, List.of(AUDIENCE), Instant.now().minusSeconds(60))));
