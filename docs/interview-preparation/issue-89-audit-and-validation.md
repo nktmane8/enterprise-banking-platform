@@ -15,18 +15,18 @@ The counts below are the number of level-two/level-three Markdown sections in ea
 
 | Topic | Guide | Baseline sections | Audit status |
 |---|---|---:|---|
-| Java Core and OOP | [01](../../learning-academy/interview-preparation/topics/01-java-core-oop.md) | 15 | Not audited |
-| Collections Framework | [02](../../learning-academy/interview-preparation/topics/02-collections-framework.md) | 11 | Initial review + expansion; validation pending |
-| Concurrency and multithreading | [03](../../learning-academy/interview-preparation/topics/03-concurrency-multithreading.md) | 14 | Not audited |
-| Streams and functional programming | [04](../../learning-academy/interview-preparation/topics/04-java-streams-functional.md) | 13 | Initial review + expansion; validation pending |
-| Spring Framework and Spring Boot | [05](../../learning-academy/interview-preparation/topics/05-spring-framework-boot.md) | 13 | Not audited |
-| JPA, Hibernate and SQL | [06](../../learning-academy/interview-preparation/topics/06-jpa-hibernate-sql.md) | 13 | Not audited |
-| Microservices and distributed systems | [07](../../learning-academy/interview-preparation/topics/07-microservices-distributed-systems.md) | 15 | Not audited |
-| Messaging and Kafka | [08](../../learning-academy/interview-preparation/topics/08-messaging-kafka.md) | 11 | Not audited |
-| Application security | [09](../../learning-academy/interview-preparation/topics/09-application-security.md) | 12 | Not audited |
-| DevOps, cloud and platform engineering | [10](../../learning-academy/interview-preparation/topics/10-devops-cloud-platform.md) | 11 | Not audited |
-| System design | [11](../../learning-academy/interview-preparation/topics/11-system-design.md) | 10 | Not audited |
-| Coding and DSA | [12](../../learning-academy/interview-preparation/topics/12-coding-and-dsa.md) | 10 | Not audited |
+| Java Core and OOP | [01](../../learning-academy/interview-preparation/topics/01-java-core-oop.md) | 15 | Q&A format revised; full content audit and validation pending |
+| Collections Framework | [02](../../learning-academy/interview-preparation/topics/02-collections-framework.md) | 11 | Q&A format revised; full content audit and validation pending |
+| Concurrency and multithreading | [03](../../learning-academy/interview-preparation/topics/03-concurrency-multithreading.md) | 14 | Q&A format revised; full content audit and validation pending |
+| Streams and functional programming | [04](../../learning-academy/interview-preparation/topics/04-java-streams-functional.md) | 13 | Q&A format revised; full content audit and validation pending |
+| Spring Framework and Spring Boot | [05](../../learning-academy/interview-preparation/topics/05-spring-framework-boot.md) | 13 | Q&A format revised; full content audit and validation pending |
+| JPA, Hibernate and SQL | [06](../../learning-academy/interview-preparation/topics/06-jpa-hibernate-sql.md) | 13 | Q&A format revised; full content audit and validation pending |
+| Microservices and distributed systems | [07](../../learning-academy/interview-preparation/topics/07-microservices-distributed-systems.md) | 15 | Q&A format revised; full content audit and validation pending |
+| Messaging and Kafka | [08](../../learning-academy/interview-preparation/topics/08-messaging-kafka.md) | 11 | Q&A format revised; full content audit and validation pending |
+| Application security | [09](../../learning-academy/interview-preparation/topics/09-application-security.md) | 12 | Q&A format revised; full content audit and validation pending |
+| DevOps, cloud and platform engineering | [10](../../learning-academy/interview-preparation/topics/10-devops-cloud-platform.md) | 11 | Q&A format revised; full content audit and validation pending |
+| System design | [11](../../learning-academy/interview-preparation/topics/11-system-design.md) | 10 | Q&A format revised; full content audit and validation pending |
+| Coding and DSA | [12](../../learning-academy/interview-preparation/topics/12-coding-and-dsa.md) | 10 | Q&A format revised; full content audit and validation pending |
 
 ## Execution sequence
 
@@ -62,12 +62,14 @@ For each DSA answer, additionally verify intuition, pattern, invariant, dry run,
 | 2026-12-21 | Created isolated working branch from the recorded main baseline. | `academy/issue-89-senior-interview-answers`; baseline SHA above. |
 | 2026-12-21 | Inventoried all 12 topic guides and recorded their section counts. | Counts above; inventory is not completion evidence. |
 | 2026-12-21 | First-pass review and answer expansion for Collections and Streams. | Added the ConcurrentHashMap.computeIfAbsent atomicity/side-effect boundary and Collector supplier/accumulator/combiner/finisher/characteristics contract. Primary Java SE 17 API sources checked: [ConcurrentHashMap](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html), [Collector](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/stream/Collector.html), and [Stream package guidance](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/stream/package-summary.html). Code snippets are illustrative and still require repository-level validation where executable. |
+| 2026-12-21 | Updated presentation standard across all 12 topic guides. | Removed experience-level labels and end-of-topic seniority-based follow-up sections; added relevant follow-up questions with answers immediately after selected main answers. Expanded follow-up explanations in all 12 topic files and aligned the Academy README, answer framework and authoring template. This is a format/content increment, not completion of the question-by-question audit. |
 
 ## Coordination and delivery notes
 
 - `docs/progress.md` is intentionally not edited in this first increment because GOV-001 / PR #99 currently owns that file under the shared task-claim protocol. Reconcile the issue #89 milestone into the progress tracker after that ownership is released; do not create a concurrent edit.
-- Incremental draft PR: https://github.com/nktmane8/enterprise-banking-platform/pull/100. Current review scope is the audit ledger, Academy index link, and the two topic expansions above. The PR remains draft.
-- Exact-head CI for the current draft head has not yet returned a run/result. No green CI or completed validation is claimed.
+- PR: https://github.com/nktmane8/enterprise-banking-platform/pull/100. Current branch includes the audit ledger, Academy index link, revised question/answer presentation policy, and follow-up answer expansions across all 12 topic guides.
+- The 12 guides still require complete question-by-question accuracy/source review, confirmation that every question has appropriate answered follow-ups, and executable code validation where applicable. No topic is marked verified solely because its presentation format was updated.
+- Re-run exact-head CI after this content increment; record its actual result before changing the PR from draft.
 
 ## Completion status
 
