@@ -103,7 +103,7 @@ A method reference is shorthand for a lambda that delegates to an existing metho
 
 ~~~java
 // Static method
-Function<String, BigDecimal> parse = new BigDecimal()::new; // Do not use: constructor references are shown below.
+Function<String, Integer> parser = Integer::parseInt;
 
 // Constructor
 Function<String, BigDecimal> amountFactory = BigDecimal::new;
@@ -115,14 +115,7 @@ Consumer<String> printer = System.out::println;
 Function<String, String> trimmed = String::trim;
 ~~~
 
-A static method reference uses `TypeName::staticMethod`, for example `Integer::parseInt`. A constructor reference uses `TypeName::new`. The first example above is intentionally invalid as a method-reference form; use the valid examples below:
-
-~~~java
-Function<String, Integer> parser = Integer::parseInt;
-Function<String, BigDecimal> amountFactory = BigDecimal::new;
-Consumer<String> printer = System.out::println;
-Function<String, String> trimmed = String::trim;
-~~~
+In a bound reference, the receiver (here, `System.out`) is already known. In an unbound reference, the receiver becomes the first argument supplied by the functional interface (here, the `String` passed to `apply`).
 
 Use a method reference when it makes the intent clearer. A lambda is preferable when it needs adaptation, additional validation, multiple operations or meaningful naming.
 
@@ -137,10 +130,10 @@ Functional interfaces expose composition methods:
 ~~~java
 Predicate<TransferCommand> underLimit =
         command -> command.amount().compareTo(limit) <= 0;
-Predicate<TransferCommand> knownChannel =
-        command -> allowedChannels.contains(command.channel());
+Predicate<TransferCommand> knownReferencePrefix =
+        command -> command.reference().startsWith("TX-");
 
-Predicate<TransferCommand> eligible = underLimit.and(knownChannel);
+Predicate<TransferCommand> eligible = underLimit.and(knownReferencePrefix);
 ~~~
 
 Composition makes policy reuse possible, but it is not a substitute for naming a complex business rule. If the chain becomes difficult to review, extract a named method or policy class and test it independently.
