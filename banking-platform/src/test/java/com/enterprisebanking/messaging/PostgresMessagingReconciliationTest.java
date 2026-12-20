@@ -436,7 +436,7 @@ class PostgresMessagingReconciliationTest {
                     PERFORM pg_sleep(1.5);
                     RETURN NEW;
                 END;
-                $$;;
+                $$;
                 """);
         jdbcTemplate.execute("""
                 CREATE TRIGGER trg_delay_reconciliation_snapshot_test
