@@ -1,6 +1,6 @@
 # Project Progress Tracker
 
-Last reconciled: 2026-12-20 (main at `e3ca7c998c13997af09a892100673125fcb9b57b`; PRs #74–#80 merged; PR #80 exact-head Java 17/21 CI [#50586824038](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50586824038) passed; post-merge main CI [#50586979790](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50586979790) passed)
+Last reconciled: 2026-12-20 (main at `25eeb95a7499ff2586b4cc356db17864a94c32c4`; PRs #81 and #82 merged; PR #82 exact-head Java 17/21 CI [#50613147633](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50613147633) passed; post-merge main CI [#50614845429](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50614845429) passed)
 Source of truth: this file on `main`. Legacy `docs/PROJECT_PROGRESS.md` and `docs/PROJECT_TRACKER.md` are historical snapshots; do not use them to infer current PR status. Update it in the same PR as meaningful project work.
 Rule: a topic is eligible to start only when every dependency is marked **Done**. **Unverified** is not Done.
 
@@ -9,11 +9,11 @@ Rule: a topic is eligible to start only when every dependency is marked **Done**
 | Item | Current value |
 |---|---|
 | Default branch | `main` |
-| Verified main commit at latest reconciliation | `e3ca7c998c13997af09a892100673125fcb9b57b` |
+| Verified main commit at latest reconciliation | `25eeb95a7499ff2586b4cc356db17864a94c32c4` |
 | Java baseline | Java 17 |
 | Backend baseline | Spring Boot / Maven |
 | Test baseline | JUnit 5, Mockito; Testcontainers for integration tests |
-| Main CI at recorded commit | Java CI run [#50586979790](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50586979790) for `e3ca7c99` completed successfully |
+| Main CI at recorded commit | Java CI run [#50614845429](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50614845429) for `25eeb95a` completed successfully on Java 17 and Java 21 |
 | Project purpose | Learning platform only; no production deployment, real integrations or live financial activity |
 | Financial safety | Synthetic data only; disposable local/test infrastructure; no secrets or real PII |
 
@@ -163,7 +163,7 @@ Additional branches reported on 2026-12-19:
 - Extended topics: active listening, concise executive updates, storytelling with evidence, stakeholder alignment, influencing without authority, mentoring, conflict resolution, delegation, decision-making and production incident leadership.
 - The track uses practical engineering scenarios (architecture reviews, design disagreements, delivery risks, production incidents and stakeholder updates), one exercise at a time, with feedback and a stronger example response.
 - Communication frameworks include PREP for concise opinions, BLUF for executive updates, SBAR for incident communication and STAR for behavioural evidence.
-- Learning status: Planned. No application code or runtime capability is implied. See `learning-academy/engineering-leadership/README.md` and the Academy curriculum.
+- Learning status: Learning — partial. Lessons 02–06 (confidence/focus, speech clarity, voice impact, stakeholder influence, and conflict/incident leadership) are authored and indexed; learner practice and Lesson 01 (code reviews, mentoring and delivery planning) remain pending. No application code or runtime capability is implied.
 
 
 ## Recovery audit — unfinished agent branches (2026-12-19)
@@ -296,7 +296,7 @@ Additional branches reported on 2026-12-19:
 - Updated expected/general model-answer dimension labels to remove the simplified What/How/Used framing. Transcript-derived questions remain a separate evidence category.
 - Coding/DSA answers additionally require problem-solving intuition, DSA pattern, formula/mathematical reasoning, algorithm invariant, dry run, optimized Java 17 solution, complexity, edge/overflow handling and alternatives.
 - The repository remains Java 17 source/release compatible; Java 21-only APIs must be labelled separately.
-- Branch: `docs/senior-interview-answer-standard-2026-12-20`. PR and exact-head CI evidence are pending. This documentation change does not claim that all existing interview answers have been individually expanded to full spoken-answer depth; the standard is now mandatory for new and revised substantial answers, and legacy answer expansion remains a tracked follow-up.
+- Merged through [PR #81](https://github.com/nktmane8/enterprise-banking-platform/pull/81) at `983263bb0cf2fbe330a7fc8641a23f8e1d369645`. Exact-head Java 17/21 CI [#50603173908](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50603173908) and post-merge main CI [#50612933348](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50612933348) passed. Legacy answer expansion and answer-level source verification remain tracked follow-ups; the merged standard does not imply every legacy answer has been individually audited.
 
 
 ## General-public question bank and natural answer style — 2026-12-20
@@ -308,7 +308,7 @@ Additional branches reported on 2026-12-19:
 - Converted the 24 expected/general model-answer bodies from labelled dimension bullets into connected prose. Priority labels are qualitative learning priorities, not measured interview frequencies.
 - Updated public interview indexes, Academy instructions, root README and scenario-priority guidance.
 - Public-source baseline includes Oracle Java SE 17 specifications/API, Spring Framework and Boot documentation, Apache Kafka documentation, PostgreSQL documentation, Redis, OWASP Cheat Sheets, OpenTelemetry, AWS Well-Architected and Kubernetes documentation. Individual answer-level source verification remains a follow-up quality gate; the source register does not claim every legacy answer is already fully audited.
-- Branch: `docs/senior-interview-answer-standard-2026-12-20`. Updated PR-head CI is pending.
+- Merged with PR #81. Exact-head and post-merge Java 17/21 CI passed; the archive remains separate from the public question bank and must be sanitized before any public release.
 
 ## Java 17 lambdas and functional interfaces — 2026-12-20
 
@@ -316,5 +316,21 @@ Additional branches reported on 2026-12-19:
 - The lesson explains the motivation for passing behaviour as a value, functional-interface contracts, target typing, standard `java.util.function` interfaces, lambda syntax, method-reference forms, composition, effectively-final capture, checked-exception boundaries, side effects and the Java 17 `invokedynamic` implementation model.
 - Added an isolated synthetic transfer-policy lab: `TransferCommand`, `TransferDecision` and `TransferBatchProcessor`, with JUnit 5 tests for order preservation, predicate composition, immutable results, null/invalid input, mapper contract violations and exception propagation.
 - Updated the Java track sequence and Academy lesson index. No Spring Boot application or banking-platform runtime code was changed.
-- Branch: `java/lesson-11-lambdas-functional-interfaces`. Implementation and documentation are authored; exact-head Java 17/21 CI and post-merge validation remain pending. The lesson must not be marked tested until those jobs pass.
+- Merged through [PR #82](https://github.com/nktmane8/enterprise-banking-platform/pull/82) at `25eeb95a7499ff2586b4cc356db17864a94c32c4`. Exact-head Java 17/21 CI [#50613147633](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50613147633) and post-merge main CI [#50614845429](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50614845429) passed. Learner practice and exercise completion remain pending.
 - Scope boundary: the lab is an in-memory learning example, not payment authorization, persistence, balance reservation or a production transfer workflow.
+
+
+## Current unfinished-work reconciliation — 2026-12-20
+
+- Verified main: `25eeb95a7499ff2586b4cc356db17864a94c32c4`. PR #82 post-merge CI run [#50614845429](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50614845429) passed both Java 17 and Java 21 jobs.
+- Current remote inventory: 82 branches total (81 non-main), 82 closed pull requests (68 merged, 14 closed without merge), zero open pull requests and zero open issues. The 509-entry recursive Git tree is not a line-by-line quality audit.
+- The 14 closed/unmerged PRs are superseded or intentionally rejected variants: #25→#29; #26 stale tracker snapshot; #35/#40→#41; #37→#39; #42→#43; #46/#47/#50→#51; #49→#52; #56/#58→#59; #63→#68 for concurrency tests/ADR only (detached debit-policy classes intentionally not merged); #65→#66/#68. No closed PR is still open work merely because its branch remains.
+- The 40 non-main branches without a merged PR are legacy/no-PR or superseded branches already dispositioned in [the branch audit](engineering/BRANCH_AUDIT_2026-12-19.md). The 13 later branches associated with PRs #70–#82 all have merged PRs. No unique unreviewed implementation was identified in the recorded branch dispositions.
+- Remote branch deletion was not performed: the available GitHub integration does not expose a branch/ref DELETE operation. Branches remain preserved; do not claim a main-only remote.
+- Java Core: Generics (track order 6) is merged through PR #69; Lambdas (order 7) is merged through PR #82. Their authored lessons/labs are present and Java 17/21 CI has passed. Learner practice is separate from repository implementation. Stream API and Collectors (order 8) is the next Core Java lesson; it is not started by this reconciliation.
+- Engineering Leadership: lessons 02–06 are authored; learner practice and advanced Lesson 01 remain pending.
+- DSA remains Learning — partial: pattern/formula reference and BFS/DFS lessons exist, but progressive executable Java 17 solutions and tests are pending.
+- High-priority application gaps remain: verify end-to-end transfer/ledger financial invariants and balance projection/reconciliation; run disposable PostgreSQL and broker-backed Kafka integration suites; validate trusted issuer/JWKS and authorization policy; perform threat modelling and security testing. Outbox dispatcher and Kafka DLT code are merged, but broker-backed runtime behaviour is not proven by Java-only CI.
+- Redis, RabbitMQ, React UI, Kubernetes deployment simulations, performance/load testing and broader cloud/on-prem operational validation remain planned or unverified. The 106 intentionally unstarted curriculum placeholders remain planned; they are not half-completed work.
+- Repository-wide line-by-line review of all 131 application Java files and 40 test-like Java files remains unverified. CI success is not a substitute for that review.
+- Interview quality follow-ups: verify legacy answers against primary sources individually; keep transcript-derived content separate and sanitize the private transcript archive before any public release. Seven historical interview transcripts were previously reported unavailable and must not be fabricated.
