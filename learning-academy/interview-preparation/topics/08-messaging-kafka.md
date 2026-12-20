@@ -31,6 +31,21 @@ For durable production, commonly evaluate:
 It prevents duplicate log entries caused by producer retries within the producer's supported session/sequence semantics. It does not make arbitrary database side effects exactly once, deduplicate application-level commands across unrelated producer sessions, or guarantee end-to-end exactly-once processing by itself.
 
 
+
+## What are Kafka replication factor and in-sync replicas?
+
+The replication factor is the number of replicas maintained for each partition. One replica is the leader for reads/writes under the normal protocol, while followers replicate the log. The in-sync replica (ISR) set contains replicas considered sufficiently caught up according to broker policy. Producer acknowledgements and min.insync.replicas together influence the durability/availability trade-off.
+
+With acks=all, the leader waits for acknowledgement from the current ISR; min.insync.replicas sets the minimum ISR size required for writes. A higher replication factor alone does not guarantee that every replica is current or that an acknowledged record survives every correlated failure. Monitor ISR changes, under-replicated partitions and broker health.
+
+**Further question: What happens when ISR size falls below min.insync.replicas?**
+
+A producer configured with acks=all can receive a not-enough-replicas error and the write is rejected rather than accepted under a weaker acknowledgement condition. The application must classify the error and retry within a bounded deadline.
+
+**Further question: Does replication factor three mean the record is always stored on three healthy brokers?**
+
+No. It is the configured replica count, while ISR membership can shrink due to lag or broker failure. Durability depends on the current ISR, acknowledgement policy, minimum ISR, storage and correlated failure assumptions.
+
 ## KafkaTemplate and serialization
 
 Spring Kafka's KafkaTemplate sends a ProducerRecord containing topic, optional key, value, headers and optional partition/timestamp. Serializers convert key/value objects to bytes; consumers use matching deserializers. Use an explicit, versioned event schema (Avro/Protobuf/JSON Schema or carefully governed JSON) and schema compatibility rules. Do not serialize arbitrary Java object graphs as a public event contract.
@@ -54,6 +69,21 @@ A rebalance redistributes partitions when group membership or subscription chang
 
 The consumer can be considered unresponsive and removed from the group, triggering a rebalance. Work already performed may be repeated if its offset was not committed. Bound processing time, use pause/resume or suitable batch sizes, and commit only after durable processing according to the chosen delivery model.
 
+
+
+## What is the difference between a Kafka consumer and a consumer group?
+
+A consumer is a client instance that polls records and processes assigned partitions. A consumer group is a set of consumers sharing a group ID; Kafka coordinates partition assignment so each partition is assigned to at most one active consumer in that group at a time. Different groups can independently read the same topic and maintain separate offsets.
+
+The number of active consumers in a group is limited by the number of partitions. Extra consumers remain idle for that topic until partitions become available. Group membership changes can trigger rebalances, so scale-out must be balanced against rebalance cost and downstream capacity.
+
+**Further question: Can two consumers in the same group process the same partition concurrently?**
+
+Under a stable group assignment, one active group member owns a partition at a time. Rebalances and in-flight work can still create duplicate business effects if offsets and external side effects are not coordinated; idempotency remains necessary.
+
+**Further question: How can multiple independent applications consume the same topic?**
+
+Give each application or logical subscriber its own consumer-group ID. Each group tracks its own offsets and receives the topic stream independently, subject to retention and authorization.
 
 ## At-most-once, at-least-once and exactly-once
 
