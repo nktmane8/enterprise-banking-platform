@@ -456,6 +456,21 @@ class PostgresMessagingReconciliationTest {
 
         ExecutorService executor = Executors.newSingleThreadExecutor();
         try {
+            jdbcTemplate.execute("""
+                    CREATE OR REPLACE FUNCTION delay_reconciliation_snapshot_test()
+                    RETURNS trigger LANGUAGE plpgsql AS $
+                    BEGIN
+                        PERFORM pg_sleep(3);
+                        RETURN NEW;
+                    END;
+                    $;
+                    """);
+            jdbcTemplate.execute("""
+                    CREATE TRIGGER trg_delay_reconciliation_snapshot_test
+                    BEFORE INSERT ON reconciliation_run
+                    FOR EACH ROW EXECUTE FUNCTION delay_reconciliation_snapshot_test();
+                    """);
+
             Future<ReconciliationResult> reconciliation = executor.submit(
                     reconciliationService::reconcile);
             // The PostgreSQL trigger holds the reconciliation transaction after its
@@ -472,7 +487,7 @@ class PostgresMessagingReconciliationTest {
                     INR,
                     new TransferAmount(new BigDecimal("20.00"), INR));
             TransferExecutionResult transfer = transferOrchestrationService.execute(transferRequest);
-            assertEquals(false, transfer.replayed());
+            assertFalse(transfer.replayed());
 
             ReconciliationResult result = reconciliation.get(10, TimeUnit.SECONDS);
             assertEquals(2, result.accountCount(),
@@ -484,12 +499,12 @@ class PostgresMessagingReconciliationTest {
                     "The transfer journal must commit even while reconciliation is running");
             assertEquals(1L, countWhere("journal_entry", "reference like 'TRANSFER:%'"));
             assertEquals(1L, count("outbox_event"));
-            assertEquals(new BigDecimal("80.00"), jdbcTemplate.queryForObject(
+            assertEquals(0, jdbcTemplate.queryForObject(
                     "select available_balance from bank_account where id = ?",
-                    BigDecimal.class, BANK_ACCOUNT_ID));
-            assertEquals(new BigDecimal("20.00"), jdbcTemplate.queryForObject(
+                    BigDecimal.class, BANK_ACCOUNT_ID).compareTo(new BigDecimal("80.00")));
+            assertEquals(0, jdbcTemplate.queryForObject(
                     "select available_balance from bank_account where id = ?",
-                    BigDecimal.class, destinationAccount));
+                    BigDecimal.class, destinationAccount).compareTo(new BigDecimal("20.00")));
             assertEquals(0L, count("reconciliation_exception"));
         } finally {
             jdbcTemplate.execute(
