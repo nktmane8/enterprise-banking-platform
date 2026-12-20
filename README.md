@@ -2,6 +2,8 @@
 
 A **learning-only** Java 17 and Spring Boot education repository. It uses a simulated banking domain to teach Core Java, JVM internals, enterprise backend engineering, testing and architecture. It is not a production banking application.
 
+Start here: [Project and Implementation Guide](docs/PROJECT_IMPLEMENTATION_GUIDE.md) — architecture overview, actual technology stack, repository map, transfer flow, ledger and messaging design, security, testing, and implementation boundaries.
+
 ## Goals
 
 - Build an end-to-end simulated digital banking platform.
