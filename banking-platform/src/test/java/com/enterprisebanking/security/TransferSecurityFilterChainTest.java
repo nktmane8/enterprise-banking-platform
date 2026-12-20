@@ -7,6 +7,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -75,7 +77,7 @@ class TransferSecurityFilterChainTest {
 
     @Test
     void transferWriteScopePassesTheRealSecurityFilterChain() throws Exception {
-        doThrow(new IllegalStateException("controller reached by authorized request"))
+        doThrow(new ResponseStatusException(HttpStatus.BAD_REQUEST, "synthetic controller response"))
                 .when(orchestrationService).execute(any(TransferRequest.class));
 
         mockMvc.perform(post("/api/v1/transfers")
@@ -83,7 +85,7 @@ class TransferSecurityFilterChainTest {
                                 .authorities(new SimpleGrantedAuthority("SCOPE_transfers.write")))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(TRANSFER_JSON))
-                .andExpect(status().is5xxServerError());
+                .andExpect(status().isBadRequest());
 
         verify(orchestrationService).execute(any(TransferRequest.class));
     }
