@@ -68,7 +68,7 @@ static long countSubarraysWithSum(int[] values, long target) {
     long prefix = 0L, count = 0L;
     for (int value : values) {
         prefix = Math.addExact(prefix, value);
-        count = Math.addExact(count, frequency.getOrDefault(prefix - target, 0L));
+        count = Math.addExact(count, frequency.getOrDefault(Math.subtractExact(prefix, target), 0L));
         frequency.merge(prefix, 1L, Math::addExact);
     }
     return count;
@@ -213,6 +213,22 @@ Java masks shift distances (int: 5 low bits, long: 6 low bits); validate bit ind
 | Combinations | n!/(r!(n-r)!) | Prefer multiplicative recurrence / BigInteger |
 
 Use Math.addExact/subtractExact/multiplyExact or BigInteger when silent overflow is unacceptable. A cast after an int expression overflowed is too late: widen operands first.
+
+### 3.21 Kadane and common array recurrences
+
+- Maximum non-empty subarray: endingHere = max(x, endingHere + x); best = max(best, endingHere). O(n), O(1).
+- Maximum product subarray: track maxEnding and minEnding because multiplying by a negative swaps their roles. O(n), O(1).
+- Product except self: prefix product before i multiplied by suffix product after i; O(n), O(1) extra excluding output. Define zero/overflow semantics.
+- Arithmetic sum 1..n: n(n+1)/2; divide an even factor before multiplying and widen first.
+- Binary exponentiation: if exponent bit is set multiply result by base; square base and shift exponent; O(log exponent). Negative exponent and minimum integer exponent need explicit handling.
+
+### 3.22 Weighted shortest paths
+
+- **0-1 BFS:** when relaxing a zero-weight edge, push to deque front; for weight one, push to back. O(V+E) for weights restricted to 0/1.
+- **Dijkstra:** relax dist[v] = min(dist[v], dist[u] + weight(u,v)); use a min-priority queue and ignore stale queue entries. With adjacency lists and a binary heap, O((V+E) log V). Requires non-negative edge weights.
+- **Bellman-Ford:** relax every edge V-1 times; a further possible relaxation indicates a reachable negative cycle. O(VE), supports negative edges.
+- **Floyd-Warshall:** dist[i][j] = min(dist[i][j], dist[i][k] + dist[k][j]); O(V^3) time and O(V^2) space for all-pairs paths.
+- In all weighted algorithms, use a safe infinity sentinel and guard addition to avoid overflow; distinguish unreachable nodes from large valid distances.
 
 ## 4. Existing repository coding tasks — concept map
 
