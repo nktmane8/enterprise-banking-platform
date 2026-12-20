@@ -10,6 +10,12 @@ Stateless operations can process an element without remembering prior elements. 
 
 A stream pipeline is usually evaluated in a fused traversal rather than materializing a collection after every stage. This can reduce intermediate allocations, but operations such as sorting still require buffering.
 
+
+**Further question: Why are intermediate stream operations called lazy?**
+
+They build a pipeline description and generally do not traverse the source until a terminal operation begins. This allows the implementation to fuse operations and short-circuit where possible. A stream is single-use; do not reuse it after a terminal operation.
+
+
 ## Group employees by department, sort salary descending and calculate averages
 
 For ordinary integer/decimal reporting, group first and then apply a downstream collector. Salary should be represented as BigDecimal in financial/business code; do not use averagingDouble when exact decimal semantics are required.
@@ -42,6 +48,12 @@ record SalaryStats(BigDecimal total, long count) {
 
 Handle empty groups explicitly; division by zero is not a meaningful average. If sorting all groups is unnecessary, avoid the extra O(n log n) sorting cost.
 
+
+**Further question: How do you avoid sorting every group when only the top employee is needed?**
+
+Use a downstream maxBy collector or maintain a maximum per group rather than sorting the entire group. Sorting costs O(m log m) for a group of size m, while finding a maximum is O(m). Define tie-breaking and null salary policy explicitly.
+
+
 ## Count the frequency of each item
 
 ```java
@@ -51,11 +63,23 @@ Map<String, Long> frequencies = items.stream()
 
 Expected time is O(n) with a hash-based map and O(k) space for k distinct values. Use a map supplier such as TreeMap::new if sorted keys are required; that changes the expected time to O(n log k). Define null handling explicitly because collector/map implementations may differ in null-key support.
 
+
+**Further question: When can groupingByConcurrent help?**
+
+It can help a parallel pipeline aggregate into a concurrent map when the collector and downstream operations support the required semantics and contention is acceptable. Hot keys can still serialize updates, and unordered results may differ in iteration order. Benchmark against sequential grouping.
+
+
 ## groupingBy versus partitioningBy
 
 `groupingBy` groups by an arbitrary classifier and can produce any number of buckets. `partitioningBy` classifies using a Predicate and creates the true/false partitions. Both support downstream collectors such as counting, mapping, summing, reducing and collectingAndThen.
 
 Use partitioningBy when the domain is genuinely binary; use groupingBy for categories such as department, status or transaction type. A partition may contain an empty list/count; do not assume both sides are non-empty.
+
+
+**Further question: When is partitioningBy clearer than groupingBy?**
+
+Use partitioningBy for a boolean predicate that divides elements into true and false groups. Use groupingBy when there are multiple classification keys or a meaningful classifier value. Both can accept downstream collectors for counts, sums or nested reductions.
+
 
 ## map versus flatMap
 
@@ -137,11 +161,23 @@ List<String> names = employees.stream().filter(eligible).map(toName).toList();
 
 Captured local variables must be final or effectively final. Lambdas capture values/references; they do not automatically make captured mutable objects thread-safe.
 
+
+**Further question: Can a functional interface contain default and static methods?**
+
+Yes. It must have exactly one abstract method after accounting for methods matching public Object methods; default and static methods do not add abstract-method obligations. The @FunctionalInterface annotation asks the compiler to verify the contract.
+
+
 ## Why should stream operations avoid side effects?
 
 Side effects make ordering, parallel execution and failure handling harder to reason about. A stream pipeline may execute lazily, may short-circuit, and a parallel stream may process elements on different threads and in different orders. Mutating a shared ArrayList from a parallel forEach is unsafe.
 
 Prefer transformations and collectors. If an operation must cause an external effect (for example, publish a message), make the boundary explicit and consider partial failure: a stream does not provide transactionality or exactly-once side effects.
+
+
+**Further question: Why is modifying an external ArrayList inside parallel forEach unsafe?**
+
+Multiple worker threads may mutate the same non-thread-safe list concurrently, causing data races or corruption. Use a collector that owns isolated accumulation containers, or use a correctly synchronized concurrent structure when shared mutation is truly required.
+
 
 ## Sequential versus parallel streams
 
@@ -167,6 +203,12 @@ Do not issue unbounded blocking database calls from a parallel stream. Prefer ba
 Ordered streams preserve encounter order for operations that require it. `findFirst` honours encounter order and may constrain parallel execution. `findAny` may return any matching element and can be more flexible for parallel processing. Calling `unordered()` can enable optimizations only when the application does not require the original order.
 
 A HashMap stream has no guaranteed encounter order. Never rely on an unspecified order for a business decision or deterministic API response.
+
+
+**Further question: When can findAny be preferable to findFirst?**
+
+findAny permits the implementation to return any matching element and can short-circuit more freely in parallel pipelines. findFirst must respect encounter order when one exists. Use findAny only when any match satisfies the business requirement.
+
 
 ## Optional and null handling
 
