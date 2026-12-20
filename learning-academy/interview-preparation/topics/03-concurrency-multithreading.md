@@ -87,7 +87,7 @@ The volatile write/read pair safely publishes the prior config write. If config 
 
 **Further question: How would you prove that a publication pattern is safe under the Java Memory Model?**
 
-Identify a specified happens-before edge—such as monitor unlock/lock, volatile write/read, thread start/join, or safe initialization of final fields—and show that every reader is ordered after the publishing write. If no such edge exists, timing or testing is not proof; use synchronization or immutable safe publication.
+Identify a specified happens-before edge—such as monitor unlock/lock, volatile write/read, thread start/join, or the special final-field initialization guarantees when the object does not escape during construction—and show that every reader is ordered after the publishing write. If no such edge exists, timing or testing is not proof; use synchronization or immutable safe publication.
 
 
 ## Safely increment a shared counter without synchronized
