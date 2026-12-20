@@ -100,11 +100,37 @@ Use `@EmbeddedId` with an `@Embeddable` key class or `@IdClass`. The key must im
 ```java
 @Embeddable
 public class LedgerEntryId implements Serializable {
+    @Serial
+    private static final long serialVersionUID = 1L;
+
+    @Column(name = "journal_id", nullable = false)
     private UUID journalId;
+
+    @Column(name = "line_number", nullable = false)
     private int lineNumber;
 
-    protected LedgerEntryId() {}
-    // constructor, accessors, equals and hashCode
+    protected LedgerEntryId() { } // required by the persistence provider
+
+    public LedgerEntryId(UUID journalId, int lineNumber) {
+        this.journalId = Objects.requireNonNull(journalId);
+        if (lineNumber < 1) throw new IllegalArgumentException("lineNumber must be positive");
+        this.lineNumber = lineNumber;
+    }
+
+    public UUID getJournalId() { return journalId; }
+    public int getLineNumber() { return lineNumber; }
+
+    @Override
+    public boolean equals(Object other) {
+        if (this == other) return true;
+        if (!(other instanceof LedgerEntryId that)) return false;
+        return lineNumber == that.lineNumber && journalId.equals(that.journalId);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(journalId, lineNumber);
+    }
 }
 
 @Entity
