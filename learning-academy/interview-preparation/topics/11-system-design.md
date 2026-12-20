@@ -26,6 +26,21 @@ Enforce uniqueness, referential integrity, valid state transitions where express
 The client retries with the same idempotency key or queries the command status by a stable reference. The service stores the key, request fingerprint and outcome atomically with the business effect, so a retry returns the original result and a changed payload under the same key is rejected. A timeout must not be interpreted as rollback.
 
 
+
+## What is the difference between functional and non-functional requirements?
+
+Functional requirements describe what the system must do: for example, submit a transfer, validate the source account, post balanced ledger entries and return a stable outcome. Non-functional requirements describe qualities and constraints such as latency, throughput, availability, durability, security, auditability, recovery objectives and cost.
+
+Make requirements measurable and prioritize them. “Fast” should become a latency target at a stated percentile and load; “highly available” should define a service objective and failure assumptions. Requirements drive architecture choices, capacity estimates, data consistency and operational design.
+
+**Further question: Why should you clarify requirements before drawing components?**
+
+The same feature can require very different architectures depending on volume, consistency, latency, regulatory/audit needs and recovery targets. Premature component selection creates complexity without proving that it satisfies the actual constraints.
+
+**Further question: What is an SLI, SLO and SLA?**
+
+An SLI is a measured indicator of service behaviour, such as successful request ratio or p99 latency. An SLO is an internal target for that indicator over a defined window. An SLA is a commitment to customers or partners, often with contractual consequences. Define the measurement and exclusions precisely.
+
 ## Design a notification platform
 
 Clarify channels, user preferences, consent, priority, ordering, delivery guarantees, provider quotas, retry window, deduplication and delivery-status requirements.
@@ -101,6 +116,21 @@ Identify the actual bottleneck from saturation metrics: CPU, memory/GC, connecti
 
 Often a shared dependency—database connections/locks, cache, message broker, or a downstream service—becomes the limit. Measure throughput, saturation and tail latency across the full request path; adding API replicas can increase pressure on the constrained dependency rather than increase end-to-end capacity.
 
+
+
+## What is the CAP theorem?
+
+The CAP theorem describes a trade-off during a network partition in a distributed data system: a system cannot guarantee both linearizable consistency and availability for every request while the partition persists. A consistency-oriented choice may reject or delay some requests rather than return potentially stale data; an availability-oriented choice may respond while allowing replicas to diverge temporarily.
+
+CAP is specifically about behaviour under partition, not a general claim that every database chooses only two of three qualities at all times. Real systems make different choices by operation, consistency level, topology and failure mode. Discuss the exact read/write semantics and recovery behaviour rather than labeling a product simply CP or AP.
+
+**Further question: Does CAP mean a system can only ever have two of consistency, availability and partition tolerance?**
+
+No. Network partitions are a failure condition that distributed systems must handle; when no partition exists, systems can often provide both consistency and availability. The theorem concerns the unavoidable choice during a partition under its formal assumptions.
+
+**Further question: Is eventual consistency the same as weak consistency?**
+
+Eventual consistency is a specific convergence guarantee: if updates stop and communication/recovery continues, replicas eventually converge. Other weak consistency models provide different guarantees. State read-your-writes, monotonic reads, causal ordering or convergence properties explicitly when they matter.
 
 ## Architecture trade-offs: modular monolith versus microservices
 
