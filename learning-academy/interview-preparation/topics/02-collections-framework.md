@@ -31,6 +31,12 @@ Expected get/put is O(1) with well-distributed hashes. Severe collisions can deg
 
 **Capacity planning:** If the expected number of entries is known, size initial capacity to reduce repeated resizing, while accounting for load factor and memory. Do not blindly allocate huge maps for speculative capacity.
 
+
+**Further question: How would you diagnose a HashMap lookup regression caused by poor hash distribution?**
+
+Inspect key hashCode distribution, collision rates and allocation/profile data with representative keys. Confirm equals/hashCode consistency, avoid mutable keys, and benchmark realistic workloads. Tree bins mitigate some collision patterns but do not repair pathological or adversarial key design.
+
+
 ## What data structure does TreeMap use?
 
 **Model answer**
@@ -56,6 +62,12 @@ counts.computeIfAbsent("PAYMENT_ACCEPTED", ignored -> new LongAdder())
 This pattern is useful for high-contention counters. LongAdder spreads updates across cells under contention and sums them when read; a sum is not an atomic snapshot while updates continue. Use AtomicLong when a linearizable read-modify-write value is required.
 
 ConcurrentHashMap rejects null keys and values. Null rejection avoids ambiguity because null is used to represent absence in several operations. Do not assume a concurrent map provides ordering or atomicity across multiple keys.
+
+
+
+**Further question: What does computeIfAbsent guarantee, and what should its mapping function avoid?**
+
+For a missing key, the mapping operation is atomic for that key and the function is invoked at most once during that invocation. Keep it short and simple: do not recursively modify the same map, perform blocking remote I/O, or place a multi-system business transaction inside it. This is not distributed or durable exactly-once execution.
 
 
 ### What exactly is atomic about ConcurrentHashMap.computeIfAbsent?
@@ -114,6 +126,12 @@ final class BoundedLru<K, V> extends LinkedHashMap<K, V> {
 
 This is a simple single-process example. It is not thread-safe, has no TTL/weight eviction and does not coordinate across application instances. A production cache may need concurrency, maximum weight, expiration, metrics and distributed invalidation; use a cache library or Redis when those requirements exist.
 
+
+**Further question: How would you add TTL, maximum weight, stampede protection and metrics to a cache?**
+
+Use a cache implementation with explicit expiry and weight-based eviction rather than extending a bare LinkedHashMap ad hoc. Coordinate concurrent loads with per-key in-flight futures, bound loader duration, remove failed futures safely, and expose hit/miss/eviction/load-latency metrics. Define whether expiry is access- or write-based.
+
+
 ## HashSet versus TreeSet
 
 **Model answer**
@@ -124,11 +142,23 @@ HashSet is backed by a HashMap and offers expected O(1) add/contains/remove with
 
 Hash-based collections may place logically equal objects in different buckets because their inherited identity-based hash codes differ. A lookup using an equal-but-distinct key may fail, and a set may contain what the application considers duplicates. Always implement the pair consistently or use records/value types where generated equality matches the domain.
 
+
+**Further question: Why is a mutable entity dangerous as a HashMap key?**
+
+If fields used by equals() or hashCode() change after insertion, the entry remains in the bucket selected by its old hash while lookup uses the new hash. Prefer immutable value keys; if an entity must be keyed, use a stable immutable identifier.
+
+
 ## Fail-fast versus weakly consistent iterators
 
 Fail-fast iterators (for example, many HashMap iterators) may throw ConcurrentModificationException when they detect structural modification outside the iterator's permitted operations. This is best-effort bug detection, not a thread-safety guarantee. ConcurrentHashMap iterators are weakly consistent: they can reflect some concurrent changes without throwing, but do not represent a frozen snapshot.
 
 If a stable snapshot is required, copy under appropriate synchronization or use an immutable snapshot/versioned data structure.
+
+
+**Further question: Why is fail-fast iteration not a concurrency strategy?**
+
+Fail-fast behaviour is a best-effort bug detector for unexpected structural modification; it is not synchronization and does not guarantee detection. Use immutable snapshots, explicit locking, or a concurrent collection with documented iteration semantics.
+
 
 ## Choosing a collection by workload
 
@@ -142,11 +172,8 @@ If a stable snapshot is required, copy under appropriate synchronization or use 
 | Unique sorted values | TreeSet | Comparator defines uniqueness |
 | Immutable snapshot | List/Set/Map copy factories | Shallow immutability; elements may remain mutable |
 
-## Senior/Staff/Architect follow-ups
 
-1. How would you diagnose a HashMap lookup regression caused by poor hash distribution?
-2. Why is a mutable entity dangerous as a HashMap key?
-3. What does ConcurrentHashMap guarantee for computeIfAbsent, and what should the mapping function avoid?
-4. When is LongAdder preferable to AtomicLong, and when is its sum insufficient?
-5. How would you implement a cache with TTL, maximum weight, stampede protection and metrics?
-6. Why is fail-fast iteration not a concurrency strategy?
+**Further question: When is LongAdder preferable to AtomicLong, and when is its sum insufficient?**
+
+LongAdder spreads contended updates across cells and is useful for high-throughput statistics. Its sum() is not an atomic snapshot during concurrent updates. Use AtomicLong when each read must observe one linearizable value, such as a sequence or strict limit.
+
