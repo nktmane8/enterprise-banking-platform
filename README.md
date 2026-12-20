@@ -68,6 +68,10 @@ mvn -f java-learning-labs/pom.xml clean verify
 
 The simulated Spring Boot application is optional and may require a local disposable PostgreSQL database. Use synthetic data only. Kafka publishing and the outbox scheduler are disabled by default; enabling them requires both `banking.messaging.kafka.enabled=true` and `banking.messaging.outbox.enabled=true` plus a disposable local broker and database.
 
+## Developer story workbook
+
+Use the [Jira-style Developer Story Workbook](learning-academy/DEVELOPER_STORY_WORKBOOK.md) to turn Academy concepts into local repository work. It defines epics, features, stories, tasks, subtasks, acceptance criteria, a local Git/Maven workflow, a Definition of Ready/Done and a worked transfer-idempotency example.
+
 ## Learning workflow
 
 For each topic: understand the business problem → learn the concept → inspect internal workings → design the solution → implement → write unit tests → add integration tests → exercise failure cases → document trade-offs → practise interview questions.

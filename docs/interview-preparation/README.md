@@ -10,6 +10,7 @@ This section consolidates interview questions and senior-level preparation answe
 
 - [Interview Frequency Priorities and Production Scenarios](interview-frequency-and-scenarios.md): qualitative high-yield priorities plus two production scenarios and answer guidance for each of the 12 main technical topics.
 - [Master Interview Bank Audit](master-bank-audit-2026-12-20.md): review record for Questions 102–151 and Coding Tasks 1–36, including corrections, Academy alignment and validation evidence.
+- [Production Scenario Model Answers and Follow-ups](production-scenario-model-answers-and-follow-ups.md): 24 worked production scenario answers plus 48 answered senior-level follow-up questions across the 12 technical topics.
 
 ## Technical answer standard
 

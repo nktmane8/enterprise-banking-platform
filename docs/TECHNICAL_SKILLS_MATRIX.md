@@ -7,7 +7,8 @@
 **Delivery source of truth:** [Canonical Project Progress](progress.md) and [Project Tracker](PROJECT_TRACKER.md)
 
 **Sequential learning backlog:** [Learning Academy curriculum](../learning-academy/curriculum/README.md) — ordered placeholders for every topic still marked `Learning: Planned`; placeholders are not completed lessons.
-**Last reviewed:** 2026-12-19
+**Last reviewed:** 2026-12-20
+**Practical story backlog:** [Developer Story Workbook](../learning-academy/DEVELOPER_STORY_WORKBOOK.md) — maps major skill families to Jira-style epics, stories, tasks, acceptance criteria and local implementation exercises. Story planning does not change the Learning/Application/Operations status below.
 
 ## Status model
 
