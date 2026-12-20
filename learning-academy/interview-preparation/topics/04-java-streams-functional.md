@@ -128,7 +128,7 @@ The characteristics communicate additional properties:
 A concurrent reduction is only eligible when the stream is parallel, the collector is `CONCURRENT`, and either the stream is unordered or the collector is `UNORDERED`. If encounter order matters, a concurrent unordered collector may change the result's ordering semantics.
 
 ```java
-Collector<String, StringBuilder, String> joiningWithPipe =
+Collector<String, StringJoiner, String> joiningWithPipe =
     Collector.of(
         StringJoiner::new,
         StringJoiner::add,
