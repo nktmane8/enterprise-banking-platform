@@ -77,6 +77,43 @@ Close resource-backed streams (for example, Files.lines) with try-with-resources
 
 For parallel correctness, the reduction must be associative and the combiner must correctly merge partial results. Floating-point addition is not mathematically associative due to rounding, so parallel sums can differ slightly from sequential sums.
 
+
+### What must a custom Collector guarantee?
+
+A \`Collector<T, A, R>\` describes a mutable reduction using four cooperating functions: \`supplier\` creates an accumulation container, \`accumulator\` folds an input element into it, \`combiner\` merges partial containers, and \`finisher\` converts the accumulated state to the final result. The collector contract requires identity and associativity constraints so a partitioned computation is equivalent to a sequential one.
+
+For a parallel stream, the supplier may be called more than once. Each call must return a fresh container; sharing one mutable list across suppliers is incorrect. The combiner must merge partial results correctly and be compatible with the accumulator. A collector is not automatically safe for concurrent accumulation just because the stream is parallel.
+
+The characteristics communicate additional properties:
+- \`CONCURRENT\`: the accumulator can be called concurrently on the same result container.
+- \`UNORDERED\`: the result does not depend on encounter order.
+- \`IDENTITY_FINISH\`: the intermediate container can be treated as the final result without a transforming finisher.
+
+A concurrent reduction is only eligible when the stream is parallel, the collector is \`CONCURRENT\`, and either the stream is unordered or the collector is \`UNORDERED\`. If encounter order matters, a concurrent unordered collector may change the result's ordering semantics.
+
+\`\`\`java
+Collector<String, StringBuilder, String> joiningWithPipe =
+    Collector.of(
+        StringBuilder::new,
+        (builder, value) -> {
+            if (!builder.isEmpty()) builder.append('|');
+            builder.append(value);
+        },
+        (left, right) -> {
+            if (!left.isEmpty() && !right.isEmpty()) left.append('|');
+            left.append(right);
+            return left;
+        },
+        StringBuilder::toString
+    );
+
+String result = values.stream().collect(joiningWithPipe);
+\`\`\`
+
+This collector is intended for ordered sequential or partition-and-combine use; it does not declare \`CONCURRENT\`. Its combiner preserves the order in which the left and right partial results are combined. A production collector must also define null handling, escaping/delimiter rules and memory limits if the input is untrusted or large.
+
+**Senior follow-up:** Why can a collector that mutates a private ArrayList still be correct in a parallel stream? Because non-concurrent parallel collection can use isolated containers per partition and combine them; it does not require every accumulator call to share one container.
+
 ## What is a functional interface?
 
 A functional interface has exactly one abstract method (default/static methods do not count). It can be implemented with a lambda or method reference. Common types include Predicate<T> (boolean test), Function<T,R> (R apply), Consumer<T> (void accept), Supplier<T> (T get) and UnaryOperator<T> (T-to-T).
