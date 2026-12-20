@@ -279,11 +279,10 @@ Additional branches reported on 2026-12-19:
 - Kept expected questions separate from transcript-derived questions. Qualitative priority labels are revision guidance, not measured probabilities.
 - Cross-linked the DSA reference from the root README, Academy index, coding topic guide and interview index. Updated the skills matrix to keep DSA at Learning — partial; no executable DSA lab or test status was inferred from documentation.
 - Repository audit report: `docs/engineering/academy-repository-audit-2026-12-20.md`. It records inventory, navigation/traceability checks, Java 17/21 compatibility boundaries and explicit unverified work.
-- Current branch: `docs/dsa-pattern-formula-reference-2026-12-20`. [PR #78](https://github.com/nktmane8/enterprise-banking-platform/pull/78) is the dedicated review path; exact-head CI, merge and post-merge main CI are pending.
+- PR #78 merged at `0ac4b6ff34068e3d4a16d1869fc80f672ebdf988`; exact-head Java 17/21 CI [#50586038111](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50586038111) and post-merge main CI [#50586177659](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50586177659) passed.
 - **Completed:** PR #77 exact-head CI; PR #77 merge; repository inventory; DSA reference authoring and index cross-links.
 - **Completed:** PR #78 exact-head CI on both Java 17 and 21; PR #78 merge.
 - **Completed:** PR #78 post-merge main CI.
 - **Pending:** [PR #79](https://github.com/nktmane8/enterprise-banking-platform/pull/79) and its post-merge CI.
-- **Pending:** PR #78 adds a Temurin 17/21 matrix while keeping the Maven release target at Java 17; require both runtime jobs to pass on the exact PR head.
 - **Unverified:** line-by-line review of all 131 Java files and 40 test files; external broker/database/cache/cloud runtime integration; complete security assurance.
 - **Failed:** no new failure recorded in this workstream. Missing evidence is not a pass.
