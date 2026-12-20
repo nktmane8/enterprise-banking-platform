@@ -2,13 +2,15 @@
 
 ## Purpose and audience
 
-This is the canonical answer-writing and review standard for substantial technical interview answers. It targets Senior Java Developer, Technical Lead, Staff Engineer and Solution Architect discussions, including engineers with extensive enterprise experience.
+This is an internal authoring and quality-control guide for a general-public technical learning resource. It must remain useful to any learner regardless of employer, geography, experience history or interview background.
+
+**The framework is for the author, not the reader. Never print the seven labels as headings or expose the checklist in a finished model answer.** Write a coherent, natural interview response in connected prose, as if a knowledgeable candidate were answering the interviewer directly. The dimensions below must shape the substance invisibly.
 
 Do not reduce substantial answers to a simplified **What / How / Used / Trade-off** outline.
 
 ## Mandatory structure for substantial technical answers
 
-Use these seven sections in this order. Headings may be phrased naturally to suit the topic, but their substance and sequence must be preserved.
+Cover these seven dimensions in this logical progression, but do not reproduce them as visible sections in the answer. Blend them into one coherent, well-structured spoken response.
 
 1. **Concept and Production Context**
    - State the concept precisely, the engineering problem it solves and its boundaries.
@@ -52,9 +54,9 @@ Use these seven sections in this order. Headings may be phrased naturally to sui
    - Provide substantive answers, not just a list of questions.
    - Include Developer perspective (code, data, transaction, tests) and Lead/Architect perspective (boundaries, trade-offs, ownership, risk, rollout) where relevant.
 
-## Additional mandatory structure for coding and DSA problems
+## Additional content requirements for coding and DSA problems
 
-In addition to the seven sections, include:
+Blend the following reasoning into the explanation without turning it into a visible numbered checklist:
 
 1. **Problem-solving intuition:** restate constraints, identify a brute-force baseline and explain the optimization insight.
 2. **DSA concept and pattern:** name the data structure/pattern and explain why it fits.
@@ -96,7 +98,7 @@ Tests should cover normal, boundary and adversarial cases. Prefer checked arithm
 - Do not fabricate candidate experience, transcript questions, business outcomes or technology usage.
 - Keep transcript-derived questions separate from expected/general preparation questions.
 - Use the seven-section structure for substantial answers; scale depth to the question, but do not replace it with a What/How/Used outline.
-- A concise factual response may be short. For substantial interview questions, address all seven dimensions; explain briefly when a section is genuinely not applicable rather than silently omitting it.
+- A concise factual response may be short. For substantial interview questions, address all seven dimensions naturally; do not add headings such as 'Concept', 'Internal Working' or 'Trade-offs'. If a dimension genuinely does not apply, handle that briefly in the narrative.
 
 ## Review checklist
 
