@@ -4,8 +4,10 @@ This section consolidates interview questions and senior-level preparation answe
 
 ## Main question bank
 
-- [Interview Master — Questions and Answers](interview-master.md): the source question bank, grouped by interview and technology, with coding exercises and senior/lead/architect gap-analysis questions.
-- [Transcript-Derived Model Answers](transcript-derived-model-answers.md): answer companion for all numbered transcript-derived questions 1–101, grouped by topic.
+- [Expected High-Yield Questions and Answers](expected-high-yield-questions-and-answers.md): the general-public question bank, curated from public technical sources and role-level competencies. It does not use candidate-specific information or private transcripts.
+- [Public Research Sources and Question Curation Policy](PUBLIC_RESEARCH_SOURCES.md): source hierarchy, research method, evidence labels and privacy boundary.
+
+**Isolated historical archive:** [Interview Master](interview-master.md) and [Transcript-Derived Model Answers](transcript-derived-model-answers.md) contain user-supplied interview material. They are not inputs to the general-public question bank and should not be included in a public release unless separately reviewed and sanitized with explicit authorization.
 - [Academy topic-wise technical guides](../../learning-academy/interview-preparation/README.md): expanded explanations across Java, Spring, persistence, distributed systems, messaging, security, cloud, system design and DSA.
 
 - [Interview Frequency Priorities and Production Scenarios](interview-frequency-and-scenarios.md): qualitative high-yield priorities plus two production scenarios and answer guidance for each of the 12 main technical topics.
@@ -14,12 +16,9 @@ This section consolidates interview questions and senior-level preparation answe
 - [DSA Coding Patterns and Formula Reference](../../learning-academy/dsa/coding-patterns-and-formula-reference.md): pattern recognition, formulas, complexity, edge cases, mappings for coding tasks 1–36 and expected coding model answers.
 - [Expected High-Yield Questions and Answers](expected-high-yield-questions-and-answers.md): 24 expected/general Senior Java interview questions across 12 topics, answered with mechanisms, use cases, correctness, complexity, trade-offs and operations. Kept separate from transcript-derived questions.
 
-## Mandatory senior interview answer standard
+## Answer quality and presentation
 
-- [Seven-section technical answer quality standard](../TECHNICAL_ANSWER_FRAMEWORK.md): mandatory structure for substantial Senior Java / Technical Lead / Staff / Solution Architect answers.
-- [Reusable senior interview answer template](SENIOR_INTERVIEW_ANSWER_TEMPLATE.md): copy-ready structure for technical and coding/DSA answers.
-
-Substantial answers must cover all seven sections in order: Concept and Production Context; Internal Working and Execution Flow; Production-Grade Java Implementation; Failure Scenarios, Correctness, Complexity and Edge Cases; Trade-offs, Alternatives and Best Practices; Production Operations, Monitoring, Security and Scalability; Senior-Level Interview Follow-up Questions with Detailed Answers. Coding answers add intuition, DSA pattern, formula, invariant, dry run, optimized Java 17 code, complexity, edge/overflow handling and alternatives. Do not use simplified What/How/Used or What/How/When answers.
+The seven-dimension [technical answer quality standard](../TECHNICAL_ANSWER_FRAMEWORK.md) and [internal authoring checklist](SENIOR_INTERVIEW_ANSWER_TEMPLATE.md) guide the writing process but must not appear as visible section headings in finished answers. Model answers should read as natural, connected interview responses. Coding answers should explain the reasoning and provide Java 17 code without turning the answer into a numbered framework.
 
 ## How to use this material
 
