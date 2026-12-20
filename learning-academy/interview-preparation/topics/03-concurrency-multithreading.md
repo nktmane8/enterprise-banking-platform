@@ -25,6 +25,12 @@ void update() {
 
 Prefer synchronized for straightforward critical sections. Choose ReentrantLock when timed/interruptible acquisition, fairness or multiple conditions are required. Fairness can reduce starvation but often lowers throughput. Keep critical sections small and never perform slow network/database I/O while holding a lock.
 
+
+**Further question: When would ReentrantLock be preferable to synchronized?**
+
+Use it when you need timed or interruptible lock acquisition, multiple Conditions, or optional fairness. Otherwise synchronized is simpler and releases the monitor automatically on scope exit. Always release explicit locks in finally and measure before selecting a more complex primitive.
+
+
 ## volatile versus AtomicInteger
 
 **Model answer**
@@ -102,6 +108,12 @@ CAS atomically changes a memory location only if it still equals an expected val
 
 The ABA problem occurs when a value changes A→B→A. A thread comparing only the current value with A may assume nothing changed even though an intermediate state occurred. Version stamps (for example, AtomicStampedReference) or algorithm-specific ownership/versioning can detect such transitions. Object reclamation and memory reuse create further complexity in native lock-free algorithms.
 
+
+**Further question: How can ABA be mitigated?**
+
+Use a versioned/stamped value such as AtomicStampedReference when the algorithm must detect that a value changed away and then back. Alternatively redesign around immutable versioned state or a lock. The right choice depends on whether intermediate transitions matter to correctness.
+
+
 ## Thread pools and ExecutorService
 
 **Model answer**
@@ -134,15 +146,33 @@ Use a bounded CPU pool near available processor capacity for CPU-bound work. For
 
 Diagnose with thread dumps (`jcmd <pid> Thread.print` or `jstack`), lock ownership/wait chains and repeated samples. One dump is a snapshot; compare multiple dumps to identify persistent waits.
 
+
+**Further question: How would you investigate a suspected deadlock?**
+
+Capture repeated thread dumps and identify threads blocked while holding locks needed by one another. Inspect lock ownership and acquisition order, correlate with application traces, and use JVM deadlock detection as supporting evidence. Fix by imposing a global lock order, reducing lock scope or replacing nested locks with atomic operations.
+
+
 ## Thread.start() versus run()
 
 Calling `start()` asks the JVM to schedule a new thread of execution; the new thread invokes `run()`. Calling `run()` directly is an ordinary method call on the current thread and creates no concurrency. A Thread instance can be started only once; a second start throws IllegalThreadStateException. Prefer Runnable/Callable tasks submitted to an ExecutorService over manually managing raw threads.
+
+
+**Further question: What happens if start() is called twice on the same Thread?**
+
+A Thread instance can be started only once; a second start throws IllegalThreadStateException. run() called directly is an ordinary method invocation on the current thread and does not create a new execution context.
+
 
 ## ThreadLocal: uses and risks
 
 ThreadLocal associates a value with the current thread, often used for legacy request context or per-thread formatters. Pool threads are reused, so a value can leak from one request/task into the next if not removed. In servlet or executor environments, always clear values in `finally`; prefer explicit context passing or framework-managed context propagation when possible.
 
 ThreadLocal is not a general replacement for dependency injection or method parameters. It also does not automatically propagate to child threads, virtual threads or asynchronous callbacks.
+
+
+**Further question: Why can ThreadLocal cause memory leaks in application servers?**
+
+Pool threads outlive requests, so values can remain attached to reused threads and retain request or class-loader objects. Always remove values in finally, avoid storing large request graphs, and prefer explicit context propagation where asynchronous execution crosses threads.
+
 
 ## Singleton thread safety and safe publication
 
@@ -161,6 +191,12 @@ final class Registry {
 Double-checked locking is correct only when the instance reference is volatile and the second null check occurs inside synchronization. Enum singletons are robust against ordinary Java serialization creating a second instance. A singleton's construction safety does not make its mutable fields thread-safe.
 
 In Spring, singleton scope means one bean instance per application context, not one instance across a cluster. Singleton beans should normally be stateless or protect mutable state explicitly.
+
+
+**Further question: Is double-checked locking safe in Java?**
+
+It is safe only when the instance field is volatile and initialization is correctly synchronized; volatile prevents unsafe publication/reordering. The initialization-on-demand holder idiom or enum singleton is often simpler and less error-prone.
+
 
 ## Virtual threads (Java 21)
 
@@ -191,3 +227,9 @@ Capture thread dumps, lock contention, CPU and allocation profiles, queue depth/
 ## Serialization and singleton identity
 
 Default Java deserialization can instantiate a separate object, so a serializable singleton can lose identity. A `readResolve` method can return the canonical instance, but enum singletons are the simplest robust Java serialization approach. `transient` only excludes a field from default serialization; it is not encryption or secure deletion.
+
+
+**Further question: How can serialization break singleton identity?**
+
+Default deserialization can create a new instance. An enum singleton receives serialization guarantees from the Java platform; a serializable class can use readResolve() to return the canonical instance, while also considering reflection and cloning attack surfaces.
+
