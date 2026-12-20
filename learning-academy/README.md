@@ -9,6 +9,7 @@ The Academy teaches the engineering concepts needed to build this application. L
 - [Master Technical Skills Matrix](../docs/TECHNICAL_SKILLS_MATRIX.md) — topic-level coverage across Java, Spring, microservices, system design, SQL, Redis, messaging, React, testing, DevOps, cloud, security, observability, BFS, DSA and AI; separates learning, application and operational status.
 - [Academy and Repository Consistency Audit](../docs/engineering/academy-repository-audit-2026-12-20.md) — inspected repository baseline, track coverage, Java 17/CI contract, documentation gaps and validation boundaries.
 - [Unfinished Work and Branch Reconciliation](../docs/engineering/UNFINISHED_WORK_RECONCILIATION_2026-12-20.md) — current branch/PR disposition, stale status corrections and prioritized remaining engineering work.
+- [Java Engineering Bible — Academy Charter](JAVA_ENGINEERING_BIBLE.md) — authoritative editorial, technical-depth, source-quality and progression standard for the entire Academy.
 - [Connected Concept Learning Path](CONCEPT_DEPENDENCY_MAP.md) — prerequisite graph and end-to-end concept chain from banking foundations through Java, Spring, databases, concurrency, messaging, security, architecture, operations and technical leadership.
 - [Sequential lesson curriculum](curriculum/README.md) — ordered track-by-track placeholders for every matrix topic still marked `Learning: Planned`. These files are intentionally blank and do not count as completed learning.
 
