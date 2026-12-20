@@ -14,6 +14,21 @@ Use least-privilege CI identities, short-lived credentials/OIDC federation where
 Continuous delivery keeps every validated change deployable but may require an explicit release decision. Continuous deployment automatically releases changes that pass the delivery gates. Both require automated tests, security checks, artifact traceability, rollback strategy and environment controls.
 
 
+
+## What is the difference between Continuous Integration, Continuous Delivery and Continuous Deployment?
+
+Continuous Integration means developers integrate changes frequently and automated builds/tests provide fast feedback. Continuous Delivery keeps validated changes in a deployable state, with a release decision often made by a person or policy. Continuous Deployment automatically releases changes that pass all required delivery gates.
+
+A reliable pipeline builds immutable artifacts, runs unit/integration/contract tests, checks dependencies and security, records provenance, promotes the same artifact through environments and provides rollback/roll-forward controls. A green build is evidence for the checks that ran, not proof of production correctness or business certification.
+
+**Further question: Why should the same artifact be promoted through environments?**
+
+Rebuilding separately for each environment can produce different binaries and undermine the relationship between tested and deployed code. Build once, identify the artifact by digest, and inject environment-specific configuration and secrets at deployment time.
+
+**Further question: What is the difference between rollback and roll-forward?**
+
+Rollback redeploys a previously known version; roll-forward deploys a new version that corrects the defect. Database changes and irreversible events can make rollback unsafe, so use backward-compatible migrations and explicit recovery plans.
+
 ## How do you containerize a Spring Boot application?
 
 Use a multi-stage build: a trusted JDK/build image compiles/packages the application, then a smaller supported runtime image executes it. Run as a non-root user, pin image digests or controlled versions, include only required files, set a read-only filesystem where possible, and avoid embedding secrets in build arguments or image layers.
@@ -39,6 +54,21 @@ The example is illustrative: pin a supported image digest, verify the actual art
 
 Building once and promoting the same immutable artifact reduces drift: the binary tested in CI is the one deployed later. Environment-specific configuration and secrets are injected at runtime. Verify image digest, provenance and configuration separately; rebuilding for each environment defeats artifact identity.
 
+
+
+## What is the difference between a container image and a container?
+
+An image is an immutable, layered package containing the filesystem and metadata needed to start a container. A container is a running or stopped instance created from an image with its own process, filesystem view, network and resource constraints. Multiple containers can be created from the same image while maintaining separate runtime state.
+
+Keep images small, reproducible and free of secrets; pin base images by digest where supply-chain policy requires it, run as a non-root user, scan dependencies and publish provenance. Containers share the host kernel and are not equivalent to full virtual machines or an automatic security boundary.
+
+**Further question: Does a container contain its own kernel?**
+
+Normally no. Containers isolate processes while sharing the host operating-system kernel. Virtual machines generally include a guest OS kernel, so their isolation and resource model differ.
+
+**Further question: Why should containers be treated as replaceable and mostly stateless?**
+
+Orchestrators may reschedule or recreate them during scaling, upgrades or failures. Persist durable state in managed storage/services and externalize configuration; local container filesystems should not be the only copy of important data.
 
 ## How do you manage environments in Kubernetes?
 
