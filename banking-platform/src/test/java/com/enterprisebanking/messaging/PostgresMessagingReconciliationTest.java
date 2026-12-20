@@ -34,6 +34,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.PostgreSQLContainer;
@@ -103,6 +105,9 @@ class PostgresMessagingReconciliationTest {
 
     @Autowired
     private ReconciliationService reconciliationService;
+
+    @Autowired
+    private PlatformTransactionManager transactionManager;
 
     @BeforeEach
     void resetAndSeedLedger() {
@@ -418,6 +423,74 @@ class PostgresMessagingReconciliationTest {
         assertEquals(0, jdbcTemplate.queryForObject(
                 "select available_balance from bank_account where id = ?",
                 BigDecimal.class, BANK_ACCOUNT_ID).compareTo(new BigDecimal("99.00")));
+    }
+
+    @Test
+    void reconciliationUsesOneRepeatableReadSnapshotWhilePostingCommitsConcurrently() throws Exception {
+        jdbcTemplate.execute("""
+                CREATE OR REPLACE FUNCTION delay_reconciliation_snapshot_test()
+                RETURNS trigger LANGUAGE plpgsql AS $
+                BEGIN
+                    PERFORM pg_sleep(1.5);
+                    RETURN NEW;
+                END;
+                $;
+                """);
+        jdbcTemplate.execute("""
+                CREATE TRIGGER trg_delay_reconciliation_snapshot_test
+                BEFORE INSERT ON reconciliation_run
+                FOR EACH ROW EXECUTE FUNCTION delay_reconciliation_snapshot_test();
+                """);
+
+        ExecutorService executor = Executors.newSingleThreadExecutor();
+        try {
+            Future<ReconciliationResult> reconciliation = executor.submit(
+                    reconciliationService::reconcile);
+            Thread.sleep(300);
+
+            new TransactionTemplate(transactionManager).executeWithoutResult(status -> {
+                LedgerAccountId concurrentLedger = new LedgerAccountId(
+                        UUID.fromString("00000000-0000-0000-0000-000000000405"));
+                UUID concurrentAccount = UUID.fromString(
+                        "00000000-0000-0000-0000-000000000406");
+                insertLedgerAccount(concurrentLedger, "RECON-CONCURRENT", "LIABILITY");
+                jdbcTemplate.update("""
+                        insert into bank_account (
+                            id, customer_id, account_type, currency, status,
+                            ledger_account_id, available_balance, version, opened_at
+                        ) values (?, ?, 'SAVINGS', 'INR', 'ACTIVE', ?, 40.00, 1, ?)
+                        """, concurrentAccount,
+                        UUID.fromString("00000000-0000-0000-0000-000000000407"),
+                        concurrentLedger.value(), Timestamp.from(NOW));
+                JournalEntry concurrentOpening = JournalEntry.draft(
+                        "RECON-CONCURRENT-OPENING",
+                        "Concurrent account opening during reconciliation",
+                        NOW.plusSeconds(1),
+                        List.of(
+                                new JournalLine(CASH_LEDGER, EntrySide.DEBIT,
+                                        new LedgerAmount(new BigDecimal("40.00"), INR)),
+                                new JournalLine(concurrentLedger, EntrySide.CREDIT,
+                                        new LedgerAmount(new BigDecimal("40.00"), INR))));
+                concurrentOpening.post();
+                journalRepository.savePosted(concurrentOpening);
+            });
+
+            ReconciliationResult result = reconciliation.get(10, TimeUnit.SECONDS);
+            assertEquals(1, result.accountCount(),
+                    "The run must retain the account count from its original snapshot");
+            assertEquals(0, result.discrepancyCount(),
+                    "A concurrently committed account must not appear partially in the run");
+            assertEquals(2L, count("bank_account"),
+                    "The concurrent posting must still be durable after reconciliation");
+            assertEquals(0L, count("reconciliation_exception"));
+        } finally {
+            jdbcTemplate.execute(
+                    "DROP TRIGGER IF EXISTS trg_delay_reconciliation_snapshot_test ON reconciliation_run");
+            jdbcTemplate.execute(
+                    "DROP FUNCTION IF EXISTS delay_reconciliation_snapshot_test()");
+            executor.shutdownNow();
+            assertTrue(executor.awaitTermination(10, TimeUnit.SECONDS));
+        }
     }
 
     private OutboxDispatchService dispatcher(OutboxEventPublisher publisher, int maxAttempts) {
