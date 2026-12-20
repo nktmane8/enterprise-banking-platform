@@ -2,6 +2,21 @@
 
 Examples target Java 17. Complexity below describes expected or worst-case behaviour where relevant; actual performance depends on key distribution, comparator cost, allocation and contention.
 
+
+## What is the difference between List, Set and Map?
+
+A List is an ordered sequence that permits duplicates and supports positional access. A Set models unique membership according to its equality/ordering contract. A Map associates unique keys with values; keys are unique, while values may repeat. Implementations add different guarantees: ArrayList preserves index order, LinkedHashSet preserves insertion order, TreeSet sorts by comparator, HashMap does not promise iteration order, and TreeMap orders keys.
+
+Choose the abstraction from the invariant the application needs. If duplicate values are meaningful, use a List; if uniqueness is essential, use a Set; if lookup by key is required, use a Map. Do not rely on iteration order unless the chosen implementation explicitly guarantees it.
+
+**Further question: Does a Set always preserve insertion order?**
+
+No. HashSet does not guarantee iteration order. LinkedHashSet preserves insertion order, while TreeSet iterates according to natural ordering or its comparator.
+
+**Further question: Can a Map contain duplicate keys?**
+
+No. Inserting a value for an existing key replaces the prior mapping. If multiple values per key are required, model that explicitly with a collection value such as `Map<K, List<V>>` or a multimap abstraction.
+
 ## HashMap, LinkedHashMap and TreeMap
 
 **Model answer**
@@ -12,12 +27,9 @@ Examples target Java 17. Complexity below describes expected or worst-case behav
 
 Choose by required semantics, not by microbenchmark alone. A TreeMap comparator must be consistent with equals if Map's general contract is to be preserved. Null keys are not supported with natural ordering; a custom comparator may define a null policy. LinkedHashMap access-order mode changes iteration order on access and is not automatically thread-safe.
 
-
 **Further question: How do you choose between HashMap, LinkedHashMap and TreeMap?**
 
 Use HashMap when key lookup is primary and iteration order is irrelevant; LinkedHashMap when insertion or access order matters; and TreeMap when sorted-key navigation or range queries are required. Compare expected O(1) hashing with O(log n) tree operations and include memory and ordering requirements.
-
-
 
 ## ArrayList versus LinkedList
 
@@ -52,11 +64,9 @@ Expected get/put is O(1) with well-distributed hashes. Severe collisions can deg
 
 **Capacity planning:** If the expected number of entries is known, size initial capacity to reduce repeated resizing, while accounting for load factor and memory. Do not blindly allocate huge maps for speculative capacity.
 
-
 **Further question: How would you diagnose a HashMap lookup regression caused by poor hash distribution?**
 
 Inspect key hashCode distribution, collision rates and allocation/profile data with representative keys. Confirm equals/hashCode consistency, avoid mutable keys, and benchmark realistic workloads. Tree bins mitigate some collision patterns but do not repair pathological or adversarial key design.
-
 
 ## What data structure does TreeMap use?
 
@@ -66,11 +76,9 @@ TreeMap is a red-black binary search tree. The comparator (or natural ordering) 
 
 It is useful for ordered keys and range operations such as `subMap`, `headMap`, `tailMap`, `floorEntry` and `ceilingEntry`. It is not a hash map: it pays O(log n) for ordering and generally allocates node objects. A comparator that returns zero for distinct objects causes TreeMap to treat them as the same key, even if `equals` says otherwise.
 
-
 **Further question: What must a comparator guarantee?**
 
 It must impose a consistent total ordering for the keys used by the map. If compare(a,b) returns zero, TreeMap treats the keys as the same map key even if equals() says they differ. Keep comparator behaviour stable while keys are stored and make it consistent with equals when practical.
-
 
 ## How does ConcurrentHashMap support concurrent access?
 
@@ -90,12 +98,9 @@ This pattern is useful for high-contention counters. LongAdder spreads updates a
 
 ConcurrentHashMap rejects null keys and values. Null rejection avoids ambiguity because null is used to represent absence in several operations. Do not assume a concurrent map provides ordering or atomicity across multiple keys.
 
-
-
 **Further question: What does computeIfAbsent guarantee, and what should its mapping function avoid?**
 
 For a missing key, the mapping operation is atomic for that key and the function is invoked at most once during that invocation. Keep it short and simple: do not recursively modify the same map, perform blocking remote I/O, or place a multi-system business transaction inside it. This is not distributed or durable exactly-once execution.
-
 
 ### What exactly is atomic about ConcurrentHashMap.computeIfAbsent?
 
@@ -128,11 +133,9 @@ ConcurrentHashMap supports concurrent retrievals and more granular update coordi
 
 Neither choice automatically protects invariants involving other objects or database state.
 
-
 **Further question: Does synchronizedMap make iteration automatically safe?**
 
 No. The caller must synchronize on the returned map while iterating its views, following the wrapper's documented protocol. ConcurrentHashMap instead provides weakly consistent iterators that tolerate concurrent updates without requiring a whole-map external lock.
-
 
 ## When should you use LinkedHashMap for an LRU cache?
 
@@ -159,11 +162,9 @@ final class BoundedLru<K, V> extends LinkedHashMap<K, V> {
 
 This is a simple single-process example. It is not thread-safe, has no TTL/weight eviction and does not coordinate across application instances. A production cache may need concurrency, maximum weight, expiration, metrics and distributed invalidation; use a cache library or Redis when those requirements exist.
 
-
 **Further question: How would you add TTL, maximum weight, stampede protection and metrics to a cache?**
 
 Use a cache implementation with explicit expiry and weight-based eviction rather than extending a bare LinkedHashMap ad hoc. Coordinate concurrent loads with per-key in-flight futures, bound loader duration, remove failed futures safely, and expose hit/miss/eviction/load-latency metrics. Define whether expiry is access- or write-based.
-
 
 ## HashSet versus TreeSet
 
@@ -171,21 +172,17 @@ Use a cache implementation with explicit expiry and weight-based eviction rather
 
 HashSet is backed by a HashMap and offers expected O(1) add/contains/remove with no order guarantee. TreeSet is backed by a NavigableMap (typically TreeMap), keeps elements sorted and costs O(log n) for basic operations. Both rely on stable equality/ordering semantics. TreeSet comparator equality (compare returns zero) defines uniqueness, which can differ from equals.
 
-
 **Further question: How does TreeSet decide whether two elements are duplicates?**
 
 TreeSet uses its comparator or natural ordering; elements comparing as zero are treated as the same set element. If ordering is inconsistent with equals, the set's behaviour can surprise callers. HashSet instead relies on hashCode and equals.
-
 
 ## What happens if equals() is overridden but hashCode() is not?
 
 Hash-based collections may place logically equal objects in different buckets because their inherited identity-based hash codes differ. A lookup using an equal-but-distinct key may fail, and a set may contain what the application considers duplicates. Always implement the pair consistently or use records/value types where generated equality matches the domain.
 
-
 **Further question: Why is a mutable entity dangerous as a HashMap key?**
 
 If fields used by equals() or hashCode() change after insertion, the entry remains in the bucket selected by its old hash while lookup uses the new hash. Prefer immutable value keys; if an entity must be keyed, use a stable immutable identifier.
-
 
 ## Fail-fast versus weakly consistent iterators
 
@@ -193,11 +190,9 @@ Fail-fast iterators (for example, many HashMap iterators) may throw ConcurrentMo
 
 If a stable snapshot is required, copy under appropriate synchronization or use an immutable snapshot/versioned data structure.
 
-
 **Further question: Why is fail-fast iteration not a concurrency strategy?**
 
 Fail-fast behaviour is a best-effort bug detector for unexpected structural modification; it is not synchronization and does not guarantee detection. Use immutable snapshots, explicit locking, or a concurrent collection with documented iteration semantics.
-
 
 ## Choosing a collection by workload
 
@@ -211,23 +206,7 @@ Fail-fast behaviour is a best-effort bug detector for unexpected structural modi
 | Unique sorted values | TreeSet | Comparator defines uniqueness |
 | Immutable snapshot | List/Set/Map copy factories | Shallow immutability; elements may remain mutable |
 
-
 **Further question: When is LongAdder preferable to AtomicLong, and when is its sum insufficient?**
 
 LongAdder spreads contended updates across cells and is useful for high-throughput statistics. Its sum() is not an atomic snapshot during concurrent updates. Use AtomicLong when each read must observe one linearizable value, such as a sequence or strict limit.
 
-
-
-## What is the difference between List, Set and Map?
-
-A List is an ordered sequence that permits duplicates and supports positional access. A Set models unique membership according to its equality/ordering contract. A Map associates unique keys with values; keys are unique, while values may repeat. Implementations add different guarantees: ArrayList preserves index order, LinkedHashSet preserves insertion order, TreeSet sorts by comparator, HashMap does not promise iteration order, and TreeMap orders keys.
-
-Choose the abstraction from the invariant the application needs. If duplicate values are meaningful, use a List; if uniqueness is essential, use a Set; if lookup by key is required, use a Map. Do not rely on iteration order unless the chosen implementation explicitly guarantees it.
-
-**Further question: Does a Set always preserve insertion order?**
-
-No. HashSet does not guarantee iteration order. LinkedHashSet preserves insertion order, while TreeSet iterates according to natural ordering or its comparator.
-
-**Further question: Can a Map contain duplicate keys?**
-
-No. Inserting a value for an existing key replaces the prior mapping. If multiple values per key are required, model that explicitly with a collection value such as `Map<K, List<V>>` or a multimap abstraction.
