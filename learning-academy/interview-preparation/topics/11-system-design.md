@@ -48,11 +48,23 @@ Clarify schedule precision, recurrence/time zone, overlap policy, missed-run beh
 
 Jobs should be idempotent because workers can crash after side effects and before acknowledging completion. For external side effects, use idempotency keys or outbox patterns. Define misfire policy (skip, catch up, coalesce) and protect against daylight-saving transitions. Monitor scheduler lag, lease expiry, duplicate attempts, run duration and failure categories.
 
+
+**Further question: How do you prevent a scheduled job from running twice after a worker crash?**
+
+Use durable job state, a lease with expiry and fencing/version tokens, and idempotent job effects. A worker can crash after completing an effect but before recording completion, so exactly-once execution cannot be assumed; reconcile or deduplicate by stable job/operation identity.
+
+
 ## Design a URL shortening service
 
 Clarify expected read/write ratio, key length, collision handling, custom aliases, expiration, analytics, abuse controls and availability. Generate short IDs with collision-safe uniqueness (database constraint) or an allocated ID range; encode a numeric ID using a URL-safe alphabet. Store alias→destination mapping with expiry and ownership metadata.
 
 Cache popular mappings with bounded TTL and protect against hot keys. Redirect path should be read-optimized and avoid expensive analytics inline; publish click events asynchronously. Protect against phishing/malware, open redirect abuse, enumeration and unbounded custom alias creation. Define deletion/expiry semantics and cache invalidation. Partition by key/hash when scale requires it; measure cache hit ratio and hot-key distribution.
+
+
+**Further question: How do you prevent short-code collisions?**
+
+Use a database uniqueness constraint as the final authority. Generate codes with sufficient entropy or allocate from a sequence/ID encoding, retry only on a uniqueness conflict, and rate-limit creation. Do not rely solely on a prior existence check because concurrent requests can race.
+
 
 ## Design an inventory or reservation service
 
@@ -60,11 +72,23 @@ Clarify whether oversell is allowed, reservation expiry, cancellation, partial f
 
 A reservation has an idempotent command ID, expiry and state. Expiry workers must be safe under duplicate execution; use compare-and-set state transitions and fencing/leases if distributed. Publish reservation events through outbox. Reconcile reservations and stock movements; do not rely on cache as the source of truth for inventory correctness.
 
+
+**Further question: How do you prevent overselling under concurrent reservations?**
+
+Use an atomic conditional update or row lock inside a transaction, with a uniqueness/idempotency key for the reservation command. Record expiry and release transitions explicitly, and test concurrent requests against the database rather than relying on application memory locks.
+
+
 ## Design a high-throughput read API with caching
 
 Clarify freshness tolerance, hot-key distribution, tenant isolation, invalidation and cache failure behaviour. Use cache-aside for read-heavy data: check cache, load source on miss, populate with bounded TTL. Prevent stampedes using request coalescing/short locks, jittered TTLs or stale-while-revalidate where safe. Cache keys must include tenant/security dimensions; otherwise data can leak across tenants.
 
 Write paths must define invalidation/update ordering. Cache invalidation is hard because concurrent writes and delayed events can repopulate stale values. Use versioned keys or event-driven invalidation where appropriate. Decide fail-open versus fail-closed based on correctness and downstream capacity. Monitor hit ratio, miss latency, evictions, hot keys, stale reads and Redis saturation.
+
+
+**Further question: How do you prevent cache stampedes and stale data?**
+
+Coalesce concurrent loads for the same key, use bounded refresh concurrency and jittered TTLs, and invalidate or version entries after authoritative writes. Define acceptable staleness and fallback behaviour when the cache is unavailable; never treat cache state as the source of truth for financial invariants.
+
 
 ## Capacity planning and bottleneck analysis
 
