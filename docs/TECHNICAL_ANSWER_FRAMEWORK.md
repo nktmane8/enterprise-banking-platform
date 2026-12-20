@@ -102,7 +102,7 @@ Tests should cover normal, boundary and adversarial cases. Prefer checked arithm
 
 ## Review checklist
 
-- Does the answer follow all seven sections in order?
+- Does the answer cover all seven quality dimensions naturally without printing the framework as visible headings?
 - Is the concept precise and tied to a realistic enterprise problem?
 - Does it explain internal execution rather than only naming APIs?
 - Is the Java example complete enough, version-correct and safe?
