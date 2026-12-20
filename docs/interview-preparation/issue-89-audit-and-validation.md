@@ -88,7 +88,7 @@ For each DSA answer, additionally verify intuition, pattern, invariant, dry run,
 | Hibernate pagination | [Hibernate ORM current documentation](https://docs.hibernate.org/orm/current/whats-new/) | Identified version-specific improvement in Hibernate 7.4; topic answer now explicitly warns that fetch-join pagination behaviour depends on ORM and database version. Confirm exact repository dependency version before marking verified. |
 | Hibernate fetching | [Hibernate ORM 6.6 User Guide](https://docs.hibernate.org/orm/6.6/userguide/html_single/) | Checked lazy/eager fetching and fetch-plan guidance; exact repository dependency version and SQL behaviour remain to be verified. |
 
-These are first-pass source checks, not a completed source audit for all 130 question sections. Version-sensitive statements must be reconciled with the versions pinned by the repository before the relevant topic is marked verified.
+These are first-pass source checks, not a completed source audit for all 156 question sections. Version-sensitive statements must be reconciled with the versions pinned by the repository before the relevant topic is marked verified.
 
 ## Coordination and delivery notes
 
