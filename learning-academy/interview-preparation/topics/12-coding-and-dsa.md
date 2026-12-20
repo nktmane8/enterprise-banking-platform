@@ -1,6 +1,6 @@
 # Coding and Data Structures & Algorithms Interview Guide
 
-Use Java 17 for examples. For complete coding interview answers, follow the [Interview Answer Template](../../../docs/interview-preparation/SENIOR_INTERVIEW_ANSWER_TEMPLATE.md) and [Technical Answer Quality Standard](../../../docs/TECHNICAL_ANSWER_FRAMEWORK.md). In addition to the seven interview sections, explain problem-solving intuition, DSA pattern, formula/mathematical reasoning, invariant, step-by-step dry run, optimized Java 17 implementation, time/space complexity, edge cases/overflow and alternatives. Explain the invariant before coding, test boundary cases and state complexity precisely. The examples below are educational; production code also needs input contracts, error handling and workload-specific limits.
+Use Java 17 for examples. For complete coding interview answers, follow the [Interview Answer Template](../../../docs/interview-preparation/INTERVIEW_ANSWER_AUTHORING_GUIDE.md) and [Technical Answer Quality Standard](../../../docs/TECHNICAL_ANSWER_FRAMEWORK.md). In addition to the seven interview sections, explain problem-solving intuition, DSA pattern, formula/mathematical reasoning, invariant, step-by-step dry run, optimized Java 17 implementation, time/space complexity, edge cases/overflow and alternatives. Explain the invariant before coding, test boundary cases and state complexity precisely. The examples below are educational; production code also needs input contracts, error handling and workload-specific limits.
 
 For pattern selection, reusable formulas, the 36-task concept map and expected model questions, see the [DSA Coding Patterns and Formula Reference](../../dsa/coding-patterns-and-formula-reference.md).
 
@@ -33,11 +33,11 @@ static String reverseKeepingSpaces(String input) {
     int left = 0, right = codePoints.length - 1;
 
     while (left < right) {
-        if (codePoints[left] == ' ') {
+        if (Character.isWhitespace(codePoints[left])) {
             left++;
             continue;
         }
-        if (codePoints[right] == ' ') {
+        if (Character.isWhitespace(codePoints[right])) {
             right--;
             continue;
         }
@@ -49,7 +49,7 @@ static String reverseKeepingSpaces(String input) {
 }
 ```
 
-Time O(n), auxiliary space O(n) for the code-point array. This handles supplementary code points without splitting surrogate pairs, but it does not preserve full grapheme clusters (for example, a base letter plus combining mark). Only literal ASCII spaces remain fixed; tabs/newlines are treated as movable code points, matching the master interview-bank example.
+Time O(n), auxiliary space O(n) for the code-point array. This handles supplementary code points without splitting surrogate pairs, but it does not preserve full grapheme clusters (for example, a base letter plus combining mark). All code points classified as whitespace by Character.isWhitespace remain at their original positions; define a different Unicode whitespace policy if the input contract requires one.
 
 
 **Further question: Does reversing a Java String reverse user-perceived characters correctly?**
