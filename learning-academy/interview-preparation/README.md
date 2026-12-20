@@ -51,3 +51,10 @@ Prefer Java 17-compatible examples unless another version is requested. Label ve
 - General/behavioural questions get answer frameworks.
 - Project questions get preparation guidance, not fabricated ready-to-say narratives.
 - Technical questions get complete, accurate model answers.
+
+
+## Public research and answer presentation
+
+This Academy is designed for a general audience. Its technical question bank is curated from public specifications, official framework/vendor documentation, recognized standards and reputable engineering publications—not from any candidate's CV, employment history, personal profile, private interview transcripts or prior conversations. See the [public research sources and curation policy](../../../docs/interview-preparation/PUBLIC_RESEARCH_SOURCES.md).
+
+The seven-dimension answer framework is an internal authoring aid. Finished model answers must read as connected, natural interview responses, not as seven visible sections or a numbered checklist. Examples are generic and hypothetical; learners must adapt experience-based answers only with facts they can verify themselves.
