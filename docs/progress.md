@@ -1,6 +1,6 @@
 # Project Progress Tracker
 
-Last reconciled: 2026-12-20 (main at `6dbc44540b5653e1071621fa6d4e4a5a1f097f47`; PRs #81–#83 merged; PR #83 exact-head Java 17/21 CI [#50631048540](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50631048540) passed; post-merge main CI [#50631212912](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50631212912) passed)
+Last reconciled: 2026-12-20 (main at `89ac56aac73b605d028bd616323eb829147ff172`; PR #84 merged; exact-head Java 17/21 CI [#50631900464](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50631900464) passed; post-merge main CI is pending run [#50636559093](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50636559093))
 Source of truth: this file on `main`. Legacy `docs/PROJECT_PROGRESS.md` and `docs/PROJECT_TRACKER.md` are historical snapshots; do not use them to infer current PR status. Update it in the same PR as meaningful project work.
 Rule: a topic is eligible to start only when every dependency is marked **Done**. **Unverified** is not Done.
 
@@ -9,11 +9,11 @@ Rule: a topic is eligible to start only when every dependency is marked **Done**
 | Item | Current value |
 |---|---|
 | Default branch | `main` |
-| Verified main commit at latest reconciliation | `6dbc44540b5653e1071621fa6d4e4a5a1f097f47` |
+| Verified main commit at latest reconciliation | `89ac56aac73b605d028bd616323eb829147ff172` |
 | Java baseline | Java 17 |
 | Backend baseline | Spring Boot / Maven |
 | Test baseline | JUnit 5, Mockito; Testcontainers for integration tests |
-| Main CI at recorded commit | Java CI run [#50631212912](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50631212912) for `6dbc4454` completed successfully on Java 17 and Java 21 |
+| Main CI at recorded commit | Java CI run [#50636559093](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50636559093) for `89ac56aa` was queued at reconciliation; exact post-merge result is pending |
 | Project purpose | Learning platform only; no production deployment, real integrations or live financial activity |
 | Financial safety | Synthetic data only; disposable local/test infrastructure; no secrets or real PII |
 
@@ -108,7 +108,7 @@ Additional branches reported on 2026-12-19:
 
 ## Current learning priorities
 
-1. Java Exceptions and Collections are authored and merged through PRs #41 and #55. Learner practice remains; Generics is the next Java topic.
+1. Java Core lessons through Stream API and Collectors (order 8) are merged through PRs #41, #55, #69, #82 and #84. Learner practice remains; Optional/null-safety is next.
 2. Interview preparation is now a reusable topic-wise guide through PR #67: general/behavioural frameworks, project-discussion guidance, and technical model answers. The old session-based archive was replaced.
 3. Leadership Lessons 02–06 are merged through PRs #38, #44, #48, #59 and #61; learner practice remains.
 4. Outbox dispatch and Kafka DLT reliability are merged through PRs #51 and #53. Consumer activation remains disabled until a concrete BankingEventHandler is supplied; automatic DLT replay is not implemented.
@@ -343,5 +343,13 @@ Additional branches reported on 2026-12-19:
 - Added [Lesson 12 — Stream API and Collectors](../learning-academy/java/lesson-12-stream-api-collectors.md) with step-by-step learning, pipeline/laziness, intermediate and terminal operations, map/flatMap, reduce versus collect, downstream collectors, custom Collector contract, parallel-stream trade-offs, complexity, correctness, exercises and senior interview follow-ups.
 - Added an isolated synthetic transaction analytics lab with immutable transaction records, exact BigDecimal aggregation, grouping/partitioning, deterministic top-N and a custom non-concurrent collector.
 - Added JUnit 5 coverage for aggregation correctness, empty/null/invalid input, immutability, deterministic ordering and sequential-versus-parallel collector equivalence.
-- Branch: `java/lesson-12-stream-api-collectors`; [PR #84](https://github.com/nktmane8/enterprise-banking-platform/pull/84) is open. Implementation and documentation are authored; exact-head Java 17/21 CI and post-merge validation remain pending. Do not mark the lesson tested until both exact-head jobs pass.
+- Merged through [PR #84](https://github.com/nktmane8/enterprise-banking-platform/pull/84) at `89ac56aac73b605d028bd616323eb829147ff172`. Exact-head Java 17/21 CI [#50631900464](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50631900464) passed both jobs. Post-merge main CI [#50636559093](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50636559093) was queued at this reconciliation and remains pending.
 - Scope boundary: in-memory analytics only; no financial authorization, persistence, external I/O or production workload claims.
+
+
+## Post-merge reconciliation — Java Stream API and Collectors
+
+- PR #84 is merged at `89ac56aac73b605d028bd616323eb829147ff172`.
+- Exact PR-head run [#50631900464](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50631900464) completed successfully. Both `Compile and run unit tests (Java 17)` and `(Java 21)` jobs, including the isolated Java learning labs and simulated banking application checks, passed.
+- Post-merge main run [#50636559093](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50636559093) was queued when this entry was written; do not mark post-merge validation complete until it finishes successfully.
+- Java lesson order 8 is implemented and exact-head tested. Learner practice is still separate from repository completion. Optional/null-safety is the next sequential Core Java topic.
