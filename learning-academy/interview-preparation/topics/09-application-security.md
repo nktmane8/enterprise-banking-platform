@@ -44,9 +44,21 @@ Spring Security's servlet integration uses a FilterChainProxy that selects a Sec
 
 A JWT resource server typically extracts a bearer token, delegates validation to a JwtDecoder, converts claims/scopes into authorities and places the authenticated principal in the SecurityContext. Use framework-supported resource-server configuration rather than hand-rolling signature parsing. Configure stateless session policy only when the application truly uses bearer-token stateless authentication; CSRF decisions depend on how credentials are transported.
 
+
+**Further question: Why is the security filter chain order important?**
+
+Filters execute in a defined order and establish or consume security context, authentication and authorization state. A custom filter in the wrong position may run before required context exists or bypass intended protections. Prefer documented extension points and test both allowed and denied requests end to end.
+
+
 ## Authentication versus authorization
 
 Authentication establishes who/what the caller is. Authorization determines whether that principal can perform an action on a resource. A valid JWT is not proof that the caller owns a particular account or may debit it. Enforce resource-level authorization in the service/domain boundary using trusted identity and ownership/entitlement data. Avoid insecure direct object references by checking authorization for every object ID supplied by the client.
+
+
+**Further question: Can a user be authenticated but still forbidden?**
+
+Yes. Authentication establishes an identity; authorization evaluates whether that identity may perform an action on a resource under the current policy. Enforce resource ownership and tenant boundaries on the server, not merely in UI controls or token presence.
+
 
 ## CSRF versus CORS
 
@@ -88,10 +100,28 @@ mTLS proves the peer possesses a certificate for an authenticated workload ident
 
 Keep signing keys, DB credentials and API secrets out of source control, logs, container images and plaintext ConfigMaps. Use a managed secret store/KMS, least-privilege access, rotation, audit trails and separate keys per environment. Restrict who can read production secrets; avoid exposing secret values in diagnostics. For JWT signing, use asymmetric keys where appropriate so resource servers can verify with public keys without possessing signing capability.
 
+
+**Further question: How should signing-key rotation work without rejecting every active token?**
+
+Publish the new public key before signing with the new private key, allow verifiers to cache and refresh the JWKS, and retain the previous public key until tokens signed with it expire plus clock-skew allowance. Define emergency compromise rotation separately, including cache invalidation and revocation strategy.
+
+
 ## Password storage and sensitive data
 
 Store passwords with a dedicated password hashing/KDF algorithm such as Argon2id, scrypt or bcrypt with unique salts and tuned cost parameters; do not use fast general-purpose hashes such as SHA-256 alone. Apply MFA and breached-password controls where appropriate. Minimize sensitive data retention, mask it in logs, encrypt data at rest and in transit, and protect backups and heap dumps.
 
+
+**Further question: Why is a fast hash such as SHA-256 unsuitable for password storage?**
+
+Fast hashes make large-scale guessing cheap. Use a password-specific, salted, adaptive KDF such as Argon2id, scrypt, bcrypt or PBKDF2 with parameters appropriate to the platform, and rehash when parameters become obsolete. Never store plaintext or reversible passwords.
+
+
 ## Security headers and API errors
 
 Use appropriate headers such as HSTS (for HTTPS deployments), Content-Security-Policy for browser content, X-Content-Type-Options and framing protections. Configure them according to the actual client surface. Return generic external error messages while retaining diagnostic detail in access-controlled logs. Avoid revealing whether a username exists in authentication flows.
+
+
+**Further question: Why should API errors avoid revealing whether an account exists?**
+
+Different responses can enable account enumeration and targeted attacks. Use consistent external messages for sensitive authentication flows while retaining appropriately protected internal audit signals. Avoid leaking stack traces, SQL errors, token claims or infrastructure details.
+
