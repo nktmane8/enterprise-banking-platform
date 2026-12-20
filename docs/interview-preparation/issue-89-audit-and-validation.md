@@ -1,4 +1,4 @@
-# Issue #89 — Senior Interview Answer Audit and Validation
+# Issue #89 — Interview Answer Audit and Validation
 
 **GitHub issue:** https://github.com/nktmane8/enterprise-banking-platform/issues/89  
 **Working branch:** `academy/issue-89-senior-interview-answers`  
@@ -7,7 +7,7 @@
 
 ## Purpose
 
-Track the audit and completion of the 12 public, topic-wise senior Java/backend interview guides. This record is an execution ledger, not evidence that the guides have already passed review. Existing questions must be preserved; additions and corrections must be tied to concrete findings.
+Track the audit and completion of the 12 public, topic-wise Java/backend interview guides. This record is an execution ledger, not evidence that the guides have already passed review. Existing questions must be preserved; additions and corrections must be tied to concrete findings.
 
 ## Baseline inventory
 
@@ -31,7 +31,7 @@ The counts below are the number of level-two/level-three Markdown sections in ea
 ## Execution sequence
 
 1. **Inventory and preserve:** capture all existing question headings, examples, links and follow-ups before editing. Do not silently delete or rename a question.
-2. **Topic audit:** inspect each answer for technical accuracy, depth, missing assumptions, production relevance, failure modes, trade-offs, security, observability and senior-level probing.
+2. **Topic audit:** inspect each answer for technical accuracy, depth, missing assumptions, production relevance, failure modes, trade-offs, security, observability and deeper probing.
 3. **Research:** verify version-sensitive and normative claims against primary sources (Java/JDK specifications and API docs, Spring documentation, Jakarta specifications, database/vendor docs, Kafka documentation, Kubernetes/AWS documentation and relevant standards).
 4. **Improve:** add or correct connected, natural model answers. Do not expose an authoring checklist as answer headings. Use Java 17-compatible code unless a topic explicitly requires a later version; label that version boundary.
 5. **Coding validation:** compile runnable Java examples where feasible; add or run focused tests for boundary cases, null/empty inputs, overflow, concurrency and stated complexity.
@@ -39,6 +39,8 @@ The counts below are the number of level-two/level-three Markdown sections in ea
 7. **Evidence and completion:** update this ledger with exact files changed, sources consulted, commands/tests and results. Update the Academy index and progress tracker in the same PR. Close issue #89 only after every acceptance criterion is evidenced and exact-head CI/review are green.
 
 ## Answer quality checks
+
+The question bank must cover foundational through advanced knowledge without labels such as Fresher, Junior, Mid-level, Senior, Lead or Architect. Each main question must be followed by a complete answer; related follow-up questions and answers must appear immediately after that answer. Do not group unanswered follow-up prompts at the end of a topic.
 
 For each substantive technical answer, reviewers must be able to identify from the prose:
 
@@ -48,7 +50,7 @@ For each substantive technical answer, reviewers must be able to identify from t
 - Correctness invariants, failure modes, edge cases and complexity where relevant.
 - Alternatives, trade-offs and practical best practices.
 - Operational implications: monitoring, security, performance, resilience and scale where relevant.
-- Senior-level follow-up questions with substantive answers.
+- Relevant follow-up questions with substantive answers placed immediately after each main answer; no experience-level labels or separate follow-up section.
 
 For each DSA answer, additionally verify intuition, pattern, invariant, dry run, optimized Java 17 implementation, time/space complexity, overflow and boundary handling, and alternatives.
 
