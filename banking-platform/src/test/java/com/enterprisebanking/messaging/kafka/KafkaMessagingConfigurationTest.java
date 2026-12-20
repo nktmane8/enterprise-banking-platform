@@ -94,7 +94,7 @@ class KafkaMessagingConfigurationTest {
 
         handler.handleOne(failure, record, consumer, container);
 
-        verify(recoverer).accept(record, failure);
+        verify(recoverer).accept(record, consumer, failure);
     }
 
     @Test
