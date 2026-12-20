@@ -42,7 +42,11 @@ final class StandardFeePolicy extends ValidatedFeePolicy {
 - Adding an abstract method to a widely implemented interface can break implementors; a carefully designed default method can preserve source compatibility, but its semantics still need review.
 - Inheritance exposes a stronger coupling between base and derived types. Prefer composition when behaviour varies independently.
 
-**Senior follow-ups:** How do default-method conflicts resolve? Why are interface fields constants? When would sealed interfaces improve a domain model?
+**Further question: How do default-method conflicts resolve?** A class implementation wins over interface defaults; otherwise, the most-specific interface wins. If two unrelated interfaces provide the same default, the class must override and can explicitly invoke one with InterfaceName.super.method().
+
+**Further question: Why are interface fields constants?** Interface fields are implicitly public, static and final, so they represent shared constants rather than per-instance state. Put mutable state in an implementing object or a dedicated service.
+
+**Further question: When do sealed interfaces improve a domain model?** Use them when the set of direct variants is intentionally controlled, such as a closed result hierarchy. This enables exhaustive reasoning while retaining explicit extension points through permitted non-sealed types.
 
 ## Can an abstract class have a constructor?
 
@@ -69,7 +73,9 @@ final class SavingsAccount extends Account {
 
 The important hazard is calling an overridable method from a constructor. Dynamic dispatch still applies, so a subclass override can execute before the subclass fields/initializers have completed. That can observe default values or violate invariants. Keep constructors focused on initialization and validation; use factories or an explicit initialization method when polymorphic work is required.
 
-**Senior follow-ups:** In what order do instance field initializers and constructors run? Why should constructors avoid publishing `this` to another thread?
+**Further question: In what order do instance field initializers and constructors run?** The superclass construction chain runs first; for each class, instance field initializers and instance initializer blocks execute in textual order before that class's constructor body. The complete order follows superclass to subclass.
+
+**Further question: Why should constructors avoid publishing this to another thread?** Another thread may observe the object before construction has completed, including default or partially initialized fields. Finish construction before publishing through a safely synchronized or otherwise happens-before mechanism.
 
 ## Why do Java interfaces have default and static methods?
 
@@ -81,7 +87,9 @@ When two unrelated interfaces provide the same default method, the implementing 
 
 Do not use default methods as a substitute for domain-service design. They are best for behaviour that is genuinely part of the abstraction and can be implemented correctly for every implementor.
 
-**Senior follow-ups:** Explain the “class wins, then most-specific interface” rule. Can a static interface method be called through an implementing class? No—call it through the declaring interface.
+**Further question: What is the default-method resolution order?** A concrete class method takes precedence; among interface defaults, the most-specific subinterface takes precedence; unrelated conflicting defaults require an explicit override.
+
+**Further question: Can a static interface method be called through an implementing class?** No. It is not inherited as an instance method; invoke it through the interface that declares it.
 
 ## Factory versus Strategy pattern
 
@@ -135,7 +143,9 @@ final class FeeStrategyRegistry {
 
 **Trade-offs:** For two trivial branches, a conditional may be clearer. Strategy becomes valuable when algorithms vary independently, need testing in isolation, or are extended by modules.
 
-**Senior follow-ups:** How would Spring inject all implementations? How would you handle tenant-specific strategy configuration and safe fallback?
+**Further question: How would Spring inject all strategy implementations?** Inject a List or Map of strategy beans and build an immutable registry keyed by a stable strategy identifier. Validate duplicate keys at startup.
+
+**Further question: How would tenant-specific strategy configuration and fallback work?** Resolve a validated tenant policy at the application boundary, select only an allow-listed strategy, and define an explicit safe default or reject unsupported configuration. Do not let request data instantiate arbitrary classes.
 
 ## How do you design an immutable class containing Date or List?
 
@@ -167,7 +177,9 @@ public final class TransferSnapshot {
 
 Immutability simplifies sharing across threads, caching and reasoning about equality. It does not automatically make an object graph deeply immutable, nor does it make external side effects transactional.
 
-**Senior follow-ups:** Are records immutable? No: component references are final, but referenced objects may be mutable. How does immutability help safe publication and concurrency?
+**Further question: Are records immutable?** Their component fields are final, but referenced objects may be mutable. A record containing a mutable list is only shallowly immutable; copy or replace mutable components when deep immutability is required.
+
+**Further question: How does immutability help concurrency?** Stable state removes races over mutation and makes sharing easier. Final-field semantics help initialization safety, but the object must still be constructed correctly and safely published.
 
 ## Why use char[] instead of String for passwords?
 
@@ -186,7 +198,9 @@ try {
 
 This is risk reduction, not a guarantee of secure erasure. Copies may exist in framework buffers, encoders, native code, heap dumps or temporary objects; the garbage collector does not promise immediate memory clearing. Avoid converting the array to a String, logging it, or retaining it. Prefer APIs that accept `char[]` or dedicated secret/credential abstractions, and use TLS and a proper password hashing/KDF strategy on the server side. Passwords should never be stored using reversible encryption or plain hashing.
 
-**Senior follow-ups:** Why is clearing a String impossible through supported APIs? What other secret copies can be created by serialization, logging or heap dumps?
+**Further question: Why can a String not be cleared through supported APIs?** String is immutable and exposes no supported operation to overwrite its backing storage. A char array can be overwritten, though copies may still exist elsewhere.
+
+**Further question: Where else can secrets leak?** Logs, exception messages, tracing attributes, serialization buffers, crash dumps, heap dumps and diagnostic tooling can retain copies. Redact at boundaries and tightly control diagnostic artifacts.
 
 ## Explain records and sealed classes in Java 17
 
@@ -207,7 +221,11 @@ A record is implicitly final unless declared otherwise through the permitted rec
 
 **Version note:** Records and sealed classes are final features in Java 17. Pattern matching for `instanceof` is also final in Java 16 and available in Java 17. Do not describe preview features from later releases as stable Java 17 APIs.
 
-**Senior follow-ups:** How do records differ from Lombok `@Data`? Why can ORM entities be a poor fit for records? How can a sealed hierarchy support exhaustive switch logic?
+**Further question: How do records differ from Lombok @Data?** Records are a language feature with a fixed data-carrier model, final component fields and generated canonical members. Lombok generates methods on an ordinary class and may generate setters or equality semantics that are inappropriate for an entity.
+
+**Further question: Why can ORM entities be a poor fit for records?** ORM entities often require mutable lifecycle state, identity semantics, proxying and a no-argument construction strategy. Records are better suited to immutable projections and value objects.
+
+**Further question: How can sealed types support exhaustive switch logic?** A compiler can reason about the permitted subtype set, allowing exhaustive handling of known variants. Adding a permitted subtype then prompts callers to reconsider their handling.
 
 ## What is the difference between overloading and overriding?
 
@@ -229,7 +247,9 @@ class EmailNotifier extends Notifier {
 
 Overriding cannot reduce visibility or widen checked exceptions beyond the parent declaration. Covariant return types are allowed. Be careful with overloads involving `null`, boxing, varargs and generics: the call may be ambiguous or resolve to a less obvious overload.
 
-**Senior follow-ups:** Why is `static` method hiding different from dynamic dispatch? What is bridge-method generation with generic/covariant overrides?
+**Further question: Why is static method hiding different from dynamic dispatch?** Static method selection is based on the compile-time type used to qualify the call; overridden instance methods are dispatched using the receiver's runtime class.
+
+**Further question: What are bridge methods?** The compiler may generate synthetic bridge methods to preserve polymorphism after type erasure or covariant-return overrides. They adapt erased signatures so calls through a parent-typed reference reach the correct implementation.
 
 ## Explain equals() and hashCode() contract
 
@@ -246,7 +266,11 @@ Map<AccountKey, BigDecimal> balances = new HashMap<>();
 
 Records generate value-based equality for their components, which is often appropriate for keys. For mutable entities, choose equality semantics deliberately—database identity, natural key or object identity—and avoid changing hash-relevant fields while the object is a map/set key.
 
-**Senior follow-ups:** Why can a HashMap hold two keys with the same hash? What happens if equals is overridden without hashCode? Why should mutable JPA entities be treated carefully as Set members?
+**Further question: Why can HashMap hold two keys with the same hash?** A hash only selects a bucket; equals() distinguishes keys within that bucket. Unequal keys with colliding hashes are valid.
+
+**Further question: What happens if equals() is overridden without hashCode()?** Equal objects may have different hashes, violating the contract and causing hash-based lookup failures. Override both consistently.
+
+**Further question: Why are mutable JPA entities risky in a Set?** If equality or hash fields change after insertion, contains/remove may fail. Choose stable identity semantics and avoid mutable hash-relevant fields.
 
 ## Is Java pass-by-value or pass-by-reference?
 
@@ -263,7 +287,9 @@ static void update(List<String> items) {
 
 This distinction matters when designing APIs: mutation can be visible to callers even though the reference itself is passed by value. Prefer clear ownership, immutable inputs/outputs, or return a new value when mutation would be surprising.
 
-**Senior follow-ups:** Can a method swap two caller variables? No, not by reassigning its local parameters. Can it mutate objects referenced by those parameters? Yes, if the objects are mutable and accessible.
+**Further question: Can a method swap two caller variables?** No. Java passes the reference value by value, so reassigning local parameters cannot change the caller's variables.
+
+**Further question: Can a method mutate an object passed to it?** Yes. The copied reference points to the same object, so mutations to that object are visible to the caller unless the object is immutable or otherwise isolated.
 
 ## String immutability, String pool and concatenation
 
@@ -281,7 +307,11 @@ String result = builder.toString();
 
 Do not use `==` for content equality; it compares references. Use `equals` or appropriate null-safe comparison. Be mindful of Unicode: Java String indexes UTF-16 code units, not necessarily user-perceived characters. A supplementary Unicode code point occupies a surrogate pair; grapheme clusters can contain multiple code points.
 
-**Senior follow-ups:** What does `intern()` return? Why can substring behaviour and memory characteristics differ by JDK version? How do code points differ from char indexes?
+**Further question: What does intern() return?** It returns the canonical pooled String for equal contents, adding the string to the pool when required by the runtime's implementation contract.
+
+**Further question: Why can substring memory behaviour differ by JDK version?** Older JDK implementations could share the original character storage, retaining a large backing array; modern implementations copy the relevant content. Avoid relying on undocumented implementation details.
+
+**Further question: How do code points differ from char indexes?** A char is a UTF-16 code unit. A Unicode code point may require one or two chars, and a grapheme perceived as one character may contain multiple code points.
 
 ## Checked versus unchecked exceptions and exception design
 
@@ -293,7 +323,11 @@ Use checked exceptions when a caller can reasonably recover and the API wants to
 
 In Spring REST applications, translate known domain/application failures into stable error responses at a boundary such as `@RestControllerAdvice`. Keep error codes and messages safe for clients; log diagnostic context once at the appropriate layer and avoid duplicate stack traces at every layer.
 
-**Senior follow-ups:** When would you wrap a checked exception? How do you preserve causes? Why should retries be based on failure semantics rather than exception class alone?
+**Further question: When would you wrap a checked exception?** Wrap it when translating a lower-level failure into a meaningful abstraction at a boundary, while preserving the original cause.
+
+**Further question: How do you preserve the cause?** Pass the caught exception to the cause parameter of the new exception and retain safe context without leaking secrets.
+
+**Further question: Why should retries depend on failure semantics?** Some failures are permanent business rejections; others are transient or have unknown outcomes. Retry only when the operation is safe to repeat, usually through idempotency and bounded backoff.
 
 ## Generics, type erasure and PECS
 
@@ -312,7 +346,11 @@ static <T> void copy(List<? extends T> source,
 
 Generic arrays are restricted because arrays are reified and covariant while generics are erased and invariant. Avoid raw types and unchecked casts; isolate unavoidable unchecked operations and validate their assumptions.
 
-**Senior follow-ups:** Why can't you write `new T()` or `new List<String>[10]`? What are bridge methods? How do wildcards differ from type parameters?
+**Further question: Why can't you write new T() or new List<String>[10]?** Type erasure means the runtime generally lacks the concrete type argument needed to construct T or create a reified generic array safely. Use a supplied factory/class token or a typed collection instead.
+
+**Further question: What are bridge methods?** They are compiler-generated methods that preserve overriding and dispatch across erased generic signatures or covariant return types.
+
+**Further question: How do wildcards differ from type parameters?** A wildcard describes an unknown type at a use site; a type parameter names a type so multiple arguments/returns can be related consistently. Use extends for producers and super for consumers.
 
 ## Common Java correctness and design checks
 
@@ -324,12 +362,3 @@ Generic arrays are restricted because arrays are reified and covariant while gen
 - Treat records as shallowly immutable value carriers, not automatically safe entities.
 - Keep `equals`/ `hashCode` consistent and based on stable state.
 - Explain Java version and preview/final status when discussing language/runtime features.
-
-## Senior/Staff/Architect discussion prompts
-
-1. How would you design a value object that is safe as a cache key and across threads?
-2. When does inheritance violate substitutability, and how would composition improve the design?
-3. How do you evolve a public interface without breaking implementors?
-4. What risks arise when mutable objects are used as keys in HashMap or members of HashSet?
-5. How would you model a closed set of payment outcomes using sealed types and records?
-6. How would you prevent sensitive values from leaking through logs, exceptions, heap dumps and object `toString()` methods?
