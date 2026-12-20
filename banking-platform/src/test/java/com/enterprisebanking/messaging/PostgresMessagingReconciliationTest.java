@@ -17,6 +17,7 @@ import com.enterprisebanking.outbox.OutboxEventPublisher;
 import com.enterprisebanking.outbox.OutboxRetryPolicy;
 import com.enterprisebanking.outbox.JdbcOutboxRepository;
 import com.enterprisebanking.messaging.kafka.KafkaOutboxEventPublisher;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.kafka.clients.admin.AdminClient;
 import org.apache.kafka.clients.admin.NewTopic;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
@@ -241,7 +242,8 @@ class PostgresMessagingReconciliationTest {
                         assertEquals(eventId.toString(), new String(
                                 record.headers().lastHeader("event-id").value(),
                                 java.nio.charset.StandardCharsets.UTF_8));
-                        assertEquals("{\"test\":true}", record.value());
+                        assertEquals(new ObjectMapper().readTree("{\"test\":true}"),
+                                new ObjectMapper().readTree(record.value()));
                     }
                 }
             } finally {
