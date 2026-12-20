@@ -241,7 +241,7 @@ class PostgresMessagingReconciliationTest {
                         assertEquals(eventId.toString(), new String(
                                 record.headers().lastHeader("event-id").value(),
                                 java.nio.charset.StandardCharsets.UTF_8));
-                        assertEquals("{\\\"test\\\":true}", record.value());
+                        assertEquals("{\"test\":true}", record.value());
                     }
                 }
             } finally {
