@@ -404,3 +404,13 @@ Additional branches reported on 2026-12-19:
 ### Parallel execution rule
 
 Application P0 recovery and Academy authoring may proceed in parallel on isolated branches. Merge gates remain independent: application changes require exact-head tests and P0 evidence; Academy changes require registry consistency, source/version review, accurate implementation links and documentation CI. A green documentation build does not close application P0 work, and application CI does not establish learner mastery.
+
+
+## Governance task claim — 2026-12-21
+
+- PR [#98 — canonical Academy lesson registry](https://github.com/nktmane8/enterprise-banking-platform/pull/98) merged by squash at `5e337877737e47bc00a30eb941ac004b42d459bd`. Exact PR-head CI [#50678901727](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50678901727) passed all four jobs: Java 17/21 unit gates and Java 17/21 full banking verification.
+- Verified immediately after merge: `main` points to `5e337877737e47bc00a30eb941ac004b42d459bd`; open PR search returned zero open PRs.
+- Next selected task: **GOV-001 — establish recommendation order, task claims and Git workflow governance**. Status: **In progress**; owner: ChatGPT; session: `chat-session-2026-12-21-governance-01`; branch: `governance/recommendation-order-and-task-claims`; lease expires 2026-12-22 UTC.
+- Owned files: `docs/RECOMMENDATION_ORDER.md`, `docs/ENGINEERING_GIT_AND_AGENT_GUIDE.md`, `AGENTS.md`, `docs/progress.md`. Changes are being prepared on the isolated branch; this is not yet merged or Done.
+- Recommendation order and claim protocol: [docs/RECOMMENDATION_ORDER.md](RECOMMENDATION_ORDER.md). Git and agent workflow guide: [docs/ENGINEERING_GIT_AND_AGENT_GUIDE.md](ENGINEERING_GIT_AND_AGENT_GUIDE.md).
+- After GOV-001, the next engineering task is **ARCH-001 — evidence-based architecture and SOLID audit**. Academy crosswalk and Java labs remain separate parallel lanes only when file ownership and dependencies allow.
