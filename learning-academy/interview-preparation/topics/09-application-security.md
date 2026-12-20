@@ -116,6 +116,21 @@ Store passwords with a dedicated password hashing/KDF algorithm such as Argon2id
 Fast hashes make large-scale guessing cheap. Use a password-specific, salted, adaptive KDF such as Argon2id, scrypt, bcrypt or PBKDF2 with parameters appropriate to the platform, and rehash when parameters become obsolete. Never store plaintext or reversible passwords.
 
 
+
+## What is the difference between encoding, hashing and encryption?
+
+Encoding changes representation so data can be transported or stored in another format; it is reversible and provides no confidentiality. Hashing maps input to a fixed-size digest and is designed to be one-way for practical purposes; it is useful for integrity checks and password-verification schemes when combined with a password-specific KDF. Encryption transforms plaintext into ciphertext using a key and is reversible by an authorized party with the appropriate key.
+
+Do not treat Base64 as encryption or use a fast general-purpose hash alone for passwords. Select cryptographic primitives for the threat model, use established libraries and authenticated encryption modes for confidentiality, and manage keys separately from encrypted data.
+
+**Further question: Why is Base64 not a security control?**
+
+It is only a representation encoding. Anyone can decode it without a secret key, so it does not protect confidentiality or integrity.
+
+**Further question: What is the difference between a hash and an HMAC?**
+
+A cryptographic hash is unkeyed; anyone can calculate it. HMAC combines a hash function with a secret key, allowing parties that share the key to authenticate message integrity and origin. HMAC is not encryption and does not hide message contents.
+
 ## Security headers and API errors
 
 Use appropriate headers such as HSTS (for HTTPS deployments), Content-Security-Policy for browser content, X-Content-Type-Options and framing protections. Configure them according to the actual client surface. Return generic external error messages while retaining diagnostic detail in access-controlled logs. Avoid revealing whether a username exists in authentication flows.
@@ -125,3 +140,18 @@ Use appropriate headers such as HSTS (for HTTPS deployments), Content-Security-P
 
 Different responses can enable account enumeration and targeted attacks. Use consistent external messages for sensitive authentication flows while retaining appropriately protected internal audit signals. Avoid leaking stack traces, SQL errors, token claims or infrastructure details.
 
+
+
+## What does HTTPS/TLS protect?
+
+TLS authenticates the server (and optionally the client), negotiates cryptographic session keys and protects data in transit against eavesdropping and tampering when configured and validated correctly. HTTPS is HTTP carried over TLS. Certificate-chain validation, hostname verification, trusted roots, protocol/cipher configuration and certificate rotation are essential; simply enabling TLS without validating peers is insufficient.
+
+TLS protects the transport channel, not the application after data reaches an endpoint. It does not replace authorization, input validation, secure storage, endpoint hardening or protection against compromised clients/servers. Use modern protocol configurations and managed certificate lifecycle practices.
+
+**Further question: Does TLS prevent a stolen bearer token from being used?**
+
+No. TLS protects the token in transit between correctly authenticated endpoints, but a token stolen from logs, browser storage, memory or a compromised device may still be replayed. Use short-lived credentials, audience/scope restrictions, secure storage, rotation and revocation controls.
+
+**Further question: What is mutual TLS?**
+
+Both client and server present certificates and authenticate each other during the TLS handshake. It can establish workload identity for service-to-service communication, but application-level authorization must still restrict what the authenticated workload may do.
