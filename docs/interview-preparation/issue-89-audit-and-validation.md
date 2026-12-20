@@ -66,6 +66,8 @@ For each DSA answer, additionally verify intuition, pattern, invariant, dry run,
 | 2026-12-21 | First executable example review. | Compiled selected Java Core, Collections, Concurrency, Streams custom-Collector and DSA examples with `javac --release 17` (JDK 21 compiler targeting Java 17). Executed checks for whitespace-preserving code-point reversal, largest-prime-factor including `Long.MAX_VALUE`, deterministic top-K ties, interval merging, BFS duplicate discovery, LRU eviction and custom StringJoiner collection. This is selected-snippet validation only; Spring/JPA snippets requiring framework dependencies, the composite-key mapping and all remaining code examples still need validation. |
 
 ## Public-source review log
+| Repository implementation boundary | [`banking-platform/pom.xml`](../../banking-platform/pom.xml) | Confirmed Spring Boot 3.5.9 / Java 17, `spring-boot-starter-jdbc`, Kafka and OAuth2 resource-server dependencies; no JPA/Hibernate starter. Academy guides now explicitly label JPA/Hibernate, independent microservices, production AWS/Kubernetes, automatic DLT replay and production external IdP/security operations as general or unimplemented boundaries, not current platform capabilities. |
+
 
 | Area | Primary source checked | Review note |
 |---|---|---|
