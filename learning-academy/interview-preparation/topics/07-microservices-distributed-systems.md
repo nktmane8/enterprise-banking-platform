@@ -30,17 +30,35 @@ An API Gateway is a managed entry point that routes external/client requests to 
 
 Do not move domain workflows into the gateway or treat gateway authorization as the only authorization check. Services must still enforce resource-level permissions and domain invariants. Run multiple gateway instances, define timeout/retry policies carefully and avoid making a gateway a single point of failure.
 
+
+**Further question: What logic should not be placed in an API Gateway?**
+
+Avoid domain workflows, ledger decisions and long-lived business orchestration. Keep the gateway focused on routing and cross-cutting edge concerns such as TLS termination, authentication integration, rate limits and request shaping; domain authorization and invariants remain in the owning service.
+
+
 ## Service discovery and load balancing
 
 Service discovery maps logical service names to healthy instances. It may be client-side (client obtains instance list and balances) or server-side (load balancer/proxy selects a target). Kubernetes Services provide stable virtual endpoints and route to ready pods; other platforms use registries or service meshes.
 
 Load balancing can use round-robin, least connections, weighted routing, consistent hashing or locality-aware policies. Health checks must reflect readiness to serve traffic, not merely process liveness. Avoid sticky sessions unless necessary; stateless services and shared durable state simplify failover. Retries across load-balanced instances can amplify overload if not bounded.
 
+
+**Further question: What is the difference between client-side and server-side load balancing?**
+
+Client-side balancing lets the caller discover instances and choose a target; server-side balancing sends requests to a stable endpoint that distributes traffic. The choice affects client complexity, health propagation, connection reuse and failure handling. Both need timeouts and meaningful health checks.
+
+
 ## Circuit Breaker states
 
 Closed permits calls while recording outcomes. When configured failure/slow-call thresholds are crossed, Open rejects calls quickly for a wait period. Half-Open permits a limited number of probes; successful probes close the breaker, failures reopen it.
 
 A breaker protects a caller from repeatedly waiting on a failing dependency. It does not replace timeouts, bulkheads or fallback design. Configure rolling windows, minimum call volume, slow-call duration and half-open permits from actual latency/error objectives. Avoid counting expected business rejections as dependency failures. A fallback must be semantically safe; returning a fake success can corrupt business state.
+
+
+**Further question: Why should a circuit breaker not replace a timeout?**
+
+A breaker reacts to observed failure rates and temporarily blocks calls, but an individual in-flight call can still hang without a deadline. Set bounded timeouts first; use the breaker to prevent repeated calls to an unhealthy dependency and define a safe fallback.
+
 
 ## Retry, timeout and backoff
 
@@ -86,11 +104,23 @@ Two-Phase Commit coordinates participants through prepare and commit phases. It 
 
 Saga commits local transactions and uses compensations, improving autonomy and long-running workflow support at the cost of eventual consistency and more complex business state. Choose based on atomicity requirements, infrastructure support, duration and business semantics. Do not describe compensation as guaranteed rollback.
 
+
+**Further question: When is two-phase commit appropriate?**
+
+Use it only when all participants support a compatible transaction coordinator and the blocking/availability trade-offs are acceptable. Across independently operated services, a Saga with durable steps and compensations is often more practical, though it does not provide one global ACID transaction.
+
+
 ## Optimistic versus pessimistic locking
 
 Optimistic locking detects conflicting updates at write/commit time, often through a version column. It suits low-conflict workloads and allows concurrent reads. Pessimistic locking acquires database locks earlier and makes conflicting transactions wait or fail; it can suit hot rows but raises deadlock and pool pressure risks.
 
 For invariants such as no overdraft, combine the correct database isolation/locking approach with atomic conditional updates and constraints. A Java synchronized block only protects threads within one JVM and cannot protect multiple service replicas.
+
+
+**Further question: How do you choose between optimistic and pessimistic locking?**
+
+Optimistic locking suits low-conflict workloads where retries are acceptable; a version column detects concurrent changes. Pessimistic locking can protect highly contended critical sections but holds database locks and can reduce throughput or deadlock. Measure contention and design bounded retry behaviour.
+
 
 ## Distributed scheduler lock and leases
 
@@ -108,14 +138,32 @@ A lease can expire while an old worker is paused; that worker may later resume a
 
 Use strict connect/read/overall deadlines, bounded concurrency, bulkheads, bounded queues, circuit breakers and load shedding. Do not block servlet request threads indefinitely or retry without a budget. For non-interactive work, accept a durable command and process asynchronously. In Java 21, virtual threads reduce the cost of blocking concurrency but do not remove database/remote capacity limits.
 
+
+**Further question: Why are unbounded queues dangerous?**
+
+They convert overload into growing latency and memory pressure rather than rejecting work promptly. Bound queues and concurrency, apply deadlines and backpressure, and shed load with a controlled response before the process becomes unstable.
+
+
 ## Transactional outbox and eventual consistency
 
 The dual-write problem occurs when a service commits a database change but fails before publishing its event, or publishes before the database transaction rolls back. A transactional outbox writes the business change and an outbox record in the same local database transaction. A separate dispatcher publishes records and marks/leases them for delivery.
 
 Delivery is typically at-least-once: a crash after broker publish but before acknowledgement can publish again. Consumers must be idempotent using stable event IDs and durable deduplication. Monitor oldest pending event age, retry counts, lease expiry, poison records and publish failures. Outbox does not make the database and broker one atomic transaction; it makes intent durable and recoverable.
 
+
+**Further question: Why can an outbox publisher send the same event more than once?**
+
+A publisher can send successfully and crash before recording delivery, so it may send again after restart. Consumers must be idempotent using a stable event identity; outbox provides atomic recording with the database change, not exactly-once delivery to every consumer.
+
+
 ## CQRS and eventual consistency
 
 CQRS separates command handling (state changes and invariant enforcement) from query models optimized for reads. It can improve independent scaling and read shape but adds projection lag, replay/versioning and operational complexity. Do not adopt it merely to create more services.
 
 Eventual consistency means replicas/projections may converge after a delay. APIs should expose meaningful status, version or freshness metadata where needed. Reconciliation detects divergence; it is not a substitute for correct command-side invariants.
+
+
+**Further question: When is CQRS unnecessary complexity?**
+
+If read and write models are similar and scale independently without difficulty, a single model is simpler. CQRS is useful when read patterns, performance, security or domain semantics differ substantially; it introduces projection lag, rebuilds, schema evolution and reconciliation work.
+
