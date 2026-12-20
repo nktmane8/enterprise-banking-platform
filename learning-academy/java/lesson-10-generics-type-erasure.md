@@ -1,7 +1,7 @@
 # Java 17 Lesson 10 — Generics, Wildcards and Type Erasure
 
 > **Curriculum order:** 6 — Generics and type erasure
-> **Status:** Authored for review
+> **Status:** Merged in PR #69; exact-head Java 17/21 CI passed; learner practice pending
 > **Lab:** java-learning-labs, package com.enterprisebanking.learning.generics
 > **Data:** Synthetic batch transfer values only
 

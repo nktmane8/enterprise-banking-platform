@@ -29,9 +29,9 @@ Every row uses three separate dimensions: **Learning**, **Application**, and **O
 
 | Topic | Learning | Application | Operations | Evidence / next scope |
 |---|---|---|---|---|
-| Java 17 language, OOP, SOLID, generics, records, sealed classes, immutability | Learning — partial | Implementation — partial | Planned | Existing Java lessons and domain value objects; add comprehensive language/principles sequence. |
-| Collections: HashMap internals, ConcurrentHashMap, lists, sets, maps, queues, sorting | Planned | Planned | Planned | Add internals, complexity, concurrency and selection exercises. |
-| Exceptions, streams, Optional, NIO and large-file processing | Planned | Planned | Planned | Add failure modelling, resource safety and streaming exercises. |
+| Java 17 language, OOP, SOLID, generics, records, sealed classes, immutability | Learning — partial | Implementation — partial | Planned | OOP, equality/immutability, strings, exceptions, collections, generics (PR #69) and lambdas (PR #82) lessons/labs exist; records, sealed classes and broader language coverage remain planned. |
+| Collections: HashMap internals, ConcurrentHashMap, lists, sets, maps, queues, sorting | Learning — partial | Planned | Planned | Java Lesson 09 and isolated collections lab merged in PR #55; learner practice, profiling and broader concurrent-collection scenarios remain pending. |
+| Exceptions, streams, Optional, NIO and large-file processing | Learning — partial | Planned | Planned | Exception design lesson/lab exists; Stream API, Optional, NIO and large-file processing are still planned. |
 | Threads, synchronization, locks, AQS, CAS, atomics, deadlocks and race conditions | Planned | Planned | Planned | Add reproducible concurrency labs. |
 | JMM, happens-before, visibility, volatile, safe publication and memory barriers | Planned | Planned | Planned | Add concurrency correctness lessons and tests. |
 | ExecutorService, Future, CompletableFuture, ForkJoinPool and virtual-thread comparison | Planned | Planned | Planned | Java 17 baseline; later-JDK features are comparison material, not baseline dependencies. |
@@ -49,7 +49,7 @@ Every row uses three separate dimensions: **Learning**, **Application**, and **O
 | Spring Security, OAuth2, OIDC, JWT, MFA and authorization | Learning — partial | Implementation — partial | Planned | [HTTP security lesson](../learning-academy/spring/lesson-02-http-security-filter-interceptor.md); JWT resource server, issuer/audience validation and transfer scope are implemented. MFA, RBAC/ABAC and external identity-provider validation remain pending. |
 | Transactions, validation, exception handling, Spring JDBC and Spring Data | Planned | Planned | Planned | Add transaction-boundary and persistence implementation. |
 | Actuator, health, Micrometer and WebClient/REST clients | Learning — partial | Implementation — partial | Planned | Context health smoke test exists; HTTP endpoint/runtime and metrics validation remain pending. |
-| Webhooks and asynchronous processing | Learning — partial | Implementation — partial | Planned | [Webhook lesson](../learning-academy/spring/lesson-01-webhooks.md) plus HMAC-SHA256 signing/verification foundation in open [PR #18](https://github.com/nktmane8/enterprise-banking-platform/pull/18); synchronized CI #50452740027 passed. Durable delivery, event-ID replay prevention, key rotation and endpoint security remain pending. |
+| Webhooks and asynchronous processing | Learning — partial | Implementation — partial | Planned | [Webhook lesson](../learning-academy/spring/lesson-01-webhooks.md) plus HMAC-SHA256 signing/verification foundation in merged [PR #18](https://github.com/nktmane8/enterprise-banking-platform/pull/18); exact-head CI passed. Durable delivery, event-ID replay prevention, key rotation and endpoint security remain pending. |
 | Spring AI | Planned | Planned | Planned | Add model integration, structured output, RAG and tool-use lessons. |
 
 ## 3. Microservices and distributed architecture

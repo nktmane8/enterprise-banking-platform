@@ -32,6 +32,8 @@ By completing this track, the learner should be able to:
 
 ## Sequential curriculum
 
+Lessons 02–06 have been authored and merged; learner practice is still required. Lesson 01 remains the advanced follow-on module.
+
 1. **Lesson 02 — Confidence, ownership, focus and stress management** — prepare, take responsibility, prioritise, manage uncertainty and stay composed.
 2. **Lesson 03 — Speech clarity and structured technical communication** — explain a complex issue in a clear beginning, middle and conclusion.
 3. **Lesson 04 — Voice impact, executive presence and presentations** — practise pace, pauses, articulation, emphasis and audience engagement.
