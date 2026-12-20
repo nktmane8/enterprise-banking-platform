@@ -105,6 +105,8 @@ BFS means Banking and Financial Services here. It is separate from DSA.
 - [Lesson 07 — Strings, String Pool and Unicode](java/lesson-07-strings-string-pool-unicode.md)
 - [Lesson 08 — Exceptions and error design](java/lesson-08-exceptions-error-design.md)
 - [Lesson 09 — Collections Framework Internals](java/lesson-09-collections-framework-internals.md)
+- [Lesson 10 — Generics and Type Erasure](java/lesson-10-generics-type-erasure.md)
+- [Lesson 11 — Lambdas and Functional Interfaces](java/lesson-11-lambdas-functional-interfaces.md) — target typing, standard functional interfaces, method references, composition, capture and JVM linkage.
 
 Executable Java labs live in the separate java-learning-labs Maven project. The repository is learning-only; see [the project policy](../docs/LEARNING_ONLY_POLICY.md).
 
@@ -116,5 +118,3 @@ Executable Java labs live in the separate java-learning-labs Maven project. The 
 - [Lesson 02 — Depth-First Search](dsa/lesson-02-depth-first-search.md)
 
 Each DSA lesson will include plain-language concepts, Java 17 implementation, complexity, edge cases, unit-test cases, production use cases and senior interview follow-ups.
-
-- [Lesson 10 — Generics and Type Erasure](java/lesson-10-generics-type-erasure.md) — variance, PECS, bounded type parameters, type erasure and bridge methods.
