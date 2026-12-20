@@ -364,3 +364,12 @@ Additional branches reported on 2026-12-19:
 - CI now separates unit and full-verification jobs. The full banking verification matrix has `needs: unit-tests`, so PostgreSQL/Kafka container integration suites are scheduled only after both Java-version unit-test jobs succeed.
 - The full banking verification stage in run [#50646275953](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50646275953) subsequently completed successfully on Java 17 and Java 21, including the PostgreSQL/Kafka container-backed suites.
 - Scope remains intentionally narrow: no reconciliation SQL, ledger posting, account balance or database schema behaviour was changed. This PR improves service contract coverage and test-stage ordering; it does not establish complete financial reconciliation or production readiness.
+
+
+## Documentation improvement — project implementation guide
+
+- **PR #94** adds [Project and Implementation Guide](PROJECT_IMPLEMENTATION_GUIDE.md) and links it from the root README.
+- The guide documents the actual Java/Spring/Maven/PostgreSQL/Kafka/JWT/Testcontainers stack and explicitly separates implemented technologies from curriculum/roadmap topics such as Redis, RabbitMQ, JMS, React and Kubernetes.
+- It includes the repository/package map, modular-monolith architecture, internal transfer request flow, transaction and idempotency boundary, ledger invariants, outbox/inbox delivery semantics, reconciliation, security, Liquibase, local build/test instructions and a newcomer reading path.
+- Documentation is not a substitute for implementation evidence. PR #93's P0 recovery work remains subject to its own exact-head Java 17/21 and full banking verification; this documentation PR does not mark those checks complete.
+- No runtime code, dependency or production integration was added.
