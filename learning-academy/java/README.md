@@ -11,8 +11,8 @@ This track is a sequential, hands-on Java curriculum. The primary goal is to und
 | 3 | Strings, String Pool and Unicode text handling | Merged in PR #34; learner practice pending | Understand immutability, interning, concatenation and Unicode concerns |
 | 4 | Exceptions and error design | Merged in PR #41; learner practice pending | Design exception hierarchies and preserve failure semantics |
 | 5 | Collections internals | Merged in PR #55; learner practice pending | Understand ArrayList, LinkedList, HashMap, HashSet and ConcurrentHashMap |
-| 6 | Generics and type erasure | Authored — PR review pending | Design type-safe APIs and understand runtime limitations |
-| 7 | Lambdas, functional interfaces and method references | Authored — PR review pending | Pass behaviour as a value and compose small, testable policies |
+| 6 | Generics and type erasure | Merged in PR #69; learner practice pending | Design type-safe APIs and understand runtime limitations |
+| 7 | Lambdas, functional interfaces and method references | Merged in PR #82; learner practice pending | Pass behaviour as a value and compose small, testable policies |
 | 8 | Stream API and collectors | Planned | Understand pipelines, laziness, parallelism and collector contracts |
 | 9 | Optional and null-safety | Planned | Model absence without overusing Optional |
 | 10 | Records, sealed classes, pattern matching and modern Java | Planned | Apply Java 17 language features appropriately |
