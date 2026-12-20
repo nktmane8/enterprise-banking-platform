@@ -6,7 +6,7 @@
 - Default branch: `main`
 - Verified main commit after PR #83: `6dbc44540b5653e1071621fa6d4e4a5a1f097f47`
 - Post-merge CI after PR #83: [run #50631212912](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50631212912) — Java 17 and Java 21 both passed.
-- Recursive tree: 509 entries; this is an inventory, not a line-by-line review.
+- Recursive tree at the PR #83 merge checkpoint: 510 entries; this is an inventory, not a line-by-line review.
 - Current remote inventory after PR #83: 83 total (82 non-main). The reconciliation branch remains as a merged branch because the available GitHub integration does not expose branch deletion.
 - Pull requests at the PR #83 merge checkpoint: 83 closed; 69 merged and 14 closed without merge. Zero open PRs and zero open issues at that checkpoint.
 
