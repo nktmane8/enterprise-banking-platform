@@ -1,5 +1,7 @@
 # Study Workflow
 
+Before authoring or studying a lesson, follow the [Connected Concept Learning Path](CONCEPT_DEPENDENCY_MAP.md). It defines prerequisite order and explains how each topic motivates the next; the workflow below defines the depth expected inside each lesson.
+
 Every lesson follows this sequence:
 
 1. **Why:** business problem and consequence of getting it wrong.
