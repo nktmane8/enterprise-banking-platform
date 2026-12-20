@@ -3,11 +3,11 @@
 ## Audit baseline
 
 - Repository: nktmane8/enterprise-banking-platform
-- Main commit inspected: 0ac4b6ff34068e3d4a16d1869fc80f672ebdf988
-- Repository tree inventory at PR #78 merge: 381 tracked files (226 Markdown, 131 Java, 40 Java test-like files, 183 Academy Markdown, 51 docs, 18 Java-learning-lab files and 125 banking-platform files).
+- Main commit inspected: 96d5f13c8dd61f6eb1592f85d89b83d923adc0ab
+- Repository tree inventory at PR #78 merge: 380 tracked files (225 Markdown, 131 Java, 40 Java test-like files, 183 Academy Markdown, 50 docs, 18 Java-learning-lab files and 125 banking-platform files).
 - Java baseline: 17.
 - CI definition: GitHub Actions tests both Maven projects on Temurin Java 17 and Java 21; Maven source/release remains Java 17.
-- PR #77 post-merge main CI: [run #50585421623](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50585421623) passed. PR #78 post-merge main CI: [run #50586177659](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50586177659) passed for merge commit 0ac4b6ff34068e3d4a16d1869fc80f672ebdf988.
+- PR #77 post-merge main CI: [run #50585421623](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50585421623) passed. PR #78 post-merge main CI: [run #50586177659](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50586177659) passed for merge commit 0ac4b6ff. PR #79 exact-head Java 17/21 CI [#50586463481](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50586463481) and post-merge main CI [#50586605562](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50586605562) also passed.
 - Repository policy: learning-only, synthetic data and disposable local/test infrastructure; no production deployment or real financial integrations.
 
 ## What was inspected
@@ -70,6 +70,6 @@ This is a repository inventory and cross-guide consistency audit with focused te
 - Local Java harness: no new harness required for this documentation-only change.
 - PR #78 exact-head CI: passed on Java 17 and Java 21.
 - PR #78 merge: completed at 0ac4b6ff34068e3d4a16d1869fc80f672ebdf988.
-- Post-merge main CI: passed (run #50586177659) for the PR #78 merge commit.
+- Post-merge main CI for PR #78: passed (run #50586177659). PR #79 merged at 96d5f13c8dd61f6eb1592f85d89b83d923adc0ab; exact-head Java 17/21 CI (run #50586463481) and post-merge main CI (run #50586605562) passed.
 
 This report is reconciled through the PR #78 merge and its successful main CI. The separate tracker-reconciliation PR #79 status is maintained in docs/progress.md.
