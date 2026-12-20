@@ -27,6 +27,7 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class JwtDecoderValidationTest {
     private static final String ISSUER = "http://127.0.0.1/learning-issuer";
@@ -95,6 +96,61 @@ class JwtDecoderValidationTest {
     }
 
     @Test
+    void rejectsMalformedToken() {
+        assertThrows(JwtException.class, () -> decoder.decode("not-a-jwt"));
+    }
+
+    @Test
+    void acceptsTokenSignedByNewKeyAfterJwksRotation() throws Exception {
+        KeyPairGenerator generator = KeyPairGenerator.getInstance("RSA");
+        generator.initialize(2048);
+        KeyPair rotatedKey = generator.generateKeyPair();
+        RSAKey rotatedPublicJwk = new RSAKey.Builder(
+                (java.security.interfaces.RSAPublicKey) rotatedKey.getPublic())
+                .keyID("rotated-key")
+                .build();
+        jwks.set(new JWKSet(rotatedPublicJwk).toString());
+
+        String rotatedToken = token(
+                ISSUER, List.of(AUDIENCE), Instant.now().plusSeconds(300),
+                rotatedKey, "rotated-key");
+
+        assertEquals("synthetic-test-subject", decoder.decode(rotatedToken).getSubject());
+    }
+
+    @Test
+    void rejectsMalformedToken() {
+        assertThrows(JwtException.class, () -> decoder.decode("not-a-compact-jwt"));
+    }
+
+    @Test
+    void acceptsTokenAfterJwksSigningKeyRotation() throws Exception {
+        KeyPairGenerator generator = KeyPairGenerator.getInstance("RSA");
+        generator.initialize(2048);
+        KeyPair rotatedKey = generator.generateKeyPair();
+        RSAKey rotatedPublicJwk = new RSAKey.Builder(
+                (java.security.interfaces.RSAPublicKey) rotatedKey.getPublic())
+                .keyID("rotated-key")
+                .build();
+        jwks.set(new JWKSet(rotatedPublicJwk).toString());
+
+        Instant now = Instant.now();
+        JWTClaimsSet claims = new JWTClaimsSet.Builder()
+                .issuer(ISSUER)
+                .subject("synthetic-rotated-subject")
+                .audience(List.of(AUDIENCE))
+                .issueTime(Date.from(now.minusSeconds(5)))
+                .expirationTime(Date.from(now.plusSeconds(300)))
+                .build();
+        SignedJWT rotatedJwt = new SignedJWT(
+                new JWSHeader.Builder(JWSAlgorithm.RS256).keyID("rotated-key").build(),
+                claims);
+        rotatedJwt.sign(new RSASSASigner(rotatedKey.getPrivate()));
+
+        assertDoesNotThrow(() -> decoder.decode(rotatedJwt.serialize()));
+    }
+
+    @Test
     void rejectsExpiredToken() throws Exception {
         assertThrows(JwtException.class, () -> decoder.decode(token(
                 ISSUER, List.of(AUDIENCE), Instant.now().minusSeconds(60))));
@@ -102,6 +158,12 @@ class JwtDecoderValidationTest {
 
     private String token(String issuer, List<String> audiences, Instant expiresAt)
             throws Exception {
+        return token(issuer, audiences, expiresAt, signingKey, "test-key");
+    }
+
+    private String token(
+            String issuer, List<String> audiences, Instant expiresAt,
+            KeyPair keyPair, String keyId) throws Exception {
         Instant now = Instant.now();
         JWTClaimsSet claims = new JWTClaimsSet.Builder()
                 .issuer(issuer)
@@ -111,9 +173,9 @@ class JwtDecoderValidationTest {
                 .expirationTime(Date.from(expiresAt))
                 .build();
         SignedJWT jwt = new SignedJWT(
-                new JWSHeader.Builder(JWSAlgorithm.RS256).keyID("test-key").build(),
+                new JWSHeader.Builder(JWSAlgorithm.RS256).keyID(keyId).build(),
                 claims);
-        jwt.sign(new RSASSASigner(signingKey.getPrivate()));
+        jwt.sign(new RSASSASigner(keyPair.getPrivate()));
         return jwt.serialize();
     }
 }
