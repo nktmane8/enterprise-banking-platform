@@ -14,6 +14,21 @@ Use synchronous calls for bounded queries or commands requiring an immediate res
 The first attempt may have committed even though its response was lost. A retry can create a second debit unless the service stores a durable idempotency key and returns the original result for the same logical command. The key must be scoped, persisted atomically with the business effect, and retained for the required retry horizon.
 
 
+
+## What is the difference between a monolith and microservices?
+
+A monolith packages an application as one deployable unit, often with modules inside a shared process and database. Microservices split capabilities into independently deployable services that communicate over network boundaries and may own separate data. A modular monolith can preserve clear domain boundaries without introducing distributed calls, independent deployments and operational overhead.
+
+Microservices can help when teams need independent release cadence, scaling, fault isolation or technology ownership. They add network failure, latency, distributed tracing, data consistency, deployment coordination and operational burden. Choose service boundaries around cohesive business capabilities and data ownership, not simply around technical layers or classes.
+
+**Further question: When is a modular monolith the better choice?**
+
+When one team or a small number of teams can deploy together, the domain boundaries are still evolving, or independent scaling/release is not yet valuable. A modular monolith allows strong internal boundaries and simpler transactions while preserving a future extraction path.
+
+**Further question: What must be in place before extracting a microservice?**
+
+Clear ownership and data boundaries, stable API/event contracts, independent build/deploy/rollback, observability, secrets/network controls, on-call ownership, capacity planning and tested failure handling. Without these, a service split may add operational risk without meaningful autonomy.
+
 ## REST versus SOAP
 
 REST is an architectural style commonly implemented with HTTP resources, representations and standard methods/status codes; it is not itself a wire protocol. SOAP is a formal XML messaging protocol with an envelope, header/body and fault model, often used with WS-* standards such as WS-Security. REST/JSON is common for web/mobile APIs; SOAP can remain appropriate where formal contracts, legacy interoperability or WS-* capabilities are required.
@@ -47,6 +62,21 @@ Load balancing can use round-robin, least connections, weighted routing, consist
 
 Client-side balancing lets the caller discover instances and choose a target; server-side balancing sends requests to a stable endpoint that distributes traffic. The choice affects client complexity, health propagation, connection reuse and failure handling. Both need timeouts and meaningful health checks.
 
+
+
+## How do you identify a good microservice boundary?
+
+Start from business capabilities, domain language, consistency requirements and ownership of data. A service should own a cohesive set of rules and the data needed to enforce them; avoid boundaries that require synchronous calls for every small step or shared writes to the same tables. Use domain events and explicit APIs for cross-boundary interaction.
+
+Look for change patterns: capabilities that change for different reasons, need different scaling, or have distinct security and operational ownership may justify separation. A bounded context is a design signal, not an automatic command to create a deployable service. Validate boundaries through dependency maps, change history and failure scenarios.
+
+**Further question: Why is sharing one database across independently deployed services risky?**
+
+It couples their schemas and release cycles, allows one service to bypass another service's invariants and makes ownership unclear. Prefer service-owned data with APIs/events; if a shared database is temporarily necessary, enforce explicit schema ownership and migration contracts as a transition state.
+
+**Further question: Should each microservice have its own database server?**
+
+Not necessarily. The important boundary is ownership and independent control of data/schema, not one physical server per service. Multiple services can use separate databases or schemas on shared infrastructure when isolation, permissions, scaling and operational requirements are satisfied.
 
 ## Circuit Breaker states
 
