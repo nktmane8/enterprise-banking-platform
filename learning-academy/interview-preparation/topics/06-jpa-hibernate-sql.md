@@ -33,6 +33,12 @@ List<Transfer> findWithSourceAccount(TransferStatus status);
 
 Collection fetch joins combined with pagination are especially tricky because SQL row multiplication can break page semantics or force in-memory pagination. Prefer two-step loading, batch fetching or DTO projections for paged aggregate screens.
 
+
+**Further question: Why can fetch-join pagination return incorrect results or force in-memory pagination?**
+
+A collection fetch join multiplies root rows, so applying SQL row limits can truncate collections or duplicate roots. Some ORM versions therefore warn and paginate in memory, which can load far more rows than expected. Use a two-step strategy: page root IDs, then fetch the required graph for those IDs; verify generated SQL and ordering.
+
+
 ## Lazy versus eager loading
 
 Lazy loading defers relationship retrieval until access; eager loading requests associated state as part of entity loading, though the provider may use joins or secondary selects. Lazy loading can reduce unnecessary data but risks N+1 and LazyInitializationException when accessed outside an open persistence context. Eager loading can over-fetch and create large object graphs.
@@ -70,6 +76,12 @@ Pessimistic locking requests database locks (for example, SELECT FOR UPDATE) so 
 
 For financial invariants, database constraints and atomic conditional updates can be stronger than application-level read-then-write logic. For example, a conditional debit update can enforce available balance in one SQL statement and verify affected row count.
 
+
+**Further question: How would you enforce no-overdraft semantics under concurrent debits?**
+
+Make the debit conditional and atomic in the database—for example, update the balance only where it is at least the requested amount and verify exactly one row changed—or lock the account row in a transaction. Keep the journal posting in the same transaction and test competing requests; an application-side read-then-write check is insufficient.
+
+
 ## How do you optimize a slow SQL query?
 
 1. Capture the exact SQL, bind values (safely), latency, row count and call frequency.
@@ -91,11 +103,23 @@ Indexes improve some reads but consume storage and increase insert/update/delete
 
 Do not infer exact behaviour from the isolation-level label alone. PostgreSQL uses MVCC and Serializable Snapshot Isolation for SERIALIZABLE; other databases may implement different locking/MVCC strategies. Design retry handling for serialization failures/deadlocks and ensure retried operations are safe.
 
+
+**Further question: Explain MVCC and how PostgreSQL SERIALIZABLE differs from a repeatable-read snapshot.**
+
+MVCC lets transactions read consistent row versions while writes create new versions. PostgreSQL REPEATABLE READ provides a stable snapshot and prevents several anomalies, but SERIALIZABLE adds conflict detection to ensure committed transactions are equivalent to some serial order; it can abort a transaction with a serialization failure, which the application must retry safely.
+
+
 ## Pagination: offset versus keyset
 
 Offset pagination (`LIMIT/OFFSET`) is simple and supports page-number navigation, but large offsets can be expensive and concurrent inserts/deletes can cause duplicates or skips between pages. Keyset/seek pagination uses the last seen sort key as a cursor, for example `WHERE (created_at, id) < (?, ?)` with a matching index. It is efficient for deep sequential traversal and more stable under inserts, but does not naturally jump to arbitrary page numbers.
 
 Always use deterministic ordering with a unique tie-breaker. For multi-column cursors, handle null ordering and direction explicitly.
+
+
+**Further question: When is keyset pagination preferable to offset pagination?**
+
+Use keyset pagination for deep, sequential traversal over a stable indexed ordering: the next page starts after the last seen sort key, avoiding large offset scans and reducing page drift. It requires a deterministic unique tie-breaker and is less suitable for arbitrary page-number jumps.
+
 
 ## JDBC batching and bulk updates
 
@@ -103,11 +127,23 @@ Batching reduces network round trips by grouping compatible statements. Hibernat
 
 Do not batch across unbounded transactions. Choose chunk size based on lock duration, rollback cost, memory and database capacity.
 
+
+**Further question: When should a bulk update bypass entity dirty checking?**
+
+Use bulk SQL for large set-based changes when loading each entity is unnecessary. Bulk updates bypass the persistence context, callbacks and often optimistic-version handling, so clear or refresh affected managed entities and explicitly maintain audit/version semantics. Test transaction boundaries and affected-row counts.
+
+
 ## Connection pool sizing and transaction boundaries
 
 A connection pool limits concurrent database sessions and reuses connections. More connections do not always mean more throughput: beyond the database's useful concurrency, contention and context switching can increase latency. Size using measured query duration, arrival rate, database capacity and pool wait metrics. Keep transactions short; never hold a connection while waiting on an external HTTP call or user interaction.
 
 Monitor active/idle/pending connections, acquisition timeout, transaction duration, slow query count, lock waits and database saturation. A pool timeout is often a symptom of slow queries, long transactions or unbounded concurrency.
+
+
+**Further question: How do you identify whether latency comes from SQL, pool wait or lock contention?**
+
+Correlate request traces with pool active/idle/pending metrics, connection acquisition time, database query plans and execution times, lock-wait views, slow-query logs and transaction duration. A slow endpoint may be waiting for a connection rather than executing a slow query.
+
 
 ## SQL correctness and schema practices
 
@@ -118,12 +154,3 @@ Monitor active/idle/pending connections, acquisition timeout, transaction durati
 - Add indexes from measured query patterns, not every column.
 - Use backward-compatible expand/migrate/contract schema changes for zero-downtime deployments.
 - Test database-specific behaviour with the target engine, for example Testcontainers; H2 is not a substitute for PostgreSQL/Oracle semantics.
-
-## Senior/Staff/Architect follow-ups
-
-1. Why can fetch join pagination return incorrect results or force in-memory pagination?
-2. How do you identify whether latency comes from SQL, connection-pool wait or lock contention?
-3. When should a bulk update bypass entity dirty checking?
-4. How would you enforce no-overdraft semantics under concurrent debits?
-5. Explain MVCC and how PostgreSQL SERIALIZABLE differs from simple repeatable-read snapshots.
-6. When is keyset pagination preferable to offset pagination?
