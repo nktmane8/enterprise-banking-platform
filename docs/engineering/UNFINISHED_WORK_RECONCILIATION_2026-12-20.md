@@ -4,15 +4,15 @@
 
 - Repository: `nktmane8/enterprise-banking-platform`
 - Default branch: `main`
-- Verified main commit: `25eeb95a7499ff2586b4cc356db17864a94c32c4`
-- Post-merge CI: [run #50614845429](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50614845429) — Java 17 and Java 21 both passed.
+- Verified main commit after PR #83: `6dbc44540b5653e1071621fa6d4e4a5a1f097f47`
+- Post-merge CI after PR #83: [run #50631212912](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50631212912) — Java 17 and Java 21 both passed.
 - Recursive tree: 509 entries; this is an inventory, not a line-by-line review.
-- Baseline remote inventory before creating this reconciliation branch: 82 total (81 non-main). This branch adds one temporary non-main branch; after its creation the live count is 83 until it is merged or otherwise removed.
-- Pull requests: 82 closed; 68 merged and 14 closed without merge. Zero open PRs and zero open issues.
+- Current remote inventory after PR #83: 83 total (82 non-main). The reconciliation branch remains as a merged branch because the available GitHub integration does not expose branch deletion.
+- Pull requests at the PR #83 merge checkpoint: 83 closed; 69 merged and 14 closed without merge. Zero open PRs and zero open issues at that checkpoint.
 
 ## Branch and pull-request disposition
 
-The earlier [remote branch audit](BRANCH_AUDIT_2026-12-19.md) contains the per-branch inventory and dispositions for the 69-branch baseline. The subsequent PR branches #70–#82 were all merged. The 40 non-main branches without a merged PR at the baseline snapshot are retained historical, no-PR, duplicate or superseded branches; branch presence is not evidence of pending work.
+The earlier [remote branch audit](BRANCH_AUDIT_2026-12-19.md) contains the per-branch inventory and dispositions for the 69-branch baseline. The subsequent PR branches #70–#83 were all merged. The 40 non-main branches without a merged PR at the baseline snapshot are retained historical, no-PR, duplicate or superseded branches; branch presence is not evidence of pending work.
 
 | Closed PR without merge | Disposition |
 |---|---|
@@ -33,6 +33,7 @@ No stale branch was merged merely to reduce the branch count. The connected GitH
 
 - PR #81 is merged at `983263bb0cf2fbe330a7fc8641a23f8e1d369645`; exact-head Java 17/21 CI #50603173908 and post-merge main CI #50612933348 passed.
 - PR #82 is merged at `25eeb95a7499ff2586b4cc356db17864a94c32c4`; exact-head Java 17/21 CI #50613147633 and post-merge main CI #50614845429 passed.
+- PR #83 is merged at `6dbc44540b5653e1071621fa6d4e4a5a1f097f47`; exact-head Java 17/21 CI #50631048540 and post-merge main CI #50631212912 passed.
 - Java track order 6 (Generics, PR #69) and order 7 (Lambdas, PR #82) are merged. The lesson files and track index previously retained stale "authored/pending" labels; those labels are corrected. Learner exercises remain learner work, not repository implementation gaps.
 - Engineering Leadership lessons 02–06 are authored and merged. The track's learner practice and advanced Lesson 01 remain incomplete.
 - The canonical progress tracker, Java track and technical skills matrix now distinguish merged lessons from remaining planned topics.
@@ -48,7 +49,7 @@ No stale branch was merged merely to reduce the branch count. The connected GitH
 
 ### P1 — Core Java and learning completion
 
-1. Next Core Java topic is Stream API and Collectors (track order 8). It has not been started in this reconciliation.
+1. Core Java order 8 (Stream API and Collectors) has now been authored on branch `java/lesson-12-stream-api-collectors`; exact-head CI and merge are pending.
 2. Review the existing JVM runtime memory lesson and expand class loading, JIT, garbage collection and diagnostic tooling where needed.
 3. Continue Java topics in order: Streams, Optional/null-safety, records/sealed classes/pattern matching, JMM/concurrency, executors/CompletableFuture/virtual-thread comparison, class loading/reflection, I/O/NIO and profiling/GC.
 4. DSA remains Learning — partial. Convert the pattern/formula guide and BFS/DFS lessons into progressive executable Java 17 solutions with JUnit tests, complexity, overflow and edge-case coverage.
