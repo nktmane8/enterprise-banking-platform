@@ -283,7 +283,7 @@ Additional branches reported on 2026-12-19:
 - **Completed:** PR #77 exact-head CI; PR #77 merge; repository inventory; DSA reference authoring and index cross-links.
 - **Completed:** PR #78 exact-head CI on both Java 17 and 21; PR #78 merge.
 - **Completed:** PR #78 post-merge main CI.
-- **Pending:** this tracker reconciliation PR and its post-merge CI.
+- **Pending:** [PR #79](https://github.com/nktmane8/enterprise-banking-platform/pull/79) and its post-merge CI.
 - **Pending:** PR #78 adds a Temurin 17/21 matrix while keeping the Maven release target at Java 17; require both runtime jobs to pass on the exact PR head.
 - **Unverified:** line-by-line review of all 131 Java files and 40 test files; external broker/database/cache/cloud runtime integration; complete security assurance.
 - **Failed:** no new failure recorded in this workstream. Missing evidence is not a pass.
