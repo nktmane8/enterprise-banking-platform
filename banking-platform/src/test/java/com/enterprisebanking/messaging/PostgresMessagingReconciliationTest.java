@@ -497,7 +497,8 @@ class PostgresMessagingReconciliationTest {
             assertEquals(2L, count("bank_account"));
             assertEquals(2L, count("journal_entry"),
                     "The transfer journal must commit even while reconciliation is running");
-            assertEquals(1L, countWhere("journal_entry", "reference like 'TRANSFER:%'"));
+            assertEquals(1L, jdbcTemplate.queryForObject(
+                    "select count(*) from journal_entry where reference like 'TRANSFER:%'", Long.class));
             assertEquals(1L, count("outbox_event"));
             assertEquals(0, jdbcTemplate.queryForObject(
                     "select available_balance from bank_account where id = ?",
