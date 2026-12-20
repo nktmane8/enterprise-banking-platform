@@ -1,6 +1,6 @@
 # JPA, Hibernate and SQL — Interview Questions and Model Answers
 
-Examples use Jakarta Persistence concepts and Hibernate as a common provider. SQL syntax and transaction semantics vary by database; verify execution plans and isolation behaviour on the actual engine.
+Examples use Jakarta Persistence concepts and Hibernate as a common provider. SQL syntax and transaction semantics vary by database; verify execution plans and isolation behaviour on the actual engine. **Repository boundary:** the current banking-platform module uses Spring JDBC and does not include a JPA/Hibernate dependency. This guide is general learning material; its ORM examples are not claims about the platform's current implementation.
 
 ## JPA versus Hibernate versus JDBC
 
