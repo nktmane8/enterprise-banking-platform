@@ -28,6 +28,12 @@ ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-jar", "/app/app.jar"]
 
 The example is illustrative: pin a supported image digest, verify the actual artifact path, configure JVM memory based on container limits and avoid skipping tests in the real pipeline. Use a non-root UID/GID and vulnerability scanning.
 
+
+**Further question: Why should the same image be promoted across environments?**
+
+Building once and promoting the same immutable artifact reduces drift: the binary tested in CI is the one deployed later. Environment-specific configuration and secrets are injected at runtime. Verify image digest, provenance and configuration separately; rebuilding for each environment defeats artifact identity.
+
+
 ## How do you manage environments in Kubernetes?
 
 Build one immutable image and promote it through environments. Inject non-secret configuration through ConfigMaps/Helm values and secrets through Kubernetes Secrets backed by an external secret manager or CSI integration. Apply RBAC, namespace/network policies, resource requests/limits, service accounts and admission controls. Keep configuration versioned and reviewable without committing secret values.
@@ -40,11 +46,23 @@ A Deployment manages ReplicaSets, which maintain the requested number of Pods. A
 
 Do not use liveness to check every downstream dependency: a temporary DB outage can trigger restart storms. Readiness should reflect whether the instance can safely serve requests. Set termination grace period, handle SIGTERM, stop accepting new work, drain in-flight requests and close resources.
 
+
+**Further question: How would you design graceful shutdown for Kafka consumers and HTTP requests?**
+
+On termination, stop accepting new HTTP traffic, fail readiness, drain in-flight requests within a deadline, stop polling Kafka, finish or safely abandon current work, commit offsets only after durable effects, and close resources. The termination grace period and consumer rebalance behaviour must be tested under interruption.
+
+
 ## Requests, limits and autoscaling
 
 Requests influence scheduling and are used by resource-based autoscaling; limits constrain resource consumption. CPU limits can cause throttling; memory-limit breaches can trigger OOMKilled. HPA scales replicas from metrics such as CPU/memory or custom metrics, but scaling requires enough cluster capacity and downstream capacity.
 
 Do not set CPU/memory values by guesswork. Load test, inspect working set/GC/native memory, CPU throttling, queue depth and latency. Scale on a metric that represents demand and bottleneck, not just CPU. More replicas can worsen DB connection exhaustion or hot-partition contention.
+
+
+**Further question: Why can raising HPA replica count make database latency worse?**
+
+More replicas can multiply concurrent database requests and connection pools, saturating the database and increasing lock/queue waits. Scale only with downstream capacity in view; cap per-instance pools, use admission control and monitor database utilization and tail latency alongside CPU.
+
 
 ## Configuration and secrets
 
@@ -55,6 +73,12 @@ Use environment-specific external configuration with validation at startup. Keep
 On termination, stop readiness first so new traffic is drained, stop accepting new work, allow bounded in-flight requests to finish, stop consumers/dispatchers safely, commit/acknowledge only completed work and close connection pools. Align Kubernetes termination grace period with application shutdown timeouts and load-balancer propagation.
 
 Separate liveness (process can continue) from readiness (can serve traffic) and startup (initialization has completed). Health endpoints should not expose secrets or detailed internals publicly.
+
+
+**Further question: How do readiness and liveness probes differ?**
+
+Readiness answers whether an instance should receive new traffic; liveness answers whether the process is irrecoverably unhealthy and should be restarted. A dependency outage should not automatically fail liveness and cause restart loops. Configure startup probes for slow initialization and give shutdown enough time to drain work.
+
 
 ## Linux troubleshooting commands
 
@@ -70,23 +94,26 @@ Useful first checks include:
 
 Correlate command output with metrics, traces and deployment events. Do not kill a process or delete files before understanding whether it is managed by an orchestrator and whether state is durable.
 
+
+**Further question: What causes OOMKilled versus Java OutOfMemoryError?**
+
+OOMKilled is a container/runtime termination after the process exceeds its memory limit or the node invokes memory pressure handling; the JVM may not get a chance to throw an exception. Java OutOfMemoryError is raised by the JVM when a managed allocation/resource cannot be satisfied. Inspect container limits, cgroup metrics, JVM heap and native memory separately.
+
+
 ## AWS architecture considerations
 
 For a containerized service, common building blocks include ECR for images, ECS or EKS for orchestration, ALB/NLB for traffic, IAM roles for workload identity, Secrets Manager/SSM Parameter Store for configuration secrets, CloudWatch for logs/metrics and RDS for managed relational databases. Choose managed services where they reduce operational burden, but understand availability zones, backups, encryption, IAM policies, network boundaries and cost.
 
 Use IAM roles rather than long-lived access keys. Place private workloads in private subnets, expose only required ingress, use security groups as stateful network controls and encrypt data in transit/at rest. Design multi-AZ and disaster recovery based on RTO/RPO rather than assuming “cloud” means highly available.
 
+
+**Further question: What is the difference between RTO and RPO, and how do they shape cloud architecture?**
+
+RTO is the target maximum time to restore service; RPO is the target maximum data loss measured in time. Tighter targets require more frequent/continuous replication, automation, redundancy and tested recovery, which increase cost and complexity. A backup is not proof of recovery: regularly restore and measure both objectives.
+
+
 ## Observability in production
 
 Use structured logs with correlation/trace IDs, metrics for rate/errors/duration/saturation, and distributed traces across service boundaries. Define SLIs/SLOs and alerts on user-visible symptoms. Monitor JVM heap/GC, thread pools, connection pools, queue depth/consumer lag, retry/DLT volume, pod restarts, throttling and downstream latency.
 
 Logs are not a substitute for metrics; metrics identify patterns, traces explain request paths and logs provide event detail. Avoid high-cardinality metric labels and sensitive data in telemetry.
-
-## Senior/Staff/Architect follow-ups
-
-1. Why should the same image be promoted across environments?
-2. How do readiness and liveness probes differ?
-3. What causes OOMKilled versus Java OutOfMemoryError?
-4. Why can raising HPA replica count make database latency worse?
-5. How would you design graceful shutdown for Kafka consumers and HTTP requests?
-6. What is the difference between RTO and RPO, and how do they shape cloud architecture?
