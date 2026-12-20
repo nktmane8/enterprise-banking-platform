@@ -1,6 +1,6 @@
 # Project Progress Tracker
 
-Last reconciled: 2026-12-20 (main at `0ac4b6ff34068e3d4a16d1869fc80f672ebdf988`; PRs #74–#78 merged; PR #78 exact-head Java 17/21 CI [#50586038111](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50586038111) passed; post-merge main CI [#50586177659](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50586177659) running at last check)
+Last reconciled: 2026-12-20 (main at `0ac4b6ff34068e3d4a16d1869fc80f672ebdf988`; PRs #74–#78 merged; PR #78 exact-head Java 17/21 CI [#50586038111](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50586038111) passed; post-merge main CI [#50586177659](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50586177659) passed)
 Source of truth: this file on `main`. Legacy `docs/PROJECT_PROGRESS.md` and `docs/PROJECT_TRACKER.md` are historical snapshots; do not use them to infer current PR status. Update it in the same PR as meaningful project work.
 Rule: a topic is eligible to start only when every dependency is marked **Done**. **Unverified** is not Done.
 
@@ -13,7 +13,7 @@ Rule: a topic is eligible to start only when every dependency is marked **Done**
 | Java baseline | Java 17 |
 | Backend baseline | Spring Boot / Maven |
 | Test baseline | JUnit 5, Mockito; Testcontainers for integration tests |
-| Main CI at recorded commit | Java CI run [#50586177659](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50586177659) for `0ac4b6ff` was running at last check; post-merge result pending |
+| Main CI at recorded commit | Java CI run [#50586177659](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50586177659) for `0ac4b6ff` completed successfully |
 | Project purpose | Learning platform only; no production deployment, real integrations or live financial activity |
 | Financial safety | Synthetic data only; disposable local/test infrastructure; no secrets or real PII |
 
@@ -282,7 +282,8 @@ Additional branches reported on 2026-12-19:
 - Current branch: `docs/dsa-pattern-formula-reference-2026-12-20`. [PR #78](https://github.com/nktmane8/enterprise-banking-platform/pull/78) is the dedicated review path; exact-head CI, merge and post-merge main CI are pending.
 - **Completed:** PR #77 exact-head CI; PR #77 merge; repository inventory; DSA reference authoring and index cross-links.
 - **Completed:** PR #78 exact-head CI on both Java 17 and 21; PR #78 merge.
-- **Pending:** PR #78 post-merge main CI; this tracker reconciliation PR and its post-merge CI.
+- **Completed:** PR #78 post-merge main CI.
+- **Pending:** this tracker reconciliation PR and its post-merge CI.
 - **Pending:** PR #78 adds a Temurin 17/21 matrix while keeping the Maven release target at Java 17; require both runtime jobs to pass on the exact PR head.
 - **Unverified:** line-by-line review of all 131 Java files and 40 test files; external broker/database/cache/cloud runtime integration; complete security assurance.
 - **Failed:** no new failure recorded in this workstream. Missing evidence is not a pass.
