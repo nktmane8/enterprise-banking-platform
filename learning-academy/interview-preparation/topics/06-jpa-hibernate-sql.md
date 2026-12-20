@@ -48,7 +48,7 @@ Collection fetch joins combined with pagination are especially tricky because SQ
 
 **Further question: Why can fetch-join pagination return incorrect results or force in-memory pagination?**
 
-A collection fetch join multiplies root rows, so applying SQL row limits can truncate collections or duplicate roots. Some ORM versions therefore warn and paginate in memory, which can load far more rows than expected. Use a two-step strategy: page root IDs, then fetch the required graph for those IDs; verify generated SQL and ordering.
+A collection fetch join multiplies root rows, so applying SQL row limits can truncate collections or duplicate roots. Hibernate 6 and earlier Hibernate 7 releases commonly fell back to in-memory pagination for collection fetch joins; Hibernate 7.4 documents improved handling on databases that support limits and offsets inside subqueries. This is version- and database-dependent: verify the exact ORM release, generated SQL and execution plan. A portable strategy is to page root IDs first, then fetch the required graph for those IDs while preserving ordering.
 
 
 ## Lazy versus eager loading
