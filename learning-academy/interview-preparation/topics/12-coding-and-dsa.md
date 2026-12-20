@@ -2,6 +2,8 @@
 
 Use Java 17 for examples. Explain the invariant before coding, test boundary cases and state complexity precisely. The examples below are educational; production code also needs input contracts, error handling and workload-specific limits.
 
+For pattern selection, reusable formulas, the 36-task concept map and expected model questions, see the [DSA Coding Patterns and Formula Reference](../../dsa/coding-patterns-and-formula-reference.md).
+
 ## Problem-solving sequence
 
 1. Restate the problem and clarify constraints, ordering, mutation and null policy.

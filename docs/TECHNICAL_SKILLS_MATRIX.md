@@ -225,7 +225,7 @@ Every row uses three separate dimensions: **Learning**, **Application**, and **O
 | Trees, heaps, tries and graph representations | Learning — partial | Planned | Planned | BFS and DFS lessons exist; expand structures and use cases. |
 | BFS, DFS, shortest paths and graph algorithms | Learning — partial | Planned | Planned | Existing BFS/DFS lessons; add shortest path and weighted graph topics. |
 | Recursion, backtracking, greedy and dynamic programming | Planned | Planned | Planned | Add progressively difficult interview problems. |
-| Coding practice, optimized solutions, edge cases and tests | Learning — partial | Planned | Planned | Ensure every lesson includes complexity and Java 17 tests. |
+| Coding practice, optimized solutions, edge cases and tests | Learning — partial | Planned | Planned | [DSA pattern/formula reference](../learning-academy/dsa/coding-patterns-and-formula-reference.md) maps coding tasks 1–36 and expected patterns; executable DSA labs and systematic tests remain pending. |
 
 ## 16. Banking and Financial Services
 
