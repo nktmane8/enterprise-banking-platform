@@ -7,12 +7,12 @@
 - Verified main commit: `25eeb95a7499ff2586b4cc356db17864a94c32c4`
 - Post-merge CI: [run #50614845429](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50614845429) — Java 17 and Java 21 both passed.
 - Recursive tree: 509 entries; this is an inventory, not a line-by-line review.
-- Remote branches: 82 total (81 non-main).
+- Baseline remote inventory before creating this reconciliation branch: 82 total (81 non-main). This branch adds one temporary non-main branch; after its creation the live count is 83 until it is merged or otherwise removed.
 - Pull requests: 82 closed; 68 merged and 14 closed without merge. Zero open PRs and zero open issues.
 
 ## Branch and pull-request disposition
 
-The earlier [remote branch audit](BRANCH_AUDIT_2026-12-19.md) contains the per-branch inventory and dispositions for the 69-branch baseline. The subsequent PR branches #70–#82 were all merged. The current 40 non-main branches without a merged PR are retained historical, no-PR, duplicate or superseded branches; branch presence is not evidence of pending work.
+The earlier [remote branch audit](BRANCH_AUDIT_2026-12-19.md) contains the per-branch inventory and dispositions for the 69-branch baseline. The subsequent PR branches #70–#82 were all merged. The 40 non-main branches without a merged PR at the baseline snapshot are retained historical, no-PR, duplicate or superseded branches; branch presence is not evidence of pending work.
 
 | Closed PR without merge | Disposition |
 |---|---|
