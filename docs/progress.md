@@ -364,3 +364,39 @@ Additional branches reported on 2026-12-19:
 - CI now separates unit and full-verification jobs. The full banking verification matrix has `needs: unit-tests`, so PostgreSQL/Kafka container integration suites are scheduled only after both Java-version unit-test jobs succeed.
 - The full banking verification stage in run [#50646275953](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50646275953) subsequently completed successfully on Java 17 and Java 21, including the PostgreSQL/Kafka container-backed suites.
 - Scope remains intentionally narrow: no reconciliation SQL, ledger posting, account balance or database schema behaviour was changed. This PR improves service contract coverage and test-stage ordering; it does not establish complete financial reconciliation or production readiness.
+
+
+## P0 closeout and module recovery sequence — 2026-12-21
+
+### PR and CI reconciliation
+
+- PR #90 was closed as a duplicate after comparing its only changed file with PR #91. Both change `JwtDecoderValidationTest.java`; PR #91 is the accepted merged implementation and adds the equivalent configured-audience rejection test. PR #90 was not merged.
+- PR #91 is merged. Its exact-head CI run [#50671610230](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50671610230) passed Java 17 and Java 21 unit gates and full banking verification.
+- PR #92 is merged. Its exact-head CI run [#50671709471](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50671709471) passed Java 17 and Java 21 unit gates and full banking verification.
+- PR #93 is the active P0 recovery PR: [test PostgreSQL recovery, outbox/Kafka redelivery and HTTP authorization](https://github.com/nktmane8/enterprise-banking-platform/pull/93).
+- First PR #93 run [#50672276184](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50672276184) failed both Java unit gates at test compilation. The cause was incorrect Java string escaping in the Kafka JSON assertion at line 244 of `PostgresMessagingReconciliationTest`; this was corrected in a later commit. Do not count that failed run as evidence of a passing test.
+- PR #93 now additionally includes malformed JWT rejection and JWKS key-rotation coverage using a disposable local JWKS endpoint. Its new exact-head CI must pass both Java unit gates and full banking verification before merge.
+
+### P0 test evidence matrix
+
+| Requirement | Current evidence | Status |
+|---|---|---|
+| JWT issuer, audience, expiry and signature validation | PR #91 merged; exact-head run #50671610230 passed Java 17/21 and full banking verification | Done |
+| Kafka DLT broker publication and retry behaviour | PR #92 merged; exact-head run #50671709471 passed Java 17/21 and full banking verification | Done |
+| PostgreSQL lock-timeout rollback | Added Testcontainers test in PR #93; exact-head CI pending | In progress |
+| Retry after uncertain client response without duplicate posting | Existing PostgreSQL same-key replay test is explicitly named as uncertain-commit retry in PR #93; exact-head CI pending. This simulates the client retry after an unknown response, not a network fault injected between commit and response | In progress |
+| Reconciliation snapshot during concurrent posting | Added concurrent PostgreSQL integration test in PR #93; exact-head CI pending | In progress |
+| PostgreSQL outbox to Kafka broker redelivery after acknowledgement loss | Added broker-backed redelivery test in PR #93; exact-head CI pending | In progress |
+| HTTP transfer authorization filter chain | Added MockMvc tests for anonymous, read-only and transfer-write scope plus public health endpoint in PR #93; exact-head CI pending | In progress |
+| Malformed JWT and JWKS key rotation | Added tests to PR #93 using a local test JWKS server; exact-head CI pending | In progress |
+
+### Partially developed module recovery queue
+
+This is a recovery plan, not a claim that the modules are complete. Start each module only after the P0 gate is green, with one small PR and exact Java 17/21 evidence at a time.
+
+1. **Java / Spring** — audit the current lesson sequence and executable labs; finish the next sequential Java topic, then Spring Boot configuration, validation, MVC, transactions and security exercises. Keep lesson completion separate from application feature status.
+2. **SQL / PostgreSQL** — recover schema/migration lessons, transaction isolation, row locks, deadlocks/timeouts, query plans and Testcontainers labs. Tie each lesson to a reproducible exercise.
+3. **Kafka** — complete producer/consumer semantics, key ordering, retries, DLT, replay governance, consumer idempotency and broker-backed tests. No automatic replay or exactly-once claims.
+4. **Security** — finish authentication and authorization lessons, JWT/JWKS rotation, scopes, malformed-token handling, tenant boundaries, audit/redaction and threat-model exercises. Keep real external IdP integration out of scope.
+5. Reconcile each module against `docs/TECHNICAL_SKILLS_MATRIX.md`; do not mark planned placeholders as partially implemented without source evidence.
+
