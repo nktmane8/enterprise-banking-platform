@@ -72,8 +72,8 @@ These are inventory counts, not a claim that every line of every file received a
 
 | Status | Work | Exit evidence |
 |---|---|---|
-| Pending | Post-merge main CI for PR #77 | Completed successful workflow run for merge commit 48cb46b. |
-| Pending | Exact-head CI and merge for DSA reference PR | Successful CI for exact PR head, then merge using expected SHA. |
+| Passed | Post-merge main CI for PR #77 | Java CI run #50585421623 completed successfully for merge commit 48cb46b. |
+| Pending | [PR #78](https://github.com/nktmane8/enterprise-banking-platform/pull/78) exact-head CI and merge | Successful CI for the exact PR head, then merge using expected SHA. |
 | Unverified | Java 21 compile/test compatibility | Add and pass Temurin 21 Maven CI matrix. |
 | Unverified | Line-by-line review of all 131 Java files and 40 test files | File-level review ledger with source/test evidence; inventory counts alone are insufficient. |
 | Unverified | Broker/database/cache/cloud integration behaviour | Disposable integration tests and runtime evidence per technology. |
