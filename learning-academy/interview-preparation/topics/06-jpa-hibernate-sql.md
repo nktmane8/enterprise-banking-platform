@@ -124,7 +124,7 @@ public class LedgerEntryId implements Serializable {
     public boolean equals(Object other) {
         if (this == other) return true;
         if (!(other instanceof LedgerEntryId that)) return false;
-        return lineNumber == that.lineNumber && journalId.equals(that.journalId);
+        return lineNumber == that.lineNumber && Objects.equals(journalId, that.journalId);
     }
 
     @Override
