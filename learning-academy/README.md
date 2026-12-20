@@ -108,6 +108,7 @@ BFS means Banking and Financial Services here. It is separate from DSA.
 - [Lesson 09 — Collections Framework Internals](java/lesson-09-collections-framework-internals.md)
 - [Lesson 10 — Generics and Type Erasure](java/lesson-10-generics-type-erasure.md)
 - [Lesson 11 — Lambdas and Functional Interfaces](java/lesson-11-lambdas-functional-interfaces.md) — target typing, standard functional interfaces, method references, composition, capture and JVM linkage.
+- [Lesson 12 — Stream API and Collectors](java/lesson-12-stream-api-collectors.md) — lazy pipelines, intermediate/terminal operations, grouping, partitioning, reduction, custom collector contracts and parallel-stream trade-offs.
 
 Executable Java labs live in the separate java-learning-labs Maven project. The repository is learning-only; see [the project policy](../docs/LEARNING_ONLY_POLICY.md).
 
