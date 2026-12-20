@@ -18,6 +18,21 @@ Choose by required semantics, not by microbenchmark alone. A TreeMap comparator 
 Use HashMap when key lookup is primary and iteration order is irrelevant; LinkedHashMap when insertion or access order matters; and TreeMap when sorted-key navigation or range queries are required. Compare expected O(1) hashing with O(log n) tree operations and include memory and ordering requirements.
 
 
+
+## ArrayList versus LinkedList
+
+ArrayList stores elements in a resizable array. Indexed reads are O(1), appending is amortized O(1), and inserting/removing near the front or middle is O(n) because elements shift. LinkedList is a doubly linked list: insertion/removal through an already-held node or iterator is O(1), but locating an index is O(n), and each node adds object/reference overhead. In typical application workloads, ArrayList's cache locality and lower allocation overhead make it the better default.
+
+Choose based on actual access patterns, not the slogan that linked lists have fast insertion. If the position must first be found, traversal cost remains. For queue/deque operations, ArrayDeque is usually a better fit than LinkedList.
+
+**Further question: When can LinkedList insertion really be O(1)?**
+
+When the insertion point is already represented by a ListIterator or node reference, linking the new node is constant time. If the code first searches for an index or value, locating that position is O(n), so the end-to-end operation is not O(1).
+
+**Further question: Why can ArrayList outperform LinkedList even when both do linear traversal?**
+
+ArrayList stores references contiguously, improving cache locality and reducing per-element object overhead. LinkedList traversal follows pointers between separately allocated nodes, which can cause more cache misses and garbage-collection pressure.
+
 ## How does HashMap work internally?
 
 **Model answer**
@@ -201,3 +216,18 @@ Fail-fast behaviour is a best-effort bug detector for unexpected structural modi
 
 LongAdder spreads contended updates across cells and is useful for high-throughput statistics. Its sum() is not an atomic snapshot during concurrent updates. Use AtomicLong when each read must observe one linearizable value, such as a sequence or strict limit.
 
+
+
+## What is the difference between List, Set and Map?
+
+A List is an ordered sequence that permits duplicates and supports positional access. A Set models unique membership according to its equality/ordering contract. A Map associates unique keys with values; keys are unique, while values may repeat. Implementations add different guarantees: ArrayList preserves index order, LinkedHashSet preserves insertion order, TreeSet sorts by comparator, HashMap does not promise iteration order, and TreeMap orders keys.
+
+Choose the abstraction from the invariant the application needs. If duplicate values are meaningful, use a List; if uniqueness is essential, use a Set; if lookup by key is required, use a Map. Do not rely on iteration order unless the chosen implementation explicitly guarantees it.
+
+**Further question: Does a Set always preserve insertion order?**
+
+No. HashSet does not guarantee iteration order. LinkedHashSet preserves insertion order, while TreeSet iterates according to natural ordering or its comparator.
+
+**Further question: Can a Map contain duplicate keys?**
+
+No. Inserting a value for an existing key replaces the prior mapping. If multiple values per key are required, model that explicitly with a collection value such as Map<K, List<V>> or a multimap abstraction.
