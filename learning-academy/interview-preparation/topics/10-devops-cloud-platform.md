@@ -8,6 +8,12 @@ A robust pipeline normally performs checkout, dependency resolution, compilation
 
 Use least-privilege CI identities, short-lived credentials/OIDC federation where supported, protected branches/environments, signed/provenanced artifacts and auditable approvals. Cache dependencies safely but do not let a cache bypass integrity checks. A failed quality gate should stop promotion; rollback or roll-forward must be an explicit strategy.
 
+
+**Further question: What is the difference between continuous delivery and continuous deployment?**
+
+Continuous delivery keeps every validated change deployable but may require an explicit release decision. Continuous deployment automatically releases changes that pass the delivery gates. Both require automated tests, security checks, artifact traceability, rollback strategy and environment controls.
+
+
 ## How do you containerize a Spring Boot application?
 
 Use a multi-stage build: a trusted JDK/build image compiles/packages the application, then a smaller supported runtime image executes it. Run as a non-root user, pin image digests or controlled versions, include only required files, set a read-only filesystem where possible, and avoid embedding secrets in build arguments or image layers.
@@ -40,6 +46,12 @@ Build one immutable image and promote it through environments. Inject non-secret
 
 Avoid environment-specific image rebuilds; they undermine artifact promotion and provenance. Use deployment strategies such as rolling update, blue/green or canary according to state compatibility and rollback requirements.
 
+
+**Further question: How should secrets be handled in Kubernetes?**
+
+Do not commit secret values to manifests or container images. Use a managed secret store or encrypted secret workflow, restrict RBAC and namespace access, rotate credentials, and prevent values from appearing in logs or diagnostic output. Kubernetes Secret objects are not a complete secret-management strategy by themselves.
+
+
 ## Deployment, ReplicaSet, Pod and Service
 
 A Deployment manages ReplicaSets, which maintain the requested number of Pods. A Pod is the smallest deployable unit and can contain one or more tightly coupled containers. A Service provides a stable virtual endpoint for a changing set of matching Pods. Readiness controls whether a Pod receives Service traffic; liveness controls whether Kubernetes restarts a container; startup probes allow slow-starting apps time to initialize.
@@ -67,6 +79,12 @@ More replicas can multiply concurrent database requests and connection pools, sa
 ## Configuration and secrets
 
 Use environment-specific external configuration with validation at startup. Keep credentials in a secret manager, rotate them and grant services only the permissions they need. Do not log configuration maps wholesale. Support secret refresh/restart behaviour explicitly; many applications only read environment variables at process startup.
+
+
+**Further question: What should happen when required configuration is missing?**
+
+Fail fast during startup with a clear, non-sensitive validation error rather than silently selecting an unsafe default. Validate types, ranges and cross-field constraints, and expose the active non-secret configuration version for diagnostics.
+
 
 ## Graceful shutdown and health checks
 
@@ -117,3 +135,9 @@ RTO is the target maximum time to restore service; RPO is the target maximum dat
 Use structured logs with correlation/trace IDs, metrics for rate/errors/duration/saturation, and distributed traces across service boundaries. Define SLIs/SLOs and alerts on user-visible symptoms. Monitor JVM heap/GC, thread pools, connection pools, queue depth/consumer lag, retry/DLT volume, pod restarts, throttling and downstream latency.
 
 Logs are not a substitute for metrics; metrics identify patterns, traces explain request paths and logs provide event detail. Avoid high-cardinality metric labels and sensitive data in telemetry.
+
+
+**Further question: How do logs, metrics and traces complement each other?**
+
+Metrics reveal aggregate trends and alertable symptoms, traces show a request's path and latency across components, and structured logs provide event-level context. Correlate them with stable trace/request identifiers, redact sensitive data, and define retention and access controls.
+
