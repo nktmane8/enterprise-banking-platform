@@ -28,6 +28,21 @@ Do not modify detached entities and assume changes are automatically persisted. 
 Managed entities remain tracked, consuming memory and participating in dirty checking. Stale state can also accumulate. Keep transaction-scoped persistence contexts, page large work, and flush/clear deliberately for batch processing while respecting relationship and cascade semantics.
 
 
+
+## What are the lifecycle states of a JPA entity?
+
+An entity can be new/transient (not yet associated with a persistence context), managed (tracked by an EntityManager), detached (has persistent identity but is no longer managed) or removed (scheduled for deletion when the persistence context flushes). Operations such as persist, detach, clear, close, remove and merge move objects between these states according to the specification and provider behaviour.
+
+Changes to a managed entity are detected by dirty checking and synchronized at flush. Changes to a detached entity are not automatically tracked. Merge copies state into a managed instance and returns that instance; continue working with the returned object rather than assuming the original becomes managed.
+
+**Further question: Does persist() immediately execute an INSERT?**
+
+Not necessarily. It makes the entity managed and schedules insertion; SQL may be issued at flush or earlier when required by identifier generation or provider strategy. A successful persist call is not the same as a committed transaction.
+
+**Further question: What happens after EntityManager.clear()?**
+
+All managed entities in that persistence context become detached. Unflushed changes are no longer tracked by that context, so flush before clear when pending changes must be synchronized. Accessing lazy relationships on detached entities may fail unless they were initialized or otherwise available.
+
 ## Explain the N+1 query problem
 
 N+1 occurs when an initial query loads N parent rows and subsequent lazy relationship access triggers one additional query per parent. A page of 100 transfers may cause one query for transfers plus 100 queries for account details.
@@ -62,6 +77,21 @@ Choose fetch plans per use case rather than globally changing mappings. Service 
 
 It can load large object graphs even when a use case needs only a small projection, increasing query count, row duplication and memory. Prefer lazy mappings with explicit fetch plans, projections or entity graphs per use case, while preventing accidental lazy access outside the transaction.
 
+
+
+## What is the difference between cascade and orphanRemoval?
+
+Cascade controls whether an entity operation such as persist, merge or remove propagates from a parent association to related entities. orphanRemoval means that removing a privately owned child from the relationship causes that child to be deleted at flush. They solve different lifecycle questions: propagation of an operation versus deletion when an owned relationship is severed.
+
+Use cascade only when the child lifecycle is genuinely controlled by the parent. orphanRemoval is appropriate for privately owned child records, not shared reference data. Be explicit about aggregate boundaries and test generated SQL; cascade remove on shared entities can delete data still needed elsewhere.
+
+**Further question: Does CascadeType.REMOVE imply orphanRemoval?**
+
+No. Cascade remove propagates a remove operation on the parent to associated children. orphanRemoval deletes a child when it is removed from the relationship, even if the parent itself is not deleted.
+
+**Further question: Should many-to-many associations normally use orphanRemoval?**
+
+Usually not, because the associated entity is shared by multiple parents. Removing a relationship should generally delete the join-table association, not the shared target entity. Model an explicit association entity when the relationship has its own attributes or lifecycle.
 
 ## How do you map composite primary keys?
 
