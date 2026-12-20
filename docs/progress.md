@@ -384,19 +384,19 @@ Additional branches reported on 2026-12-19:
 - [PR #97 — connected Academy foundation](https://github.com/nktmane8/enterprise-banking-platform/pull/97) merged at `8305fc8d2e112e294cfcafdf2028a962ac83047f`. Its exact-head Java CI run [#50676484812](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50676484812) passed both Java 17/21 unit gates and full banking verification.
 - Post-merge main CI [#50676962584](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50676962584) passed all four jobs: Java 17/21 unit gates and Java 17/21 full banking verification.
 
-### Active application P0 work
+### Completed application P0 work
 
 - [PR #95 — P0 recovery evidence](https://github.com/nktmane8/enterprise-banking-platform/pull/95), branch `test/p0-recovery-rebased-main-2026-12-21`, merged at `5db73caee119d154a42888d803f07dd9a2a89f8f` (tested head `38534a014e2c1cec36777870075633e496217a21`).
-- Exact-head Java CI [#50678068189](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50678068189) passed all four jobs: Java 17/21 unit gates and Java 17/21 full verification. Each full-verification job reports 247 tests, zero failures and zero errors. Post-merge main CI [#50678353209](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50678353209) is queued.
-- New regression tests cover lost HTTP response after commit, an actual transfer during PostgreSQL repeatable-read reconciliation, first-failure Kafka non-retryable DLT routing, and PostgreSQL deadlock-victim recovery with safe idempotent retry.
-- The lost-HTTP-response test and deadlock-victim test passed in the previous full-verification attempt on both Java versions; the Kafka first-failure DLT test passed both unit gates. The real-transfer-during-reconciliation test did not execute because its trigger DDL failed to parse. These additions remain **Implemented — unverified** until the current head passes both Java-version unit and container-backed full-verification jobs. Do not merge or mark P0 Done yet.
-- [Issue #88](https://github.com/nktmane8/enterprise-banking-platform/issues/88) is the active P0 evidence register and records the exact PR/head/CI state.
+- Exact-head Java CI [#50678068189](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50678068189) passed all four jobs: Java 17/21 unit gates and Java 17/21 full verification. Each full-verification job reports 247 tests, zero failures and zero errors.
+- Post-merge main CI [#50678353209](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50678353209) passed all four jobs. Both Java 17 and Java 21 full-verification jobs report 247 tests, zero failures and zero errors.
+- Verified P0 regression coverage: lost HTTP response after committed transfer with safe idempotent retry; actual transfer during a PostgreSQL repeatable-read reconciliation snapshot; first-failure Kafka non-retryable DLT routing; PostgreSQL deadlock-victim rollback and same-key retry.
+- [Issue #88](https://github.com/nktmane8/enterprise-banking-platform/issues/88) is closed as completed after exact-head and post-merge CI verification. This is P0 regression evidence for the learning-only application, not production banking certification.
 
 ### Active Academy Week 2 work
 
-- [PR #98 — canonical lesson registry](https://github.com/nktmane8/enterprise-banking-platform/pull/98), branch `academy/week-2-canonical-lesson-registry-2026-12-21`, current head `4691240a25b428b41f1e4fff9f9478b1dda449c8`.
-- Previous registry head `8b295fe526e6ecf150ea165a1565198e9167e2ca` passed all four Java 17/21 unit and full-verification jobs in exact-head CI [#50677900835](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50677900835). Current head `4691240a25b428b41f1e4fff9f9478b1dda449c8` only refreshes this canonical progress tracker with the latest P0 evidence; no workflow run is recorded for this tracker-only commit.
-- The registry records 108 sequential curriculum files (5 authored but review-pending; 103 placeholders), 32 existing authored lesson anchors, one supporting reference and four explicit foundation gaps. It defines 145 unique IDs, validates all local links and prerequisite references, and has no prerequisite cycles.
+- [PR #98 — canonical lesson registry](https://github.com/nktmane8/enterprise-banking-platform/pull/98), branch `academy/week-2-canonical-lesson-registry-2026-12-21`, current head `77f8a66b1143aafa14f42b21fc601d6f6d4b1168`.
+- The registry head `8b295fe526e6ecf150ea165a1565198e9167e2ca` passed all four Java 17/21 unit and full-verification jobs in exact-head CI [#50677900835](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50677900835). Later commits only refresh `docs/progress.md` with verified P0 merge and post-merge evidence; no workflow run is recorded for those tracker-only commits.
+- The registry records 108 sequential curriculum files (5 authored but review-pending; 103 placeholders), 32 existing authored lesson anchors, one supporting reference and four explicit foundation gaps. It defines 145 unique IDs; all prerequisite references and local links resolve; no prerequisite cycles were found.
 - The eight microservices curriculum lessons remain planned placeholders; the application remains a modular monolith. Skills-matrix topic-by-topic reconciliation, splitting overpacked placeholders and adding code/test/source cross-links remain Week 3 work.
 - No skills-matrix completion status was changed by the registry.
 
