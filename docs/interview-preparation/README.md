@@ -1,6 +1,6 @@
 # Interview Preparation Knowledge Base
 
-This section consolidates interview questions and senior-level preparation answers for the Enterprise Banking Platform learning repository.
+This section provides a general-public technical interview knowledge base for Java and backend engineering roles. Public questions and model answers are researched independently of any individual candidate.
 
 ## Main question bank
 
@@ -22,16 +22,11 @@ The seven-dimension [technical answer quality standard](../TECHNICAL_ANSWER_FRAM
 
 ## How to use this material
 
-1. Start with the interview-wise sections to understand what was asked in each interview or what was expected from a specific job description.
-2. Use the technology-wise master questions for systematic preparation.
-3. Practise the coding tasks without looking at the solutions, then explain complexity and edge cases.
-4. Treat transcript-derived questions, job-description-based expected questions, and general preparation additions as different evidence categories. Expected questions are not confirmed interview questions.
-5. Verify version-sensitive details against the exact Java, Spring Boot, Spring Cloud, database and messaging versions used by the target project.
+1. Start with the general-public question bank and topic-wise Academy guides.
+2. Practise coding tasks without looking at the solutions, then explain complexity and edge cases.
+3. Treat public research-curated questions as general preparation, not as claims about a particular employer's interview process.
+4. Verify version-sensitive details against the exact Java, Spring Boot, database and messaging versions relevant to the concept.
 
 ## Learning-only boundary
 
 This is interview and engineering education material. Examples must use synthetic data only. Do not add customer data, credentials, secrets, production logs, or confidential employer information.
-
-## Source completeness
-
-The source document records that seven interviews from 26 November to 9 December 2026 did not have transcripts available. Those questions are not fabricated. Add new confirmed questions with the interview date and source context when available.
