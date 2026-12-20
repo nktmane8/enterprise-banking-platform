@@ -66,6 +66,12 @@ Read this from top to bottom:
 
 The pipeline is declarative: it describes *what* should happen. The stream implementation controls traversal and execution.
 
+### What happens inside the JDK?
+
+The public Stream API is a contract; exact implementation classes are JDK details. In OpenJDK 17, reference streams are commonly represented by pipeline stages built on `AbstractPipeline` (with reference stages such as `ReferencePipeline`). Intermediate stages are linked rather than eagerly materializing a new collection after every operation. When a terminal operation runs, the pipeline connects stage logic through internal `Sink` wrappers and traverses the source using a `Spliterator`. Stateless stages such as filter and map can be fused into one traversal. Stateful stages such as sorted or distinct may need buffering or retained state.
+
+A collection's `Spliterator` can report characteristics such as `ORDERED`, `SIZED`, `DISTINCT`, `SORTED`, `NONNULL`, `IMMUTABLE` and `CONCURRENT`. These characteristics help the implementation choose traversal and splitting strategies. Do not code against internal class names or assume every source has every characteristic; rely on the Stream/Spliterator contracts.
+
 ## Step 2 — Learn laziness and execution timing
 
 Intermediate operations are lazy. Calling `filter`, `map` or `sorted` does not normally process the source immediately. The terminal operation triggers the pipeline.
@@ -172,7 +178,8 @@ The outer collector groups by account. The downstream `reducing` collector combi
 
 Useful collectors include:
 
-- `groupingBy`: create groups using a classifier.
+- `groupingBy`: create groups using a classifier; it normally produces a non-concurrent map and may need partial-map merging in parallel pipelines.
+- `groupingByConcurrent`: concurrent grouping for suitable unordered/parallel workloads; do not expect encounter-order preservation.
 - `partitioningBy`: split into the two Boolean groups for a predicate.
 - `counting`: count elements.
 - `mapping`: transform values before applying another collector.
@@ -184,7 +191,7 @@ Useful collectors include:
 
 A common production defect is using `toMap(keyMapper, valueMapper)` when duplicate keys are possible. The two-argument overload throws `IllegalStateException` for duplicate keys. Decide explicitly whether duplicates should be rejected, summed, merged by version or resolved by a deterministic rule.
 
-For monetary values, keep `BigDecimal` through the aggregation. Avoid converting to `double` for convenience: binary floating-point cannot exactly represent many decimal fractions, and `averagingDouble` is not an exact monetary average.
+For monetary values, keep `BigDecimal` through the aggregation. Avoid converting to `double` for convenience: binary floating-point cannot exactly represent many decimal fractions, and `averagingDouble` is not an exact monetary average. For primitive numeric workloads, inspect `IntStream`, `LongStream` and `DoubleStream`, or `mapToLong`/ `mapToInt`, to avoid unnecessary boxing; use them only when their primitive domain matches the data.
 
 ## Step 5 — Understand the Collector contract
 
