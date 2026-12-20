@@ -297,3 +297,15 @@ Additional branches reported on 2026-12-19:
 - Coding/DSA answers additionally require problem-solving intuition, DSA pattern, formula/mathematical reasoning, algorithm invariant, dry run, optimized Java 17 solution, complexity, edge/overflow handling and alternatives.
 - The repository remains Java 17 source/release compatible; Java 21-only APIs must be labelled separately.
 - Branch: `docs/senior-interview-answer-standard-2026-12-20`. PR and exact-head CI evidence are pending. This documentation change does not claim that all existing interview answers have been individually expanded to full spoken-answer depth; the standard is now mandatory for new and revised substantial answers, and legacy answer expansion remains a tracked follow-up.
+
+
+## General-public question bank and natural answer style — 2026-12-20
+
+- Added `docs/interview-preparation/PUBLIC_RESEARCH_SOURCES.md` with public primary-source links, source hierarchy, question curation workflow, evidence labels and privacy rules.
+- General-public questions and model answers must not be generated, selected, ranked, rewritten or validated using the repository owner's resume, employment history, personal profile, private interview transcripts, private project details or prior conversations.
+- Kept user-supplied Interview Master and transcript-derived answer archive isolated from the general-public question bank. The archive must not be used as question-generation evidence and must be reviewed/sanitized before any public release.
+- Changed the answer standard and authoring aid so the seven dimensions are internal quality controls only. Finished model answers must be coherent natural prose, without seven visible headings, numbered sections or a printed framework.
+- Converted the 24 expected/general model-answer bodies from labelled dimension bullets into connected prose. Priority labels are qualitative learning priorities, not measured interview frequencies.
+- Updated public interview indexes, Academy instructions, root README and scenario-priority guidance.
+- Public-source baseline includes Oracle Java SE 17 specifications/API, Spring Framework and Boot documentation, Apache Kafka documentation, PostgreSQL documentation, OWASP Cheat Sheets and Kubernetes documentation. Individual answer-level source verification remains a follow-up quality gate; the source register does not claim every legacy answer is already fully audited.
+- Branch: `docs/senior-interview-answer-standard-2026-12-20`. Updated PR-head CI is pending.
