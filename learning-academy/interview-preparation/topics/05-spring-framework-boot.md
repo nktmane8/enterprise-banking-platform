@@ -15,6 +15,20 @@ No. Map expected domain and validation failures to stable 4xx responses, authent
 
 
 
+## What is the difference between Spring Framework and Spring Boot?
+
+Spring Framework provides core capabilities such as dependency injection, AOP, transaction management, web MVC and data-access integration. Spring Boot builds on Spring Framework with opinionated defaults, auto-configuration, starter dependencies, externalized configuration, embedded-server support and production-oriented features such as Actuator.
+
+Spring Boot reduces setup and integration work; it does not replace Spring's programming model or remove the need to understand bean lifecycle, proxies, transactions and security. Boot applications can override defaults and use explicit configuration when requirements differ from the auto-configured path.
+
+**Further question: Does Spring Boot eliminate configuration?**
+
+No. It supplies conditional defaults based on the classpath, properties and existing beans. Applications still need explicit configuration for security policy, database settings, secrets, observability, resource limits and business-specific behaviour.
+
+**Further question: Can a Spring Framework application run without Spring Boot?**
+
+Yes. Spring Framework can be configured directly, including in traditional servlet containers or applications with explicit Java/XML configuration. Boot is an optional layer that simplifies application setup and packaging.
+
 ## What are Inversion of Control and Dependency Injection?
 
 Inversion of Control means the framework or container manages object creation and lifecycle rather than each class constructing its dependencies directly. Dependency Injection is a common way to provide those dependencies, usually through constructors, setters or fields. In Spring, the ApplicationContext creates and configures beans, resolves their dependencies and applies lifecycle callbacks and post-processors.
