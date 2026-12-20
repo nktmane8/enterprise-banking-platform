@@ -2,6 +2,9 @@ package com.enterprisebanking.messaging.kafka;
 
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.clients.producer.ProducerRecord;
+import org.apache.kafka.clients.consumer.Consumer;
+import org.springframework.kafka.listener.MessageListenerContainer;
+import org.springframework.util.backoff.FixedBackOff;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.kafka.core.KafkaTemplate;
@@ -75,6 +78,23 @@ class KafkaMessagingConfigurationTest {
                     assertEquals("transfer-42", deadLetter.key());
                     assertEquals("{\"transferId\":42}", deadLetter.value());
                 });
+    }
+
+    @Test
+    void routesNonRetryableIllegalArgumentExceptionToDltOnFirstFailure() {
+        DeadLetterPublishingRecoverer recoverer = mock(DeadLetterPublishingRecoverer.class);
+        DefaultErrorHandler handler = new DefaultErrorHandler(recoverer, new FixedBackOff(1_000L, 5L));
+        handler.addNotRetryableExceptions(IllegalArgumentException.class);
+        ConsumerRecord<String, String> record = new ConsumerRecord<>(
+                "banking.events", 0, 12L, "transfer-12", "{\\"invalid\\":true}");
+        IllegalArgumentException failure = new IllegalArgumentException("invalid event envelope");
+        @SuppressWarnings("unchecked")
+        Consumer<String, String> consumer = mock(Consumer.class);
+        MessageListenerContainer container = mock(MessageListenerContainer.class);
+
+        handler.handleOne(failure, record, consumer, container);
+
+        verify(recoverer).accept(record, failure);
     }
 
     @Test
