@@ -37,9 +37,9 @@ These questions provide a structure, checklist and probing prompts—not a ready
 
 Use the [frequency priorities and production scenarios](../../docs/interview-preparation/interview-frequency-and-scenarios.md) and [Expected High-Yield Questions and Answers](../../docs/interview-preparation/expected-high-yield-questions-and-answers.md) alongside these topic guides. Expected questions are preparation prompts, not transcript-confirmed questions. The linked guide classifies the 12 major topics and provides two production scenarios per topic. For complete worked responses and interviewer probing, use [Production Scenario Model Answers and Follow-ups](../../docs/interview-preparation/production-scenario-model-answers-and-follow-ups.md), which includes model answers and two answered follow-ups for each scenario topic.
 
-## Technical answer standard
+## Mandatory senior interview answer standard
 
-Use the [internal author and reviewer guidance](../../docs/TECHNICAL_ANSWER_FRAMEWORK.md) to keep answers accurate and appropriately deep. Do not name or recite that guidance in user-facing interview answers. Write naturally for the question: explain mechanisms, implementation, correctness, trade-offs and operational implications where they matter. Avoid forcing irrelevant headings or artificial complexity analysis.
+Use the [seven-section technical answer standard](../../docs/TECHNICAL_ANSWER_FRAMEWORK.md) and [reusable senior interview answer template](../../docs/interview-preparation/SENIOR_INTERVIEW_ANSWER_TEMPLATE.md). Substantial technical answers must follow the seven sections in order: Concept and Production Context; Internal Working and Execution Flow; Production-Grade Java Implementation; Failure Scenarios, Correctness, Complexity and Edge Cases; Trade-offs, Alternatives and Best Practices; Production Operations, Monitoring, Security and Scalability; Senior-Level Interview Follow-up Questions with Detailed Answers. Do not collapse answers into What/How/Used or What/How/When summaries. Coding/DSA answers additionally require intuition, pattern, formula, invariant, dry run, optimized Java 17 code, complexity, edge/overflow handling and alternatives.
 
 Prefer Java 17-compatible examples unless another version is requested. Label version-specific behaviour and avoid presenting assumptions as framework guarantees.
 
@@ -51,3 +51,10 @@ Prefer Java 17-compatible examples unless another version is requested. Label ve
 - General/behavioural questions get answer frameworks.
 - Project questions get preparation guidance, not fabricated ready-to-say narratives.
 - Technical questions get complete, accurate model answers.
+
+
+## Public research and answer presentation
+
+This Academy is designed for a general audience. Its technical question bank is curated from public specifications, official framework/vendor documentation, recognized standards and reputable engineering publications—not from any candidate's CV, employment history, personal profile, private interview transcripts or prior conversations. See the [public research sources and curation policy](../../docs/interview-preparation/PUBLIC_RESEARCH_SOURCES.md).
+
+The seven-dimension answer framework is an internal authoring aid. Finished model answers must read as connected, natural interview responses, not as seven visible sections or a numbered checklist. Examples are generic and hypothetical; learners must adapt experience-based answers only with facts they can verify themselves.

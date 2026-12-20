@@ -2,6 +2,10 @@
 
 This is the canonical repository instruction source for contributors, coding agents and reviewers. It defines how to select, design, implement, test and report work. It does not replace system, organization or security policies.
 
+## General-public learning and privacy boundary
+
+The Academy and its general interview question bank are designed for the public, not personalized to the repository owner. Never use the owner's resume, employment history, personal profile, private interview transcripts, private project details or prior conversations to generate, select, rank, rewrite or validate general questions or answers. General content must be grounded in public technical sources recorded in `docs/interview-preparation/PUBLIC_RESEARCH_SOURCES.md`. Keep any user-supplied transcript archive isolated; it must not influence public question content or priority. Use generic hypothetical examples and synthetic data only.
+
 ## What this repository is
 
 The project is a Java 17 and Spring Boot banking application under development, paired with a practical learning academy. The current backend is a **modular monolith**, not a set of independently deployed microservices. Use synthetic data only. Do not connect real funds, customers, payment providers, production credentials or services.
@@ -71,7 +75,7 @@ Keep scope minimal. Use existing conventions and dependencies. Add a technology 
 
 Every new lesson should follow `learning-academy/STUDY_WORKFLOW.md`, explain the concept in plain language, map it to a synthetic banking example and existing code, and describe failure handling and tests. Do not silently drop requested topics from the skills matrix.
 
-Interview sections must include **model answers**, not just question lists. Follow the [Technical Answer Quality Standard](docs/TECHNICAL_ANSWER_FRAMEWORK.md) for substantial technical questions. Answers should naturally explain the concept, internal mechanism, practical implementation, correctness/performance, alternatives and relevant production operations. Do not name or recite the editorial standard in user-facing interview answers; write naturally for the question and audience.
+Interview sections must include **model answers**, not just question lists. Use the [Technical Answer Quality Standard](docs/TECHNICAL_ANSWER_FRAMEWORK.md) and [internal authoring checklist](docs/interview-preparation/SENIOR_INTERVIEW_ANSWER_TEMPLATE.md) as invisible quality controls. Finished answers must be coherent natural prose, not seven visible headings, numbered sections or a printed framework. Cover production context, internals, implementation, correctness/failures/complexity, alternatives, operations/security/scalability and senior-level judgement naturally. Coding/DSA answers must also explain intuition, pattern, formula, invariant, dry run, optimized Java 17 code, complexity, edge/overflow handling and alternatives.
 
 For important questions, provide both:
 - a **Developer perspective** describing concrete code, data, transaction and test choices; and

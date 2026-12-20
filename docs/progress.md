@@ -1,6 +1,6 @@
 # Project Progress Tracker
 
-Last reconciled: 2026-12-20 (main at `96d5f13c8dd61f6eb1592f85d89b83d923adc0ab`; PRs #74–#79 merged; PR #79 exact-head Java 17/21 CI [#50586463481](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50586463481) passed; post-merge main CI [#50586605562](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50586605562) passed)
+Last reconciled: 2026-12-20 (main at `e3ca7c998c13997af09a892100673125fcb9b57b`; PRs #74–#80 merged; PR #80 exact-head Java 17/21 CI [#50586824038](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50586824038) passed; post-merge main CI [#50586979790](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50586979790) passed)
 Source of truth: this file on `main`. Legacy `docs/PROJECT_PROGRESS.md` and `docs/PROJECT_TRACKER.md` are historical snapshots; do not use them to infer current PR status. Update it in the same PR as meaningful project work.
 Rule: a topic is eligible to start only when every dependency is marked **Done**. **Unverified** is not Done.
 
@@ -9,11 +9,11 @@ Rule: a topic is eligible to start only when every dependency is marked **Done**
 | Item | Current value |
 |---|---|
 | Default branch | `main` |
-| Verified main commit at latest reconciliation | `96d5f13c8dd61f6eb1592f85d89b83d923adc0ab` |
+| Verified main commit at latest reconciliation | `e3ca7c998c13997af09a892100673125fcb9b57b` |
 | Java baseline | Java 17 |
 | Backend baseline | Spring Boot / Maven |
 | Test baseline | JUnit 5, Mockito; Testcontainers for integration tests |
-| Main CI at recorded commit | Java CI run [#50586605562](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50586605562) for `96d5f13c` completed successfully |
+| Main CI at recorded commit | Java CI run [#50586979790](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50586979790) for `e3ca7c99` completed successfully |
 | Project purpose | Learning platform only; no production deployment, real integrations or live financial activity |
 | Financial safety | Synthetic data only; disposable local/test infrastructure; no secrets or real PII |
 
@@ -286,3 +286,26 @@ Additional branches reported on 2026-12-19:
 - **Completed:** [PR #79](https://github.com/nktmane8/enterprise-banking-platform/pull/79) merged at `96d5f13c8dd61f6eb1592f85d89b83d923adc0ab`; exact-head CI [#50586463481](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50586463481) and post-merge main CI [#50586605562](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50586605562) passed on Java 17 and Java 21.
 - **Unverified:** line-by-line review of all 131 Java files and 40 test files; external broker/database/cache/cloud runtime integration; complete security assurance.
 - **Failed:** no new failure recorded in this workstream. Missing evidence is not a pass.
+
+
+## Senior interview answer framework update — 2026-12-20
+
+- Replaced the flexible six-dimension editorial guidance with a mandatory seven-section structure for substantial technical interview answers: Concept and Production Context; Internal Working and Execution Flow; Production-Grade Java Implementation; Failure Scenarios, Correctness, Complexity and Edge Cases; Trade-offs, Alternatives and Best Practices; Production Operations, Monitoring, Security and Scalability; Senior-Level Interview Follow-up Questions with Detailed Answers.
+- Added a reusable answer template at `docs/interview-preparation/SENIOR_INTERVIEW_ANSWER_TEMPLATE.md`.
+- Updated `AGENTS.md`, the Academy study workflow, both interview-preparation indexes, the coding/DSA guide and expected high-yield answer guidance to enforce the same standard.
+- Updated expected/general model-answer dimension labels to remove the simplified What/How/Used framing. Transcript-derived questions remain a separate evidence category.
+- Coding/DSA answers additionally require problem-solving intuition, DSA pattern, formula/mathematical reasoning, algorithm invariant, dry run, optimized Java 17 solution, complexity, edge/overflow handling and alternatives.
+- The repository remains Java 17 source/release compatible; Java 21-only APIs must be labelled separately.
+- Branch: `docs/senior-interview-answer-standard-2026-12-20`. PR and exact-head CI evidence are pending. This documentation change does not claim that all existing interview answers have been individually expanded to full spoken-answer depth; the standard is now mandatory for new and revised substantial answers, and legacy answer expansion remains a tracked follow-up.
+
+
+## General-public question bank and natural answer style — 2026-12-20
+
+- Added `docs/interview-preparation/PUBLIC_RESEARCH_SOURCES.md` with public primary-source links, source hierarchy, question curation workflow, evidence labels and privacy rules.
+- General-public questions and model answers must not be generated, selected, ranked, rewritten or validated using the repository owner's resume, employment history, personal profile, private interview transcripts, private project details or prior conversations.
+- Kept user-supplied Interview Master and transcript-derived answer archive isolated from the general-public question bank. The archive must not be used as question-generation evidence and must be reviewed/sanitized before any public release.
+- Changed the answer standard and authoring aid so the seven dimensions are internal quality controls only. Finished model answers must be coherent natural prose, without seven visible headings, numbered sections or a printed framework.
+- Converted the 24 expected/general model-answer bodies from labelled dimension bullets into connected prose. Priority labels are qualitative learning priorities, not measured interview frequencies.
+- Updated public interview indexes, Academy instructions, root README and scenario-priority guidance.
+- Public-source baseline includes Oracle Java SE 17 specifications/API, Spring Framework and Boot documentation, Apache Kafka documentation, PostgreSQL documentation, Redis, OWASP Cheat Sheets, OpenTelemetry, AWS Well-Architected and Kubernetes documentation. Individual answer-level source verification remains a follow-up quality gate; the source register does not claim every legacy answer is already fully audited.
+- Branch: `docs/senior-interview-answer-standard-2026-12-20`. Updated PR-head CI is pending.

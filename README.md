@@ -92,4 +92,4 @@ Kafka failure handling and controlled DLT replay: see [the runbook](docs/operati
 
 ## Interview preparation
 
-See the [Interview Preparation Knowledge Base](docs/interview-preparation/README.md) for the consolidated interview-wise and technology-wise question bank, coding exercises and senior/lead/architect preparation material.
+See the [Interview Preparation Knowledge Base](docs/interview-preparation/README.md) for the general-public, research-curated technical question bank, coding exercises and senior/lead/architect preparation material. The internal answer-quality guide shapes content, but finished answers are natural prose—not visible framework sections. Candidate-specific transcript material is isolated and is not used to create general questions.

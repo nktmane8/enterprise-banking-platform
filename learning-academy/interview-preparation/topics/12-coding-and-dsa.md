@@ -1,6 +1,6 @@
 # Coding and Data Structures & Algorithms Interview Guide
 
-Use Java 17 for examples. Explain the invariant before coding, test boundary cases and state complexity precisely. The examples below are educational; production code also needs input contracts, error handling and workload-specific limits.
+Use Java 17 for examples. For complete coding interview answers, follow the [Senior Interview Answer Template](../../../docs/interview-preparation/SENIOR_INTERVIEW_ANSWER_TEMPLATE.md) and [Technical Answer Quality Standard](../../../docs/TECHNICAL_ANSWER_FRAMEWORK.md). In addition to the seven interview sections, explain problem-solving intuition, DSA pattern, formula/mathematical reasoning, invariant, step-by-step dry run, optimized Java 17 implementation, time/space complexity, edge cases/overflow and alternatives. Explain the invariant before coding, test boundary cases and state complexity precisely. The examples below are educational; production code also needs input contracts, error handling and workload-specific limits.
 
 For pattern selection, reusable formulas, the 36-task concept map and expected model questions, see the [DSA Coding Patterns and Formula Reference](../../dsa/coding-patterns-and-formula-reference.md).
 
