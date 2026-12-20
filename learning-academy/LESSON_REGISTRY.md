@@ -205,6 +205,23 @@ The snapshot contains **108 curriculum lesson files**: **5 authored lesson files
 - **Platform/cloud:** build reproducibility and Linux/networking precede containers; containers precede Kubernetes; Kubernetes and infrastructure fundamentals precede cloud-specific managed services.
 - **Leadership / architecture:** technical judgement is built on code, tests, operational evidence and trade-off reasoning—not on interview answers alone.
 
+## Explicit canonical-lesson gaps
+
+These are known missing or insufficiently separated foundation concepts. They are registered as gaps rather than silently treating an advanced or adjacent lesson as equivalent.
+
+| Gap ID | Missing concept | Prerequisites | Required action | Status |
+|---|---|---|---|---|
+| `GAP-JAVA-FOUNDATIONS-01` | Learner-first Java foundations: source files, compile/run, primitive and reference types, variables, expressions, operators, control flow, methods, constructors and packages | — | Author a coherent Java 17 sequence before advanced collections, concurrency and framework material | Gap — not authored |
+| `GAP-JAVA-OBJECT-SEMANTICS-01` | Object references, identity vs value equality, aliasing, stack/heap mental models and safe mutation | `GAP-JAVA-FOUNDATIONS-01` | Add a canonical lesson and connect it to OOP, equals/hashCode, immutability and collections | Gap — not authored as a standalone foundation |
+| `GAP-SQL-FOUNDATIONS-01` | Relational modelling, primary/foreign keys, constraints, normalization, indexes, basic SQL and JDBC transaction mechanics | `BFS-FOUNDATION-01`; `JAVA-OOP-01` | Author database-first foundations before advanced query tuning, ORM and distributed data topics | Gap — not authored as a coherent sequence |
+| `GAP-HTTP-FOUNDATIONS-01` | HTTP request/response semantics, methods, status codes, headers, content negotiation, JSON and REST resource modelling | `JAVA-OOP-01`; `JAVA-EXCEPTION-01` | Author protocol/API foundations before advanced Spring Security and service communication | Gap — not authored as a standalone foundation |
+
+The curriculum has entries for many of these areas, but a short placeholder is not a canonical lesson. A gap is closed only when a canonical path, stable ID, prerequisites, substantive lesson, examples and verification plan exist.
+
+## Coverage reconciliation status
+
+This is the first canonical registry pass, not the final skills-matrix crosswalk. The 108 curriculum entries and 32 existing authored lesson anchors are inventoried; the four explicit gaps above are recorded. Week 3 must reconcile every topic in `docs/TECHNICAL_SKILLS_MATRIX.md` against these IDs, split overpacked placeholders, identify missing concepts and check all prerequisite edges again. Do not claim complete topic coverage until that crosswalk is finished.
+
 ## Known inventory issues to resolve in later registry passes
 
 1. **BFS lesson-number collision:** two authored files use lesson number 11. Their permanent IDs are `BFS-LEDGER-TRANSACTIONAL-01` and `BFS-WEBHOOK-CONTRACTS-01`; do not rename or merge them without a deliberate content review.
