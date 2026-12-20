@@ -1,6 +1,6 @@
 # Project Progress Tracker
 
-Last reconciled: 2026-12-20 (main at `89ac56aac73b605d028bd616323eb829147ff172`; PR #84 merged; exact-head Java 17/21 CI [#50631900464](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50631900464) passed; post-merge main CI is pending run [#50636559093](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50636559093))
+Last reconciled: 2026-12-20 (main at `8a3564cc0a7d7395abda1a0ba9c9a048e5e0c253`; PR #85 documentation reconciliation merged; exact-head Java 17/21 CI [#50636641997](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50636641997) and post-merge main CI [#50646030374](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50646030374) passed)
 Source of truth: this file on `main`. Legacy `docs/PROJECT_PROGRESS.md` and `docs/PROJECT_TRACKER.md` are historical snapshots; do not use them to infer current PR status. Update it in the same PR as meaningful project work.
 Rule: a topic is eligible to start only when every dependency is marked **Done**. **Unverified** is not Done.
 
@@ -9,11 +9,11 @@ Rule: a topic is eligible to start only when every dependency is marked **Done**
 | Item | Current value |
 |---|---|
 | Default branch | `main` |
-| Verified main commit at latest reconciliation | `89ac56aac73b605d028bd616323eb829147ff172` |
+| Verified main commit at latest reconciliation | `8a3564cc0a7d7395abda1a0ba9c9a048e5e0c253` |
 | Java baseline | Java 17 |
 | Backend baseline | Spring Boot / Maven |
 | Test baseline | JUnit 5, Mockito; Testcontainers for integration tests |
-| Main CI at recorded commit | Java CI run [#50636559093](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50636559093) for `89ac56aa` was queued at reconciliation; exact post-merge result is pending |
+| Main CI at recorded commit | Java CI run [#50646030374](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50646030374) for `8a3564cc` completed successfully on Java 17 and Java 21 |
 | Project purpose | Learning platform only; no production deployment, real integrations or live financial activity |
 | Financial safety | Synthetic data only; disposable local/test infrastructure; no secrets or real PII |
 
@@ -112,7 +112,7 @@ Additional branches reported on 2026-12-19:
 2. Interview preparation is now a reusable topic-wise guide through PR #67: general/behavioural frameworks, project-discussion guidance, and technical model answers. The old session-based archive was replaced.
 3. Leadership Lessons 02–06 are merged through PRs #38, #44, #48, #59 and #61; learner practice remains.
 4. Outbox dispatch and Kafka DLT reliability are merged through PRs #51 and #53. Consumer activation remains disabled until a concrete BankingEventHandler is supplied; automatic DLT replay is not implemented.
-5. Transactional ledger posting is merged through PR #52. Transfer overspending protection, balance projections and reconciliation remain separate.
+5. Transactional ledger posting is merged through PR #52. Reconciliation service unit coverage is added in PR #86; both Java 17/21 unit gates passed in run [#50646275953](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50646275953). Container-backed verification is pending. End-to-end transfer overspending protection, balance projections and reconciliation correctness remain separate work.
 6. Repository guide, contributor instructions and deployment-configuration learning are merged through PR #54. BFS Lesson 09 interview answers are complete through PR #60.
 7. Keep the learning-only boundary: synthetic data, local/disposable test infrastructure, no production deployments or live financial integrations.
 
@@ -353,3 +353,14 @@ Additional branches reported on 2026-12-19:
 - Exact PR-head run [#50631900464](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50631900464) completed successfully. Both `Compile and run unit tests (Java 17)` and `(Java 21)` jobs, including the isolated Java learning labs and simulated banking application checks, passed.
 - Post-merge main run [#50636559093](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50636559093) was queued when this entry was written; do not mark post-merge validation complete until it finishes successfully.
 - Java lesson order 8 is implemented and exact-head tested. Learner practice is still separate from repository completion. Optional/null-safety is the next sequential Core Java topic.
+
+
+## Reconciliation service unit coverage — 2026-12-20
+
+- Selected after inspecting the current main branch, reconciliation SQL/service, schema migrations and existing PostgreSQL tests. Existing integration coverage verifies a matching projection and a recorded projection drift without silently changing the bank-account balance; no isolated `ReconciliationService` unit test existed.
+- Added `ReconciliationServiceTest` with four cases: matching projection completes with zero exceptions; positive and negative discrepancies persist exact `BigDecimal` differences; a failed RUNNING-to-COMPLETED update is rejected; and a difference-query failure does not complete the run.
+- PR [#86 — reconciliation unit coverage and gated execution](https://github.com/nktmane8/enterprise-banking-platform/pull/86), branch `test/reconciliation-unit-coverage-2026-12-20`.
+- CI [run #50646275953](https://github.com/actions/runs/50646275953): the Java 17 and Java 21 unit-test gates both passed. Each banking unit suite reported 166 tests with zero failures/errors; the new `ReconciliationServiceTest` reported 4 passing tests. The unit-test jobs exclude container-backed `Postgres*Test` and `*IntegrationTest` suites.
+- CI now separates unit and full-verification jobs. The full banking verification matrix has `needs: unit-tests`, so PostgreSQL/Kafka container integration suites are scheduled only after both Java-version unit-test jobs succeed.
+- The full banking verification stage in run #50646275953 was still in progress at this tracker update. Do not mark PostgreSQL/Kafka integration validation complete until both full-verification jobs pass.
+- Scope remains intentionally narrow: no reconciliation SQL, ledger posting, account balance or database schema behaviour was changed. This PR improves service contract coverage and test-stage ordering; it does not establish complete financial reconciliation or production readiness.
