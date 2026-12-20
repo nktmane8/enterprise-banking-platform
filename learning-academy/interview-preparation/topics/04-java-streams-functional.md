@@ -117,7 +117,7 @@ String result = values.stream().collect(joiningWithPipe);
 
 This collector is intended for ordered sequential or partition-and-combine use; StringJoiner correctly preserves delimiters even when an input element is an empty string. It does not declare `CONCURRENT`. Its combiner preserves the order in which the left and right partial results are combined. A production collector must also define null handling, escaping/delimiter rules and memory limits if the input is untrusted or large.
 
-**Senior follow-up:** Why can a collector that mutates a private ArrayList still be correct in a parallel stream? Because non-concurrent parallel collection can use isolated containers per partition and combine them; it does not require every accumulator call to share one container.
+**Further question:** Why can a collector that mutates a private ArrayList still be correct in a parallel stream? Because non-concurrent parallel collection can use isolated containers per partition and combine them; it does not require every accumulator call to share one container.
 
 
 **Further question: Explain the supplier, accumulator, combiner and finisher contract.**
