@@ -309,3 +309,12 @@ Additional branches reported on 2026-12-19:
 - Updated public interview indexes, Academy instructions, root README and scenario-priority guidance.
 - Public-source baseline includes Oracle Java SE 17 specifications/API, Spring Framework and Boot documentation, Apache Kafka documentation, PostgreSQL documentation, Redis, OWASP Cheat Sheets, OpenTelemetry, AWS Well-Architected and Kubernetes documentation. Individual answer-level source verification remains a follow-up quality gate; the source register does not claim every legacy answer is already fully audited.
 - Branch: `docs/senior-interview-answer-standard-2026-12-20`. Updated PR-head CI is pending.
+
+## Java 17 lambdas and functional interfaces — 2026-12-20
+
+- Added [Lesson 11 — Lambdas and Functional Interfaces](../learning-academy/java/lesson-11-lambdas-functional-interfaces.md) as the next sequential Core Java topic after generics.
+- The lesson explains the motivation for passing behaviour as a value, functional-interface contracts, target typing, standard `java.util.function` interfaces, lambda syntax, method-reference forms, composition, effectively-final capture, checked-exception boundaries, side effects and the Java 17 `invokedynamic` implementation model.
+- Added an isolated synthetic transfer-policy lab: `TransferCommand`, `TransferDecision` and `TransferBatchProcessor`, with JUnit 5 tests for order preservation, predicate composition, immutable results, null/invalid input, mapper contract violations and exception propagation.
+- Updated the Java track sequence and Academy lesson index. No Spring Boot application or banking-platform runtime code was changed.
+- Branch: `java/lesson-11-lambdas-functional-interfaces`. Implementation and documentation are authored; exact-head Java 17/21 CI and post-merge validation remain pending. The lesson must not be marked tested until those jobs pass.
+- Scope boundary: the lab is an in-memory learning example, not payment authorization, persistence, balance reservation or a production transfer workflow.
