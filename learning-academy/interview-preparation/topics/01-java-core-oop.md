@@ -2,6 +2,20 @@
 
 This guide develops the Java language and object-model questions into interview-ready explanations. Code uses Java 17 unless a different release is stated. Examples use synthetic data.
 
+## What are the four pillars of object-oriented programming?
+
+Encapsulation groups state and behaviour behind a controlled API so callers cannot freely violate an object's invariants. Abstraction exposes the essential contract while hiding implementation details. Inheritance allows a subtype to reuse or specialize behaviour from a base type, but it should preserve the base type's contract. Polymorphism lets callers work through a common type while the runtime selects the implementation appropriate to the actual object.
+
+For example, a payment workflow can depend on a PaymentMethod interface (abstraction), hold card details behind validated methods (encapsulation), provide different implementations for card and bank transfer (polymorphism), and use inheritance only where a genuine substitutable relationship exists. Composition is often preferable to inheritance when behaviour is assembled from independent collaborators.
+
+**Further question: Is inheritance required to achieve polymorphism?**
+
+No. Interface implementations and delegation also provide polymorphic behaviour. A caller can depend on an interface and receive different implementations without using a shared concrete superclass.
+
+**Further question: How does encapsulation protect a business invariant?**
+
+Keep mutable fields private and expose operations that validate state transitions. For example, an account should not expose a public balance setter; a debit operation should enforce sufficient funds atomically at the authoritative persistence boundary.
+
 ## Abstract class versus interface
 
 **Model answer**
