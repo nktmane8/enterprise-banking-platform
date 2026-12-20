@@ -1,38 +1,38 @@
 # Interview Frequency Priorities and Production Scenarios
 
-This guide adds revision priorities and scenario practice for all 12 technical topics. Use it with the topic-wise model answers, transcript-derived answer companion, and master question bank.
+This guide provides general-public revision priorities and synthetic production-scenario practice for 12 technical topics. Its general questions and scenarios are not derived from any candidate's resume, personal profile, employment history, private interview transcript or prior conversation. Use the [public research register](PUBLIC_RESEARCH_SOURCES.md) for source hierarchy and curation policy.
 
-## Frequency labels
+## Priority labels
 
-These are qualitative preparation priorities, not measured probabilities or guarantees.
+These are qualitative learning priorities, not measured interview frequencies, employer-specific predictions or guarantees.
 
-- **Very frequently asked** — recurring fundamentals across Java/backend interviews and/or directly represented in the available transcript question bank.
-- **Frequently asked** — common at senior/lead level, often used to probe depth after a fundamentals question.
-- **Role/depth dependent** — more likely for platform, architecture, cloud, performance or specialist roles.
+- **Foundational / high-value** — core engineering concepts with broad applicability and significant correctness impact.
+- **Important** — concepts commonly needed to implement, troubleshoot or operate enterprise backend systems.
+- **Role/depth dependent** — advanced material whose relevance depends on platform, architecture, cloud, performance or specialist responsibilities.
 
-Transcript-backed means a related question appears in the available transcript-derived question set. It does not mean every company asks it or that exact wording repeats. Seven historical interview sessions had unavailable transcripts; no frequency claims are inferred from those missing sessions.
+No private transcript count, personal interview history or anecdotal candidate data is used to assign these labels. The labels reflect technical criticality, prerequisite value and breadth of role-level responsibility.
 
 ## Priority map
 
 | Main topic | Priority | High-yield areas |
 |---|---|---|
-| 1. Java Core and OOP | **Very frequently asked** | OOP, immutability, equals/hashCode, String, exceptions, Java 17 records/sealed types |
-| 2. Collections | **Very frequently asked** | HashMap internals, collisions/tree bins, ArrayList vs LinkedList, ordering, ConcurrentHashMap |
-| 3. Concurrency and JVM | **Very frequently asked** | synchronized vs Lock, volatile/atomicity, happens-before, pools, deadlocks; then GC/JMM/virtual threads |
-| 4. Streams and Functional Java | **Frequently asked** | map/filter/reduce, collectors, grouping/partitioning, ordering, parallel-stream hazards |
-| 5. Spring Framework and Boot | **Very frequently asked** | DI/lifecycle, AOP proxies, @Transactional, propagation, scopes, validation, exception mapping |
-| 6. JPA, Hibernate and SQL | **Very frequently asked** | N+1, fetch strategies, transactions/isolation, locking, indexes/query plans |
-| 7. Microservices and Distributed Systems | **Very frequently asked** | boundaries, sync vs async, retries/timeouts, circuit breakers, idempotency, Saga/outbox |
-| 8. Messaging and Kafka | **Frequently asked** | partitions/ordering, consumer groups/offsets, duplicates, retries/DLT, delivery semantics |
-| 9. Application Security | **Frequently asked** | authentication/authorization, JWT, OAuth2/OIDC, CSRF/CORS, resource-level access |
-| 10. DevOps and Cloud | **Frequently asked** | Docker, Kubernetes probes/resources, CI/CD, secrets/config, observability |
-| 11. System Design | **Very frequently asked at senior/lead level** | requirements, APIs, data model, capacity, consistency, failure modes, security, SLOs |
-| 12. Coding and DSA | **Very frequently asked** | arrays/strings/maps, sorting/searching, complexity, edge cases; then concurrency/rate limiter |
+| 1. Java Core and OOP | **Foundational / high-value** | OOP, immutability, equals/hashCode, String, exceptions, Java 17 records/sealed types |
+| 2. Collections | **Foundational / high-value** | HashMap internals, collisions/tree bins, ArrayList vs LinkedList, ordering, ConcurrentHashMap |
+| 3. Concurrency and JVM | **Foundational / high-value** | synchronized vs Lock, volatile/atomicity, happens-before, pools, deadlocks; then GC/JMM/virtual threads |
+| 4. Streams and Functional Java | **Important** | map/filter/reduce, collectors, grouping/partitioning, ordering, parallel-stream hazards |
+| 5. Spring Framework and Boot | **Foundational / high-value** | DI/lifecycle, AOP proxies, @Transactional, propagation, scopes, validation, exception mapping |
+| 6. JPA, Hibernate and SQL | **Foundational / high-value** | N+1, fetch strategies, transactions/isolation, locking, indexes/query plans |
+| 7. Microservices and Distributed Systems | **Foundational / high-value** | boundaries, sync vs async, retries/timeouts, circuit breakers, idempotency, Saga/outbox |
+| 8. Messaging and Kafka | **Important** | partitions/ordering, consumer groups/offsets, duplicates, retries/DLT, delivery semantics |
+| 9. Application Security | **Important** | authentication/authorization, JWT, OAuth2/OIDC, CSRF/CORS, resource-level access |
+| 10. DevOps and Cloud | **Important** | Docker, Kubernetes probes/resources, CI/CD, secrets/config, observability |
+| 11. System Design | **Senior-level core competency** | requirements, APIs, data model, capacity, consistency, failure modes, security, SLOs |
+| 12. Coding and DSA | **Foundational / high-value** | arrays/strings/maps, sorting/searching, complexity, edge cases; then concurrency/rate limiter |
 
 ## Topic-by-topic scenario practice
 
 ### 1. Java Core and OOP
-**Priority: Very frequently asked**
+**Priority: Foundational / high-value**
 
 **Scenario 1 — Mutable account identifier used as a HashMap key**
 
@@ -47,7 +47,7 @@ New payment rails require different fee rules. The current service has a growing
 **Answer guidance:** Separate the stable contract from variable algorithms with Strategy; select implementations through a registry/factory; validate unknown rail codes; keep strategies stateless/thread-safe; make currency and rounding rules explicit with BigDecimal; test each strategy and selection. Discuss when a simple switch is clearer than a pattern.
 
 ### 2. Collections Framework
-**Priority: Very frequently asked**
+**Priority: Foundational / high-value**
 
 **Scenario 1 — HashMap latency spikes with poor hash distribution**
 
@@ -62,7 +62,7 @@ Multiple request threads use containsKey followed by put to load a missing cache
 **Answer guidance:** The two operations are not atomic. Use computeIfAbsent or putIfAbsent with a carefully designed loader; keep mapping functions short and avoid recursive map updates. For remote/slow loads, consider single-flight coordination, bounded executors, TTL and failure policy. ConcurrentHashMap makes individual operations safe, not arbitrary workflows.
 
 ### 3. Concurrency, JMM and JVM
-**Priority: Very frequently asked**
+**Priority: Foundational / high-value**
 
 **Scenario 1 — Intermittent stale shutdown flag**
 
@@ -77,7 +77,7 @@ A service increases its worker pool from 50 to 500, but throughput falls and dat
 **Answer guidance:** More threads can increase context switching and queueing while oversubscribing the connection pool/downstream capacity. Measure active threads, queue depth, rejections, CPU, GC, connection acquisition latency and downstream saturation. Bound concurrency/queues, apply backpressure and align pool sizes with measured bottlenecks. Virtual threads reduce thread cost for blocking workloads but do not create more database connections.
 
 ### 4. Streams and Functional Java
-**Priority: Frequently asked**
+**Priority: Important**
 
 **Scenario 1 — Parallel stream causes inconsistent report totals**
 
@@ -92,7 +92,7 @@ A report groups millions of transaction rows by customer and sorts each group.
 **Answer guidance:** Estimate cardinality and memory. groupingBy retains grouped data and sorting costs sum of group sort costs, worst-case O(n log n). Push filtering/aggregation/order to SQL where appropriate, stream pages with stable ordering, or use partitioned batch processing. Stream laziness does not make terminal collect memory-free.
 
 ### 5. Spring Framework and Spring Boot
-**Priority: Very frequently asked**
+**Priority: Foundational / high-value**
 
 **Scenario 1 — @Transactional does not apply to an internal method call**
 
@@ -107,7 +107,7 @@ Service A injects B and B injects A through constructors after a refactor.
 **Answer guidance:** The dependency graph has no valid construction order. Extract a third collaborator, invert a dependency through a port/event, or move orchestration to an application service. @Lazy/ObjectProvider can defer resolution but may hide the design problem. Add context tests and preserve transaction/event boundaries.
 
 ### 6. JPA, Hibernate and SQL
-**Priority: Very frequently asked**
+**Priority: Foundational / high-value**
 
 **Scenario 1 — Endpoint slows as returned account count grows**
 
@@ -122,7 +122,7 @@ Two requests read the same balance and both approve a debit that individually ap
 **Answer guidance:** A read-check-write sequence is unsafe without concurrency control. Options include optimistic locking with @Version and retry, pessimistic row locking, or an atomic conditional update where balance >= amount with affected-row validation. Keep ledger postings atomic and balanced; enforce idempotency; define lock ordering and deadlock retry policy. Explain isolation limits and test concurrent transactions against the target database.
 
 ### 7. Microservices and Distributed Systems
-**Priority: Very frequently asked**
+**Priority: Foundational / high-value**
 
 **Scenario 1 — Client times out after transfer command was accepted**
 
@@ -137,7 +137,7 @@ A payment API synchronously calls identity, limits and notification services. On
 **Answer guidance:** Set end-to-end deadlines and per-hop timeouts; use bounded concurrency, bulkheads, circuit breakers and load shedding. Retry only transient failures with backoff/jitter and a retry budget. Notifications may be asynchronous if the business contract permits. Propagate trace context and monitor saturation, errors and latency. Explain degraded-mode choices and which checks must fail closed.
 
 ### 8. Messaging and Kafka
-**Priority: Frequently asked**
+**Priority: Important**
 
 **Scenario 1 — Consumer commits offset, then crashes before database commit**
 
@@ -152,7 +152,7 @@ Events arrive concurrently from multiple producers and consumers.
 **Answer guidance:** Use a stable partition key such as account ID so related events map to one partition; ordering is per partition, not global. Use sequence/version numbers and reject, buffer or reconcile gaps. Understand partition-count changes and key remapping. Keep consumers idempotent and monitor lag/rebalances.
 
 ### 9. Application Security
-**Priority: Frequently asked**
+**Priority: Important**
 
 **Scenario 1 — JWT accepted although issued for another API**
 
@@ -167,7 +167,7 @@ The application uses cookies for authentication but has disabled CSRF globally.
 **Answer guidance:** CSRF depends on ambient credentials automatically attached by the browser, not merely server-side sessions. Cookie-authenticated browser flows need CSRF protection and appropriate SameSite/Secure/HttpOnly policy. Explicit bearer tokens in Authorization have a different threat model, but XSS/token storage risks remain. Define CORS separately; CORS is not CSRF protection.
 
 ### 10. DevOps and Cloud Platform
-**Priority: Frequently asked**
+**Priority: Important**
 
 **Scenario 1 — Container is OOMKilled in Kubernetes**
 
@@ -182,7 +182,7 @@ The process starts, but Kubernetes keeps the pod out of service.
 **Answer guidance:** Separate startup, readiness and liveness semantics. Readiness reflects ability to serve; liveness should detect a stuck process, not temporary dependency loss; startup probes protect slow initialization. Inspect events/logs, probe path/port, startup duration, dependency policy and resource throttling. Use rolling safeguards, backward-compatible DB migrations, graceful termination and rollback criteria.
 
 ### 11. System Design
-**Priority: Very frequently asked at senior/lead level**
+**Priority: Senior-level core competency**
 
 **Scenario 1 — Design a high-volume money transfer platform**
 
@@ -197,7 +197,7 @@ A business event triggers email/SMS/push; providers throttle or fail.
 **Answer guidance:** Separate event acceptance from delivery; use durable queues, per-channel workers, provider adapters, bounded retries/backoff, DLQ and replay controls. Define deduplication, ordering, preferences, consent, rate limits and provider failover. Track accepted/sent/delivered/failed states without promising exactly-once external delivery. Protect PII and monitor queue age/provider errors.
 
 ### 12. Coding and DSA
-**Priority: Very frequently asked**
+**Priority: Foundational / high-value**
 
 **Scenario 1 — Find top K frequent transaction codes in a large file**
 
@@ -213,7 +213,7 @@ An in-memory token bucket works on one JVM but users exceed quota when requests 
 
 ## Suggested revision order
 
-1. Master the Very frequently asked concepts and explain one failure mode for each.
+1. Master the Foundational / high-value concepts and explain one failure mode for each.
 2. Practise the two scenarios per topic aloud: state assumptions and invariants, explain the design, then cover failure/recovery and trade-offs.
-3. Move to Frequently asked and specialist areas relevant to the job description.
+3. Move to Important and specialist areas relevant to the job description.
 4. Separate what you personally implemented from what you understand conceptually. Never convert a general scenario into a claim about personal production experience.
