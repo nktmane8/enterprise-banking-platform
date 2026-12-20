@@ -6,6 +6,13 @@ import com.enterprisebanking.ledger.domain.JournalLine;
 import com.enterprisebanking.ledger.domain.LedgerAccountId;
 import com.enterprisebanking.ledger.domain.LedgerAmount;
 import com.enterprisebanking.ledger.persistence.JdbcJournalEntryRepository;
+import com.enterprisebanking.account.domain.AccountId;
+import com.enterprisebanking.account.domain.TransferAmount;
+import com.enterprisebanking.customer.domain.CustomerId;
+import com.enterprisebanking.transfer.application.TransferExecutionResult;
+import com.enterprisebanking.transfer.application.TransferOrchestrationService;
+import com.enterprisebanking.transfer.domain.IdempotencyKey;
+import com.enterprisebanking.transfer.domain.TransferRequest;
 import com.enterprisebanking.reconciliation.ReconciliationResult;
 import com.enterprisebanking.reconciliation.ReconciliationService;
 import com.enterprisebanking.inbox.InboxProcessingService;
@@ -106,6 +113,9 @@ class PostgresMessagingReconciliationTest {
 
     @Autowired
     private ReconciliationService reconciliationService;
+
+    @Autowired
+    private TransferOrchestrationService transferOrchestrationService;
 
     @Autowired
     private PlatformTransactionManager transactionManager;
@@ -428,62 +438,58 @@ class PostgresMessagingReconciliationTest {
     }
 
     @Test
-    void reconciliationUsesOneRepeatableReadSnapshotWhilePostingCommitsConcurrently() throws Exception {
-        jdbcTemplate.execute("""
-                CREATE OR REPLACE FUNCTION delay_reconciliation_snapshot_test()
-                RETURNS trigger LANGUAGE plpgsql AS $$
-                BEGIN
-                    PERFORM pg_sleep(1.5);
-                    RETURN NEW;
-                END;
-                $$;
-                """);
-        jdbcTemplate.execute("""
-                CREATE TRIGGER trg_delay_reconciliation_snapshot_test
-                BEFORE INSERT ON reconciliation_run
-                FOR EACH ROW EXECUTE FUNCTION delay_reconciliation_snapshot_test();
-                """);
+    void reconciliationUsesOneRepeatableReadSnapshotWhileTransferCommitsConcurrently() throws Exception {
+        LedgerAccountId destinationLedger = new LedgerAccountId(
+                UUID.fromString("00000000-0000-0000-0000-000000000410"));
+        UUID destinationAccount = UUID.fromString(
+                "00000000-0000-0000-0000-000000000409");
+        UUID destinationCustomer = UUID.fromString(
+                "00000000-0000-0000-0000-000000000408");
+        insertLedgerAccount(destinationLedger, "RECON-DESTINATION", "LIABILITY");
+        jdbcTemplate.update("""
+                insert into bank_account (
+                    id, customer_id, account_type, currency, status,
+                    ledger_account_id, available_balance, version, opened_at
+                ) values (?, ?, 'SAVINGS', 'INR', 'ACTIVE', ?, 0.00, 1, ?)
+                """, destinationAccount, destinationCustomer,
+                destinationLedger.value(), Timestamp.from(NOW));
 
         ExecutorService executor = Executors.newSingleThreadExecutor();
         try {
             Future<ReconciliationResult> reconciliation = executor.submit(
                     reconciliationService::reconcile);
+            // The PostgreSQL trigger holds the reconciliation transaction after its
+            // repeatable-read snapshot has been established.
             Thread.sleep(300);
 
-            new TransactionTemplate(transactionManager).executeWithoutResult(status -> {
-                LedgerAccountId concurrentLedger = new LedgerAccountId(
-                        UUID.fromString("00000000-0000-0000-0000-000000000405"));
-                UUID concurrentAccount = UUID.fromString(
-                        "00000000-0000-0000-0000-000000000406");
-                insertLedgerAccount(concurrentLedger, "RECON-CONCURRENT", "LIABILITY");
-                jdbcTemplate.update("""
-                        insert into bank_account (
-                            id, customer_id, account_type, currency, status,
-                            ledger_account_id, available_balance, version, opened_at
-                        ) values (?, ?, 'SAVINGS', 'INR', 'ACTIVE', ?, 40.00, 1, ?)
-                        """, concurrentAccount,
-                        UUID.fromString("00000000-0000-0000-0000-000000000407"),
-                        concurrentLedger.value(), Timestamp.from(NOW));
-                JournalEntry concurrentOpening = JournalEntry.draft(
-                        "RECON-CONCURRENT-OPENING",
-                        "Concurrent account opening during reconciliation",
-                        NOW.plusSeconds(1),
-                        List.of(
-                                new JournalLine(CASH_LEDGER, EntrySide.DEBIT,
-                                        new LedgerAmount(new BigDecimal("40.00"), INR)),
-                                new JournalLine(concurrentLedger, EntrySide.CREDIT,
-                                        new LedgerAmount(new BigDecimal("40.00"), INR))));
-                concurrentOpening.post();
-                journalRepository.savePosted(concurrentOpening);
-            });
+            TransferRequest transferRequest = new TransferRequest(
+                    new CustomerId(UUID.fromString(
+                            "00000000-0000-0000-0000-000000000404")),
+                    new IdempotencyKey("reconciliation-concurrent-transfer"),
+                    new AccountId(BANK_ACCOUNT_ID),
+                    INR,
+                    new AccountId(destinationAccount),
+                    INR,
+                    new TransferAmount(new BigDecimal("20.00"), INR));
+            TransferExecutionResult transfer = transferOrchestrationService.execute(transferRequest);
+            assertEquals(false, transfer.replayed());
 
             ReconciliationResult result = reconciliation.get(10, TimeUnit.SECONDS);
-            assertEquals(1, result.accountCount(),
-                    "The run must retain the account count from its original snapshot");
+            assertEquals(2, result.accountCount(),
+                    "The run must include both accounts from its original snapshot");
             assertEquals(0, result.discrepancyCount(),
-                    "A concurrently committed account must not appear partially in the run");
-            assertEquals(2L, count("bank_account"),
-                    "The concurrent posting must still be durable after reconciliation");
+                    "The atomic transfer must not appear partially in a repeatable-read snapshot");
+            assertEquals(2L, count("bank_account"));
+            assertEquals(2L, count("journal_entry"),
+                    "The transfer journal must commit even while reconciliation is running");
+            assertEquals(1L, countWhere("journal_entry", "reference like 'TRANSFER:%'"));
+            assertEquals(1L, count("outbox_event"));
+            assertEquals(new BigDecimal("80.00"), jdbcTemplate.queryForObject(
+                    "select available_balance from bank_account where id = ?",
+                    BigDecimal.class, BANK_ACCOUNT_ID));
+            assertEquals(new BigDecimal("20.00"), jdbcTemplate.queryForObject(
+                    "select available_balance from bank_account where id = ?",
+                    BigDecimal.class, destinationAccount));
             assertEquals(0L, count("reconciliation_exception"));
         } finally {
             jdbcTemplate.execute(
