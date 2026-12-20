@@ -1,6 +1,6 @@
 # Project Progress Tracker
 
-Last reconciled: 2026-12-21 (main at `5db73caee119d154a42888d803f07dd9a2a89f8f`; PRs #95, #96 and #97 merged; PR #95 exact-head CI [#50678068189](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50678068189) passed Java 17/21 unit and full verification; post-merge main CI [#50678353209](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50678353209) is queued)
+Last reconciled: 2026-12-21 (main at `5db73caee119d154a42888d803f07dd9a2a89f8f`; PRs #95, #96 and #97 merged; PR #95 exact-head CI [#50678068189](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50678068189) passed Java 17/21 unit and full verification; post-merge main CI [#50678353209](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50678353209) passed all four Java 17/21 jobs)
 Source of truth: this file on `main`. Legacy `docs/PROJECT_PROGRESS.md` and `docs/PROJECT_TRACKER.md` are historical snapshots; do not use them to infer current PR status. Update it in the same PR as meaningful project work.
 Rule: a topic is eligible to start only when every dependency is marked **Done**. **Unverified** is not Done.
 
@@ -13,7 +13,7 @@ Rule: a topic is eligible to start only when every dependency is marked **Done**
 | Java baseline | Java 17 |
 | Backend baseline | Spring Boot / Maven |
 | Test baseline | JUnit 5, Mockito; Testcontainers for integration tests |
-| Main CI at recorded commit | Java CI run [#50678353209](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50678353209) for `5db73cae` is queued; post-merge validation pending |
+| Main CI at recorded commit | Java CI run [#50678353209](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50678353209) for `5db73cae` passed Java 17/21 unit gates and Java 17/21 full banking verification |
 | Project purpose | Learning platform only; no production deployment, real integrations or live financial activity |
 | Financial safety | Synthetic data only; disposable local/test infrastructure; no secrets or real PII |
 
