@@ -13,7 +13,7 @@ Every lesson follows this sequence:
 9. **Decide:** alternatives, trade-offs and when not to use the technology.
 10. **Defend:** senior-level interview questions, substantive model answers and a concise design explanation.
 
-For substantial technical interview answers, follow the mandatory seven-section [Technical Answer Quality Standard](../docs/TECHNICAL_ANSWER_FRAMEWORK.md) and [reusable answer template](../docs/interview-preparation/SENIOR_INTERVIEW_ANSWER_TEMPLATE.md): Concept and Production Context; Internal Working and Execution Flow; Production-Grade Java Implementation; Failure Scenarios, Correctness, Complexity and Edge Cases; Trade-offs, Alternatives and Best Practices; Production Operations, Monitoring, Security and Scalability; Senior-Level Interview Follow-up Questions with Detailed Answers. Do not use a simplified What/How/Used or What/How/When format. Coding/DSA answers additionally require intuition, pattern, formula, invariant, dry run, optimized Java 17 code, complexity, edge/overflow handling and alternatives.
+For substantial technical interview answers, use the [Technical Answer Quality Standard](../docs/TECHNICAL_ANSWER_FRAMEWORK.md) and [internal authoring checklist](../docs/interview-preparation/SENIOR_INTERVIEW_ANSWER_TEMPLATE.md) as invisible quality controls. Finished answers must be coherent natural prose, not seven visible headings, numbered sections or a printed framework. Cover production context, internals, implementation, correctness/failures/complexity, alternatives, operations/security/scalability and senior-level judgement naturally. Coding/DSA answers must also explain intuition, pattern, formula, invariant, dry run, optimized Java 17 code, complexity, edge/overflow handling and alternatives.
 
 Every important interview question must include a **Developer perspective** (code, data, transaction and test choices) and a **Lead perspective** (system boundaries, trade-offs, ownership, failure recovery and risk). Answers must match the repository's actual implementation; label hypothetical designs clearly. Include senior follow-up questions for substantial topics.
 
@@ -26,3 +26,6 @@ Do not start integration testing for a feature until its unit tests cover the im
 ## Lesson completion
 
 A lesson is complete when the learner can explain the problem, implement the concept, demonstrate tests, reason about failure modes and defend the design trade-offs.
+
+
+General-public question generation must rely on public technical sources, not on the repository owner's resume, personal profile, employment history, private transcripts or prior conversations. Keep the historical transcript archive separate and never use it to select, rank or validate public questions. See [Public Research Sources](../docs/interview-preparation/PUBLIC_RESEARCH_SOURCES.md).
