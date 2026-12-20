@@ -3,6 +3,8 @@
 **Date: Dec 11, 2026 | Total: 101 Questions (59 Prev + 42 Today SAS L1)**
 
 > Model answers for transcript-derived Questions 1–101 are maintained in [Transcript-Derived Model Answers](transcript-derived-model-answers.md). The expanded topic-wise technical guides are indexed in the [Academy Interview Preparation](../../learning-academy/interview-preparation/README.md).
+>
+> For coding-task pattern recognition, formulas, task-to-DSA mapping and expected coding model answers, see the [DSA Coding Patterns and Formula Reference](../../learning-academy/dsa/coding-patterns-and-formula-reference.md).
 
 ---
 
