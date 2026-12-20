@@ -61,6 +61,12 @@ For each DSA answer, additionally verify intuition, pattern, invariant, dry run,
 | 2026-12-21 | Inventoried all 12 topic guides and recorded their section counts. | Counts above; inventory is not completion evidence. |
 | 2026-12-21 | First-pass review and answer expansion for Collections and Streams. | Added the ConcurrentHashMap.computeIfAbsent atomicity/side-effect boundary and Collector supplier/accumulator/combiner/finisher/characteristics contract. Primary Java SE 17 API sources checked: [ConcurrentHashMap](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html), [Collector](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/stream/Collector.html), and [Stream package guidance](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/stream/package-summary.html). Code snippets are illustrative and still require repository-level validation where executable. |
 
+## Coordination and delivery notes
+
+- `docs/progress.md` is intentionally not edited in this first increment because GOV-001 / PR #99 currently owns that file under the shared task-claim protocol. Reconcile the issue #89 milestone into the progress tracker after that ownership is released; do not create a concurrent edit.
+- Incremental draft PR: https://github.com/nktmane8/enterprise-banking-platform/pull/100. Current review scope is the audit ledger, Academy index link, and the two topic expansions above. The PR remains draft.
+- Exact-head CI for the current draft head has not yet returned a run/result. No green CI or completed validation is claimed.
+
 ## Completion status
 
 **No topic is marked complete in this initial audit record.** The inventory is the first deliverable only. Continue with the question-by-question review and record topic-level evidence before marking any guide verified.
