@@ -127,3 +127,34 @@ Copy and complete this checklist in each relevant PR:
 - [ ] Known limitations, residual risks and follow-up work listed.
 - [ ] Learning-only policy preserved; no real funds, customer data, live integrations or production deployment.
 - [ ] Reviewer approval obtained; merge and main-branch CI verified before marking Done.
+
+
+## Project mission: reusable learning reference and developer-to-architect pathway
+
+The project's primary goal is to be a coherent, usable learning reference—not just a codebase that compiles. A developer should be able to read the project from its entry points, understand the simulated banking domain, follow the architecture and data flows, run relevant code and tests, and adapt the learning patterns in their own safe development work. An architect should be able to inspect the system and understand how requirements become a banking-domain model, architecture, interfaces, data design, security controls, failure handling, operational concerns and documented trade-offs.
+
+### Required concept-to-code learning chain
+
+Every substantial feature or technical topic must connect:
+- **Domain and requirements:** business purpose, actors, lifecycle, terminology, functional requirements, non-functional requirements and realistic failure scenarios.
+- **Architecture and system design:** boundaries, responsibilities, data ownership, request/event/data flows, API and messaging contracts, transaction/consistency model, security, resilience, scalability, observability and relevant alternatives.
+- **Actual implementation:** navigable links to real source files, configuration, schema/migrations, interfaces and tests. Mark planned, illustrative or partial designs honestly.
+- **Hands-on learning:** prerequisites, a practical exercise, reproducible local/disposable run instructions, expected output, debugging guidance and verification evidence.
+- **Engineering judgement:** trade-offs, failure modes, limitations, review considerations and how the design could evolve.
+
+### Technical skills curriculum
+
+Maintain a focused curriculum of **12–20 substantial technical skill areas** in `docs/TECHNICAL_SKILLS_MATRIX.md`. That matrix is the source of truth and must distinguish concept learning, actual implementation, automated verification and design/operational understanding. For each area, provide or link to prerequisites, explanations, a synthetic banking use case, actual code paths, a practical exercise, test evidence, common failure modes, alternatives and senior-level follow-ups. Do not treat a technology appearing in a planned stack or roadmap as implemented expertise.
+
+### Career progression outcomes
+
+The learning materials and project tasks should deliberately build three levels of capability:
+- **Developer:** understand and trace a feature, implement a scoped change, write tests, debug it and document it.
+- **Technical lead:** decompose requirements, sequence work, review code/design, protect business and technical invariants, manage dependencies and risks, mentor contributors and coordinate delivery.
+- **Architect:** derive functional and non-functional requirements; model domain and system boundaries; create appropriate context, container, component, sequence and data-flow views; evaluate architecture styles and technology choices; write ADRs; and reason about consistency, security, resilience, scale, cost and operability.
+
+### Educational acceptance gate
+
+A major feature or learning track is not educationally Done until a newcomer can navigate from concept to design to real code to tests; documentation matches the current implementation; instructions and commands are validated or clearly marked unverified; learning navigation and the skills matrix are updated; and relevant lead/architect decisions and trade-offs are explained. Reviewers must assess learnability and reuse value in addition to code correctness.
+
+This is a learning-only simulated banking system. Reuse means safe study, local execution and adaptation of educational patterns—not production banking use, real funds, customer data, live financial integrations or deployment. Career development is an intended learning outcome, not a promise of promotion or employment.
