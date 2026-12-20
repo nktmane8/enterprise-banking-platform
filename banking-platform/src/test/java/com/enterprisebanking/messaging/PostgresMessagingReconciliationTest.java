@@ -473,9 +473,27 @@ class PostgresMessagingReconciliationTest {
 
             Future<ReconciliationResult> reconciliation = executor.submit(
                     reconciliationService::reconcile);
-            // The PostgreSQL trigger holds the reconciliation transaction after its
-            // repeatable-read snapshot has been established.
-            Thread.sleep(300);
+            // Wait until PostgreSQL confirms the reconciliation INSERT trigger is
+            // sleeping. The INSERT statement has already acquired the repeatable-read
+            // snapshot before the concurrent transfer is allowed to start.
+            long snapshotDeadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+            boolean snapshotHeld = false;
+            while (System.nanoTime() < snapshotDeadline) {
+                Long sleepingReconciliation = jdbcTemplate.queryForObject("""
+                        select count(*)
+                        from pg_stat_activity
+                        where state = 'active'
+                          and wait_event = 'PgSleep'
+                          and lower(query) like 'insert into reconciliation_run%'
+                        """, Long.class);
+                if (sleepingReconciliation != null && sleepingReconciliation > 0) {
+                    snapshotHeld = true;
+                    break;
+                }
+                Thread.sleep(25);
+            }
+            assertTrue(snapshotHeld,
+                    "The reconciliation transaction must hold its snapshot before the transfer begins");
 
             TransferRequest transferRequest = new TransferRequest(
                     new CustomerId(UUID.fromString(
