@@ -16,6 +16,21 @@ A stream pipeline is usually evaluated in a fused traversal rather than material
 They build a pipeline description and generally do not traverse the source until a terminal operation begins. This allows the implementation to fuse operations and short-circuit where possible. A stream is single-use; do not reuse it after a terminal operation.
 
 
+
+## What do filter(), map() and reduce() do in a stream?
+
+filter keeps elements that satisfy a predicate, map transforms each element into another value, and reduce combines elements into one result using an accumulator. A common pipeline filters valid transactions, maps them to amounts and sums the values. Intermediate operations such as filter and map are lazy; reduce is terminal and triggers traversal.
+
+The reduction operation must match the data semantics. For parallel execution, the operation must be associative and the identity/combiner must be valid. For money, avoid binary floating-point totals; use BigDecimal with an explicit scale/rounding policy or integer minor units when the currency model supports it.
+
+**Further question: Why should map() be a transformation rather than a place for side effects?**
+
+A mapping function should ideally be stateless and non-interfering. Side effects make laziness, parallel execution, retries and short-circuiting harder to reason about, and can cause duplicate or missing effects. Perform external effects at an explicit boundary with clear failure semantics.
+
+**Further question: Why is reduce() unsafe for mutable accumulation such as an ArrayList?**
+
+Parallel reduction may create and combine partial results in ways that require a valid identity and associative combiner. A shared mutable identity can be reused or raced incorrectly. Use collect() with a Collector that creates isolated accumulation containers.
+
 ## Group employees by department, sort salary descending and calculate averages
 
 For ordinary integer/decimal reporting, group first and then apply a downstream collector. Salary should be represented as BigDecimal in financial/business code; do not use averagingDouble when exact decimal semantics are required.
@@ -237,3 +252,14 @@ Stream.toList() returns an unmodifiable list (Java 16+). Collectors.toList() mak
 
 Measure end-to-end throughput and latency with representative input sizes and distributions, use JMH for isolated JVM microbenchmarks, and inspect allocation/CPU profiles. Check boxing, repeated traversal, stateful operations, poor splitting and contention. Preserve semantics and add correctness tests before comparing alternatives.
 
+
+
+## What are IntStream, LongStream and DoubleStream?
+
+They are primitive-specialized stream types that avoid much of the boxing and unboxing overhead associated with Stream<Integer>, Stream<Long> and Stream<Double>. They provide numeric operations such as sum, average, min and max, and can convert to or from object streams using mapToInt, boxed and related methods.
+
+Use primitive streams when processing primitive numeric data at scale or when their numeric operations make the intent clearer. They do not automatically make every pipeline faster; conversion, allocation, source splitting and downstream work still matter. IntStream.sum() can overflow an int, so choose LongStream or checked/wider arithmetic when the domain range requires it.
+
+**Further question: Why can IntStream.sum() overflow?**
+
+It accumulates into a 32-bit signed int, so a mathematical total outside the int range wraps according to Java integer arithmetic. Use mapToLong or another explicitly wider representation when the possible total exceeds that range, and use checked arithmetic if overflow must be rejected rather than wrapped.
