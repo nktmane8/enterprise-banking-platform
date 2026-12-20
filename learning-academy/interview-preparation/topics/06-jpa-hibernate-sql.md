@@ -135,6 +135,8 @@ public class LedgerEntryId implements Serializable {
 
 @Entity
 class LedgerEntry {
+    protected LedgerEntry() { }
+
     @EmbeddedId
     private LedgerEntryId id;
 }
