@@ -86,7 +86,7 @@ class KafkaMessagingConfigurationTest {
         DefaultErrorHandler handler = new DefaultErrorHandler(recoverer, new FixedBackOff(1_000L, 5L));
         handler.addNotRetryableExceptions(IllegalArgumentException.class);
         ConsumerRecord<String, String> record = new ConsumerRecord<>(
-                "banking.events", 0, 12L, "transfer-12", "{\\"invalid\\":true}");
+                "banking.events", 0, 12L, "transfer-12", "{\"invalid\":true}");
         IllegalArgumentException failure = new IllegalArgumentException("invalid event envelope");
         @SuppressWarnings("unchecked")
         Consumer<String, String> consumer = mock(Consumer.class);
