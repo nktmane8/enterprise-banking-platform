@@ -93,7 +93,7 @@ A stream is single-use. Once a terminal operation consumes it, do not attempt an
 | `flatMap` | Transform one element into zero or more values and flatten them | Useful for nested collections |
 | `distinct` | Remove duplicates | Stateful; relies on `equals` and `hashCode` |
 | `sorted` | Order elements | Stateful; generally must see all input before emitting sorted output |
-| `limit` / `skip` | Bound or skip elements | Short-circuiting/bounded operations with encounter-order implications |
+| `limit` / `skip` | Bound or skip elements | `limit` is short-circuiting; `skip` discards preceding elements and can be costly for ordered parallel streams |
 | `peek` | Observe elements while debugging | Not a reliable business side-effect boundary |
 
 ### Terminal operations
