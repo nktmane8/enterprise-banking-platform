@@ -1,6 +1,6 @@
 # Messaging and Apache Kafka — Interview Questions and Model Answers
 
-Kafka and broker behaviour are configuration- and version-sensitive. Treat delivery guarantees as end-to-end properties of producer, broker, consumer, storage and external side effects—not a single boolean setting.
+Kafka and broker behaviour are configuration- and version-sensitive. Treat delivery guarantees as end-to-end properties of producer, broker, consumer, storage and external side effects—not a single boolean setting. **Repository boundary:** the platform includes Kafka integration and tests, but automatic DLT replay is not implemented; this guide describes general patterns, not a claim that a replay worker is deployed.
 
 ## Kafka topics, partitions and ordering
 
