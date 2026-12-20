@@ -8,17 +8,35 @@ Use `@RestControllerAdvice` with focused `@ExceptionHandler` methods to translat
 
 Do not expose SQL, stack traces, internal hostnames, tokens or database identifiers. Preserve the cause in server-side diagnostics, log once at the correct boundary, and avoid duplicate logging at every layer. Use correct HTTP semantics: 400 for malformed input, 401 for unauthenticated, 403 for unauthorized, 404 for missing resource, 409 for state conflict and 5xx for unexpected server failure. A business rejection is not always a 500.
 
+
+**Further question: Should every exception be converted to HTTP 500?**
+
+No. Map expected domain and validation failures to stable 4xx responses, authentication/authorization failures to 401/403, and unexpected failures to a generic 500 response. Do not expose stack traces, SQL details or secrets to clients; log diagnostic details once with a correlation identifier.
+
+
 ## What causes circular dependencies in Spring?
 
 A circular dependency occurs when bean A requires B while B requires A, directly or through a chain. Constructor injection exposes the cycle early and normally fails because neither bean can be constructed first. Setter/field injection and early singleton references may allow some cycles depending on configuration, but relying on that behaviour creates fragile lifecycle coupling and may be disallowed by Boot defaults.
 
 Prefer extracting shared logic into a third collaborator, moving orchestration into an application service, or inverting a dependency behind an interface/event. `@Lazy`, `ObjectProvider` or a provider can defer resolution, but should be a deliberate boundary—not a routine way to hide a design problem.
 
+
+**Further question: Why is constructor injection useful for detecting cycles?**
+
+Constructor injection makes required dependencies explicit and prevents a bean from being fully constructed when its dependency graph is cyclic. Rather than hiding the cycle with lazy injection, identify the shared responsibility and extract a collaborator or invert the dependency through an interface/event.
+
+
 ## Explain the Spring bean lifecycle and @PostConstruct
 
 At a high level, Spring creates the bean instance, populates dependencies, invokes aware callbacks, runs BeanPostProcessor before-initialization callbacks (including common annotation processing), invokes initialization callbacks such as `@PostConstruct` and `InitializingBean`, then runs after-initialization post-processors. Auto-proxy creators can wrap the target with an AOP proxy during post-processing. Destruction callbacks run for managed singleton beans when the context closes; prototype destruction is generally the caller's responsibility.
 
 Do not assume `@PostConstruct` runs after every proxy has been applied. Avoid calling transactional or other proxy-advised methods from initialization callbacks on the same instance. Keep initialization deterministic and fast; use lifecycle-aware runners for application startup work that must occur after context refresh.
+
+
+**Further question: Is @PostConstruct a good place for long-running startup work?**
+
+Usually not. It can delay application readiness and make failures difficult to manage. Keep initialization bounded; use explicit lifecycle components or application runners for controlled startup tasks, expose readiness only after required initialization, and make retries/timeouts explicit.
+
 
 ## How does @Transactional work internally?
 
@@ -93,6 +111,12 @@ A Servlet Filter runs in the servlet container chain and can wrap request/respon
 
 Spring Security is implemented through a filter chain. Do not replace authentication/authorization with an MVC interceptor because filters also cover non-MVC endpoints and security ordering matters. Avoid logging request bodies or credentials indiscriminately.
 
+
+**Further question: Which one can inspect requests before Spring MVC handler mapping?**
+
+A servlet Filter runs in the servlet chain before DispatcherServlet handler mapping and can wrap request/response processing. An MVC Interceptor runs within Spring MVC around handler execution and has access to handler metadata. Choose based on the lifecycle and integration point required.
+
+
 ## Singleton and prototype bean scopes
 
 Spring singleton means one instance per bean definition per ApplicationContext, not one instance across all pods. Prototype means a new instance each time the container resolves the bean; injecting a prototype directly into a singleton resolves it once during singleton construction, so the singleton retains that one instance.
@@ -111,11 +135,23 @@ Define an annotation with runtime retention, appropriate targets, `@Constraint(v
 
 For cross-field rules, use a class-level constraint or validate the aggregate in the application/domain layer. Bean validation is input validation, not a replacement for authorization or transactional domain invariants.
 
+
+**Further question: Where should cross-field validation live?**
+
+Use a class-level constraint when multiple fields jointly define validity, and implement a ConstraintValidator that reports a property path where possible. Keep validation deterministic and side-effect-free; database-dependent business rules belong in the application/domain layer where race conditions can be handled transactionally.
+
+
 ## Spring Boot auto-configuration and conditional beans
 
 Spring Boot auto-configuration contributes beans based on classpath, properties and existing bean definitions. Conditions such as missing-bean, property and class conditions allow applications to override defaults. Auto-configuration is not magic: inspect the condition evaluation report and effective bean graph when a bean is unexpectedly created or missing.
 
 Prefer explicit properties and documented extension points over relying on undocumented internal bean names. Exclude auto-configurations only when you understand which beans and infrastructure you are replacing.
+
+
+**Further question: How do you debug why an auto-configuration did not apply?**
+
+Inspect the condition evaluation report, application logs and auto-configuration imports for the Spring Boot version in use. Check classpath conditions, property names, bean-presence conditions and ordering. Prefer explicit configuration over relying on undocumented assumptions about auto-configuration order.
+
 
 ## Spring AOP proxy limitations
 
