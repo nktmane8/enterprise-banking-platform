@@ -49,7 +49,7 @@ This is a repository inventory and cross-guide consistency audit with focused te
 - [Expected High-Yield Questions and Answers](../interview-preparation/expected-high-yield-questions-and-answers.md) — 24 expected/general questions across 12 topics, not transcript-derived.
 - [Production Scenario Model Answers and Follow-ups](../interview-preparation/production-scenario-model-answers-and-follow-ups.md)
   - 24 detailed model answers.
-  - 24 answered follow-up questions.
+  - 48 answered follow-up questions.
   - Twelve major technical interview topics.
 - Index links updated in the repository README, Academy README, Academy interview-preparation README and interview-preparation README.
 
