@@ -35,7 +35,7 @@ These are inventory counts, not a claim that every line of every file received a
 | Coding inventory | Mapped | Tasks 1–36 map to principal DSA, formula or application concept. |
 | DSA coverage | Expanded | Prefix/difference arrays, windows, pointers, binary search, stacks, heaps, intervals, BFS/DFS, topo sort, DSU, backtracking, DP, greedy, trie, bit operations and numeric formulas. |
 | Java baseline | Verified from build configuration | Both Maven projects compile against Java 17; GitHub Actions uses Temurin 17. |
-| Java 21 | Not build-verified | No Java 21 CI matrix was observed; Java 21 features remain comparison material. |
+| Java 21 | Not build-verified | The workflow matrix now tests the Java 17 release target on Temurin 17 and Temurin 21. This validates runtime compatibility of Java 17-targeted code on both JDKs; it does not authorize Java 21-only APIs in Java 17 source. |
 | Executable code | CI evidence only | CI compiles/verifies both Maven projects. The DSA reference is documentation-only. |
 | Runtime integrations | Not certified | Kafka/PostgreSQL/Redis/cloud/Kubernetes need disposable integration profiles and runtime evidence. |
 | Security/resilience | Guide-level plus existing implementation evidence | Guide coverage does not itself prove full threat-model or operational coverage. |
@@ -54,10 +54,10 @@ These are inventory counts, not a claim that every line of every file received a
 
 ## Java 17 / Java 21 compatibility contract
 
-- Java 17 is the only verified compiler/CI baseline in this snapshot.
+- Java 17 remains the compiler release target. PR #78 adds a Temurin 17/21 runtime CI matrix; both matrix results are pending exact-head CI.
 - DSA guide examples use Java 17 syntax and APIs.
 - Java 21 virtual threads and Sequenced Collections may be discussed as comparisons but must not leak into Java 17 source modules.
-- Java 21 compatibility remains unverified until a Java 21 build/test matrix is added and passes.
+- Java 21 runtime compatibility is pending until the new Temurin 21 Maven job passes; Java 17 remains the source/release target.
 - Preview/incubator features must be labelled with exact release status.
 
 ## Completed
