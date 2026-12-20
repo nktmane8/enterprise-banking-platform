@@ -14,6 +14,18 @@ Use this guide to reason from requirements to a defensible architecture. Avoid i
 
 **Operations:** measure authorization/posting latency, transaction conflict rate, pool wait, outbox age, Kafka lag, DLT count, reconciliation breaks and unknown-outcome count. Define SLOs, backup/restore, DR and audit access. Capacity-plan DB write IOPS, connection pool, partition key and hot-account skew.
 
+
+**Further question: Which invariants must be enforced by the database rather than an application lock?**
+
+Enforce uniqueness, referential integrity, valid state transitions where expressible, and conditional balance/quantity constraints with database constraints or atomic statements. Application locks can coordinate code paths but cannot protect against other processes, retries or direct database writers. Use transactions and test concurrent conflicting commands.
+
+
+
+**Further question: How do you handle an unknown command outcome after a client timeout?**
+
+The client retries with the same idempotency key or queries the command status by a stable reference. The service stores the key, request fingerprint and outcome atomically with the business effect, so a retry returns the original result and a changed payload under the same key is rejected. A timeout must not be interpreted as rollback.
+
+
 ## Design a notification platform
 
 Clarify channels, user preferences, consent, priority, ordering, delivery guarantees, provider quotas, retry window, deduplication and delivery-status requirements.
@@ -23,6 +35,12 @@ A domain event is persisted with an outbox record. A notification orchestrator r
 Use idempotency keys per notification/channel/recipient, bounded retry with exponential backoff and jitter, DLT for poison tasks, provider rate limits and bulkheads. Avoid synchronous provider calls in the originating business transaction. Handle duplicate callbacks and delayed/out-of-order provider events. Store only necessary PII, encrypt sensitive fields and apply retention.
 
 Monitor queue age, provider latency/error/429 rates, retries, DLT, delivery success by channel and cost per delivery. Autoscale workers only within provider quotas.
+
+
+**Further question: How would you evolve an event schema while old consumers remain deployed?**
+
+Prefer additive, backward-compatible changes, keep old fields during the compatibility window, and validate producer/consumer compatibility in CI against the registry policy. For breaking changes, version the event or topic and coordinate a migration with dual-read/dual-write only where needed; never silently reinterpret an existing field.
+
 
 ## Design a distributed job scheduler
 
@@ -54,11 +72,23 @@ Estimate average and peak requests per second, payload size, read/write mix, fan
 
 Identify the actual bottleneck from saturation metrics: CPU, memory/GC, connection pools, locks, disk I/O, network, queue lag or downstream rate limits. Scale the constrained resource or reduce work; horizontal replicas do not solve a single-writer DB bottleneck or hot partition.
 
+
+**Further question: What is the first bottleneck you expect after horizontally scaling stateless APIs?**
+
+Often a shared dependency—database connections/locks, cache, message broker, or a downstream service—becomes the limit. Measure throughput, saturation and tail latency across the full request path; adding API replicas can increase pressure on the constrained dependency rather than increase end-to-end capacity.
+
+
 ## Architecture trade-offs: modular monolith versus microservices
 
 A modular monolith keeps deployment and transaction boundaries simple while enforcing module ownership and dependency rules. Microservices offer independent deployment/scaling and fault isolation, but add network failure, distributed data ownership, versioning, observability, security and operational overhead.
 
 Split when domain boundaries, team ownership, scaling or deployment cadence justify the cost—not because microservices are fashionable. A modular monolith can preserve clear bounded contexts and later extract a service if a real need emerges.
+
+
+**Further question: What operational capability must exist before splitting a module into a microservice?**
+
+You need independent deployment and rollback, service ownership/on-call, automated build and security controls, observability and tracing, API/event contracts, secrets/network policy, capacity management and distributed failure handling. Without these, a split adds network and operational failure modes without delivering genuine autonomy.
+
 
 ## System design interview evaluation checklist
 
@@ -73,11 +103,8 @@ Split when domain boundaries, team ownership, scaling or deployment cadence just
 - Define logs, metrics, traces, SLOs, alerts, recovery and reconciliation.
 - Compare at least one simpler alternative and explain why the chosen design is justified.
 
-## Senior/Staff/Architect follow-ups
 
-1. Which invariants must be enforced by the database rather than an application lock?
-2. How do you handle an unknown command outcome after a client timeout?
-3. How would you evolve an event schema while old consumers remain deployed?
-4. What is the first bottleneck you expect after horizontally scaling stateless APIs?
-5. How do you define SLOs and error budgets for a business-critical API?
-6. What operational capability must exist before splitting a module into a microservice?
+**Further question: How do you define SLOs and error budgets for a business-critical API?**
+
+Choose user-visible indicators such as successful request ratio and latency percentiles over a defined window. Set targets based on business impact and measured capability; the error budget is the tolerated unreliability. Use burn-rate alerts and let budget consumption inform release risk and reliability investment.
+
