@@ -1,7 +1,7 @@
 # Java 17 Lesson 11 — Lambdas and Functional Interfaces
 
 > **Curriculum order:** 7 — Lambdas, functional interfaces and method references  
-> **Status:** Authored — executable lab added; review and CI pending  
+> **Status:** Merged in PR #82; exact-head and post-merge Java 17/21 CI passed; learner practice pending  
 > **Lab:** `java-learning-labs`, package `com.enterprisebanking.learning.functional`  
 > **Data:** Synthetic transfer commands and policy decisions only
 
