@@ -40,6 +40,12 @@ int next = accepted.incrementAndGet();
 
 Use volatile for independently readable/writable state flags or immutable reference publication with a correct protocol. Use atomic classes for single-variable atomic transitions. For multi-field invariants, use a lock, immutable aggregate with CAS, or transactional design.
 
+
+**Further question: Why does volatile not make increment atomic?**
+
+count++ is a read-modify-write sequence: read the value, add one, then write. Volatile provides visibility and ordering for individual accesses, not an indivisible compound operation. Use AtomicInteger.incrementAndGet(), a lock, or confinement.
+
+
 ## Explain the Java Memory Model and happens-before
 
 The Java Memory Model defines which writes a thread is guaranteed to observe and how instruction reordering is constrained. A happens-before edge is a correctness guarantee: if action A happens-before action B, B must observe the effects of A as defined by the memory model.
@@ -72,11 +78,23 @@ final class ServiceState {
 
 The volatile write/read pair safely publishes the prior config write. If config itself is subsequently mutated without synchronization, that separate mutation still needs a concurrency policy.
 
+
+**Further question: How would you prove that a publication pattern is safe under the Java Memory Model?**
+
+Identify a specified happens-before edge—such as monitor unlock/lock, volatile write/read, thread start/join, or safe initialization of final fields—and show that every reader is ordered after the publishing write. If no such edge exists, timing or testing is not proof; use synchronization or immutable safe publication.
+
+
 ## Safely increment a shared counter without synchronized
 
 Use `AtomicInteger.incrementAndGet()` for a simple exact counter. Under high contention, `LongAdder` can increase update throughput by distributing increments across cells, but `sum()` is not an atomic snapshot while updates are active. For a counter that participates in a strict invariant or must be read linearly consistently, choose an atomic/lock-based design that meets that contract.
 
 Avoid `volatile int count; count++`: volatile visibility does not turn increment into one indivisible operation.
+
+
+**Further question: When would you choose LongAdder over AtomicLong?**
+
+Choose LongAdder for highly contended statistical counters where throughput matters more than an instantaneous exact read. Choose AtomicLong when each update/read must be linearizable or participates in a correctness decision, such as allocating a unique sequence.
+
 
 ## How does CAS work, and what is the ABA problem?
 
@@ -101,6 +119,12 @@ ExecutorService executor = new ThreadPoolExecutor(
 ```
 
 The numbers are illustrative, not universal. Size pools based on workload type, downstream capacity, CPU count, latency objectives and load tests. Separate CPU-bound work from blocking I/O. Propagate context deliberately; ThreadLocal values do not automatically follow arbitrary executor task handoffs.
+
+
+**Further question: How would you size and isolate executors for CPU, blocking I/O and downstream-limited workloads?**
+
+Use a bounded CPU pool near available processor capacity for CPU-bound work. For blocking I/O, size against measured wait time, concurrency limits and downstream capacity; virtual threads can simplify blocking code but do not create database connections. Separate bulkheads by dependency, bound queues, reject or shed load deliberately, and monitor queue wait, active threads and rejection.
+
 
 ## Deadlock, livelock and starvation
 
@@ -146,21 +170,24 @@ Java 21 virtual threads are final. Use `Executors.newVirtualThreadPerTaskExecuto
 
 Pinning can occur when a virtual thread blocks while holding a monitor or in certain native/foreign calls, preventing its carrier from doing other work. The exact pinning behaviour is JDK-version-sensitive; use current JDK diagnostics and avoid long blocking operations inside synchronized regions. ReentrantLock may be preferable for long blocking critical sections, but lock semantics and contention still need measurement.
 
+
+**Further question: How do virtual threads change concurrency design without changing capacity limits?**
+
+They make large numbers of blocking tasks cheaper to represent and simplify thread-per-request code. They do not increase database pool size, remote-service quotas, CPU, memory or broker throughput. Keep semaphores/bulkheads around scarce resources and measure pinning and blocking behaviour on the target JDK.
+
+
 ## CompletableFuture and asynchronous composition
 
 CompletableFuture represents a completion stage. Non-async continuations may execute on the thread that completes the previous stage; async variants without an explicit executor generally use the common ForkJoinPool. For blocking I/O, supply a dedicated bounded executor or use an appropriate virtual-thread strategy rather than blocking the common pool.
 
 Compose dependent asynchronous operations with `thenCompose`; use `thenCombine` for independent stages. Handle exceptions deliberately with `handle`, `exceptionally` or `whenComplete`. Cancellation and timeout must be propagated to underlying work where the client supports it; timing out a future does not necessarily stop the remote operation.
 
+
+**Further question: What evidence should be gathered before changing a lock or thread-pool configuration?**
+
+Capture thread dumps, lock contention, CPU and allocation profiles, queue depth/wait time, throughput, tail latency, rejection rates and downstream saturation under representative load. Change one variable at a time and compare against an explicit SLO; avoid tuning from thread count alone.
+
+
 ## Serialization and singleton identity
 
 Default Java deserialization can instantiate a separate object, so a serializable singleton can lose identity. A `readResolve` method can return the canonical instance, but enum singletons are the simplest robust Java serialization approach. `transient` only excludes a field from default serialization; it is not encryption or secure deletion.
-
-## Senior/Staff/Architect follow-ups
-
-1. How would you prove that a publication pattern is safe under the Java Memory Model?
-2. Why does volatile not make increment atomic?
-3. When would you choose LongAdder over AtomicLong?
-4. How would you size and isolate executors for CPU, blocking I/O and downstream-limited workloads?
-5. How do virtual threads change concurrency design without changing capacity limits?
-6. What evidence would you gather before changing a lock or thread-pool configuration in production?
