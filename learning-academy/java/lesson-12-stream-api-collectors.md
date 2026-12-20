@@ -1,7 +1,7 @@
 # Java 17 Lesson 12 — Stream API and Collectors
 
 > **Curriculum order:** 8 — Stream API and collectors  
-> **Status:** Authored with an executable Java 17 lab; exact-head CI and review pending  
+> **Status:** PR #84 open; exact-head Java 17/21 CI pending; learner practice pending  
 > **Lab:** `java-learning-labs`, package `com.enterprisebanking.learning.streams`  
 > **Data:** Synthetic transaction records only
 
