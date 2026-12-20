@@ -48,6 +48,12 @@ final class StandardFeePolicy extends ValidatedFeePolicy {
 
 **Further question: When do sealed interfaces improve a domain model?** Use them when the set of direct variants is intentionally controlled, such as a closed result hierarchy. This enables exhaustive reasoning while retaining explicit extension points through permitted non-sealed types.
 
+
+**Further question: When does inheritance violate substitutability, and how can composition improve the design?**
+
+Inheritance violates substitutability when a subtype strengthens preconditions, weakens postconditions or breaks invariants expected by callers. Composition lets a type delegate to collaborators without claiming it is a valid subtype, reducing coupling and making behaviour easier to replace and test.
+
+
 ## Can an abstract class have a constructor?
 
 **Model answer**
@@ -90,6 +96,12 @@ Do not use default methods as a substitute for domain-service design. They are b
 **Further question: What is the default-method resolution order?** A concrete class method takes precedence; among interface defaults, the most-specific subinterface takes precedence; unrelated conflicting defaults require an explicit override.
 
 **Further question: Can a static interface method be called through an implementing class?** No. It is not inherited as an instance method; invoke it through the interface that declares it.
+
+
+**Further question: How do you evolve a public interface without breaking implementors?**
+
+Prefer additive default methods only when a correct default exists for every implementation. Avoid adding abstract methods casually, preserve existing method semantics, document nullability and threading contracts, and use capability subinterfaces or adapters when implementations cannot share a safe default.
+
 
 ## Factory versus Strategy pattern
 
@@ -181,6 +193,12 @@ Immutability simplifies sharing across threads, caching and reasoning about equa
 
 **Further question: How does immutability help concurrency?** Stable state removes races over mutation and makes sharing easier. Final-field semantics help initialization safety, but the object must still be constructed correctly and safely published.
 
+
+**Further question: How would you design a value object that is safe as a cache key and across threads?**
+
+Use immutable components, validate constructor inputs, make defensive copies of mutable inputs, and implement equality/hash code from stable value state. Avoid exposing mutable references. This makes the key stable in hash-based caches and reduces synchronization needs when shared across threads.
+
+
 ## Why use char[] instead of String for passwords?
 
 **Model answer**
@@ -201,6 +219,12 @@ This is risk reduction, not a guarantee of secure erasure. Copies may exist in f
 **Further question: Why can a String not be cleared through supported APIs?** String is immutable and exposes no supported operation to overwrite its backing storage. A char array can be overwritten, though copies may still exist elsewhere.
 
 **Further question: Where else can secrets leak?** Logs, exception messages, tracing attributes, serialization buffers, crash dumps, heap dumps and diagnostic tooling can retain copies. Redact at boundaries and tightly control diagnostic artifacts.
+
+
+**Further question: How would you prevent sensitive values leaking through logs, exceptions, heap dumps and toString()?**
+
+Never log credential objects or raw request bodies. Redact fields at serialization and logging boundaries, keep exception messages free of secrets, restrict and encrypt diagnostic dumps, limit access and retention, and use secret-aware types whose toString() is redacted. Clearing a char array is only one partial mitigation.
+
 
 ## Explain records and sealed classes in Java 17
 
@@ -226,6 +250,12 @@ A record is implicitly final unless declared otherwise through the permitted rec
 **Further question: Why can ORM entities be a poor fit for records?** ORM entities often require mutable lifecycle state, identity semantics, proxying and a no-argument construction strategy. Records are better suited to immutable projections and value objects.
 
 **Further question: How can sealed types support exhaustive switch logic?** A compiler can reason about the permitted subtype set, allowing exhaustive handling of known variants. Adding a permitted subtype then prompts callers to reconsider their handling.
+
+
+**Further question: How would you model a closed set of payment outcomes using sealed types and records?**
+
+Define a sealed interface such as PaymentOutcome permitting immutable record variants like Accepted(reference), Rejected(reason) and Pending(reference). Validate each record's components and use exhaustive handling of the permitted variants. Keep mutable workflow state outside the value result.
+
 
 ## What is the difference between overloading and overriding?
 
@@ -271,6 +301,12 @@ Records generate value-based equality for their components, which is often appro
 **Further question: What happens if equals() is overridden without hashCode()?** Equal objects may have different hashes, violating the contract and causing hash-based lookup failures. Override both consistently.
 
 **Further question: Why are mutable JPA entities risky in a Set?** If equality or hash fields change after insertion, contains/remove may fail. Choose stable identity semantics and avoid mutable hash-relevant fields.
+
+
+**Further question: What risks arise when mutable objects are used as HashMap keys or HashSet members?**
+
+Changing fields used by equality or hashing after insertion can make lookup, contains and remove fail because the object is stored according to its earlier hash. Use immutable key/value objects or stable identity fields, and do not mutate hash-relevant state while the object is in a hash-based collection.
+
 
 ## Is Java pass-by-value or pass-by-reference?
 
