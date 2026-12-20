@@ -61,7 +61,7 @@ These are the current authored lesson anchors outside the sequential curriculum.
 | `BFS-REST-API-01` | Internal transfer REST API | BFS-ATOMIC-01; SPRING-HTTP-01 | [lesson](banking-financial-services/10-internal-transfer-rest-api.md) | Authored — technical review pending | — |
 | `BFS-LEDGER-TRANSACTIONAL-01` | Transactional append-only ledger posting | BFS-LEDGER-01; BFS-ATOMIC-01 | [lesson](banking-financial-services/11-transactional-ledger-posting.md) | Authored — technical review pending | — |
 | `BFS-WEBHOOK-CONTRACTS-01` | Webhook subscriptions and event contracts (sequence collision: 11) | BFS-OUTBOX-01; SPRING-WEBHOOK-01 | [lesson](banking-financial-services/11-webhook-subscriptions-and-event-contracts.md) | Authored — technical review pending | — |
-| `OPS-CONFIG-01` | Configuration and secrets | JAVA-CONFIG-01; CURR-SECURITY-01 | [lesson](deployment-operations/01-configuration-and-secrets.md) | Authored — technical review pending | — |
+
 | `DSA-BFS-01` | Breadth-first search | JAVA-OOP-01 | [lesson](dsa/lesson-01-breadth-first-search.md) | Authored — technical review pending | — |
 | `DSA-DFS-01` | Depth-first search | DSA-BFS-01 | [lesson](dsa/lesson-02-depth-first-search.md) | Authored — technical review pending | — |
 | `MSG-KAFKA-01` | Kafka outbox, inbox and integration | BFS-OUTBOX-01; JAVA-EXCEPTION-01 | [lesson](messaging/lesson-01-kafka-outbox-inbox-integration.md) | Authored — technical review pending | CURR-MSG-01 |
@@ -69,6 +69,14 @@ These are the current authored lesson anchors outside the sequential curriculum.
 | `SPRING-WEBHOOK-01` | Webhooks: design and delivery | BFS-OUTBOX-01; SPRING-HTTP-01 | [lesson](spring/lesson-01-webhooks.md) | Authored — technical review pending | — |
 | `SPRING-HTTP-01` | HTTP security, filters, interceptors and JWT resource servers | JAVA-EXCEPTION-01; JAVA-OOP-01 | [lesson](spring/lesson-02-http-security-filter-interceptor.md) | Authored — technical review pending | CURR-SECURITY-01 |
 | `AWS-LAMBDA-01` | AWS Lambda and serverless engineering | JAVA-CONFIG-01; OPS-CONFIG-01 | [lesson](aws/lesson-01-lambda-serverless.md) | Authored — technical review pending | — |
+
+## Supporting references (not counted as authored lessons)
+
+These documents support prerequisites and engineering practice but are not counted as standalone technical lessons in the baseline inventory.
+
+| Stable reference ID | Subject | Direct prerequisites | Canonical path | Material state | Curriculum mapping |
+|---|---|---|---|---|---|
+| `OPS-CONFIG-01` | Deployment and operations: configuration and secrets | JAVA-CONFIG-01; CURR-SECURITY-01 | [supporting guide](deployment-operations/01-configuration-and-secrets.md) | Supporting reference — not a lesson | — |
 
 ## Sequential curriculum registry
 
