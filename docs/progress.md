@@ -1,6 +1,6 @@
 # Project Progress Tracker
 
-Last reconciled: 2026-12-20 (main at `25eeb95a7499ff2586b4cc356db17864a94c32c4`; PRs #81 and #82 merged; PR #82 exact-head Java 17/21 CI [#50613147633](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50613147633) passed; post-merge main CI [#50614845429](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50614845429) passed)
+Last reconciled: 2026-12-20 (main at `6dbc44540b5653e1071621fa6d4e4a5a1f097f47`; PRs #81–#83 merged; PR #83 exact-head Java 17/21 CI [#50631048540](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50631048540) passed; post-merge main CI [#50631212912](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50631212912) passed)
 Source of truth: this file on `main`. Legacy `docs/PROJECT_PROGRESS.md` and `docs/PROJECT_TRACKER.md` are historical snapshots; do not use them to infer current PR status. Update it in the same PR as meaningful project work.
 Rule: a topic is eligible to start only when every dependency is marked **Done**. **Unverified** is not Done.
 
@@ -9,11 +9,11 @@ Rule: a topic is eligible to start only when every dependency is marked **Done**
 | Item | Current value |
 |---|---|
 | Default branch | `main` |
-| Verified main commit at latest reconciliation | `25eeb95a7499ff2586b4cc356db17864a94c32c4` |
+| Verified main commit at latest reconciliation | `6dbc44540b5653e1071621fa6d4e4a5a1f097f47` |
 | Java baseline | Java 17 |
 | Backend baseline | Spring Boot / Maven |
 | Test baseline | JUnit 5, Mockito; Testcontainers for integration tests |
-| Main CI at recorded commit | Java CI run [#50614845429](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50614845429) for `25eeb95a` completed successfully on Java 17 and Java 21 |
+| Main CI at recorded commit | Java CI run [#50631212912](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50631212912) for `6dbc4454` completed successfully on Java 17 and Java 21 |
 | Project purpose | Learning platform only; no production deployment, real integrations or live financial activity |
 | Financial safety | Synthetic data only; disposable local/test infrastructure; no secrets or real PII |
 
@@ -324,7 +324,7 @@ Additional branches reported on 2026-12-19:
 
 - Full inventory and prioritized unfinished-work register: [Unfinished Work and Branch Reconciliation](engineering/UNFINISHED_WORK_RECONCILIATION_2026-12-20.md).
 - Verified main: `25eeb95a7499ff2586b4cc356db17864a94c32c4`. PR #82 post-merge CI run [#50614845429](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50614845429) passed both Java 17 and Java 21 jobs.
-- Baseline inventory before creating this reconciliation branch: 82 branches total (81 non-main), 82 closed pull requests (68 merged, 14 closed without merge), zero open pull requests and zero open issues. The 509-entry recursive Git tree is not a line-by-line quality audit. The reconciliation branch is an additional temporary branch until merged.
+- Baseline inventory before creating this reconciliation branch: 82 branches total (81 non-main), 82 closed pull requests (68 merged, 14 closed without merge), zero open pull requests and zero open issues. The 509-entry recursive Git tree is not a line-by-line quality audit. The reconciliation branch was merged as PR #83; its branch ref remains present because branch deletion is unavailable.
 - The 14 closed/unmerged PRs are superseded or intentionally rejected variants: #25→#29; #26 stale tracker snapshot; #35/#40→#41; #37→#39; #42→#43; #46/#47/#50→#51; #49→#52; #56/#58→#59; #63→#68 for concurrency tests/ADR only (detached debit-policy classes intentionally not merged); #65→#66/#68. No closed PR is still open work merely because its branch remains.
 - At baseline, the 40 non-main branches without a merged PR were legacy/no-PR or superseded branches already dispositioned in [the branch audit](engineering/BRANCH_AUDIT_2026-12-19.md). The 13 later branches associated with PRs #70–#82 all have merged PRs. No unique unreviewed implementation was identified in the recorded branch dispositions.
 - Remote branch deletion was not performed: the available GitHub integration does not expose a branch/ref DELETE operation. Branches remain preserved; do not claim a main-only remote.
@@ -335,3 +335,13 @@ Additional branches reported on 2026-12-19:
 - Redis, RabbitMQ, React UI, Kubernetes deployment simulations, performance/load testing and broader cloud/on-prem operational validation remain planned or unverified. The 106 intentionally unstarted curriculum placeholders remain planned; they are not half-completed work.
 - Repository-wide line-by-line review of all 131 application Java files and 40 test-like Java files remains unverified. CI success is not a substitute for that review.
 - Interview quality follow-ups: verify legacy answers against primary sources individually; keep transcript-derived content separate and sanitize the private transcript archive before any public release. Seven historical interview transcripts were previously reported unavailable and must not be fabricated.
+
+
+## Java 17 Stream API and Collectors — 2026-12-20
+
+- Started Core Java curriculum order 8 from verified main `6dbc44540b5653e1071621fa6d4e4a5a1f097f47`, after Generics (PR #69) and Lambdas (PR #82) were confirmed merged and tested.
+- Added [Lesson 12 — Stream API and Collectors](../learning-academy/java/lesson-12-stream-api-collectors.md) with step-by-step learning, pipeline/laziness, intermediate and terminal operations, map/flatMap, reduce versus collect, downstream collectors, custom Collector contract, parallel-stream trade-offs, complexity, correctness, exercises and senior interview follow-ups.
+- Added an isolated synthetic transaction analytics lab with immutable transaction records, exact BigDecimal aggregation, grouping/partitioning, deterministic top-N and a custom non-concurrent collector.
+- Added JUnit 5 coverage for aggregation correctness, empty/null/invalid input, immutability, deterministic ordering and sequential-versus-parallel collector equivalence.
+- Branch: `java/lesson-12-stream-api-collectors`; [PR #84](https://github.com/nktmane8/enterprise-banking-platform/pull/84) is open. Implementation and documentation are authored; exact-head Java 17/21 CI and post-merge validation remain pending. Do not mark the lesson tested until both exact-head jobs pass.
+- Scope boundary: in-memory analytics only; no financial authorization, persistence, external I/O or production workload claims.
