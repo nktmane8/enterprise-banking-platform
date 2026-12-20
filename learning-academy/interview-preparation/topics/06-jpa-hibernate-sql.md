@@ -8,6 +8,12 @@ JPA (Jakarta Persistence) is a specification/API for object-relational mapping a
 
 Use JPA for domain-oriented persistence where entity lifecycle, relationships and unit-of-work behaviour help. Use JDBC or a SQL-centric tool such as jOOQ for precise SQL, bulk operations, complex reporting or performance-critical queries where explicit SQL control is valuable. Mixing approaches is possible, but keep transaction/connection ownership clear and avoid bypassing pending ORM state unexpectedly.
 
+
+**Further question: When would you choose JDBC over an ORM?**
+
+Choose JDBC or a SQL-focused library when query shape, bulk operations or predictable SQL control dominate and the object graph adds little value. ORM is useful for managing entity state and relationships, but generated SQL must still be understood and measured.
+
+
 ## What is the persistence context and dirty checking?
 
 A persistence context is an identity map/unit of work associated with an EntityManager. Within one context, a persistent entity identity is represented by one managed Java object. Hibernate tracks managed state; at flush time it compares current state with its snapshot (or uses enhanced tracking where configured) and emits SQL for dirty entities.
@@ -15,6 +21,12 @@ A persistence context is an identity map/unit of work associated with an EntityM
 Flush synchronizes pending changes to the database but does not itself commit the transaction. Commit normally triggers a flush under the usual flush modes. A persistence context can therefore hold changes that are not yet durable. Large batches can retain many managed entities; use periodic flush/clear or JDBC batching where appropriate.
 
 Do not modify detached entities and assume changes are automatically persisted. Merge copies state into a managed instance and returns that managed instance; the object passed to merge remains detached.
+
+
+**Further question: Why can a long-lived persistence context cause memory and correctness problems?**
+
+Managed entities remain tracked, consuming memory and participating in dirty checking. Stale state can also accumulate. Keep transaction-scoped persistence contexts, page large work, and flush/clear deliberately for batch processing while respecting relationship and cascade semantics.
+
 
 ## Explain the N+1 query problem
 
@@ -45,6 +57,12 @@ Lazy loading defers relationship retrieval until access; eager loading requests 
 
 Choose fetch plans per use case rather than globally changing mappings. Service methods should fetch what they need within a transaction and map to DTOs before leaving the persistence boundary. Avoid serializing entities directly from controllers because it can trigger lazy loads, recursion and data exposure.
 
+
+**Further question: Why is globally eager loading usually a poor default?**
+
+It can load large object graphs even when a use case needs only a small projection, increasing query count, row duplication and memory. Prefer lazy mappings with explicit fetch plans, projections or entity graphs per use case, while preventing accidental lazy access outside the transaction.
+
+
 ## How do you map composite primary keys?
 
 Use `@EmbeddedId` with an `@Embeddable` key class or `@IdClass`. The key must implement stable equals/hashCode based on all key components and satisfy persistence requirements. `@MapsId` can map a relationship that shares one or more key components.
@@ -67,6 +85,12 @@ class LedgerEntry {
 ```
 
 Ensure the database primary-key/unique constraint exactly matches the domain identity. Composite keys can make foreign keys and indexes wider; use them when the natural identity is genuinely composite, not merely to avoid designing a surrogate key.
+
+
+**Further question: What makes a composite key class valid?**
+
+It must be serializable and implement equals() and hashCode() consistently over all key components. Use @EmbeddedId or @IdClass correctly, keep key components stable, and ensure database uniqueness matches the domain identity.
+
 
 ## Optimistic versus pessimistic locking
 
@@ -93,6 +117,12 @@ Make the debit conditional and atomic in the database—for example, update the 
 7. Compare before/after using representative data and concurrent load.
 
 Indexes improve some reads but consume storage and increase insert/update/delete work. A composite index helps only when its leading columns and sort order align with query predicates and engine rules. Functions/casts on indexed columns can prevent ordinary index use unless a matching expression/functional index exists.
+
+
+**Further question: Why should you inspect the actual execution plan rather than add indexes blindly?**
+
+The plan shows scans, joins, row estimates, sort/hash operations and whether indexes are used. An index can slow writes and consume storage, and may not help if selectivity is poor or predicates prevent index use. Compare estimated and actual rows with representative data.
+
 
 ## Isolation levels and anomalies
 
