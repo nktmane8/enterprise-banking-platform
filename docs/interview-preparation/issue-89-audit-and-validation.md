@@ -58,7 +58,8 @@ For each DSA answer, additionally verify intuition, pattern, invariant, dry run,
 |---|---|---|
 | 2026-12-21 | Reopened issue #89 after it had been incorrectly closed as Not planned. | GitHub issue state confirmed Open. |
 | 2026-12-21 | Created isolated working branch from the recorded main baseline. | `academy/issue-89-senior-interview-answers`; baseline SHA above. |
-| 2026-12-21 | Inventoried the 12 topic guides and recorded their section counts. | Counts above; no topic is marked audited or complete yet. |
+| 2026-12-21 | Inventoried all 12 topic guides and recorded their section counts. | Counts above; inventory is not completion evidence. |
+| 2026-12-21 | First-pass review and answer expansion for Collections and Streams. | Added the ConcurrentHashMap.computeIfAbsent atomicity/side-effect boundary and Collector supplier/accumulator/combiner/finisher/characteristics contract. Primary Java SE 17 API sources checked. Code snippets are illustrative and still require repository-level validation where executable. |
 
 ## Completion status
 
