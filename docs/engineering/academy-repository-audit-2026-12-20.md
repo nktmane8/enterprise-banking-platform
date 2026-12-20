@@ -7,7 +7,7 @@
 - Repository tree inventory at PR #78 merge: 381 tracked files (226 Markdown, 131 Java, 40 Java test-like files, 183 Academy Markdown, 51 docs, 18 Java-learning-lab files and 125 banking-platform files).
 - Java baseline: 17.
 - CI definition: GitHub Actions tests both Maven projects on Temurin Java 17 and Java 21; Maven source/release remains Java 17.
-- PR #77 post-merge main CI: [run #50585421623](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50585421623) passed. PR #78 post-merge main CI: [run #50586177659](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50586177659) was running at last check.
+- PR #77 post-merge main CI: [run #50585421623](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50585421623) passed. PR #78 post-merge main CI: [run #50586177659](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50586177659) passed for merge commit 0ac4b6ff34068e3d4a16d1869fc80f672ebdf988.
 - Repository policy: learning-only, synthetic data and disposable local/test infrastructure; no production deployment or real financial integrations.
 
 ## What was inspected
@@ -70,6 +70,6 @@ This is a repository inventory and cross-guide consistency audit with focused te
 - Local Java harness: no new harness required for this documentation-only change.
 - PR #78 exact-head CI: passed on Java 17 and Java 21.
 - PR #78 merge: completed at 0ac4b6ff34068e3d4a16d1869fc80f672ebdf988.
-- Post-merge main CI: pending at last check (run #50586177659).
+- Post-merge main CI: passed (run #50586177659) for the PR #78 merge commit.
 
 Update this report after the PR is merged and the exact main-commit CI result is verified.
