@@ -1,5 +1,7 @@
 # Microservices and Distributed Systems — Interview Questions and Model Answers
 
+**Repository boundary:** the current banking-platform is a modular monolith, not a set of independently deployed microservices. This guide explains general distributed-system patterns and hypothetical service boundaries; it does not claim that the platform has already deployed these patterns as separate production services.
+
 ## REST/gRPC versus Kafka/RabbitMQ
 
 REST and gRPC are commonly used for request/response interactions where the caller needs a result now. REST uses resource-oriented HTTP semantics and broad tooling compatibility. gRPC uses typed service contracts and Protocol Buffers over HTTP/2, with efficient binary encoding and streaming support; it requires compatible client/server tooling and network policy.
