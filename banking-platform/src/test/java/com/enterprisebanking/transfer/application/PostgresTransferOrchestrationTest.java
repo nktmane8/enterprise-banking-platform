@@ -37,6 +37,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -433,6 +434,98 @@ class PostgresTransferOrchestrationTest {
         assertEquals(2L, count("outbox_event"));
         assertEquals(2L, count("transfer_lifecycle"));
         assertEquals(2L, count("transfer_idempotency"));
+    }
+
+    @Test
+    void deadlockVictimRollsBackAndTransferCanBeSafelyRetried() throws Exception {
+        ExecutorService executor = Executors.newFixedThreadPool(2);
+        CountDownLatch destinationLockHeld = new CountDownLatch(1);
+        CountDownLatch allowExternalTransactionToLockSource = new CountDownLatch(1);
+        AtomicInteger transferBackendPid = new AtomicInteger(-1);
+        try {
+            Future<Boolean> externalLockOrder = executor.submit(() -> {
+                try {
+                    new TransactionTemplate(transactionManager).executeWithoutResult(status -> {
+                        jdbcTemplate.queryForObject(
+                                "select id from bank_account where id = ? for update",
+                                UUID.class, DESTINATION_ACCOUNT.value());
+                        destinationLockHeld.countDown();
+                        try {
+                            if (!allowExternalTransactionToLockSource.await(10, TimeUnit.SECONDS)) {
+                                throw new IllegalStateException("Timed out waiting to create the lock cycle");
+                            }
+                        } catch (InterruptedException interrupted) {
+                            Thread.currentThread().interrupt();
+                            throw new IllegalStateException("External lock transaction interrupted", interrupted);
+                        }
+                        jdbcTemplate.queryForObject(
+                                "select id from bank_account where id = ? for update",
+                                UUID.class, SOURCE_ACCOUNT.value());
+                    });
+                    return true;
+                } catch (DataAccessException deadlockVictim) {
+                    return false;
+                }
+            });
+
+            assertTrue(destinationLockHeld.await(10, TimeUnit.SECONDS));
+            Future<TransferExecutionResult> transferAttempt = executor.submit(() ->
+                    new TransactionTemplate(transactionManager).execute(status -> {
+                        transferBackendPid.set(jdbcTemplate.queryForObject(
+                                "select pg_backend_pid()", Integer.class));
+                        return orchestrationService.execute(
+                                request(SOURCE_CUSTOMER, "atomic-deadlock-retry", "100.00"));
+                    }));
+
+            long waitDeadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+            boolean transferIsBlockedOnLock = false;
+            while (System.nanoTime() < waitDeadline) {
+                if (transferBackendPid.get() > 0) {
+                    Long waiting = jdbcTemplate.queryForObject("""
+                            select count(*)
+                            from pg_stat_activity
+                            where pid = ? and wait_event_type = 'Lock'
+                            """, Long.class, transferBackendPid.get());
+                    if (waiting != null && waiting > 0) {
+                        transferIsBlockedOnLock = true;
+                        break;
+                    }
+                }
+                Thread.sleep(25);
+            }
+            assertTrue(transferIsBlockedOnLock,
+                    "Transfer must hold its first account lock and wait for the externally held second lock");
+
+            allowExternalTransactionToLockSource.countDown();
+            boolean externalTransactionCommitted = externalLockOrder.get(15, TimeUnit.SECONDS);
+
+            TransferExecutionResult firstAttempt = null;
+            try {
+                firstAttempt = transferAttempt.get(15, TimeUnit.SECONDS);
+            } catch (ExecutionException deadlockFailure) {
+                assertTrue(deadlockFailure.getCause() instanceof DataAccessException,
+                        "The transfer transaction may only fail with the database deadlock victim error");
+            }
+
+            TransferExecutionResult recovered = orchestrationService.execute(
+                    request(SOURCE_CUSTOMER, "atomic-deadlock-retry", "100.00"));
+            assertEquals(TransferStatus.SUCCEEDED, recovered.transfer().status());
+            assertEquals(firstAttempt == null, !recovered.replayed(),
+                    "A retry must create the transfer only when the first attempt was the deadlock victim");
+            assertTrue(externalTransactionCommitted || firstAttempt != null,
+                    "At least one transaction must survive PostgreSQL deadlock victim selection");
+        } finally {
+            allowExternalTransactionToLockSource.countDown();
+            executor.shutdownNow();
+            assertTrue(executor.awaitTermination(10, TimeUnit.SECONDS));
+        }
+
+        assertBalance(SOURCE_ACCOUNT, "400.00");
+        assertBalance(DESTINATION_ACCOUNT, "100.00");
+        assertEquals(1L, countWhere("journal_entry", "reference like 'TRANSFER:%'"));
+        assertEquals(1L, count("outbox_event"));
+        assertEquals(1L, count("transfer_lifecycle"));
+        assertEquals(1L, count("transfer_idempotency"));
     }
 
     @Test
