@@ -1,6 +1,6 @@
 # Project Progress Tracker
 
-Last reconciled: 2026-12-20 (main at `8a3564cc0a7d7395abda1a0ba9c9a048e5e0c253`; PR #85 documentation reconciliation merged; exact-head Java 17/21 CI [#50636641997](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50636641997) and post-merge main CI [#50646030374](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50646030374) passed)
+Last reconciled: 2026-12-21 (main at `5db73caee119d154a42888d803f07dd9a2a89f8f`; PRs #95, #96 and #97 merged; PR #95 exact-head CI [#50678068189](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50678068189) passed Java 17/21 unit and full verification; post-merge main CI [#50678353209](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50678353209) passed all four Java 17/21 jobs)
 Source of truth: this file on `main`. Legacy `docs/PROJECT_PROGRESS.md` and `docs/PROJECT_TRACKER.md` are historical snapshots; do not use them to infer current PR status. Update it in the same PR as meaningful project work.
 Rule: a topic is eligible to start only when every dependency is marked **Done**. **Unverified** is not Done.
 
@@ -9,11 +9,11 @@ Rule: a topic is eligible to start only when every dependency is marked **Done**
 | Item | Current value |
 |---|---|
 | Default branch | `main` |
-| Verified main commit at latest reconciliation | `8a3564cc0a7d7395abda1a0ba9c9a048e5e0c253` |
+| Verified main commit at latest reconciliation | `5db73caee119d154a42888d803f07dd9a2a89f8f` |
 | Java baseline | Java 17 |
 | Backend baseline | Spring Boot / Maven |
 | Test baseline | JUnit 5, Mockito; Testcontainers for integration tests |
-| Main CI at recorded commit | Java CI run [#50646030374](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50646030374) for `8a3564cc` completed successfully on Java 17 and Java 21 |
+| Main CI at recorded commit | Java CI run [#50678353209](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50678353209) for `5db73cae` passed Java 17/21 unit gates and Java 17/21 full banking verification |
 | Project purpose | Learning platform only; no production deployment, real integrations or live financial activity |
 | Financial safety | Synthetic data only; disposable local/test infrastructure; no secrets or real PII |
 
@@ -373,3 +373,34 @@ Additional branches reported on 2026-12-19:
 - It includes the repository/package map, modular-monolith architecture, internal transfer request flow, transaction and idempotency boundary, ledger invariants, outbox/inbox delivery semantics, reconciliation, security, Liquibase, local build/test instructions and a newcomer reading path.
 - Documentation is not a substitute for implementation evidence. PR #93's P0 recovery work remains subject to its own exact-head Java 17/21 and full banking verification; this documentation PR does not mark those checks complete.
 - No runtime code, dependency or production integration was added.
+
+
+## Current reconciliation — 2026-12-21
+
+### Main branch and merged governance / Academy foundation
+
+- Current main: `5db73caee119d154a42888d803f07dd9a2a89f8f`.
+- [PR #96 — P0–P10 acceptance governance](https://github.com/nktmane8/enterprise-banking-platform/pull/96) merged at `9c4ee0c9883c4828e9c802f9a468031661238c1e`. Its exact-head Java CI run [#50675157097](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50675157097) passed both Java 17/21 unit gates and full banking verification.
+- [PR #97 — connected Academy foundation](https://github.com/nktmane8/enterprise-banking-platform/pull/97) merged at `8305fc8d2e112e294cfcafdf2028a962ac83047f`. Its exact-head Java CI run [#50676484812](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50676484812) passed both Java 17/21 unit gates and full banking verification.
+- Post-merge main CI [#50676962584](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50676962584) passed all four jobs: Java 17/21 unit gates and Java 17/21 full banking verification.
+
+### Completed application P0 work
+
+- [PR #95 — P0 recovery evidence](https://github.com/nktmane8/enterprise-banking-platform/pull/95), branch `test/p0-recovery-rebased-main-2026-12-21`, merged at `5db73caee119d154a42888d803f07dd9a2a89f8f` (tested head `38534a014e2c1cec36777870075633e496217a21`).
+- Exact-head Java CI [#50678068189](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50678068189) passed all four jobs: Java 17/21 unit gates and Java 17/21 full verification. Each full-verification job reports 247 tests, zero failures and zero errors.
+- Post-merge main CI [#50678353209](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50678353209) passed all four jobs. Both Java 17 and Java 21 full-verification jobs report 247 tests, zero failures and zero errors.
+- Verified P0 regression coverage: lost HTTP response after committed transfer with safe idempotent retry; actual transfer during a PostgreSQL repeatable-read reconciliation snapshot; first-failure Kafka non-retryable DLT routing; PostgreSQL deadlock-victim rollback and same-key retry.
+- [Issue #88](https://github.com/nktmane8/enterprise-banking-platform/issues/88) is closed as completed after exact-head and post-merge CI verification. This is P0 regression evidence for the learning-only application, not production banking certification.
+
+### Academy Week 2 registry — PR #98 review
+
+- [PR #98 — canonical lesson registry](https://github.com/nktmane8/enterprise-banking-platform/pull/98), branch `academy/week-2-canonical-lesson-registry-2026-12-21`.
+- The registry implementation commit `8b295fe526e6ecf150ea165a1565198e9167e2ca` passed all four Java 17/21 unit and full-verification jobs in CI [#50677900835](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50677900835).
+- Later commits on this PR are tracker-only updates. This reconciliation update records P0 merge and post-merge evidence; exact-head CI must pass before PR #98 merges.
+- Registry inventory: 108 sequential curriculum files (5 authored but review-pending; 103 placeholders), 32 authored lesson anchors, one supporting reference, four explicit foundation gaps and 145 unique IDs. Prerequisite references resolve, no cycles were found, and local links resolve.
+- Eight microservices curriculum lessons remain planned placeholders. The application is a modular monolith. Skills-matrix topic crosswalk, placeholder decomposition and source/test/ADR links remain future work.
+- Lesson existence does not change learning, implementation, verification or operations status in `docs/TECHNICAL_SKILLS_MATRIX.md`.
+
+### Parallel execution rule
+
+Application P0 recovery and Academy authoring may proceed in parallel on isolated branches. Merge gates remain independent: application changes require exact-head tests and P0 evidence; Academy changes require registry consistency, source/version review, accurate implementation links and documentation CI. A green documentation build does not close application P0 work, and application CI does not establish learner mastery.

@@ -1,6 +1,6 @@
 # Study Workflow
 
-Before authoring or studying a lesson, read the dated [Academy Baseline Inventory and Week 1 Audit](ACADEMY_BASELINE_AUDIT.md) to understand existing coverage and known gaps, then follow the [Connected Concept Learning Path](CONCEPT_DEPENDENCY_MAP.md). The dependency map defines prerequisite order and explains how each topic motivates the next; the workflow below defines the depth expected inside each lesson.
+Before authoring or studying a lesson, consult the [Canonical Lesson Registry](LESSON_REGISTRY.md) for its stable ID, canonical path, prerequisites and material state; read the dated [Academy Baseline Inventory and Week 1 Audit](ACADEMY_BASELINE_AUDIT.md) for coverage and known gaps; then follow the [Connected Concept Learning Path](CONCEPT_DEPENDENCY_MAP.md). The registry owns lesson identity and dependency edges, the dependency map explains why the sequence exists, and the workflow below defines the depth expected inside each lesson.
 
 Every lesson follows this sequence:
 
