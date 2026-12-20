@@ -349,6 +349,36 @@ Do not use `==` for content equality; it compares references. Use `equals` or ap
 
 **Further question: How do code points differ from char indexes?** A char is a UTF-16 code unit. A Unicode code point may require one or two chars, and a grapheme perceived as one character may contain multiple code points.
 
+
+
+## What is the difference between stack and heap memory?
+
+The JVM stack stores per-thread frames for method invocations, including local variables, operand stacks and return information. Each thread has its own stack, so local primitive values and references are not automatically shared between threads. Objects referenced by those local variables are generally allocated in the heap, which is shared by threads and managed by the garbage collector. The JIT may optimize allocations through escape analysis, so source-level object creation does not guarantee a physical heap allocation.
+
+A StackOverflowError commonly indicates excessive call depth or large stack-frame use. OutOfMemoryError: Java heap space indicates heap allocation could not be satisfied, while native-memory exhaustion can occur outside the Java heap. Diagnose using heap dumps, GC logs, thread dumps and native-memory metrics rather than assuming every memory problem is a heap leak.
+
+**Further question: Are local variables always stored on the stack?**
+
+That is a useful conceptual model, not a strict physical guarantee. The JVM/JIT may keep values in registers, eliminate objects or optimize storage while preserving observable Java semantics. References in a stack frame can point to heap objects.
+
+**Further question: Can two threads access the same heap object?**
+
+Yes. The heap is shared, and references can be published between threads. Shared mutable state requires a correct synchronization/visibility strategy; merely placing an object on the heap does not make it thread-safe.
+
+## What are the JVM, JRE and JDK?
+
+The JVM is the runtime engine that loads and executes Java bytecode, manages memory and performs runtime services such as garbage collection and JIT compilation. The JRE is the conceptual runtime distribution: the JVM plus the libraries and supporting files needed to run applications. The JDK includes the runtime plus development tools such as the compiler, debugger and packaging utilities. Modern JDK distributions commonly provide the runtime directly rather than a separately installed JRE.
+
+A developer compiles source with javac into class files; the JVM loads and verifies those classes, links them and executes bytecode, interpreting or compiling hot code to native machine code. The JVM specification allows different implementations, so do not assume every JVM uses the same garbage collector or JIT strategy.
+
+**Further question: Can bytecode compiled on one operating system run on another?**
+
+Usually, if the target has a compatible JVM and the program uses portable Java APIs. Native libraries, filesystem assumptions, environment configuration and platform-specific behaviour can still make an application non-portable.
+
+**Further question: Is the JVM the same thing as HotSpot?**
+
+No. The JVM is a specification; HotSpot is one JVM implementation. Other implementations can satisfy the same specification with different runtime strategies.
+
 ## Checked versus unchecked exceptions and exception design
 
 **Model answer**
