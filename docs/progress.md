@@ -392,13 +392,14 @@ Additional branches reported on 2026-12-19:
 - Verified P0 regression coverage: lost HTTP response after committed transfer with safe idempotent retry; actual transfer during a PostgreSQL repeatable-read reconciliation snapshot; first-failure Kafka non-retryable DLT routing; PostgreSQL deadlock-victim rollback and same-key retry.
 - [Issue #88](https://github.com/nktmane8/enterprise-banking-platform/issues/88) is closed as completed after exact-head and post-merge CI verification. This is P0 regression evidence for the learning-only application, not production banking certification.
 
-### Active Academy Week 2 work
+### Academy Week 2 registry — PR #98 review
 
-- [PR #98 — canonical lesson registry](https://github.com/nktmane8/enterprise-banking-platform/pull/98), branch `academy/week-2-canonical-lesson-registry-2026-12-21`, current head `77f8a66b1143aafa14f42b21fc601d6f6d4b1168`.
-- The registry head `8b295fe526e6ecf150ea165a1565198e9167e2ca` passed all four Java 17/21 unit and full-verification jobs in exact-head CI [#50677900835](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50677900835). Later commits only refresh `docs/progress.md` with verified P0 merge and post-merge evidence; no workflow run is recorded for those tracker-only commits.
-- The registry records 108 sequential curriculum files (5 authored but review-pending; 103 placeholders), 32 existing authored lesson anchors, one supporting reference and four explicit foundation gaps. It defines 145 unique IDs; all prerequisite references and local links resolve; no prerequisite cycles were found.
-- The eight microservices curriculum lessons remain planned placeholders; the application remains a modular monolith. Skills-matrix topic-by-topic reconciliation, splitting overpacked placeholders and adding code/test/source cross-links remain Week 3 work.
-- No skills-matrix completion status was changed by the registry.
+- [PR #98 — canonical lesson registry](https://github.com/nktmane8/enterprise-banking-platform/pull/98), branch `academy/week-2-canonical-lesson-registry-2026-12-21`.
+- The registry implementation commit `8b295fe526e6ecf150ea165a1565198e9167e2ca` passed all four Java 17/21 unit and full-verification jobs in CI [#50677900835](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50677900835).
+- Later commits on this PR are tracker-only updates. This reconciliation update records P0 merge and post-merge evidence; exact-head CI must pass before PR #98 merges.
+- Registry inventory: 108 sequential curriculum files (5 authored but review-pending; 103 placeholders), 32 authored lesson anchors, one supporting reference, four explicit foundation gaps and 145 unique IDs. Prerequisite references resolve, no cycles were found, and local links resolve.
+- Eight microservices curriculum lessons remain planned placeholders. The application is a modular monolith. Skills-matrix topic crosswalk, placeholder decomposition and source/test/ADR links remain future work.
+- Lesson existence does not change learning, implementation, verification or operations status in `docs/TECHNICAL_SKILLS_MATRIX.md`.
 
 ### Parallel execution rule
 
