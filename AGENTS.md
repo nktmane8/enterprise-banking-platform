@@ -83,6 +83,24 @@ For important questions, provide both:
 
 Scale depth to the topic; do not force irrelevant complexity analysis or code into conceptual questions. Answers must fit the actual implementation. Label hypothetical or planned designs as such. Distinguish API/JDK guarantees from implementation details and application recommendations. Include meaningful edge cases, operational signals and senior follow-ups where relevant. Avoid memorized slogans and unsupported claims.
 
+## Mandatory P0–P10 acceptance rule
+
+Every feature, defect fix, refactor that changes behaviour, and P0–P10 phase claim MUST follow the [P0–P10 Master Acceptance Standard](docs/P0_P10_MASTER_ACCEPTANCE_STANDARD.md). This is a required engineering gate, not optional documentation.
+
+Before work starts, create or update the relevant acceptance-matrix row with scope, owner, dependencies, observable acceptance criteria, risk, and planned verification. During implementation, link each criterion to code, automated tests and/or a justified manual verification. Before a PR is eligible to merge, record the exact tested commit, required CI results, review outcome, known limitations and rollback/recovery considerations. Update the canonical progress tracker in the same PR or record an explicit documentation handoff if another active change owns it.
+
+A P0–P10 item may be marked **Done** only when all of the following are true:
+- Every acceptance criterion is met and has traceable evidence; no critical/high-risk criterion is silently waived.
+- Relevant unit, integration, API/security, regression and failure-path tests pass at the required level for that change. Tests that were not run are marked **Not run**, never implied to have passed.
+- Required CI checks pass on the exact PR head SHA proposed for merge. A result from an earlier commit, a local-only run or a different branch is not equivalent.
+- Database migrations, compatibility, concurrency, idempotency, security/privacy, observability and recovery are addressed where relevant.
+- Documentation, ADRs, runbooks, progress status and known limitations are accurate.
+- The reviewer can reproduce or inspect the evidence without relying on an undocumented claim.
+
+Use only these status meanings: **Not started**, **In progress**, **Blocked**, **Implemented — unverified**, **Verified**, and **Done**. “Implemented” is not “Verified”; “Verified” is not “Done” until review and documentation gates are satisfied. A green build alone never proves business correctness or production readiness.
+
+Never advance a dependent phase while its prerequisites remain anything other than **Done**, unless an explicit, documented dependency exception is approved and the downstream work is clearly marked blocked from release/acceptance. The P0–P10 labels organize learning and engineering coverage; they do not certify a real banking product. The repository remains learning-only under the policy below.
+
 ## Status, documentation and completion report
 
 Keep learning, implemented code, tested behaviour, merged code, deployability and operational validation as distinct statuses. `docs/progress.md` is the only current delivery tracker; the legacy tracker/progress documents are historical snapshots. Link evidence for every claimed status. Update the tracker, progress report, skills matrix and lesson navigation in the same feature PR when their files are not concurrently owned; otherwise record the handoff and coordinate the follow-up.
