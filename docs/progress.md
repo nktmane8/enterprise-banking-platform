@@ -386,10 +386,10 @@ Additional branches reported on 2026-12-19:
 
 ### Active application P0 work
 
-- [PR #95 — P0 recovery evidence](https://github.com/nktmane8/enterprise-banking-platform/pull/95), branch `test/p0-recovery-rebased-main-2026-12-21`, current head `fec374019578ed3b000b5480ecaae541d177dbe3`.
-- Latest exact-head Java CI [#50677784429](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50677784429) is in progress at this reconciliation. Java 21 unit gate has passed; Java 17 unit gate and full verification are not yet confirmed.
+- [PR #95 — P0 recovery evidence](https://github.com/nktmane8/enterprise-banking-platform/pull/95), branch `test/p0-recovery-rebased-main-2026-12-21`, current head `38534a014e2c1cec36777870075633e496217a21`.
+- Latest exact-head Java CI [#50678068189](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50678068189) is queued at this reconciliation. Previous run [#50677784429](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50677784429) passed both Java 17/21 unit gates but failed full verification because the PostgreSQL reconciliation trigger function had an invalid dollar-quote delimiter; the trigger DDL was corrected on the current head.
 - New regression tests cover lost HTTP response after commit, an actual transfer during PostgreSQL repeatable-read reconciliation, first-failure Kafka non-retryable DLT routing, and PostgreSQL deadlock-victim recovery with safe idempotent retry.
-- These additions remain **Implemented — unverified** until the final PR head passes both Java-version unit and container-backed full-verification jobs. Do not merge or mark P0 Done yet.
+- The lost-HTTP-response test and deadlock-victim test passed in the previous full-verification attempt on both Java versions; the Kafka first-failure DLT test passed both unit gates. The real-transfer-during-reconciliation test did not execute because its trigger DDL failed to parse. These additions remain **Implemented — unverified** until the current head passes both Java-version unit and container-backed full-verification jobs. Do not merge or mark P0 Done yet.
 - [Issue #88](https://github.com/nktmane8/enterprise-banking-platform/issues/88) is the active P0 evidence register and records the exact PR/head/CI state.
 
 ### Active Academy Week 2 work
