@@ -33,13 +33,17 @@ These questions provide a structure, checklist and probing prompts—not a ready
 | System design | [11 — System design](topics/11-system-design.md) — banking, notification, scheduler, cache and capacity design |
 | Coding and DSA | [12 — Coding and DSA](topics/12-coding-and-dsa.md) — worked Java algorithms, invariants and complexity |
 
+## Interview answer audit
+
+The completion and validation work for the 12 topic guides is tracked in the [Issue #89 audit and validation ledger](../../docs/interview-preparation/issue-89-audit-and-validation.md). Its topic statuses distinguish inventory from reviewed, improved, and verified content.
+
 ## Interview revision priorities
 
-Use the [frequency priorities and production scenarios](../../docs/interview-preparation/interview-frequency-and-scenarios.md) and [Expected High-Yield Questions and Answers](../../docs/interview-preparation/expected-high-yield-questions-and-answers.md) alongside these topic guides. Expected questions are preparation prompts, not transcript-confirmed questions. The linked guide classifies the 12 major topics and provides two production scenarios per topic. For complete worked responses and interviewer probing, use [Production Scenario Model Answers and Follow-ups](../../docs/interview-preparation/production-scenario-model-answers-and-follow-ups.md), which includes model answers and two answered follow-ups for each scenario topic.
+Use the [frequency priorities and production scenarios](../../docs/interview-preparation/interview-frequency-and-scenarios.md) and [Expected High-Yield Questions and Answers](../../docs/interview-preparation/expected-high-yield-questions-and-answers.md) alongside these topic guides. Expected questions are preparation prompts, not transcript-confirmed questions. The linked guide classifies the 12 major topics and provides two production scenarios per topic. The topic guides keep related follow-up questions and answers directly with their parent questions.
 
-## Mandatory senior interview answer standard
+## Mandatory interview answer standard
 
-Use the [seven-section technical answer standard](../../docs/TECHNICAL_ANSWER_FRAMEWORK.md) and [reusable senior interview answer template](../../docs/interview-preparation/SENIOR_INTERVIEW_ANSWER_TEMPLATE.md). Substantial technical answers must follow the seven sections in order: Concept and Production Context; Internal Working and Execution Flow; Production-Grade Java Implementation; Failure Scenarios, Correctness, Complexity and Edge Cases; Trade-offs, Alternatives and Best Practices; Production Operations, Monitoring, Security and Scalability; Senior-Level Interview Follow-up Questions with Detailed Answers. Do not collapse answers into What/How/Used or What/How/When summaries. Coding/DSA answers additionally require intuition, pattern, formula, invariant, dry run, optimized Java 17 code, complexity, edge/overflow handling and alternatives.
+Use the [technical answer standard](../../docs/TECHNICAL_ANSWER_FRAMEWORK.md) and [reusable interview answer template](../../docs/interview-preparation/INTERVIEW_ANSWER_AUTHORING_GUIDE.md). Substantial technical answers must explain the concept and production context, internal working, implementation, correctness and failure modes, trade-offs, operational concerns and relevant further questions. Keep the progression natural rather than exposing a fixed framework as headings. Do not collapse answers into What/How/Used or What/How/When summaries. Coding/DSA answers additionally require intuition, pattern, formula, invariant, dry run, optimized Java 17 code, complexity, edge/overflow handling and alternatives.
 
 Prefer Java 17-compatible examples unless another version is requested. Label version-specific behaviour and avoid presenting assumptions as framework guarantees.
 
@@ -57,4 +61,8 @@ Prefer Java 17-compatible examples unless another version is requested. Label ve
 
 This Academy is designed for a general audience. Its technical question bank is curated from public specifications, official framework/vendor documentation, recognized standards and reputable engineering publications—not from any candidate's CV, employment history, personal profile, private interview transcripts or prior conversations. See the [public research sources and curation policy](../../docs/interview-preparation/PUBLIC_RESEARCH_SOURCES.md).
 
-The seven-dimension answer framework is an internal authoring aid. Finished model answers must read as connected, natural interview responses, not as seven visible sections or a numbered checklist. Examples are generic and hypothetical; learners must adapt experience-based answers only with facts they can verify themselves.
+The technical answer framework is an internal authoring aid. Finished model answers must read as connected, natural interview responses, not as seven visible sections or a numbered checklist. Examples are generic and hypothetical; learners must adapt experience-based answers only with facts they can verify themselves.
+
+## Question and answer presentation
+
+Every topic must progress naturally from foundational concepts to advanced implementation, troubleshooting, production and architecture questions. Do not label questions by experience level or job title. Keep each main question followed by its complete answer; place related follow-up questions and their complete answers immediately after that answer. Do not add a separate follow-up-question section at the end of a topic. Preserve useful existing questions and examples while improving incomplete answers.
