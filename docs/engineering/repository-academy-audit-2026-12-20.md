@@ -33,6 +33,7 @@ These are inventory counts, not a claim that every line of every file received a
 | Transcript vs expected questions | Separate | Transcript-derived questions remain in the master bank and answer companion; expected questions are labelled additions. |
 | Topic priorities | Qualitative | Existing frequency guide says priorities are not measured probabilities. |
 | Coding inventory | Mapped | Tasks 1–36 map to principal DSA, formula or application concept. |
+| Expected high-yield interview questions | Added | 24 expected/general questions across 12 topics with mechanism, implementation/use, correctness, complexity, trade-offs and operational guidance; separate from transcript records. |
 | DSA coverage | Expanded | Prefix/difference arrays, windows, pointers, binary search, stacks, heaps, intervals, BFS/DFS, topo sort, DSU, backtracking, DP, greedy, trie, bit operations and numeric formulas. |
 | Java baseline | Verified from build configuration | Both Maven projects compile against Java 17; GitHub Actions uses Temurin 17. |
 | Java 21 | Not build-verified | The workflow matrix now tests the Java 17 release target on Temurin 17 and Temurin 21. This validates runtime compatibility of Java 17-targeted code on both JDKs; it does not authorize Java 21-only APIs in Java 17 source. |
