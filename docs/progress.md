@@ -282,5 +282,6 @@ Additional branches reported on 2026-12-19:
 - Current branch: `docs/dsa-pattern-formula-reference-2026-12-20`. [PR #78](https://github.com/nktmane8/enterprise-banking-platform/pull/78) is the dedicated review path; exact-head CI, merge and post-merge main CI are pending.
 - **Completed:** PR #77 exact-head CI; PR #77 merge; repository inventory; DSA reference authoring and index cross-links.
 - **Pending:** PR #78 exact-head CI/review/merge; PR #78 post-merge main CI.
-- **Unverified:** Java 21 build compatibility; line-by-line review of all 131 Java files and 40 test files; external broker/database/cache/cloud runtime integration; complete security assurance.
+- **Pending:** PR #78 adds a Temurin 17/21 matrix while keeping the Maven release target at Java 17; require both runtime jobs to pass on the exact PR head.
+- **Unverified:** line-by-line review of all 131 Java files and 40 test files; external broker/database/cache/cloud runtime integration; complete security assurance.
 - **Failed:** no new failure recorded in this workstream. Missing evidence is not a pass.
