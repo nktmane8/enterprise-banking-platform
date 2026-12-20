@@ -89,7 +89,7 @@ The loader above should be bounded and side-effect-safe. Do not perform a slow r
 
 The map safely publishes the value placed into it, but it does not make later mutation of that value safe. Prefer immutable values, or give the value its own concurrency policy.
 
-**Senior follow-up:** Is `computeIfAbsent` exactly-once execution for the business operation? No. Its guarantee is local to the map operation and key; it is not a distributed lock, durable idempotency key or transaction across services.
+**Further question:** Is `computeIfAbsent` exactly-once execution for the business operation? No. Its guarantee is local to the map operation and key; it is not a distributed lock, durable idempotency key or transaction across services.
 
 ## What is the difference between synchronizedMap and ConcurrentHashMap?
 
