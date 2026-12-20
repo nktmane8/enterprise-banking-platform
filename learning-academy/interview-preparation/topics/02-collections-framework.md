@@ -230,4 +230,4 @@ No. HashSet does not guarantee iteration order. LinkedHashSet preserves insertio
 
 **Further question: Can a Map contain duplicate keys?**
 
-No. Inserting a value for an existing key replaces the prior mapping. If multiple values per key are required, model that explicitly with a collection value such as Map<K, List<V>> or a multimap abstraction.
+No. Inserting a value for an existing key replaces the prior mapping. If multiple values per key are required, model that explicitly with a collection value such as `Map<K, List<V>>` or a multimap abstraction.
