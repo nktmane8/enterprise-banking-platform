@@ -18,6 +18,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.PostgreSQLContainer;
@@ -85,6 +87,9 @@ class PostgresTransferOrchestrationTest {
     @Autowired
     private TransferOrchestrationService orchestrationService;
 
+    @Autowired
+    private PlatformTransactionManager transactionManager;
+
     @BeforeEach
     void resetAndSeedAccounts() {
         jdbcTemplate.execute("""
@@ -133,7 +138,7 @@ class PostgresTransferOrchestrationTest {
     }
 
     @Test
-    void sameIdempotencyKeyAndPayloadReplayWithoutMovingMoneyTwice() {
+    void retryAfterUncertainCommitReturnsOriginalDurableResultWithoutDuplicatePosting() {
         TransferExecutionResult first = orchestrationService.execute(
                 request(SOURCE_CUSTOMER, "atomic-replay", "100.00"));
         TransferExecutionResult replay = orchestrationService.execute(
@@ -145,6 +150,49 @@ class PostgresTransferOrchestrationTest {
         assertBalance(DESTINATION_ACCOUNT, "100.00");
         assertEquals(1L, countWhere("journal_entry", "reference like 'TRANSFER:%'"));
         assertEquals(1L, count("outbox_event"));
+    }
+
+    @Test
+    void lockTimeoutAbortsTransferTransactionWithoutLeavingPartialFinancialState() throws Exception {
+        ExecutorService executor = Executors.newSingleThreadExecutor();
+        CountDownLatch accountLockAcquired = new CountDownLatch(1);
+        CountDownLatch releaseAccountLock = new CountDownLatch(1);
+        Future<?> lockHolder = executor.submit(() ->
+                new TransactionTemplate(transactionManager).executeWithoutResult(status -> {
+                    jdbcTemplate.queryForObject(
+                            "select id from bank_account where id = ? for update",
+                            UUID.class, SOURCE_ACCOUNT.value());
+                    accountLockAcquired.countDown();
+                    try {
+                        if (!releaseAccountLock.await(10, TimeUnit.SECONDS)) {
+                            throw new IllegalStateException("Timed out waiting to release account lock");
+                        }
+                    } catch (InterruptedException interrupted) {
+                        Thread.currentThread().interrupt();
+                        throw new IllegalStateException("Lock holder interrupted", interrupted);
+                    }
+                }));
+
+        try {
+            assertTrue(accountLockAcquired.await(10, TimeUnit.SECONDS),
+                    "The competing transaction must hold the source account row lock");
+
+            assertThrows(DataAccessException.class, () ->
+                    new TransactionTemplate(transactionManager).executeWithoutResult(status -> {
+                        jdbcTemplate.execute("SET LOCAL lock_timeout = '250ms'");
+                        orchestrationService.execute(
+                                request(SOURCE_CUSTOMER, "atomic-lock-timeout", "100.00"));
+                    }));
+        } finally {
+            releaseAccountLock.countDown();
+            lockHolder.get(10, TimeUnit.SECONDS);
+            executor.shutdownNow();
+            assertTrue(executor.awaitTermination(10, TimeUnit.SECONDS));
+        }
+
+        assertNoTransferSideEffects();
+        assertBalance(SOURCE_ACCOUNT, "500.00");
+        assertBalance(DESTINATION_ACCOUNT, "0.00");
     }
 
     @Test
