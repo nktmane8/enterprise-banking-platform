@@ -1,5 +1,7 @@
 # Application Security — Interview Questions and Model Answers
 
+**Repository boundary:** the platform has simulated JWT/Spring Security coverage, but a real trusted external identity-provider/JWKS integration and production security operations are not established. This guide explains general security concepts and must not be read as a production certification claim.
+
 Security decisions must be enforced at trusted boundaries and at the resource that owns the data. Examples are educational and use synthetic identities.
 
 ## Explain JWT structure and validation
