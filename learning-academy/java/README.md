@@ -14,7 +14,7 @@ This track is a sequential, hands-on Java curriculum. The primary goal is to und
 | 6 | Generics and type erasure | Merged in PR #69; learner practice pending | Design type-safe APIs and understand runtime limitations |
 | 7 | Lambdas, functional interfaces and method references | Merged in PR #82; learner practice pending | Pass behaviour as a value and compose small, testable policies |
 | 8 | Stream API and collectors | Merged in PR #84; exact-head Java 17/21 CI passed | Understand pipelines, laziness, parallelism and collector contracts |
-| 9 | Optional and null-safety | Planned | Model absence without overusing Optional |
+| 9 | Optional and null-safety | Added on branch `learning/java-optional-null-safety-2026-12-21`; learner practice pending | Model expected absence clearly and keep failure semantics explicit |
 | 10 | Records, sealed classes, pattern matching and modern Java | Planned | Apply Java 17 language features appropriately |
 | 11 | JVM runtime and memory model | Existing lesson; review required | Understand heap, stack, metaspace, JIT and GC |
 | 12 | Concurrency and Java Memory Model | Planned | Reason about visibility, ordering, atomicity and happens-before |
