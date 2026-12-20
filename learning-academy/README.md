@@ -110,6 +110,8 @@ Executable Java labs live in the separate java-learning-labs Maven project. The 
 
 ### Data Structures and Algorithms
 
+- [DSA Track Index](dsa/README.md) — learning sequence and evidence contract.
+- [Coding Patterns, Formula Reference and Interview Question Map](dsa/coding-patterns-and-formula-reference.md) — common patterns, formulas, task mapping and expected model questions.
 - [Lesson 01 — Breadth-First Search (graph algorithm)](dsa/lesson-01-breadth-first-search.md)
 - [Lesson 02 — Depth-First Search](dsa/lesson-02-depth-first-search.md)
 
