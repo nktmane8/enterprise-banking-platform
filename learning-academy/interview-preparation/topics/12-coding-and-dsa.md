@@ -16,6 +16,12 @@ For pattern selection, reusable formulas, the 36-task concept map and expected m
 8. State time and auxiliary-space complexity.
 9. Discuss alternatives and production constraints.
 
+
+**Further question: How do you know an optimization is actually better?**
+
+Prove that it preserves the required result, derive time and space complexity, then benchmark representative inputs. Include constants, allocation, cache locality and worst-case distributions; asymptotic improvement alone may not help small or skewed workloads.
+
+
 ## Reverse a string while preserving whitespace positions
 
 Use two pointers. The left pointer skips whitespace at its original position; the right pointer does the same. Swap only non-whitespace characters.
@@ -45,6 +51,12 @@ static String reverseKeepingSpaces(String input) {
 
 Time O(n), auxiliary space O(n) for the code-point array. This handles supplementary code points without splitting surrogate pairs, but it does not preserve full grapheme clusters (for example, a base letter plus combining mark). Only literal ASCII spaces remain fixed; tabs/newlines are treated as movable code points, matching the master interview-bank example.
 
+
+**Further question: Does reversing a Java String reverse user-perceived characters correctly?**
+
+Not necessarily. String indexes UTF-16 code units, so naive char reversal can split surrogate pairs and combining sequences. If the requirement is Unicode code-point reversal, iterate by code point; if it is grapheme-cluster reversal, use a Unicode text segmentation library and define locale/normalization expectations.
+
+
 ## Find the largest prime factor
 
 Repeatedly divide by the smallest factor. First remove factor 2, then test odd divisors while divisor <= n/divisor (avoids overflow from divisor*divisor). The remaining n greater than 1 is prime.
@@ -70,6 +82,12 @@ static long largestPrimeFactor(long value) {
 ```
 
 Time O(√n) worst case, O(1) auxiliary space. Test prime input, powers of two, repeated factors and large values. The method accepts positive long values only; the result for 1 is undefined and rejected.
+
+
+**Further question: How do you avoid overflow in the factorization loop?**
+
+Use a loop condition such as divisor <= n / divisor rather than divisor * divisor <= n, which can overflow. Define behaviour for values below two and handle the signed minimum integer carefully if negative input is accepted.
+
 
 ## Frequency map and top K frequent values
 
