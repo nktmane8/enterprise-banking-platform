@@ -431,12 +431,12 @@ class PostgresMessagingReconciliationTest {
     void reconciliationUsesOneRepeatableReadSnapshotWhilePostingCommitsConcurrently() throws Exception {
         jdbcTemplate.execute("""
                 CREATE OR REPLACE FUNCTION delay_reconciliation_snapshot_test()
-                RETURNS trigger LANGUAGE plpgsql AS $
+                RETURNS trigger LANGUAGE plpgsql AS $$
                 BEGIN
                     PERFORM pg_sleep(1.5);
                     RETURN NEW;
                 END;
-                $;
+                $$;;
                 """);
         jdbcTemplate.execute("""
                 CREATE TRIGGER trg_delay_reconciliation_snapshot_test
