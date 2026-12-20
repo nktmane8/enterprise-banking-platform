@@ -50,6 +50,12 @@ class TransferService {
 
 Keep transactions short, use explicit boundaries at application-service methods, and handle external effects with an outbox/idempotent workflow rather than assuming one annotation makes a distributed workflow atomic.
 
+
+**Further question: Why does self-invocation bypass @Transactional, and how would you fix it?**
+
+Spring's default proxy mode intercepts calls entering through the proxy. A method calling another method on this from the same instance does not cross that proxy, so the inner annotation is not applied. Move the transactional operation to another bean, call through an injected proxy where appropriate, or use AspectJ weaving only when its additional complexity is justified.
+
+
 ## REQUIRED versus REQUIRES_NEW; explain isolation
 
 `REQUIRED` joins an existing transaction or creates one if none exists. `REQUIRES_NEW` suspends the current transaction and starts an independent transaction; it can commit even if the outer transaction later rolls back. It may require another database connection while the outer transaction is suspended, so excessive use can exhaust the pool.
@@ -57,6 +63,12 @@ Keep transactions short, use explicit boundaries at application-service methods,
 Isolation is enforced by the database and determines which concurrent changes a transaction can observe. READ COMMITTED, REPEATABLE READ and SERIALIZABLE differ by database implementation; names alone do not guarantee identical behaviour across vendors. Understand dirty reads, non-repeatable reads, phantom reads and write skew. A higher isolation level may increase locking, retries or serialization failures.
 
 Use optimistic versioning for low-contention updates; use database constraints/conditional updates or pessimistic locks when invariants require serialization. Never assume that reading a balance and later writing a new balance is safe under concurrent requests without an atomic guard.
+
+
+**Further question: How can REQUIRES_NEW cause connection-pool exhaustion?**
+
+The outer transaction may retain its connection while the inner transaction obtains another. Under concurrency, nested work can consume more connections than the pool can supply and block threads waiting for connections. Keep independent transactions rare, bound concurrency, size pools from measured demand and consider whether an outbox or after-commit workflow is more appropriate.
+
 
 ## Propagation options beyond REQUIRED
 
@@ -69,6 +81,12 @@ Use optimistic versioning for low-contention updates; use database constraints/c
 
 Select propagation based on business atomicity, not convenience. REQUIRES_NEW is not a general fix for rollback surprises; it can persist partial state that contradicts the outer operation.
 
+
+**Further question: Which anomalies can remain under READ COMMITTED?**
+
+A transaction can see different committed values on repeated reads, and concurrent predicate-based operations can produce non-repeatable reads or phantoms depending on the database. Isolation semantics are vendor-specific; consult the database's documented implementation and test the actual invariant rather than relying only on the isolation label.
+
+
 ## Servlet Filter versus Spring MVC Interceptor
 
 A Servlet Filter runs in the servlet container chain and can wrap request/response before DispatcherServlet. It is suitable for cross-cutting HTTP concerns such as security-chain processing, correlation IDs, request wrappers and coarse request logging. A HandlerInterceptor runs inside Spring MVC around handler execution and has access to handler metadata; it is useful for MVC-specific concerns.
@@ -80,6 +98,12 @@ Spring Security is implemented through a filter chain. Do not replace authentica
 Spring singleton means one instance per bean definition per ApplicationContext, not one instance across all pods. Prototype means a new instance each time the container resolves the bean; injecting a prototype directly into a singleton resolves it once during singleton construction, so the singleton retains that one instance.
 
 To obtain a fresh prototype on demand, inject `ObjectProvider<PrototypeBean>`, `ObjectFactory` or use method injection with `@Lookup`. Prefer stateless singleton services and explicit factories for request/job-scoped mutable objects. Scope does not make a bean thread-safe.
+
+
+**Further question: When would you use ObjectProvider rather than @Lazy?**
+
+ObjectProvider makes deferred or repeated lookup explicit at the injection point and supports optional/streamed access to beans. @Lazy defers initialization or proxy resolution more broadly. Prefer constructor injection for required dependencies; use deferred lookup only to address a real lifecycle or optional-dependency need, not to hide a circular design.
+
 
 ## How do you create a custom validation annotation?
 
@@ -99,6 +123,12 @@ Spring AOP commonly uses JDK dynamic proxies for interfaces or CGLIB subclass pr
 
 When behaviour does not trigger, verify bean registration, proxy type, call path, method visibility, transaction manager and advisor ordering. AspectJ weaving has different capabilities but adds build/runtime complexity.
 
+
+**Further question: How would you diagnose a bean that exists but is not being proxied?**
+
+Check whether the call crosses the Spring-managed proxy, whether the bean is eligible for proxying, whether the method is interceptable for the chosen proxy strategy, and whether self-invocation or manual construction bypasses the container. Inspect the runtime bean class and enable focused AOP diagnostics rather than assuming the annotation guarantees interception.
+
+
 ## Production considerations
 
 - Configure connection pools from measured concurrency and database capacity; pool size is not a throughput knob by itself.
@@ -109,11 +139,8 @@ When behaviour does not trigger, verify bean registration, proxy type, call path
 - Keep secrets outside source and container images; use an external secret store or orchestrator secret integration.
 - Test proxy/transaction behaviour with integration tests against the real database engine where semantics matter.
 
-## Senior/Staff/Architect follow-ups
 
-1. Why does self-invocation bypass @Transactional and how would you refactor it?
-2. How can REQUIRES_NEW cause connection-pool exhaustion?
-3. Which anomalies can remain under READ COMMITTED, and how do database vendors differ?
-4. How would you coordinate a database write with Kafka publication safely?
-5. When would you use ObjectProvider rather than @Lazy?
-6. How would you diagnose a bean that exists but is not being proxied?
+**Further question: How would you coordinate a database write with Kafka publication safely?**
+
+Write the domain change and an outbox record in the same database transaction. A separate publisher sends the event and records delivery progress; consumers use durable idempotency because publication and consumption can be repeated. Do not assume a database transaction and Kafka send are one atomic transaction.
+
