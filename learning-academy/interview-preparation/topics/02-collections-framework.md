@@ -12,6 +12,12 @@ Examples target Java 17. Complexity below describes expected or worst-case behav
 
 Choose by required semantics, not by microbenchmark alone. A TreeMap comparator must be consistent with equals if Map's general contract is to be preserved. Null keys are not supported with natural ordering; a custom comparator may define a null policy. LinkedHashMap access-order mode changes iteration order on access and is not automatically thread-safe.
 
+
+**Further question: How do you choose between HashMap, LinkedHashMap and TreeMap?**
+
+Use HashMap when key lookup is primary and iteration order is irrelevant; LinkedHashMap when insertion or access order matters; and TreeMap when sorted-key navigation or range queries are required. Compare expected O(1) hashing with O(log n) tree operations and include memory and ordering requirements.
+
+
 ## How does HashMap work internally?
 
 **Model answer**
@@ -44,6 +50,12 @@ Inspect key hashCode distribution, collision rates and allocation/profile data w
 TreeMap is a red-black binary search tree. The comparator (or natural ordering) determines key placement. Red-black balancing maintains logarithmic tree height through recolouring and rotations after insertions/deletions. Therefore search, insertion and deletion are O(log n); full traversal is O(n).
 
 It is useful for ordered keys and range operations such as `subMap`, `headMap`, `tailMap`, `floorEntry` and `ceilingEntry`. It is not a hash map: it pays O(log n) for ordering and generally allocates node objects. A comparator that returns zero for distinct objects causes TreeMap to treat them as the same key, even if `equals` says otherwise.
+
+
+**Further question: What must a comparator guarantee?**
+
+It must impose a consistent total ordering for the keys used by the map. If compare(a,b) returns zero, TreeMap treats the keys as the same map key even if equals() says they differ. Keep comparator behaviour stable while keys are stored and make it consistent with equals when practical.
+
 
 ## How does ConcurrentHashMap support concurrent access?
 
@@ -101,6 +113,12 @@ ConcurrentHashMap supports concurrent retrievals and more granular update coordi
 
 Neither choice automatically protects invariants involving other objects or database state.
 
+
+**Further question: Does synchronizedMap make iteration automatically safe?**
+
+No. The caller must synchronize on the returned map while iterating its views, following the wrapper's documented protocol. ConcurrentHashMap instead provides weakly consistent iterators that tolerate concurrent updates without requiring a whole-map external lock.
+
+
 ## When should you use LinkedHashMap for an LRU cache?
 
 **Model answer**
@@ -137,6 +155,12 @@ Use a cache implementation with explicit expiry and weight-based eviction rather
 **Model answer**
 
 HashSet is backed by a HashMap and offers expected O(1) add/contains/remove with no order guarantee. TreeSet is backed by a NavigableMap (typically TreeMap), keeps elements sorted and costs O(log n) for basic operations. Both rely on stable equality/ordering semantics. TreeSet comparator equality (compare returns zero) defines uniqueness, which can differ from equals.
+
+
+**Further question: How does TreeSet decide whether two elements are duplicates?**
+
+TreeSet uses its comparator or natural ordering; elements comparing as zero are treated as the same set element. If ordering is inconsistent with equals, the set's behaviour can surprise callers. HashSet instead relies on hashCode and equals.
+
 
 ## What happens if equals() is overridden but hashCode() is not?
 
