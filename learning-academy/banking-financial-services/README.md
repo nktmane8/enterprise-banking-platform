@@ -31,7 +31,10 @@ Each concept page must link to authoritative source material. Regulatory require
 - [08. Atomic internal transfer orchestration](08-atomic-transfer-orchestration.md)
 - [09. Outbox, inbox and ledger reconciliation](09-outbox-inbox-reconciliation.md)
 - [10. Internal transfer REST API and authenticated command boundary](10-internal-transfer-rest-api.md)
-- [11. Transactional, append-only ledger posting](11-transactional-ledger-posting.md)
+- [11A. Transactional, append-only ledger posting](11-transactional-ledger-posting.md)
+- [11B. Webhook subscriptions and event contracts](11-webhook-subscriptions-and-event-contracts.md)
+
+> The two legacy filenames retain the `11-` prefix, but their learner-facing sequence labels are 11A and 11B. Stable registry IDs and paths are unchanged.
 - Banking history, evolution, purpose and economic role
 - Financial system: institutions, markets, instruments, infrastructure and regulators
 - Commercial banks, small finance banks, payments banks, cooperative banks, RRBs, NBFCs and fintechs
