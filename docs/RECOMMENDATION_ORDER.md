@@ -34,15 +34,16 @@
 | 1 | GOV-001 | Governance | Establish this recommendation order, claim protocol and Git workflow guide; reconcile contributor instructions and progress tracker. | PR #98 merged; current main inspected | P0 | **Done** |
 | 2 | ARCH-001 | Architecture | Perform evidence-based architecture and SOLID audit: module boundaries, dependency direction, domain/application/infrastructure separation, patterns, transaction ownership, security and testability. Produce findings and ADR candidates; do not refactor blindly. | GOV-001 | P0 | **Done** |
 | 3 | P0-DOC-01 | Governance | Publish the evidence-backed P0 readiness matrix, reconcile stale architecture/progress records and close issue #88 documentation evidence. | GOV-001; ARCH-001; application P0 issue #88 | P0 | **Done** |
-| 4 | ACADEMY-001 | Academy | Reconcile every skills-matrix concept against the canonical lesson registry; validate prerequisites, duplicate coverage, missing foundations and official sources. | GOV-001, ARCH-001, PR #98 registry merged | P0 | **In progress** |
-| 5 | JAVA-001 | Java Labs | Complete the ordered Java/JVM/Core Java foundations with executable Java 17 labs, tests, edge cases and verified explanations. | GOV-001; Academy prerequisite map | P1 | Not started |
-| 6 | BANK-001 | Banking | Close domain foundation gaps: Money/currency, account/customer lifecycle, ledger invariants, authorization and domain error model. | ARCH-001 | P1 | Not started |
-| 7 | BANK-002 | Banking | Complete end-to-end simulated banking journeys and API contracts with authorization, idempotency and failure-path tests. | BANK-001 | P1 | Not started |
-| 8 | REL-001 | Reliability | Deepen persistence and distributed reliability: PostgreSQL transactions/locking, outbox/inbox, Kafka retries/DLT, reconciliation and observability. | BANK-002; ARCH-001 | P1 | Not started |
-| 9 | WEB-001 | Frontend | Complete React/TypeScript workflows against stable API contracts, including accessibility and UI/E2E tests. | BANK-002 | P2 | Not started |
-| 10 | OPS-001 | Platform | Complete Docker/local Kubernetes/CI operational learning; add AWS learning exercises only where justified. No production deployment. | REL-001; WEB-001 | P2 | Not started |
-| 11 | MS-001 | Architecture | Teach and prototype microservices decomposition only after modular boundaries, ownership and distributed failure semantics are mature. Keep the current app labelled modular monolith until actually decomposed. | ARCH-001, REL-001, OPS-001 | P2 | Not started |
-| 12 | QA-001 | Quality | Run the P0-only readiness gate: trace all P0 criteria to source/tests/PR/commit/CI, reconcile docs and residual risks. Reserve final P0–P10 acceptance for later closeout after those phases are delivered. | GOV-001, ARCH-001, P0-DOC-01, ACADEMY-001, application P0 issue #88 | P0 gate | **Blocked** |
+| 4 | P0-REPO-01 | Repository controls | Enable enforced `main` protection, block deletion/non-fast-forward updates and require all Academy/Java 17/21 CI checks. | GOV-001; repository administrator action | P0 | **Blocked** |
+| 5 | ACADEMY-001 | Academy | Reconcile every skills-matrix concept against the canonical lesson registry; validate prerequisites, duplicate coverage, missing foundations and official sources. | GOV-001, ARCH-001, PR #98 registry merged | P0 | **In progress** |
+| 6 | JAVA-001 | Java Labs | Complete the ordered Java/JVM/Core Java foundations with executable Java 17 labs, tests, edge cases and verified explanations. | GOV-001; Academy prerequisite map | P1 | Not started |
+| 7 | BANK-001 | Banking | Close domain foundation gaps: Money/currency, account/customer lifecycle, ledger invariants, authorization and domain error model. | ARCH-001 | P1 | Not started |
+| 8 | BANK-002 | Banking | Complete end-to-end simulated banking journeys and API contracts with authorization, idempotency and failure-path tests. | BANK-001 | P1 | Not started |
+| 9 | REL-001 | Reliability | Deepen persistence and distributed reliability: PostgreSQL transactions/locking, outbox/inbox, Kafka retries/DLT, reconciliation and observability. | BANK-002; ARCH-001 | P1 | Not started |
+| 10 | WEB-001 | Frontend | Complete React/TypeScript workflows against stable API contracts, including accessibility and UI/E2E tests. | BANK-002 | P2 | Not started |
+| 11 | OPS-001 | Platform | Complete Docker/local Kubernetes/CI operational learning; add AWS learning exercises only where justified. No production deployment. | REL-001; WEB-001 | P2 | Not started |
+| 12 | MS-001 | Architecture | Teach and prototype microservices decomposition only after modular boundaries, ownership and distributed failure semantics are mature. Keep the current app labelled modular monolith until actually decomposed. | ARCH-001, REL-001, OPS-001 | P2 | Not started |
+| 13 | QA-001 | Quality | Run the P0-only readiness gate: trace all P0 criteria to source/tests/PR/commit/CI, reconcile docs and residual risks. Reserve final P0–P10 acceptance for later closeout after those phases are delivered. | GOV-001, ARCH-001, P0-DOC-01, P0-REPO-01, ACADEMY-001, application P0 issue #88 | P0 gate | **Blocked** |
 
 ## Active claims
 
