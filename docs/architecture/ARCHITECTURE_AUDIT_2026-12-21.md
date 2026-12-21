@@ -88,7 +88,9 @@ The application transaction coordinates idempotency reservation, account row loc
 ## 5. Verification status
 
 - Static source, POM, Liquibase, test tree, ADR and diagram inspection: completed for the scoped slice.
-- Application unit tests during this documentation audit: not run; no application code changed.\n- PR #109 exact-head CI: run #50824162527 passed all four Java 17/21 unit and full-verification jobs.\n- Post-merge main CI: run #50828073655 passed all four Java 17/21 unit and full-verification jobs.
+- Application unit tests during this documentation audit: not run; no application code changed.
+- PR #109 exact-head CI: run #50824162527 passed all four Java 17/21 unit and full-verification jobs.
+- Post-merge main CI: run #50828073655 passed all four Java 17/21 unit and full-verification jobs.
 - PostgreSQL/Kafka integration tests during this audit: not run.
 - Existing GitHub Actions baseline at inspected main: Java 17/21 unit gates and full verification passed in run [#50754627841](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50754627841). This is historical baseline evidence, not a test of this audit branch.
 - Production readiness: not assessed and not claimed.
