@@ -111,17 +111,17 @@ def validate_local_markdown_links(errors: list[str]) -> None:
     """Validate relative links in the Academy indexes and evidence artifacts."""
     files = [
         ROOT / "docs/TECHNICAL_SKILLS_MATRIX.md",
-        ROOT / "learning-academy/README.md",
         ROOT / "learning-academy/LESSON_REGISTRY.md",
         ROOT / "learning-academy/CONCEPT_DEPENDENCY_MAP.md",
-        ROOT / "learning-academy/curriculum/README.md",
         ROOT / "learning-academy/curriculum/OVERPACKED_PLACEHOLDER_REVIEW.md",
         ROOT / "learning-academy/REFERENCES_AND_VERSION_BASELINE.md",
         ROOT / "learning-academy/IMPLEMENTATION_EVIDENCE_MAP.md",
-        ROOT / "learning-academy/banking-financial-services/README.md",
-        ROOT / "learning-academy/curriculum/spring-ecosystem/README.md",
-        ROOT / "learning-academy/curriculum/spring-ecosystem/lesson-05-spring-ai.md",
     ]
+    # Every track index participates in the same canonical navigation contract.
+    files.extend((ROOT / "learning-academy").rglob("README.md"))
+    files.extend([
+        ROOT / "learning-academy/curriculum/spring-ecosystem/lesson-05-spring-ai.md",
+    ])
     for source in files:
         if not source.is_file():
             errors.append(f"Link-check source file missing: {source.relative_to(ROOT)}")
