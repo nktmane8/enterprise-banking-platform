@@ -80,6 +80,41 @@ def registry_catalog() -> tuple[dict[str, str], dict[str, set[str]], dict[str, s
     return paths, graph, aliases
 
 
+
+def validate_registry_concepts(aliases: dict[str, str], errors: list[str]) -> None:
+    """Reject duplicate canonical lesson titles unless explicitly aliased."""
+    titles: dict[str, list[str]] = defaultdict(list)
+    statuses: dict[str, str] = {}
+    for line in REGISTRY.read_text(encoding="utf-8").splitlines():
+        if not line.startswith("|") or "---" in line:
+            continue
+        cells = markdown_cells(line)
+        if len(cells) < 6 or not cells[0].startswith("`"):
+            continue
+        identifier = cells[0].strip("`")
+        if not ID_PATTERN.fullmatch(identifier) or identifier.startswith("GAP-"):
+            continue
+        normalized = re.sub(r"[^a-z0-9]+", " ", cells[1].lower()).strip()
+        titles[normalized].append(identifier)
+        statuses[identifier] = cells[4]
+    for normalized, identifiers in titles.items():
+        if len(identifiers) > 1:
+            approved = all(
+                identifier in aliases
+                or identifier in aliases.values()
+                for identifier in identifiers
+            )
+            if not approved:
+                errors.append(
+                    f"Duplicate canonical lesson concept without explicit alias: "
+                    f"{normalized} -> {sorted(identifiers)}"
+                )
+    for alias, canonical in aliases.items():
+        if "alias" not in statuses.get(alias, "").lower():
+            errors.append(f"Alias registry row is not marked Alias: {alias}")
+        if alias == canonical:
+            errors.append(f"Alias points to itself: {alias}")
+
 def validate_acyclic(graph: dict[str, set[str]], known: set[str], errors: list[str]) -> None:
     for node, dependencies in graph.items():
         for dependency in dependencies:
@@ -229,6 +264,7 @@ def main() -> int:
             errors.append(f"Alias points to itself: {alias}")
 
     validate_acyclic(graph, known, errors)
+    validate_registry_concepts(aliases, errors)
     validate_local_markdown_links(errors)
 
     # Registry lesson paths must all resolve, not only the paths used by the matrix.
@@ -249,6 +285,7 @@ def main() -> int:
     print(f"- canonical registry IDs: {len(known)}")
     print(f"- explicit gap mappings in crosswalk: {gap_count}")
     print(f"- aliases: {len(aliases)}")
+    print("- duplicate canonical concepts: none without an explicit alias")
     print("- prerequisites: all references resolve; graph is acyclic")
     print("- registry and crosswalk canonical paths: all resolve")
     print("- Academy local Markdown links: all resolve")
