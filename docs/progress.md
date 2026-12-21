@@ -1,6 +1,6 @@
 # Project Progress Tracker
 
-Last reconciled: 2026-12-21 (main at `5db73caee119d154a42888d803f07dd9a2a89f8f`; PRs #95, #96 and #97 merged; PR #95 exact-head CI [#50678068189](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50678068189) passed Java 17/21 unit and full verification; post-merge main CI [#50678353209](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50678353209) passed all four Java 17/21 jobs)
+Last reconciled: 2026-12-21 (main at `89be857597d2123ddd5515373d92e0a88289e5ae`; PR #86 merged; post-merge main CI [#50685185514](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50685185514) passed all four Java 17/21 jobs; PR #102 reconciliation accounting-invariant tests are awaiting exact-head CI)
 Source of truth: this file on `main`. Legacy `docs/PROJECT_PROGRESS.md` and `docs/PROJECT_TRACKER.md` are historical snapshots; do not use them to infer current PR status. Update it in the same PR as meaningful project work.
 Rule: a topic is eligible to start only when every dependency is marked **Done**. **Unverified** is not Done.
 
@@ -9,11 +9,11 @@ Rule: a topic is eligible to start only when every dependency is marked **Done**
 | Item | Current value |
 |---|---|
 | Default branch | `main` |
-| Verified main commit at latest reconciliation | `5db73caee119d154a42888d803f07dd9a2a89f8f` |
+| Verified main commit at latest reconciliation | `89be857597d2123ddd5515373d92e0a88289e5ae` |
 | Java baseline | Java 17 |
 | Backend baseline | Spring Boot / Maven |
 | Test baseline | JUnit 5, Mockito; Testcontainers for integration tests |
-| Main CI at recorded commit | Java CI run [#50678353209](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50678353209) for `5db73cae` passed Java 17/21 unit gates and Java 17/21 full banking verification |
+| Main CI at recorded commit | Java CI run [#50685185514](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50685185514) for `89be8575` passed Java 17/21 unit gates and Java 17/21 full banking verification |
 | Project purpose | Learning platform only; no production deployment, real integrations or live financial activity |
 | Financial safety | Synthetic data only; disposable local/test infrastructure; no secrets or real PII |
 
@@ -404,3 +404,13 @@ Additional branches reported on 2026-12-19:
 ### Parallel execution rule
 
 Application P0 recovery and Academy authoring may proceed in parallel on isolated branches. Merge gates remain independent: application changes require exact-head tests and P0 evidence; Academy changes require registry consistency, source/version review, accurate implementation links and documentation CI. A green documentation build does not close application P0 work, and application CI does not establish learner mastery.
+
+
+## Reconciliation accounting-invariant coverage — 2026-12-21
+
+- PR [#86](https://github.com/nktmane8/enterprise-banking-platform/pull/86) is merged. It added four isolated reconciliation-service unit tests and separated Java 17/21 unit gates from full banking verification. Post-merge main CI [#50685185514](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50685185514) passed all four jobs.
+- Current follow-up: PR [#102](https://github.com/nktmane8/enterprise-banking-platform/pull/102), branch `test/reconciliation-category-currency-invariants-2026-12-21`, head `6419885ffcd0fa76c4f1f09968b9322b9b9fc6fb`.
+- Added PostgreSQL integration coverage for currency isolation on a shared ledger subaccount and normal-balance calculation across ASSET, LIABILITY, EQUITY, INCOME and EXPENSE. Tests use synthetic journal entries and account rows only.
+- No production SQL, ledger posting behaviour or schema changed. Existing unit-test gates must pass on Java 17 and Java 21 before the full PostgreSQL/Kafka Testcontainers verification jobs can start.
+- Exact-head CI [#50708692608](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50708692608) was queued/running when this tracker update was authored. Do not mark the new integration tests passed until both full-verification matrix jobs finish successfully.
+- This test-only slice verifies reconciliation query invariants; it does not prove all ledger-account mappings, multi-tenant isolation, multi-ledger reconciliation or production operational readiness.
