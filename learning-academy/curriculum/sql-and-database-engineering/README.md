@@ -9,3 +9,5 @@
 - [Lesson 05 — jOOQ type-safe SQL and complex queries](lesson-05-jooq-type-safe-sql-and-complex-queries.md)
 - [Lesson 06 — MongoDB, DynamoDB, OpenSearch and PostgreSQL full-text search](lesson-06-mongodb-dynamodb-opensearch-and-postgresql-full-text-search.md)
 - [Lesson 07 — Banking data integrity, concurrent debits, ledger, reconciliation and history](lesson-07-banking-data-integrity-concurrent-debits-ledger-reconciliation-and-history.md)
+
+> **Traceability:** [149-row skills-matrix crosswalk](../../SKILLS_MATRIX_CROSSWALK.csv) · [canonical lesson registry](../../LESSON_REGISTRY.md) · [authoritative references and version baseline](../../REFERENCES_AND_VERSION_BASELINE.md). This index is navigation, not evidence that its placeholders are authored, reviewed, implemented or operationally validated.
