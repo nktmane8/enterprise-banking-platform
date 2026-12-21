@@ -9,3 +9,5 @@
 - [Lesson 05 — StatefulSets, Jobs, storage, networking and policies](lesson-05-statefulsets-jobs-storage-networking-and-policies.md)
 - [Lesson 06 — Helm, rollout, rollback and troubleshooting](lesson-06-helm-rollout-rollback-and-troubleshooting.md)
 - [Lesson 07 — Linux, shell, networking, certificates and troubleshooting](lesson-07-linux-shell-networking-certificates-and-troubleshooting.md)
+
+> **Traceability:** [149-row skills-matrix crosswalk](../../SKILLS_MATRIX_CROSSWALK.csv) · [canonical lesson registry](../../LESSON_REGISTRY.md) · [authoritative references and version baseline](../../REFERENCES_AND_VERSION_BASELINE.md). This index is navigation, not evidence that its placeholders are authored, reviewed, implemented or operationally validated.
