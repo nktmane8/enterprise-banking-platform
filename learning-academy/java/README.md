@@ -47,3 +47,7 @@ The labs are intentionally separate from the simulated Spring Boot application. 
 ## Existing domain-oriented Java lessons
 
 The money/currency and account-lifecycle lessons are useful domain examples, but they do not replace the sequential Core Java curriculum. See the links in the Learning Academy index.
+
+## Registry and traceability
+
+See the [149-row skills-matrix crosswalk](../SKILLS_MATRIX_CROSSWALK.csv), [canonical lesson registry](../LESSON_REGISTRY.md) and [authoritative references/version baseline](../REFERENCES_AND_VERSION_BASELINE.md). This index is navigation only; consult the matrix's independent Learning, Application and Operations statuses before treating a topic as complete.
