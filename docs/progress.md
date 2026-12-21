@@ -478,7 +478,7 @@ Application P0 recovery and Academy authoring may proceed in parallel on isolate
 - **Status:** In progress; implementation is isolated on `academy/academy-001-crosswalk-2026-12-21-r2`, based on main `16d2e83143d18900de097d7e17ba7843b7cf2de2`.
 - Added `learning-academy/SKILLS_MATRIX_CROSSWALK.csv` with 149 matrix rows, preserving Learning/Application/Operations status independently. Each row maps to one registry ID/path or an explicit gap.
 - Expanded `learning-academy/LESSON_REGISTRY.md` with 20 additional explicit crosswalk gaps, prerequisite edges and a canonical alias for Spring AI (`CURR-SPRING-05` → `CURR-AI-02`).
-- Added `learning-academy/REFERENCES_AND_VERSION_BASELINE.md`, `learning-academy/IMPLEMENTATION_EVIDENCE_MAP.md` and `learning-academy/curriculum/OVERPACKED_PLACEHOLDER_REVIEW.md`.
+- Added `learning-academy/REFERENCES_AND_VERSION_BASELINE.md`, `learning-academy/IMPLEMENTATION_EVIDENCE_MAP.md` and `learning-academy/curriculum/OVERPACKED_PLACEHOLDER_REVIEW.md`; refreshed `docs/P0_READINESS_AUDIT_2026-12-21.md` with PR #111 and issue #88 closeout evidence.
 - Resolved the banking lesson display collision as 11A/11B while retaining stable IDs and legacy paths.
-- Added `scripts/academy/validate_academy_registry.py` and an Academy validation job in `.github/workflows/ci.yml`. Validation and CI are pending on the PR head; no pass is claimed yet.
+- Added `scripts/academy/validate_academy_registry.py` and an Academy validation job in `.github/workflows/ci.yml`. The validator passed on earlier PR head `514fb74278d863c4c8c428a1f440e59636a89b79` in CI #50851081585, including local Markdown link checks. The P0 audit report was then refreshed; the final head must rerun the validator and Java CI before merge.
 - P0 QA-001 remains Blocked until ACADEMY-001 is validated, reviewed, merged and post-merge verified. No P1/P2 work is authorized.
