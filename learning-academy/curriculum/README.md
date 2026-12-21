@@ -2,7 +2,8 @@
 
 > This curriculum is the sequential index for requested topics. Some entries are authored lessons and others remain intentionally blank placeholders. Use the technical skills matrix and project tracker to distinguish planned, partial and completed learning.
 
-**Unstarted lesson placeholders:** 103 (audited 2026-12-21; see [Academy Baseline Audit](../ACADEMY_BASELINE_AUDIT.md)).
+**Unstarted lesson placeholders:** 103 (audited 2026-12-21; see [Academy Baseline Audit](../ACADEMY_BASELINE_AUDIT.md)).  
+**Topic traceability:** [149-row Skills Matrix Crosswalk](../SKILLS_MATRIX_CROSSWALK.csv) · [Versioned primary references](../REFERENCES_AND_VERSION_BASELINE.md) · [Overpacked placeholder review](OVERPACKED_PLACEHOLDER_REVIEW.md).
 
 ## 1. Java 17, JVM and performance
 
