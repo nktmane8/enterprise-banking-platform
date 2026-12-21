@@ -481,4 +481,14 @@ Application P0 recovery and Academy authoring may proceed in parallel on isolate
 - Added `learning-academy/REFERENCES_AND_VERSION_BASELINE.md`, `learning-academy/IMPLEMENTATION_EVIDENCE_MAP.md` and `learning-academy/curriculum/OVERPACKED_PLACEHOLDER_REVIEW.md`; refreshed `docs/P0_READINESS_AUDIT_2026-12-21.md` with PR #111 and issue #88 closeout evidence.
 - Resolved the banking lesson display collision as 11A/11B while retaining stable IDs and legacy paths. Reconciled all 18 curriculum track README indexes plus Java, BFS, DSA, Spring, Messaging, Cloud/Platform, Leadership, Interview and Production Engineering indexes to the canonical crosswalk and source register.
 - Added `scripts/academy/validate_academy_registry.py` and an Academy validation job in `.github/workflows/ci.yml`. The validator passed on earlier PR head `514fb74278d863c4c8c428a1f440e59636a89b79` in CI #50851081585. After adding all track indexes, it passed again on head `11191578428a206b9f20b69dad91e0f7cec362e7` in CI #50851875479, including every Academy README/local link. The P0 audit report and claim scope were then refreshed; the final head must rerun the validator and Java CI before merge.
-- P0 QA-001 remains Blocked until ACADEMY-001 is validated, reviewed, merged and post-merge verified. No P1/P2 work is authorized.
+- P0 QA-001 remains Blocked until ACADEMY-001 is validated, reviewed, merged and post-merge verified, and P0-REPO-01 main protection is enabled and verified. No P1/P2 work is authorized.
+
+
+## P0-REPO-01 — main branch protection enforcement — 2026-12-21
+
+- **Status:** Blocked; repository administrator action required. Issue [#113](https://github.com/nktmane8/enterprise-banking-platform/issues/113).
+- Verified on main `16d2e83143d18900de097d7e17ba7843b7cf2de2`: `main.protected=false`; branch protection `enabled=false`; required status checks are empty.
+- Ruleset #29976079 (deletion/non-fast-forward protection) and ruleset #30099082 ("Never delete main", PR/status rules) both report `enforcement=disabled`.
+- The connected GitHub interface can inspect rulesets but cannot change enforcement. A repository administrator must enable the controls in Settings → Rules → Rulesets.
+- Required checks should include Academy registry/crosswalk validation and Java 17/21 unit plus Java 17/21 full banking verification. Verify API state after enabling; do not mark this item Done from UI intent alone.
+- QA-001 remains Blocked on both P0-REPO-01 and ACADEMY-001. No P1/P2 implementation is authorized.
