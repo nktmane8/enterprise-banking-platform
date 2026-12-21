@@ -1,4 +1,4 @@
-# BFS Lesson 11 — Webhook subscriptions and durable event contracts
+# BFS Lesson 11B — Webhook subscriptions and durable event contracts
 
 **Track:** Banking and Financial Services / Payments / Partner Integrations  
 **Baseline:** Java 17, Spring Boot, PostgreSQL 16  
