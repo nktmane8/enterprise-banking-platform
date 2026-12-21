@@ -1,0 +1,92 @@
+# P0 Readiness Audit — 2026-12-21
+
+- **Audit baseline:** `main` at `d5a0147a2cd6a5537b0cb39558c85da33414613b`
+- **Post-merge CI:** [run #50828073655](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50828073655), exact head `d5a0147a2cd6a5537b0cb39558c85da33414613b`, completed successfully; Java 17 unit, Java 21 unit, Java 17 full banking verification and Java 21 full banking verification all passed.
+- **Audit boundary:** learning-only simulated banking platform, synthetic data and disposable test infrastructure. This is not a production banking or regulatory certification.
+- **Decision:** **P0 gate NOT PASSED.** The application financial-correctness/recovery evidence is verified, and GOV-001/ARCH-001 are delivered. ACADEMY-001 remains incomplete; the final P0-only QA gate has not been executed. No P1/P2 implementation is authorized until that gate passes or an explicit exception is approved.
+
+## 1. P0 work-item acceptance matrix
+
+| ID | P0 requirement / acceptance scope | Status | Traceable implementation / documentation | PR / commit evidence | Test / CI evidence | Remaining gap |
+|---|---|---|---|---|---|---|
+| GOV-001 | Repository governance, task ordering, ownership claims, safe branch workflow and evidence-based DoD | **Done** | `AGENTS.md`; `docs/RECOMMENDATION_ORDER.md`; `docs/engineering/PARALLEL_BRANCH_WORKFLOW.md`; `docs/progress.md` | PR #103 merged `f6af92df7cae7194b9019f053bd6865c1e5c1ed9`; PR #104 merged `2875643b3a2020c9097f37544c864344108b2dd5`; PR #108 merged `a93208871d49b8f0c28d1f03cf2b2b48839f53dc` | Exact-head CI #50745980244; post-merge CI #50754627841; tracker reconciliation PR #108 | None for scoped governance deliverable. |
+| P0-APP-01 | Atomic internal transfer transaction; idempotency replay/conflict; account authorization/status/funds; concurrent overspend and lock ordering; rollback on journal failure | **Done** | `banking-platform/src/main/java/com/enterprisebanking/transfer/application/TransferOrchestrationService.java`; `banking-platform/src/test/java/com/enterprisebanking/transfer/application/PostgresTransferOrchestrationTest.java`; Liquibase transfer/ledger migrations | Core merged PRs: #14 `3cdb9c4d9d0eccb961b5a641af1987a439c78141`; #16 `477c621a6a0aba769879c52faf2ce8d745d47dca`; #17 `6fe90960b1b28eed9361515becba8fa57eeca427`; #19 `44c50d682b2680bf9f843cff7313d61be89da5ec`; #20 `b241b9b762e340b99c22edc129cc69e153dd63fd`; #21 `6c0e28d712ee09bed26473334f04fd06e935f8d6`; #66 `361c5a3948a73078a9d0ff703cb516922e1ed1e7`; #68 `44e0beac8c173cd9e76f50b870b89c2575113cb6`; #52 `30127b98c7ed233d1edf9d04d04e9aa573313aef`; recovery regression PR #95 merged `5db73caee119d154a42888d803f07dd9a2a89f8f` | PR #95 exact head `38534a014e2c1cec36777870075633e496217a21`, CI #50678068189; post-merge CI #50678353209. Both runs passed Java 17/21 unit and full verification. | Scoped acceptance covered by issue #88; no production certification implied. |
+| P0-APP-02 | Reconciliation uses a consistent database snapshot, records discrepancies, and never silently repairs account/ledger balances | **Done** | `banking-platform/src/main/java/com/enterprisebanking/reconciliation/ReconciliationService.java`; `banking-platform/src/test/java/com/enterprisebanking/messaging/PostgresMessagingReconciliationTest.java`; reconciliation tests in PR #102 | PR #22 merge `9ce26fb60443639c3b506e4817a89f23fe8d99a3`; PR #95 merge `5db73caee119d154a42888d803f07dd9a2a89f8f`; PR #102 merge `471c275997469d2728a6ad95b3ff6a3cd3bbb959` | PR #95 CI #50678068189 and post-merge #50678353209; PR #102 exact-head #50708751987 | Multi-tenant and multi-ledger reconciliation remain outside this P0 evidence slice. |
+| P0-APP-03 | Durable outbox lease fencing prevents stale worker acknowledgement, including worker-identity reuse | **Done** | `banking-platform/src/main/java/com/enterprisebanking/outbox/JdbcOutboxRepository.java`; `banking-platform/src/test/java/com/enterprisebanking/outbox/PostgresOutboxRepositoryLeaseTest.java` | PR #22 merge `9ce26fb60443639c3b506e4817a89f23fe8d99a3`; PR #51 merge `b7ba6371c60144248ce7d652985251f5ba0a6bab` | PR #51 contains the PostgreSQL lease test; P0 issue #88 records lease-fencing evidence; PR #95 full verification passed | Re-open only if a later regression invalidates this evidence. |
+| P0-APP-04 | Kafka DLT publication preserves event key/payload, propagates DLT send failure, and routes non-retryable first failures immediately | **Done** | `banking-platform/src/test/java/com/enterprisebanking/messaging/kafka/KafkaMessagingConfigurationTest.java`; Kafka broker-backed DLT integration tests | PR #23 merge `ec3aa5d4a670e1ef7776e284c135c519903b843f`; PR #53 merge `62f1985c6a0cf597affd8ff96fa965ef4924b0d4`; PR #92 merge `93eb09f31d094c397becb72ba0b8592ce452d24b`; recovery regression PR #95 merge `5db73caee119d154a42888d803f07dd9a2a89f8f` | PR #95 exact-head CI #50678068189 and post-merge #50678353209 passed both Java versions and full verification | DLT replay remains operator-controlled; no automatic replay claim. |
+| P0-APP-05 | JWT issuer/audience/token validation and transfer security-filter behaviour are regression-tested using a local test issuer; no claim of external IdP readiness | **Done** for local fixture scope | `banking-platform/src/test/java/com/enterprisebanking/security/JwtDecoderValidationTest.java`; `banking-platform/src/test/java/com/enterprisebanking/security/TransferSecurityFilterChainTest.java`; security configuration | PR #91 merge `3c79443559a0aedb2c576528a352390fe9bcf95b` and PR #95 merge `5db73caee119d154a42888d803f07dd9a2a89f8f` | PR #91 exact-head #50671610230; PR #95 exact-head #50678068189 and post-merge #50678353209 | External identity-provider/JWKS operations, production secrets and deployment remain explicitly unverified and prohibited by learning-only scope. |
+| P0-APP-06 | Recovery after uncertain HTTP response, actual transfer during repeatable-read reconciliation, Kafka first-failure DLT routing, PostgreSQL deadlock victim rollback and safe same-key retry | **Done** | `banking-platform/src/test/java/com/enterprisebanking/transfer/api/PostgresTransferHttpUncertainCommitTest.java`; `banking-platform/src/test/java/com/enterprisebanking/messaging/PostgresMessagingReconciliationTest.java`; `banking-platform/src/test/java/com/enterprisebanking/messaging/kafka/KafkaMessagingConfigurationTest.java`; `banking-platform/src/test/java/com/enterprisebanking/transfer/application/PostgresTransferOrchestrationTest.java` | PR #95 tested head `38534a014e2c1cec36777870075633e496217a21`, merge `5db73caee119d154a42888d803f07dd9a2a89f8f` | Exact-head CI #50678068189 and post-merge CI #50678353209; four jobs passed; full-verification jobs reported 247 tests each, zero failures/errors | None in the named regression scenarios. |
+| ARCH-001 | Scoped architecture/SOLID audit; evidence-backed findings, priorities and recommendations; no blind refactor | **Done** | `docs/architecture/ARCHITECTURE_AUDIT_2026-12-21.md`; `docs/architecture/README.md` | PR #109 tested head `52fdaed5c0734cc26b32f419496df0cc3100c255`; merged `d5a0147a2cd6a5537b0cb39558c85da33414613b` | Exact-head CI #50824162527; post-merge main CI #50828073655; all four Java 17/21 unit/full-verification jobs passed | Audit recommendations are not remediations. ARCH-F01 is P1; ARCH-F02–F05 are P2. Cross-ledger boundary BANK-001-FIN-001 is explicitly P1. Do not pull these into P0 without evidence-based reclassification. |
+| ACADEMY-001 | Map every skills-matrix concept to one canonical registry ID/path or explicit gap; reconcile prerequisites, duplicate coverage, missing foundations and official sources | **In progress** | `learning-academy/LESSON_REGISTRY.md`; `learning-academy/CONCEPT_DEPENDENCY_MAP.md`; `learning-academy/ACADEMY_BASELINE_AUDIT.md`; `docs/TECHNICAL_SKILLS_MATRIX.md` | PR #97 merged `8305fc8d2e112e294cfcafdf2028a962ac83047f`; PR #98 merged `5e337877737e47bc00a30eb941ac004b42d459bd` | Registry consistency checks described in PR #98; Java 17/21 CI #50677900835 passed on registry implementation commit `8b295fe526e6ecf150ea165a1565198e9167e2ca` | Registry explicitly says the final skills-matrix crosswalk is not complete; four foundation gaps remain; authored lessons are review-pending; banking lesson numbering collision remains; source/version and source/test/ADR cross-links are incomplete. Full ACADEMY-001 acceptance is not met. |
+| P0-DOC-01 | Reconcile the closed P0 issue #88 body with final tested SHA, exact-head CI, post-merge CI and canonical progress record | **In progress** | GitHub issue #88; `docs/progress.md`; `docs/P0_READINESS_AUDIT_2026-12-21.md` | PR #111 proposes the tracker/report reconciliation; no merge yet | PR #111 latest-head CI is queued; post-merge issue-body reconciliation not performed | Issue #88 still contains an unchecked documentation-reconciliation box despite being closed. After PR #111 merges, update that issue record and verify its state/body; do not claim the administrative closeout yet. |
+| QA-001 | Final integrated **P0-only** readiness gate: verify every P0 row, issue/PR/commit/test/CI traceability, stale docs, residual risk and learning-only restrictions | **Blocked** | `docs/P0_P10_MASTER_ACCEPTANCE_STANDARD.md`; this audit | No final QA PR or accepted P0 sign-off exists | Application P0 evidence is available above; final cross-workstream QA run/report is not | Blocked on ACADEMY-001 completion and canonical evidence reconciliation. Do not confuse this gate with the later final P0–P10 audit, which necessarily depends on P1–P10 delivery. |
+
+## 2. Academy acceptance gaps — ACADEMY-001
+
+The canonical registry itself states that it is an inventory/dependency contract, not a technical review or mastery claim. It records:
+
+- 108 sequential curriculum files: 5 authored curriculum lessons and 103 placeholders.
+- 32 existing authored lesson anchors and 145 unique IDs in the registry snapshot.
+- Four explicit foundation gaps:
+  - `GAP-JAVA-FOUNDATIONS-01`: learner-first Java foundations.
+  - `GAP-JAVA-OBJECT-SEMANTICS-01`: object references, identity/value equality, aliasing and mutation.
+  - `GAP-SQL-FOUNDATIONS-01`: relational modelling, keys, constraints, normalization, indexes, SQL and JDBC transactions.
+  - `GAP-HTTP-FOUNDATIONS-01`: HTTP request/response, methods, status, headers, JSON and REST modelling.
+- A banking lesson numbering collision: both transactional ledger posting and webhook contracts use lesson number 11.
+- The registry explicitly says the full skills-matrix crosswalk is still future work; it does not claim all concepts are mapped.
+- Authored material remains “technical review pending”; lesson existence does not establish example correctness, testability or learner mastery.
+- The matrix still contains topics marked Planned or Learning — partial without complete canonical lesson/source/test links. The ACADEMY task must reconcile all rows, not only Java and Banking.
+
+**Acceptance criteria before ACADEMY-001 can be Done:**
+
+1. Every non-empty topic row in `docs/TECHNICAL_SKILLS_MATRIX.md` maps to exactly one canonical registry ID/path, or to a uniquely identified explicit gap with owner and next action.
+2. Registry IDs, paths, prerequisites and aliases are valid; the prerequisite graph is acyclic; no competing canonical explanation is left unresolved.
+3. Overpacked placeholders and duplicate lesson numbering are resolved or have an explicit, linked decision.
+4. Official primary sources are recorded for each material technical family; version scope is explicit (Java 17 baseline, framework/database/broker versions).
+5. Each application-backed mapping links to inspected source, migration/API/ADR and test paths; planned/illustrative scope is labelled.
+6. Learning, application, verification and operations statuses remain separate and consistent with the skills matrix.
+7. A repeatable validation/check script or documented reproducible checks validate registry IDs, paths, prerequisite edges, duplicate canonical mappings and local links.
+8. Exact-head CI, review, merged PR, main SHA and post-merge CI are recorded before Done.
+
+## 3. Architecture findings are not all P0 blockers
+
+The merged ARCH-001 report is complete as an audit deliverable. It classifies:
+- ARCH-F01 persistence ports: P1.
+- ARCH-F02 build-enforced layer boundaries: P2.
+- ARCH-F03 typed/versioned outbox serialization: P2.
+- ARCH-F04 reconciliation query separation: P2.
+- ARCH-F05 ADR identifier/index cleanup: P2.
+- BANK-001-FIN-001 cross-ledger application guard: P1.
+
+These are preserved as follow-up work. They do not invalidate the specific P0 regression evidence already verified, and they must not be implemented ahead of the P0 gate merely because they appear in the audit.
+
+## 4. Dependency order and stop rule
+
+1. GOV-001 — Done.
+2. ARCH-001 — Done (scoped audit deliverable).
+3. ACADEMY-001 — In progress; finish the full matrix-to-registry reconciliation.
+4. QA-001 — Blocked until ACADEMY-001 is Done; run the P0-only acceptance review and reconcile all records.
+5. Only after QA-001 passes may the repository resume P1 work. P2 work remains behind its own dependencies.
+
+The former QA-001 wording “integrated P0–P10 acceptance” is not a valid prerequisite for starting P1: P1–P10 work cannot all be complete before P1 starts. QA-001 is therefore clarified here as the **P0 readiness gate**. A separate final P0–P10 acceptance remains a later closeout activity after the relevant phases have been implemented.
+
+**Stop rule:** no P1/P2 implementation, including BANK-001-FIN-001 or ARCH-F01–F05 remediation, until the P0-only QA-001 gate passes or a documented exception is explicitly approved.
+
+## 5. Scope and limitations
+
+- P0 application evidence is based on named automated unit, PostgreSQL/Testcontainers and Kafka integration tests plus exact-head and post-merge CI.
+- CI success proves only the configured test suites on the tested commit; it does not establish production readiness, external IdP readiness, capacity, regulatory compliance or live banking correctness.
+- PR #107 restores interview-transcript material and is not a P0 dependency. PR #89 is labelled P1. Neither is included in this P0 gate.
+- The legacy `docs/PROJECT_TRACKER.md` remains a historical snapshot; `docs/progress.md` is the only canonical delivery tracker. Issue #88 is closed but retains an unchecked documentation-reconciliation item; this is tracked as P0-DOC-01 until PR #111 merges and the issue body is reconciled.
+
+## 6. Evidence links
+
+- [ACADEMY-001 issue #110](https://github.com/nktmane8/enterprise-banking-platform/issues/110)
+- [P0 acceptance issue #88](https://github.com/nktmane8/enterprise-banking-platform/issues/88)
+- [PR #95 — P0 recovery regression tests](https://github.com/nktmane8/enterprise-banking-platform/pull/95)
+- [PR #96 — P0–P10 acceptance governance](https://github.com/nktmane8/enterprise-banking-platform/pull/96)
+- [PR #97 — Academy baseline and connected learning path](https://github.com/nktmane8/enterprise-banking-platform/pull/97)
+- [PR #98 — canonical lesson registry](https://github.com/nktmane8/enterprise-banking-platform/pull/98)
+- [PR #103/#104/#108 — governance and claim reconciliation](https://github.com/nktmane8/enterprise-banking-platform/pull/108)
+- [PR #109 — architecture audit](https://github.com/nktmane8/enterprise-banking-platform/pull/109)
+- [Post-merge main CI #50828073655](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50828073655)

@@ -1,6 +1,6 @@
 # Project Progress Tracker
 
-Last reconciled: 2026-12-21 (main at `a93208871d49b8f0c28d1f03cf2b2b48839f53dc`; PR #108 GOV-001 status reconciliation merged; post-merge Java 17/21 CI pending at time of this update)
+Last reconciled: 2026-12-21 (main at `d5a0147a2cd6a5537b0cb39558c85da33414613b`; PR #109 ARCH-001 merged; post-merge Java 17/21 CI #50828073655 passed all four jobs)
 Source of truth: this file on `main`. Legacy `docs/PROJECT_PROGRESS.md` and `docs/PROJECT_TRACKER.md` are historical snapshots; do not use them to infer current PR status. Update it in the same PR as meaningful project work.
 Rule: a topic is eligible to start only when every dependency is marked **Done**. **Unverified** is not Done.
 
@@ -441,14 +441,25 @@ Application P0 recovery and Academy authoring may proceed in parallel on isolate
 - High-priority financial boundary finding for BANK-001: transfer account snapshots expose the ledger-account ID but not its `ledger_id`; the transfer application validates currency and account status but does not prevalidate that both accounts belong to the same ledger. Migration 008 defers the same-ledger journal invariant to PostgreSQL, so cross-ledger transfer attempts are rejected at commit rather than with a stable domain/API error. The next safe slice is to expose ledger scope in the locked snapshot and reject unsupported cross-ledger transfers before projection/journal writes. Inter-ledger clearing remains out of scope.
 - Other findings: application-layer boundaries are package conventions rather than compile-time rules; transfer success JSON is manually assembled in the orchestration service; reconciliation combines a repeatable-read use case with SQL; ADR IDs ADR-0009 and ADR-0014 are duplicated.
 - Existing safeguards verified: locked account snapshots, conditional balance updates, customer-scoped idempotency, immutable journal lines, per-currency balance checks, PostgreSQL same-ledger and reversal constraints, and reconciliation without silent correction.
-- Architecture audit status: **In progress** pending report review and exact-head CI. Next financial task: **BANK-001-FIN-001 — reject cross-ledger internal transfers at the application boundary**, test-first, Java 17/21, with PostgreSQL integration tests only after unit-test gates pass.
+- Architecture audit status: **Done / Released** through PR #109; exact-head CI #50824162527 and post-merge main CI #50828073655 passed. The cross-ledger transfer guard is classified P1 in the audit and remains paused until the P0-only QA-001 gate passes.
 
 
 ## ARCH-001 — architecture audit — 2026-12-21
 
-- Claim: **In progress**; owner ChatGPT; session `chat-session-2026-12-21-arch-001-01`; branch `architecture/arch-001-audit-2026-12-21`; base `a93208871d49b8f0c28d1f03cf2b2b48839f53dc`.
+- Claim: **Done / Released**; owner ChatGPT; session `chat-session-2026-12-21-arch-001-01`; branch `architecture/arch-001-audit-2026-12-21`; merged by PR #109 at `d5a0147a2cd6a5537b0cb39558c85da33414613b`.
 - Owned files: `docs/architecture/ARCHITECTURE_AUDIT_2026-12-21.md`, `docs/architecture/README.md`, `README.md`, `docs/RECOMMENDATION_ORDER.md`, `docs/progress.md`.
 - Scoped static audit completed across the transfer/ledger/reconciliation path, Maven dependency set, Liquibase invariants, tests, ADRs and diagrams. Full repository line-by-line review remains out of scope.
 - Key architectural findings: transfer application layer directly depends on JDBC adapters and JdbcTemplate; layer boundaries are not build-enforced; outbox payload JSON is manually assembled in orchestration; reconciliation combines SQL and use-case responsibilities; ADR-0009 and ADR-0014 identifiers collide.
 - Selected financial correctness gap: locked transfer snapshots omit `ledger_id`, while migration 008 requires every journal's lines to belong to one ledger. The application does not prevalidate common ledger scope. Next task **BANK-001-FIN-001** will reject cross-ledger internal transfers before any posting side effects, using unit tests first and PostgreSQL verification only after unit gates pass.
-- Audit implementation status: **Implemented — unverified** until exact-head CI and review pass. No application tests were run for this documentation-only audit.
+- Audit implementation status: **Done / Released** as a scoped documentation-only audit. PR #109 exact-head CI #50824162527 and post-merge CI #50828073655 passed. No application tests were run specifically for the audit because no application code changed.
+
+
+## P0 readiness audit and task reconciliation — 2026-12-21
+
+- Latest inspected main: `d5a0147a2cd6a5537b0cb39558c85da33414613b`. Post-merge main CI [#50828073655](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50828073655) passed Java 17/21 unit gates and Java 17/21 full banking verification.
+- The evidence-based acceptance matrix is [P0_READINESS_AUDIT_2026-12-21.md](P0_READINESS_AUDIT_2026-12-21.md). It distinguishes application P0 regression evidence from Academy/governance deliverables and from P1/P2 architecture follow-ups.
+- GOV-001: Done / Released. ARCH-001: Done / Released as a scoped static architecture audit; PR #109 merged at `d5a0147a2cd6a5537b0cb39558c85da33414613b`; exact-head CI #50824162527 and post-merge CI #50828073655 passed. This does not mark its P1/P2 recommendations implemented.
+- ACADEMY-001: In progress under [issue #110](https://github.com/nktmane8/enterprise-banking-platform/issues/110). PR #98 created the canonical registry, but the registry itself explicitly says the full skills-matrix crosswalk remains incomplete. Four foundation gaps, a banking lesson numbering collision, authored-but-review-pending material and incomplete source/test/ADR cross-links remain. See the P0 audit for acceptance criteria.
+- QA-001 is Blocked pending ACADEMY-001. Its pre-P1 scope is clarified as a P0-only readiness gate; the full P0–P10 final acceptance is a later closeout and cannot be a prerequisite to starting P1.
+- P1/P2 implementation remains paused until QA-001 passes. In particular, BANK-001-FIN-001 is a P1 follow-up, not the next task.
+- Open PR #107 (interview transcript recovery) and issue #89 (P1 topic-wise interview answers) are not P0 dependencies.

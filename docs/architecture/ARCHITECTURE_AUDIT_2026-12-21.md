@@ -1,7 +1,7 @@
 # Architecture Audit — 2026-12-21
 
-- Status: In progress — static review completed for the scoped transfer/ledger/reconciliation slice; PR review and exact-head CI pending.
-- Repository baseline inspected: `main` at `a93208871d49b8f0c28d1f03cf2b2b48839f53dc`.
+- Status: **Done / Released** — scoped static review merged in PR #109; exact-head CI and post-merge main CI passed. This closes the audit deliverable, not the implementation of its P1/P2 recommendations.
+- Repository baseline inspected: `main` at `a93208871d49b8f0c28d1f03cf2b2b48839f53dc`; report merged to `main` at `d5a0147a2cd6a5537b0cb39558c85da33414613b`.
 - Scope: Java 17 / Spring Boot modular-monolith boundaries, transfer command path, account and ledger domain, JDBC persistence, transactional boundaries, outbox/inbox, reconciliation, security configuration, Liquibase invariants, tests and existing ADR/diagram navigation.
 - Exclusions: no production-readiness certification, no exhaustive line-by-line audit of every package, no runtime refactor, no real funds/customer data, no external integration.
 
@@ -89,6 +89,8 @@ The application transaction coordinates idempotency reservation, account row loc
 
 - Static source, POM, Liquibase, test tree, ADR and diagram inspection: completed for the scoped slice.
 - Application unit tests during this documentation audit: not run; no application code changed.
+- PR #109 exact-head CI: run #50824162527 passed all four Java 17/21 unit and full-verification jobs.
+- Post-merge main CI: run #50828073655 passed all four Java 17/21 unit and full-verification jobs.
 - PostgreSQL/Kafka integration tests during this audit: not run.
 - Existing GitHub Actions baseline at inspected main: Java 17/21 unit gates and full verification passed in run [#50754627841](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50754627841). This is historical baseline evidence, not a test of this audit branch.
 - Production readiness: not assessed and not claimed.
