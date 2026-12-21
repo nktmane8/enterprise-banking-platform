@@ -4,6 +4,7 @@ import com.enterprisebanking.ledger.domain.EntrySide;
 import com.enterprisebanking.ledger.domain.JournalEntry;
 import com.enterprisebanking.ledger.domain.JournalLine;
 import com.enterprisebanking.ledger.domain.LedgerAccountId;
+import com.enterprisebanking.ledger.domain.LedgerAccountCategory;
 import com.enterprisebanking.ledger.domain.LedgerAmount;
 import com.enterprisebanking.ledger.persistence.JdbcJournalEntryRepository;
 import com.enterprisebanking.account.domain.AccountId;
@@ -435,6 +436,73 @@ class PostgresMessagingReconciliationTest {
         assertEquals(0, jdbcTemplate.queryForObject(
                 "select available_balance from bank_account where id = ?",
                 BigDecimal.class, BANK_ACCOUNT_ID).compareTo(new BigDecimal("99.00")));
+    }
+
+    @Test
+    void reconciliationIsolatesLedgerBalanceByCurrencyForSameSubledger() {
+        Currency usd = Currency.getInstance("USD");
+        JournalEntry usdOpening = JournalEntry.draft(
+                "RECON-USD-OPENING-001",
+                "USD opening balance on the same customer subledger",
+                NOW,
+                List.of(
+                        new JournalLine(CASH_LEDGER, EntrySide.DEBIT,
+                                new LedgerAmount(new BigDecimal("50.00"), usd)),
+                        new JournalLine(CUSTOMER_LEDGER, EntrySide.CREDIT,
+                                new LedgerAmount(new BigDecimal("50.00"), usd))));
+        usdOpening.post();
+        journalRepository.savePosted(usdOpening);
+
+        ReconciliationResult result = reconciliationService.reconcile();
+
+        assertEquals(1, result.accountCount());
+        assertEquals(0, result.discrepancyCount(),
+                "USD ledger lines must not be added to the INR bank-account balance");
+        assertEquals(0L, count("reconciliation_exception"));
+    }
+
+    @Test
+    void reconciliationUsesTheNormalBalanceSideForEveryLedgerCategory() {
+        for (LedgerAccountCategory category : LedgerAccountCategory.values()) {
+            LedgerAccountId accountLedger = new LedgerAccountId(UUID.randomUUID());
+            LedgerAccountCategory contraCategory =
+                    category.normalBalance() == EntrySide.DEBIT
+                            ? LedgerAccountCategory.LIABILITY
+                            : LedgerAccountCategory.ASSET;
+            LedgerAccountId contraLedger = new LedgerAccountId(UUID.randomUUID());
+            insertLedgerAccount(accountLedger,
+                    "RECON-CATEGORY-" + category.name(), category.name());
+            insertLedgerAccount(contraLedger,
+                    "RECON-CONTRA-" + category.name(), contraCategory.name());
+
+            UUID bankAccountId = UUID.randomUUID();
+            jdbcTemplate.update("""
+                    insert into bank_account (
+                        id, customer_id, account_type, currency, status,
+                        ledger_account_id, available_balance, version, opened_at
+                    ) values (?, ?, 'SAVINGS', 'INR', 'ACTIVE', ?, 10.00, 1, ?)
+                    """, bankAccountId, UUID.randomUUID(),
+                    accountLedger.value(), Timestamp.from(NOW));
+
+            JournalEntry entry = JournalEntry.draft(
+                    "RECON-CATEGORY-OPENING-" + category.name(),
+                    "Synthetic normal-balance verification for " + category.name(),
+                    NOW,
+                    List.of(
+                            new JournalLine(accountLedger, category.normalBalance(),
+                                    new LedgerAmount(new BigDecimal("10.00"), INR)),
+                            new JournalLine(contraLedger, category.normalBalance().opposite(),
+                                    new LedgerAmount(new BigDecimal("10.00"), INR))));
+            entry.post();
+            journalRepository.savePosted(entry);
+        }
+
+        ReconciliationResult result = reconciliationService.reconcile();
+
+        assertEquals(6, result.accountCount());
+        assertEquals(0, result.discrepancyCount(),
+                "Debit-normal and credit-normal categories must reconcile to positive balances");
+        assertEquals(0L, count("reconciliation_exception"));
     }
 
     @Test
