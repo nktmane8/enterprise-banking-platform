@@ -31,3 +31,7 @@ Do not configure every platform in parallel. Each later step builds on the previ
 The current application has basic Spring configuration and a GitHub Actions Java 17 build/test workflow. JNDI, LDAP authentication, Vault, Jenkins, container images, server service definitions, Kubernetes and cloud deployment are not configured. See the lesson's implementation boundary and [master technical skills matrix](../../docs/TECHNICAL_SKILLS_MATRIX.md) before treating any topic as application or operations coverage.
 
 Exercises must use synthetic configuration and isolated test services. Never use production credentials, real customer data or live payment rails.
+
+## Registry and traceability
+
+See the [149-row skills-matrix crosswalk](../SKILLS_MATRIX_CROSSWALK.csv), [canonical lesson registry](../LESSON_REGISTRY.md) and [authoritative references/version baseline](../REFERENCES_AND_VERSION_BASELINE.md). This index is navigation only; consult the matrix's independent Learning, Application and Operations statuses before treating a topic as complete.
