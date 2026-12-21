@@ -11,7 +11,11 @@ The Academy teaches the engineering concepts needed to build this application. L
 - [Academy Baseline Inventory and Week 1 Audit](ACADEMY_BASELINE_AUDIT.md) — dated inventory of existing lessons, curriculum placeholders, sequencing/duplication risks and the next four weekly deliverables.
 - [Unfinished Work and Branch Reconciliation](../docs/engineering/UNFINISHED_WORK_RECONCILIATION_2026-12-20.md) — current branch/PR disposition, stale status corrections and prioritized remaining engineering work.
 - [Java Engineering Bible — Academy Charter](JAVA_ENGINEERING_BIBLE.md) — authoritative editorial, technical-depth, source-quality and progression standard for the entire Academy.
-- [Canonical Lesson Registry](LESSON_REGISTRY.md) — stable lesson IDs, canonical paths, prerequisite edges, existing authored anchors and honest material/review states.
+- [Canonical Lesson Registry](LESSON_REGISTRY.md) — stable lesson IDs, canonical paths, prerequisite edges, aliases and honest material/review states.
+- [149-row Skills Matrix Crosswalk](SKILLS_MATRIX_CROSSWALK.csv) — one canonical registry ID/path or explicit gap for every master matrix row.
+- [Authoritative References and Version Baseline](REFERENCES_AND_VERSION_BASELINE.md) — verified repository versions, primary technical sources and version governance.
+- [Application Implementation Evidence Map](IMPLEMENTATION_EVIDENCE_MAP.md) — inspected source, migration, API, test and ADR links with explicit non-implementation boundaries.
+- [Overpacked Placeholder Review](curriculum/OVERPACKED_PLACEHOLDER_REVIEW.md) — documented decomposition decisions and stable-ID policy.
 - [Connected Concept Learning Path](CONCEPT_DEPENDENCY_MAP.md) — prerequisite graph and end-to-end concept chain from banking foundations through Java, Spring, databases, concurrency, messaging, security, architecture, operations and technical leadership.
 - [Sequential lesson curriculum](curriculum/README.md) — ordered track-by-track placeholders for every matrix topic still marked `Learning: Planned`. These files are intentionally blank and do not count as completed learning.
 
