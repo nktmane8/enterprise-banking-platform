@@ -12,3 +12,5 @@
 - [Lesson 08 — XSS, CSRF, CSP and CORS](lesson-08-xss-csrf-csp-and-cors.md)
 - [Lesson 09 — React Testing Library and Playwright](lesson-09-react-testing-library-and-playwright.md)
 - [Lesson 10 — Banking UI: login, dashboard, accounts, transfers, history, BBPS, cards, rewards and orders](lesson-10-banking-ui-login-dashboard-accounts-transfers-history-bbps-cards-rewards-and-orders.md)
+
+> **Traceability:** [149-row skills-matrix crosswalk](../../SKILLS_MATRIX_CROSSWALK.csv) · [canonical lesson registry](../../LESSON_REGISTRY.md) · [authoritative references and version baseline](../../REFERENCES_AND_VERSION_BASELINE.md). This index is navigation, not evidence that its placeholders are authored, reviewed, implemented or operationally validated.

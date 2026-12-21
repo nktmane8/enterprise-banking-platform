@@ -16,6 +16,10 @@ Teach **one connected chain of reasoning**:
 
 A topic is not ready to be taught as a standalone lesson if its prerequisites are missing. A lesson may briefly recap prerequisites, but must link back to their canonical lessons rather than redefining them inconsistently.
 
+## Complete skills-matrix traceability
+
+The [149-row skills-matrix crosswalk](SKILLS_MATRIX_CROSSWALK.csv) maps every row in `docs/TECHNICAL_SKILLS_MATRIX.md` to exactly one canonical registry ID/path or explicit gap. The complete gap register and canonical aliases are maintained in [LESSON_REGISTRY.md](LESSON_REGISTRY.md). A mapping records traceability only; it does not mark lesson material as authored/reviewed or application/operations as implemented/validated.
+
 ## The central case study: one internal transfer
 
 Use one synthetic internal transfer as the recurring thread across the Academy:
@@ -37,7 +41,7 @@ The sequence below is a prerequisite graph, not a requirement to finish every op
 - Learn that a timeout can leave an outcome unknown, not necessarily failed.
 - Output: a domain glossary, lifecycle/state diagram and list of invariants.
 
-Existing starting points: [BFS foundations](../banking-financial-services/01-banking-foundations.md), [money and currency](../java/lesson-01-money-and-currency.md), [account lifecycle](../java/lesson-02-account-lifecycle.md), and the [BFS lesson index](../banking-financial-services/README.md).
+Existing starting points: [BFS foundations](banking-financial-services/01-banking-foundations.md), [money and currency](java/lesson-01-money-and-currency.md), [account lifecycle](java/lesson-02-account-lifecycle.md), and the [BFS lesson index](banking-financial-services/README.md).
 
 ### Stage 1 — Programming foundations that support domain correctness
 
@@ -50,7 +54,7 @@ Existing starting points: [BFS foundations](../banking-financial-services/01-ban
 - Learn generics, functional interfaces and streams after understanding collections and side effects.
 - Output: small Java 17 exercises and domain value objects with unit tests.
 
-Existing lessons: [OOP](../java/lesson-05-java-oop-fundamentals.md), [equality and immutability](../java/lesson-06-equals-hashcode-immutability.md), [exceptions](../java/lesson-08-exceptions-error-design.md), [collections](../java/lesson-09-collections-framework-internals.md), [generics](../java/lesson-10-generics-type-erasure.md), [lambdas](../java/lesson-11-lambdas-functional-interfaces.md), [streams](../java/lesson-12-stream-api-collectors.md).
+Existing lessons: [OOP](java/lesson-05-java-oop-fundamentals.md), [equality and immutability](java/lesson-06-equals-hashcode-immutability.md), [exceptions](java/lesson-08-exceptions-error-design.md), [collections](java/lesson-09-collections-framework-internals.md), [generics](java/lesson-10-generics-type-erasure.md), [lambdas](java/lesson-11-lambdas-functional-interfaces.md), [streams](java/lesson-12-stream-api-collectors.md).
 
 ### Stage 2 — Understand what the JVM does with the code
 
@@ -58,7 +62,7 @@ Existing lessons: [OOP](../java/lesson-05-java-oop-fundamentals.md), [equality a
 
 This stage explains runtime behaviour behind the Java code, not a disconnected list of JVM terms. Connect object lifetime to allocation, retention, memory pressure and measurement. Then branch into performance tools only after a learner can state a measurable hypothesis.
 
-Existing lesson: [JVM runtime memory](../java/lesson-03-jvm-runtime-memory.md).
+Existing lesson: [JVM runtime memory](java/lesson-03-jvm-runtime-memory.md).
 
 ### Stage 3 — Algorithms, data structures and complexity (continuous parallel strand)
 
@@ -66,7 +70,7 @@ Existing lesson: [JVM runtime memory](../java/lesson-03-jvm-runtime-memory.md).
 
 Teach each structure when the application needs it: maps for key lookup and deduplication, queues for work scheduling, sorting for stable reports, graphs for dependency or routing problems. Every algorithm lesson must connect the abstract pattern to an actual workload and discuss time/space complexity, edge cases and Java 17 implementation. DSA is a supporting strand, not a random detour from the main application journey.
 
-Start with the [DSA track](../dsa/README.md) and its [coding patterns reference](../dsa/coding-patterns-and-formula-reference.md).
+Start with the [DSA track](dsa/README.md) and its [coding patterns reference](dsa/coding-patterns-and-formula-reference.md).
 
 ### Stage 4 — Unit testing as a design feedback loop
 
@@ -80,7 +84,7 @@ Introduce tests alongside the first Java domain objects, not as a late isolated 
 
 The learner should understand the request path from network entry to controller and service before learning individual annotations. Teach filters before MVC interceptors because they operate at different layers. Teach authentication before authorization; teach DTO validation before persistence mutation. Explain proxy/AOP mechanics before transaction annotations.
 
-Existing anchors: [HTTP security, filters and interceptors](../spring/lesson-02-http-security-filter-interceptor.md) and [webhooks](../spring/lesson-01-webhooks.md).
+Existing anchors: [HTTP security, filters and interceptors](spring/lesson-02-http-security-filter-interceptor.md) and [webhooks](spring/lesson-01-webhooks.md).
 
 ### Stage 6 — Relational data and transaction correctness
 
@@ -88,7 +92,7 @@ Existing anchors: [HTTP security, filters and interceptors](../spring/lesson-02-
 
 Use transfer persistence as the teaching example. First model entities and relationships; then learn why constraints are authoritative; then understand transaction atomicity and isolation; then examine concurrent updates, lock ordering and deadlock recovery. Only after SQL/JDBC fundamentals should ORM abstractions be introduced. Compare JDBC, JPA/Hibernate and jOOQ as choices, not as unrelated tools to memorize.
 
-Connect to [durable transfer lifecycle](../banking-financial-services/06-durable-transfer-lifecycle.md), [append-only ledger persistence](../banking-financial-services/07-append-only-ledger-persistence.md), [atomic transfer orchestration](../banking-financial-services/08-atomic-transfer-orchestration.md) and [transactional ledger posting](../banking-financial-services/11-transactional-ledger-posting.md).
+Connect to [durable transfer lifecycle](banking-financial-services/06-durable-transfer-lifecycle.md), [append-only ledger persistence](banking-financial-services/07-append-only-ledger-persistence.md), [atomic transfer orchestration](banking-financial-services/08-atomic-transfer-orchestration.md) and [transactional ledger posting](banking-financial-services/11-transactional-ledger-posting.md).
 
 ### Stage 7 — Concurrency and the Java Memory Model
 
@@ -102,7 +106,7 @@ Teach this after basic Java objects and testing, and before relying on concurren
 
 Start from the failure of a synchronous transfer call: the caller may time out after the server commits. This motivates idempotency and outcome lookup. Then introduce asynchronous events and the dual-write problem, which motivates the outbox. Redelivery motivates the inbox. Partial multi-step workflows motivate Saga and reconciliation. Never promise exactly-once network delivery.
 
-Existing anchors: [transfer idempotency](../banking-financial-services/03-transfer-idempotency-foundations.md), [transfer outcomes](../banking-financial-services/04-transfer-lifecycle-and-payment-outcomes.md), [outbox/inbox/reconciliation](../banking-financial-services/09-outbox-inbox-reconciliation.md), and the [Kafka integration lesson](../messaging/lesson-01-kafka-outbox-inbox-integration.md).
+Existing anchors: [transfer idempotency](banking-financial-services/03-transfer-idempotency-foundations.md), [transfer outcomes](banking-financial-services/04-transfer-lifecycle-and-payment-outcomes.md), [outbox/inbox/reconciliation](banking-financial-services/09-outbox-inbox-reconciliation.md), and the [Kafka integration lesson](messaging/lesson-01-kafka-outbox-inbox-integration.md).
 
 ### Stage 9 — Security as a cross-cutting dependency
 
@@ -183,7 +187,7 @@ Progress is demonstrated by explanation, code, tests and design decisions—not 
 - [Academy lesson index](README.md)
 - [Sequential topic inventory](curriculum/README.md)
 - [Study workflow](STUDY_WORKFLOW.md)
-- [Technical skills matrix](../../docs/TECHNICAL_SKILLS_MATRIX.md)
-- [Canonical delivery progress](../../docs/progress.md)
-- [Repository learning guide](../../docs/REPOSITORY_LEARNING_GUIDE.md)
+- [Technical skills matrix](../docs/TECHNICAL_SKILLS_MATRIX.md)
+- [Canonical delivery progress](../docs/progress.md)
+- [Repository learning guide](../docs/REPOSITORY_LEARNING_GUIDE.md)
 

@@ -9,3 +9,5 @@
 - [Lesson 05 — SOAP, WSDL, XSD, envelopes, faults and WS-Security](lesson-05-soap-wsdl-xsd-envelopes-faults-and-ws-security.md)
 - [Lesson 06 — Outbox, Inbox, CDC/Debezium, Saga and delivery semantics](lesson-06-outbox-inbox-cdc-debezium-saga-and-delivery-semantics.md)
 - [Lesson 07 — Schema Registry, backpressure, retries, DLQ and replay](lesson-07-schema-registry-backpressure-retries-dlq-and-replay.md)
+
+> **Traceability:** [149-row skills-matrix crosswalk](../../SKILLS_MATRIX_CROSSWALK.csv) · [canonical lesson registry](../../LESSON_REGISTRY.md) · [authoritative references and version baseline](../../REFERENCES_AND_VERSION_BASELINE.md). This index is navigation, not evidence that its placeholders are authored, reviewed, implemented or operationally validated.

@@ -11,3 +11,5 @@
 - [Lesson 07 — Rate limiting, counters, fallback and Redis outage behaviour](lesson-07-rate-limiting-counters-fallback-and-redis-outage-behaviour.md)
 - [Lesson 08 — Caffeine versus Redis and cache observability](lesson-08-caffeine-versus-redis-and-cache-observability.md)
 - [Lesson 09 — Banking cache use cases and financial safety](lesson-09-banking-cache-use-cases-and-financial-safety.md)
+
+> **Traceability:** [149-row skills-matrix crosswalk](../../SKILLS_MATRIX_CROSSWALK.csv) · [canonical lesson registry](../../LESSON_REGISTRY.md) · [authoritative references and version baseline](../../REFERENCES_AND_VERSION_BASELINE.md). This index is navigation, not evidence that its placeholders are authored, reviewed, implemented or operationally validated.

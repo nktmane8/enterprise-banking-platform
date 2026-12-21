@@ -31,7 +31,10 @@ Each concept page must link to authoritative source material. Regulatory require
 - [08. Atomic internal transfer orchestration](08-atomic-transfer-orchestration.md)
 - [09. Outbox, inbox and ledger reconciliation](09-outbox-inbox-reconciliation.md)
 - [10. Internal transfer REST API and authenticated command boundary](10-internal-transfer-rest-api.md)
-- [11. Transactional, append-only ledger posting](11-transactional-ledger-posting.md)
+- [11A. Transactional, append-only ledger posting](11-transactional-ledger-posting.md)
+- [11B. Webhook subscriptions and event contracts](11-webhook-subscriptions-and-event-contracts.md)
+
+> The two legacy filenames retain the `11-` prefix, but their learner-facing sequence labels are 11A and 11B. Stable registry IDs and paths are unchanged.
 - Banking history, evolution, purpose and economic role
 - Financial system: institutions, markets, instruments, infrastructure and regulators
 - Commercial banks, small finance banks, payments banks, cooperative banks, RRBs, NBFCs and fintechs
@@ -175,3 +178,7 @@ Each concept page must link to authoritative source material. Regulatory require
 ## Learning quality gate
 
 A concept is not complete just because a page exists. It must include business purpose, actors, lifecycle, terminology, realistic example, controls, failure scenarios, authoritative links, implementation mapping, exercises and interview questions. Keep regulatory details dated and sourced. Use synthetic examples only.
+
+## Registry and traceability
+
+See the [149-row skills-matrix crosswalk](../SKILLS_MATRIX_CROSSWALK.csv), [canonical lesson registry](../LESSON_REGISTRY.md), [authoritative references/version baseline](../REFERENCES_AND_VERSION_BASELINE.md) and [implementation evidence map](../IMPLEMENTATION_EVIDENCE_MAP.md). Regulatory and scheme rules must be checked against current official sources and dated in each lesson. This index does not imply that planned products or payment rails are implemented.

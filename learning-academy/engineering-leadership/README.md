@@ -106,3 +106,7 @@ The objective is credible, clear and dependable engineering leadership—not per
 | 01 | Code reviews, mentoring, technical leadership and delivery planning | Existing advanced placeholder; author after Lesson 06 |
 
 The sequential lesson files are maintained in `learning-academy/curriculum/engineering-leadership-and-interview-preparation/`. Complete learner practice and feedback separately from lesson authorship.
+
+## Registry and traceability
+
+See the [149-row skills-matrix crosswalk](../SKILLS_MATRIX_CROSSWALK.csv), [canonical lesson registry](../LESSON_REGISTRY.md) and [authoritative references/version baseline](../REFERENCES_AND_VERSION_BASELINE.md). This index is navigation only; consult the matrix's independent Learning, Application and Operations statuses before treating a topic as complete.

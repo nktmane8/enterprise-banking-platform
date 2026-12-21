@@ -7,3 +7,5 @@
 - [Lesson 03 — SLI, SLO, SLA and error budgets](lesson-03-sli-slo-sla-and-error-budgets.md)
 - [Lesson 04 — Resilience, chaos engineering, backup/restore and disaster recovery](lesson-04-resilience-chaos-engineering-backup-restore-and-disaster-recovery.md)
 - [Lesson 05 — Capacity, latency, saturation and cost monitoring](lesson-05-capacity-latency-saturation-and-cost-monitoring.md)
+
+> **Traceability:** [149-row skills-matrix crosswalk](../../SKILLS_MATRIX_CROSSWALK.csv) · [canonical lesson registry](../../LESSON_REGISTRY.md) · [authoritative references and version baseline](../../REFERENCES_AND_VERSION_BASELINE.md). This index is navigation, not evidence that its placeholders are authored, reviewed, implemented or operationally validated.

@@ -10,3 +10,5 @@
 - [Lesson 06 — Security testing with OWASP ZAP and dependency scanning](lesson-06-security-testing-with-owasp-zap-and-dependency-scanning.md)
 - [Lesson 07 — JaCoCo, SonarQube, mutation testing and test pyramid](lesson-07-jacoco-sonarqube-mutation-testing-and-test-pyramid.md)
 - [Lesson 08 — Concurrency, rollback, duplicate delivery and financial invariant testing](lesson-08-concurrency-rollback-duplicate-delivery-and-financial-invariant-testing.md)
+
+> **Traceability:** [149-row skills-matrix crosswalk](../../SKILLS_MATRIX_CROSSWALK.csv) · [canonical lesson registry](../../LESSON_REGISTRY.md) · [authoritative references and version baseline](../../REFERENCES_AND_VERSION_BASELINE.md). This index is navigation, not evidence that its placeholders are authored, reviewed, implemented or operationally validated.

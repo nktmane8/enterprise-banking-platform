@@ -3,11 +3,13 @@
 > This matrix is the inventory of requested engineering skills. It tracks curriculum coverage independently from application implementation and operational validation. A technology is not considered implemented merely because it appears in this matrix or in a lesson.
 
 **Repository:** https://github.com/nktmane8/enterprise-banking-platform  
-**Baseline:** Java 17; React + TypeScript; Spring Boot + Maven  
+**Verified application baseline:** Java 17; Spring Boot 3.5.9; Maven; PostgreSQL 16 and Kafka 3.8.0 in container-backed integration tests. **React + TypeScript:** curriculum targets; no frontend package or UI/E2E suite was verified in this repository snapshot.  
 **Delivery source of truth:** [Canonical Project Progress](progress.md) and [Project Tracker](PROJECT_TRACKER.md)
 
 **Sequential learning backlog:** [Learning Academy curriculum](../learning-academy/curriculum/README.md) — ordered placeholders for every topic still marked `Learning: Planned`; placeholders are not completed lessons.
-**Last reviewed:** 2026-12-20
+**Last reviewed:** 2026-12-21  
+**Complete topic crosswalk:** [149-row skills-matrix-to-registry crosswalk](../learning-academy/SKILLS_MATRIX_CROSSWALK.csv) — every row maps to one canonical ID/path or an explicit gap. This mapping does not change the Learning/Application/Operations statuses below.  
+**Source/version baseline:** [Authoritative references and verified version boundaries](../learning-academy/REFERENCES_AND_VERSION_BASELINE.md).
 **Practical story backlog:** [Developer Story Workbook](../learning-academy/DEVELOPER_STORY_WORKBOOK.md) — maps major skill families to Jira-style epics, stories, tasks, acceptance criteria and local implementation exercises. Story planning does not change the Learning/Application/Operations status below.
 
 ## Status model

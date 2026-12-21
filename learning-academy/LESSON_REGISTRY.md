@@ -60,7 +60,7 @@ These are the current authored lesson anchors outside the sequential curriculum.
 | `BFS-OUTBOX-01` | Outbox, inbox and reconciliation | BFS-ATOMIC-01; CURR-MSG-01 | [lesson](banking-financial-services/09-outbox-inbox-reconciliation.md) | Authored — technical review pending | CURR-SQL-07; CURR-MSG-06 |
 | `BFS-REST-API-01` | Internal transfer REST API | BFS-ATOMIC-01; SPRING-HTTP-01 | [lesson](banking-financial-services/10-internal-transfer-rest-api.md) | Authored — technical review pending | — |
 | `BFS-LEDGER-TRANSACTIONAL-01` | Transactional append-only ledger posting | BFS-LEDGER-01; BFS-ATOMIC-01 | [lesson](banking-financial-services/11-transactional-ledger-posting.md) | Authored — technical review pending | — |
-| `BFS-WEBHOOK-CONTRACTS-01` | Webhook subscriptions and event contracts (sequence collision: 11) | BFS-OUTBOX-01; SPRING-WEBHOOK-01 | [lesson](banking-financial-services/11-webhook-subscriptions-and-event-contracts.md) | Authored — technical review pending | — |
+| `BFS-WEBHOOK-CONTRACTS-01` | Webhook subscriptions and event contracts (display lesson 11B; stable ID unchanged) | BFS-OUTBOX-01; SPRING-WEBHOOK-01 | [lesson](banking-financial-services/11-webhook-subscriptions-and-event-contracts.md) | Authored — technical review pending | — |
 
 | `DSA-BFS-01` | Breadth-first search | JAVA-OOP-01 | [lesson](dsa/lesson-01-breadth-first-search.md) | Authored — technical review pending | — |
 | `DSA-DFS-01` | Depth-first search | DSA-BFS-01 | [lesson](dsa/lesson-02-depth-first-search.md) | Authored — technical review pending | — |
@@ -176,7 +176,7 @@ The snapshot contains **108 curriculum lesson files**: **5 authored lesson files
 | `CURR-SPRING-02` | Boot Auto Configuration Starters Profiles And External Configuration | CURR-SPRING-01; JAVA-OOP-01; JAVA-EXCEPTION-01 | [curriculum file](curriculum/spring-ecosystem/lesson-02-boot-auto-configuration-starters-profiles-and-external-configuration.md) | Placeholder — not authored | — |
 | `CURR-SPRING-03` | Aop JDK Proxies Cglib And Self Invocation | CURR-SPRING-02; JAVA-OOP-01; JAVA-EXCEPTION-01 | [curriculum file](curriculum/spring-ecosystem/lesson-03-aop-jdk-proxies-cglib-and-self-invocation.md) | Placeholder — not authored | — |
 | `CURR-SPRING-04` | Transactions Validation Exception Handling Spring JDBC And Spring Data | CURR-SPRING-03; JAVA-OOP-01; JAVA-EXCEPTION-01 | [curriculum file](curriculum/spring-ecosystem/lesson-04-transactions-validation-exception-handling-spring-jdbc-and-spring-data.md) | Placeholder — not authored | — |
-| `CURR-SPRING-05` | Spring AI | CURR-SPRING-04; JAVA-OOP-01; JAVA-EXCEPTION-01 | [curriculum file](curriculum/spring-ecosystem/lesson-05-spring-ai.md) | Placeholder — not authored | — |
+| `CURR-SPRING-05` | Spring AI (legacy alias) | `CURR-AI-02` | [alias note](curriculum/spring-ecosystem/lesson-05-spring-ai.md) | Alias — use `CURR-AI-02` | Canonical content lives in the AI engineering track |
 | `CURR-SQL-01` | SQL Joins Ctes Window Functions Subqueries And Aggregation | BFS-FOUNDATION-01; JAVA-OOP-01 | [curriculum file](curriculum/sql-and-database-engineering/lesson-01-sql-joins-ctes-window-functions-subqueries-and-aggregation.md) | Placeholder — not authored | — |
 | `CURR-SQL-02` | Partitioning Replication Connection Pools And Query Tuning | CURR-SQL-01; BFS-FOUNDATION-01; JAVA-OOP-01 | [curriculum file](curriculum/sql-and-database-engineering/lesson-02-partitioning-replication-connection-pools-and-query-tuning.md) | Placeholder — not authored | — |
 | `CURR-SQL-03` | JPA Specification Entity Lifecycle Persistence Context Dirty Checking And Flush | CURR-SQL-02; BFS-FOUNDATION-01; JAVA-OOP-01 | [curriculum file](curriculum/sql-and-database-engineering/lesson-03-jpa-specification-entity-lifecycle-persistence-context-dirty-checking-and-flush.md) | Placeholder — not authored | — |
@@ -192,6 +192,12 @@ The snapshot contains **108 curriculum lesson files**: **5 authored lesson files
 | `CURR-TEST-06` | Security Testing With OWASP Zap And Dependency Scanning | CURR-TEST-05; JAVA-OOP-01; JAVA-EXCEPTION-01 | [curriculum file](curriculum/testing-and-quality-engineering/lesson-06-security-testing-with-owasp-zap-and-dependency-scanning.md) | Placeholder — not authored | — |
 | `CURR-TEST-07` | Jacoco Sonarqube Mutation Testing And Test Pyramid | CURR-TEST-06; JAVA-OOP-01; JAVA-EXCEPTION-01 | [curriculum file](curriculum/testing-and-quality-engineering/lesson-07-jacoco-sonarqube-mutation-testing-and-test-pyramid.md) | Placeholder — not authored | — |
 | `CURR-TEST-08` | Concurrency Rollback Duplicate Delivery And Financial Invariant Testing | CURR-TEST-07; JAVA-OOP-01; JAVA-EXCEPTION-01 | [curriculum file](curriculum/testing-and-quality-engineering/lesson-08-concurrency-rollback-duplicate-delivery-and-financial-invariant-testing.md) | Placeholder — not authored | — |
+
+## Canonical aliases
+
+| Alias ID | Canonical ID | Rationale |
+|---|---|---|
+| `CURR-SPRING-05` | `CURR-AI-02` | Both represent Spring AI. Keep the Spring track link as a navigation alias; author and maintain one canonical integration lesson in the AI engineering track. |
 
 ## Track-level dependency notes
 
@@ -209,27 +215,52 @@ The snapshot contains **108 curriculum lesson files**: **5 authored lesson files
 
 These are known missing or insufficiently separated foundation concepts. They are registered as gaps rather than silently treating an advanced or adjacent lesson as equivalent.
 
-| Gap ID | Missing concept | Prerequisites | Required action | Status |
-|---|---|---|---|---|
-| `GAP-JAVA-FOUNDATIONS-01` | Learner-first Java foundations: source files, compile/run, primitive and reference types, variables, expressions, operators, control flow, methods, constructors and packages | — | Author a coherent Java 17 sequence before advanced collections, concurrency and framework material | Gap — not authored |
-| `GAP-JAVA-OBJECT-SEMANTICS-01` | Object references, identity vs value equality, aliasing, stack/heap mental models and safe mutation | `GAP-JAVA-FOUNDATIONS-01` | Add a canonical lesson and connect it to OOP, equals/hashCode, immutability and collections | Gap — not authored as a standalone foundation |
-| `GAP-SQL-FOUNDATIONS-01` | Relational modelling, primary/foreign keys, constraints, normalization, indexes, basic SQL and JDBC transaction mechanics | `BFS-FOUNDATION-01`; `JAVA-OOP-01` | Author database-first foundations before advanced query tuning, ORM and distributed data topics | Gap — not authored as a coherent sequence |
-| `GAP-HTTP-FOUNDATIONS-01` | HTTP request/response semantics, methods, status codes, headers, content negotiation, JSON and REST resource modelling | `JAVA-OOP-01`; `JAVA-EXCEPTION-01` | Author protocol/API foundations before advanced Spring Security and service communication | Gap — not authored as a standalone foundation |
+| Gap ID | Missing concept | Prerequisites | Required action | Owner | Status |
+|---|---|---|---|---|---|
+| `GAP-JAVA-FOUNDATIONS-01` | Learner-first Java foundations: source files, compile/run, primitive and reference types, variables, expressions, operators, control flow, methods, constructors and packages | — | Author a coherent Java 17 sequence before advanced collections, concurrency and framework material | Academy curriculum | Gap — not authored |
+| `GAP-JAVA-OBJECT-SEMANTICS-01` | Object references, identity vs value equality, aliasing, stack/heap mental models and safe mutation | `GAP-JAVA-FOUNDATIONS-01` | Add a canonical lesson and connect it to OOP, equals/hashCode, immutability and collections | Academy curriculum | Gap — not authored as a standalone foundation |
+| `GAP-SQL-FOUNDATIONS-01` | Relational modelling, primary/foreign keys, constraints, normalization, indexes, basic SQL and JDBC transaction mechanics | `BFS-FOUNDATION-01`; `JAVA-OOP-01` | Author database-first foundations before advanced query tuning, ORM and distributed data topics | Academy curriculum | Gap — not authored as a coherent sequence |
+| `GAP-HTTP-FOUNDATIONS-01` | HTTP request/response semantics, methods, status codes, headers, content negotiation, JSON and REST resource modelling | `JAVA-OOP-01`; `JAVA-EXCEPTION-01` | Author protocol/API foundations before advanced Spring Security and service communication | Academy curriculum | Gap — not authored as a standalone foundation |
+| `GAP-JAVA17-ADVANCED-LANGUAGE-01` | Advanced Java 17 language coverage: records, sealed classes, pattern matching boundaries and SOLID principles | `JAVA-OOP-01` | Add focused Java 17 lessons and tests; preserve Java 17 as baseline. | Academy curriculum | Gap — not authored |
+| `GAP-SPRING-CLIENTS-01` | Spring Actuator health, Micrometer instrumentation and WebClient/REST client behaviour | `CURR-SPRING-02` | Add lifecycle, timeout, error and observability examples with version-pinned dependencies. | Academy curriculum | Gap — not authored |
+| `GAP-ARCH-DIAGRAMS-01` | Architecture diagramming: context, container, component, deployment, sequence, state and ER diagrams | `CURR-ARCH-01` | Add diagram-first lessons with source-backed links to current architecture diagrams. | Academy curriculum | Gap — not authored |
+| `GAP-POSTGRES-ENGINE-01` | PostgreSQL engine internals: ACID, MVCC, WAL, indexes, EXPLAIN plans and vacuum | `GAP-SQL-FOUNDATIONS-01` | Add PostgreSQL 16-specific lesson and disposable Testcontainers labs. | Academy curriculum | Gap — not authored |
+| `GAP-DB-MIGRATIONS-01` | Liquibase migration authoring, rollback, expand/contract and backward-compatible schema evolution | `GAP-SQL-FOUNDATIONS-01` | Add migration exercises and compatibility tests against PostgreSQL 16. | Academy curriculum | Gap — not authored |
+| `GAP-AWS-MESSAGING-01` | AWS messaging: SQS standard/FIFO, SNS, EventBridge, MSK and Step Functions | `CURR-CICD-01` | Add AWS service semantics, IAM, retry/DLQ and cost/failure exercises. | Academy curriculum | Gap — not authored |
+| `GAP-UNIT-TESTING-01` | JUnit 5 and Mockito unit-testing design, test doubles, assertions and deterministic tests | `JAVA-OOP-01` | Add Java 17 examples and tests; distinguish unit from slice/integration tests. | Academy curriculum | Gap — not authored |
+| `GAP-TEST-INTEGRATION-01` | Spring Boot Test and Testcontainers integration testing with disposable PostgreSQL/Kafka | `GAP-UNIT-TESTING-01` | Add deterministic integration tests, lifecycle, isolation, cleanup and CI evidence. | Academy curriculum | Gap — not authored |
+| `GAP-AWS-COMPUTE-01` | AWS compute and ingress: EC2, ECS, EKS, Fargate, API Gateway and ALB/NLB | `CURR-CLOUD-04` | Add architecture and failure-mode lessons; no production account deployment. | Academy curriculum | Gap — not authored |
+| `GAP-AWS-INFRA-01` | AWS infrastructure foundations: VPC, IAM, S3, RDS/Aurora, DynamoDB and ElastiCache | `GAP-AWS-COMPUTE-01` | Add network, identity, data durability and cost exercises using diagrams/synthetic examples. | Academy curriculum | Gap — not authored |
+| `GAP-AWS-SECOPS-01` | AWS security and operations: KMS, Secrets Manager, CloudWatch, X-Ray and CloudTrail | `CURR-SECURITY-02` | Add least-privilege, key lifecycle, telemetry and audit examples. | Academy curriculum | Gap — not authored |
+| `GAP-GIT-WORKFLOW-01` | Git branching, fetch/pull, rebase, merge, conflict resolution, review and safe cleanup | `CURR-CICD-01` | Create reproducible Git labs and recovery exercises; never require force-push to shared branches. | Academy curriculum | Gap — not authored |
+| `GAP-GITHUB-ACTIONS-01` | GitHub Actions workflow design, permissions, caches, artifacts, concurrency and required checks | `CURR-CICD-01` | Add a GitHub Actions lesson distinct from GitLab CI/CD. | Academy curriculum | Gap — not authored |
+| `GAP-DSA-TREES-GRAPHS-01` | Trees, heaps, tries and graph representations with Java 17 implementations | `CURR-DSA-02` | Add structural invariants, traversal and complexity exercises. | Academy curriculum | Gap — not authored |
+| `GAP-DSA-GRAPH-ALGORITHMS-01` | BFS, DFS, shortest paths and graph algorithms beyond the current two introductory lessons | `GAP-DSA-TREES-GRAPHS-01` | Extend DSA track with weighted/unweighted paths, cycles and complexity. | Academy curriculum | Gap — not authored |
+| `GAP-DSA-PRACTICE-01` | Coding practice workflow: problem constraints, optimized solutions, edge cases, tests and complexity | `CURR-DSA-01` | Add a problem catalogue and verified Java 17 solution/test pairs. | Academy curriculum | Gap — not authored |
+| `GAP-BFS-PAYMENTS-01` | Payments, settlement, card acquiring and BBPS domain lifecycle and controls | `BFS-FOUNDATION-01` | Author payment-rail and card/BBPS lessons with primary regulator/network references. | Academy curriculum | Gap — not authored |
+| `GAP-BFS-FRAUD-01` | Fraud typologies, AML monitoring, risk signals, case workflows and compliance governance | `BFS-KYC-01` | Author risk/fraud lessons with regulator and standards sources; no real customer data. | Academy curriculum | Gap — not authored |
+| `GAP-ARCH-DESIGN-PATTERNS-01` | Design patterns, SOLID and maintainable architecture with Java 17 examples | `JAVA-OOP-01` | Add pattern selection/trade-off lessons; avoid pattern-driven refactoring. | Academy curriculum | Gap — not authored |
+| `GAP-ARCH-ADR-01` | Architecture Decision Records, technical documentation and architecture communication | `CURR-ARCH-01` | Add ADR authoring/review examples and link actual decisions in docs/architecture/adr. | Academy curriculum | Gap — not authored |
+
 
 The curriculum has entries for many of these areas, but a short placeholder is not a canonical lesson. A gap is closed only when a canonical path, stable ID, prerequisites, substantive lesson, examples and verification plan exist.
 
 ## Coverage reconciliation status
 
-This is the first canonical registry pass, not the final skills-matrix crosswalk. The 108 curriculum entries and 32 existing authored lesson anchors are inventoried; the four explicit gaps above are recorded. Week 3 must reconcile every topic in `docs/TECHNICAL_SKILLS_MATRIX.md` against these IDs, split overpacked placeholders, identify missing concepts and check all prerequisite edges again. Do not claim complete topic coverage until that crosswalk is finished.
+The first complete row-level crosswalk is [SKILLS_MATRIX_CROSSWALK.csv](SKILLS_MATRIX_CROSSWALK.csv): all 149 topic rows in `docs/TECHNICAL_SKILLS_MATRIX.md` map to one canonical registry ID/path or an explicit gap. The crosswalk preserves Learning, Application and Operations as separate status dimensions. A mapping is not evidence that a placeholder is authored, a lesson is reviewed, an application capability is implemented or an operational control is validated. Run `python scripts/academy/validate_academy_registry.py` to validate topic coverage, IDs, paths, prerequisite references, cycles, aliases and duplicate mappings.
 
-## Known inventory issues to resolve in later registry passes
+The registry now contains 108 curriculum entries, 32 authored lesson anchors, one supporting reference, the original four foundation gaps and 20 additional explicit gaps surfaced by the full matrix reconciliation. These counts describe inventory, not completed lessons.
 
-1. **BFS lesson-number collision:** two authored files use lesson number 11. Their permanent IDs are `BFS-LEDGER-TRANSACTIONAL-01` and `BFS-WEBHOOK-CONTRACTS-01`; do not rename or merge them without a deliberate content review.
-2. **Overpacked curriculum stubs:** several placeholder files combine multiple independent concepts. Split them into smaller lessons only after defining their prerequisite edges and canonical IDs; preserve the original ID as a grouping/alias if a split is approved.
+## Reconciled inventory decisions
+
+1. **BFS lesson-number collision:** the two legacy files retain their stable paths and IDs. Their learner-facing sequence labels are now **11A — Transactional ledger posting** (`BFS-LEDGER-TRANSACTIONAL-01`) and **11B — Webhook subscriptions and event contracts** (`BFS-WEBHOOK-CONTRACTS-01`). This resolves the display-order collision without renumbering stable IDs or moving files.
+2. **Overpacked curriculum stubs:** [OVERPACKED_PLACEHOLDER_REVIEW.md](curriculum/OVERPACKED_PLACEHOLDER_REVIEW.md) records the compound placeholders, proposed concept decomposition, prerequisite considerations and a no-silent-renumbering decision. Existing parent IDs remain stable until child lessons are actually authored.
 3. **Existing content needs review:** authored does not mean correct or complete. Review Java 17 compatibility, official sources, code, tests, examples and links before marking any lesson Reviewed or Verified.
-4. **Missing foundations:** the curriculum needs a learner-first sequence for basic Java syntax, types, methods, control flow, object identity/value semantics, constructors, packages and build/run fundamentals. Add these as canonical lessons before advanced collections/concurrency content.
-5. **Implementation cross-links:** future passes must inspect each relevant module and test suite, then add exact source, migration, API, test and ADR references. Do not infer implementation from a planned technology name.
-6. **Microservices gap:** the curriculum has eight planned lessons but no dedicated authored microservices lesson anchor yet. Keep the track visible and author it progressively; do not describe the current modular monolith as microservices.
+4. **Missing foundations:** learner-first Java syntax, object semantics, relational SQL/JDBC and HTTP fundamentals remain explicit gap IDs. They are not silently treated as covered by advanced lessons.
+5. **Implementation cross-links:** [IMPLEMENTATION_EVIDENCE_MAP.md](IMPLEMENTATION_EVIDENCE_MAP.md) records inspected source, migration, API, test and ADR paths. Planned and illustrative concepts are explicitly marked as having no application implementation.
+6. **Microservices gap:** the curriculum has eight planned lessons but no dedicated authored microservices lesson anchor yet. The current application remains a modular monolith.
+7. **Spring AI alias:** `CURR-SPRING-05` is a legacy alias of canonical `CURR-AI-02`; do not author duplicate Spring AI content in both tracks.
+8. **Version and source scope:** use [REFERENCES_AND_VERSION_BASELINE.md](REFERENCES_AND_VERSION_BASELINE.md); do not infer transitive dependency versions from the Spring Boot parent version.
 
 ## Change procedure
 

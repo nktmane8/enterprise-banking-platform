@@ -10,3 +10,5 @@ The sequence below reflects the current six-stage learning path. Lesson files re
 6. [Lesson 01 — Code reviews, mentoring, technical leadership and delivery planning](lesson-01-code-reviews-mentoring-technical-leadership-and-delivery-planning.md) — advanced placeholder.
 
 Each lesson includes practical engineering scenarios, exercises, evaluation criteria and senior interview practice. Lesson authorship and learner completion are tracked separately.
+
+> **Traceability:** [149-row skills-matrix crosswalk](../../SKILLS_MATRIX_CROSSWALK.csv) · [canonical lesson registry](../../LESSON_REGISTRY.md) · [authoritative references and version baseline](../../REFERENCES_AND_VERSION_BASELINE.md). This index is navigation, not evidence that its placeholders are authored, reviewed, implemented or operationally validated.

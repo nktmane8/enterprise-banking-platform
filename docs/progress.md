@@ -1,6 +1,6 @@
 # Project Progress Tracker
 
-Last reconciled: 2026-12-21 (main at `d5a0147a2cd6a5537b0cb39558c85da33414613b`; PR #109 ARCH-001 merged; post-merge Java 17/21 CI #50828073655 passed all four jobs)
+Last reconciled: 2026-12-21 (main at `16d2e83143d18900de097d7e17ba7843b7cf2de2`; PR #111 P0-DOC-01 merged; post-merge Java 17/21 CI #50848600750 passed all four jobs)
 Source of truth: this file on `main`. Legacy `docs/PROJECT_PROGRESS.md` and `docs/PROJECT_TRACKER.md` are historical snapshots; do not use them to infer current PR status. Update it in the same PR as meaningful project work.
 Rule: a topic is eligible to start only when every dependency is marked **Done**. **Unverified** is not Done.
 
@@ -9,7 +9,7 @@ Rule: a topic is eligible to start only when every dependency is marked **Done**
 | Item | Current value |
 |---|---|
 | Default branch | `main` |
-| Verified main commit at latest reconciliation | `a93208871d49b8f0c28d1f03cf2b2b48839f53dc` |
+| Verified main commit at latest reconciliation | `16d2e83143d18900de097d7e17ba7843b7cf2de2` |
 | Java baseline | Java 17 |
 | Backend baseline | Spring Boot / Maven |
 | Test baseline | JUnit 5, Mockito; Testcontainers for integration tests |
@@ -463,3 +463,32 @@ Application P0 recovery and Academy authoring may proceed in parallel on isolate
 - QA-001 is Blocked pending ACADEMY-001. Its pre-P1 scope is clarified as a P0-only readiness gate; the full P0–P10 final acceptance is a later closeout and cannot be a prerequisite to starting P1.
 - P1/P2 implementation remains paused until QA-001 passes. In particular, BANK-001-FIN-001 is a P1 follow-up, not the next task.
 - Open PR #107 (interview transcript recovery) and issue #89 (P1 topic-wise interview answers) are not P0 dependencies.
+
+
+## P0-DOC-01 — readiness audit and documentation closeout — 2026-12-21
+
+- **Status:** Done / Released. PR [#111](https://github.com/nktmane8/enterprise-banking-platform/pull/111) merged at `16d2e83143d18900de097d7e17ba7843b7cf2de2`.
+- Exact-head CI [#50831473290](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50831473290) passed all four jobs (Java 17/21 unit and full banking verification).
+- Post-merge main CI [#50848600750](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50848600750) passed all four jobs on the merge commit.
+- Issue #88 documentation-reconciliation acceptance item was checked after PR #111 merged; issue remains closed. This reconciles the historical issue record, not the separate ACADEMY-001 or QA-001 acceptance.
+- The audit matrix is [P0_READINESS_AUDIT_2026-12-21.md](P0_READINESS_AUDIT_2026-12-21.md). P1/P2 architecture recommendations remain explicitly separate.
+
+## ACADEMY-001 — complete skills-matrix reconciliation — 2026-12-21
+
+- **Status:** In progress; implementation is isolated on `academy/academy-001-crosswalk-2026-12-21-r2`, based on main `16d2e83143d18900de097d7e17ba7843b7cf2de2`.
+- Added `learning-academy/SKILLS_MATRIX_CROSSWALK.csv` with 149 matrix rows, preserving Learning/Application/Operations status independently. Each row maps to one registry ID/path or an explicit gap.
+- Expanded `learning-academy/LESSON_REGISTRY.md` with 20 additional explicit crosswalk gaps, prerequisite edges and a canonical alias for Spring AI (`CURR-SPRING-05` → `CURR-AI-02`).
+- Added `learning-academy/REFERENCES_AND_VERSION_BASELINE.md`, `learning-academy/IMPLEMENTATION_EVIDENCE_MAP.md` and `learning-academy/curriculum/OVERPACKED_PLACEHOLDER_REVIEW.md`; refreshed `docs/P0_READINESS_AUDIT_2026-12-21.md` with PR #111 and issue #88 closeout evidence.
+- Resolved the banking lesson display collision as 11A/11B while retaining stable IDs and legacy paths. Reconciled all 18 curriculum track README indexes plus Java, BFS, DSA, Spring, Messaging, Cloud/Platform, Leadership, Interview and Production Engineering indexes to the canonical crosswalk and source register.
+- Added `scripts/academy/validate_academy_registry.py` and an Academy validation job in `.github/workflows/ci.yml`. The validator passed on earlier PR head `514fb74278d863c4c8c428a1f440e59636a89b79` in CI #50851081585. After adding all track indexes, it passed again on head `11191578428a206b9f20b69dad91e0f7cec362e7` in CI #50851875479, including every Academy README/local link. The P0 audit report and claim scope were then refreshed; the final head must rerun the validator and Java CI before merge.
+- P0 QA-001 remains Blocked until ACADEMY-001 is validated, reviewed, merged and post-merge verified, and P0-REPO-01 main protection is enabled and verified. No P1/P2 work is authorized.
+
+
+## P0-REPO-01 — main branch protection enforcement — 2026-12-21
+
+- **Status:** Blocked; repository administrator action required. Issue [#113](https://github.com/nktmane8/enterprise-banking-platform/issues/113).
+- Verified on main `16d2e83143d18900de097d7e17ba7843b7cf2de2`: `main.protected=false`; branch protection `enabled=false`; required status checks are empty.
+- Ruleset #29976079 (deletion/non-fast-forward protection) and ruleset #30099082 ("Never delete main", PR/status rules) both report `enforcement=disabled`.
+- The connected GitHub interface can inspect rulesets but cannot change enforcement. A repository administrator must enable the controls in Settings → Rules → Rulesets.
+- Required checks should include Academy registry/crosswalk validation and Java 17/21 unit plus Java 17/21 full banking verification. Verify API state after enabling; do not mark this item Done from UI intent alone.
+- QA-001 remains Blocked on both P0-REPO-01 and ACADEMY-001. No P1/P2 implementation is authorized.
