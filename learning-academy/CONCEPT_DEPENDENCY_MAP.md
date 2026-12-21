@@ -16,6 +16,10 @@ Teach **one connected chain of reasoning**:
 
 A topic is not ready to be taught as a standalone lesson if its prerequisites are missing. A lesson may briefly recap prerequisites, but must link back to their canonical lessons rather than redefining them inconsistently.
 
+## Complete skills-matrix traceability
+
+The [149-row skills-matrix crosswalk](SKILLS_MATRIX_CROSSWALK.csv) maps every row in `docs/TECHNICAL_SKILLS_MATRIX.md` to exactly one canonical registry ID/path or explicit gap. The complete gap register and canonical aliases are maintained in [LESSON_REGISTRY.md](LESSON_REGISTRY.md). A mapping records traceability only; it does not mark lesson material as authored/reviewed or application/operations as implemented/validated.
+
 ## The central case study: one internal transfer
 
 Use one synthetic internal transfer as the recurring thread across the Academy:
