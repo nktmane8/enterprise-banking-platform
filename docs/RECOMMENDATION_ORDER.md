@@ -31,7 +31,7 @@
 
 | Order | Task ID | Workstream | Recommendation | Dependencies | Priority | Status |
 |---:|---|---|---|---|---|---|
-| 1 | GOV-001 | Governance | Establish this recommendation order, claim protocol and Git workflow guide; reconcile contributor instructions and progress tracker. | PR #98 merged; current main inspected | P0 | **In progress** |
+| 1 | GOV-001 | Governance | Establish this recommendation order, claim protocol and Git workflow guide; reconcile contributor instructions and progress tracker. | PR #98 merged; current main inspected | P0 | **Done** |
 | 2 | ARCH-001 | Architecture | Perform evidence-based architecture and SOLID audit: module boundaries, dependency direction, domain/application/infrastructure separation, patterns, transaction ownership, security and testability. Produce findings and ADR candidates; do not refactor blindly. | GOV-001 | P0 | Not started |
 | 3 | ACADEMY-001 | Academy | Reconcile every skills-matrix concept against the canonical lesson registry; validate prerequisites, duplicate coverage, missing foundations and official sources. | GOV-001, PR #98 registry merged | P0 | Not started |
 | 4 | JAVA-001 | Java Labs | Complete the ordered Java/JVM/Core Java foundations with executable Java 17 labs, tests, edge cases and verified explanations. | GOV-001; Academy prerequisite map | P1 | Not started |
@@ -47,7 +47,7 @@
 
 | Task ID | Status | Owner | Session ID | Branch | Claimed (UTC date) | Lease expires (UTC date) | Owned files | Handoff / notes |
 |---|---|---|---|---|---|---|---|---|
-| GOV-001 | **In progress** | ChatGPT | `chat-session-2026-12-21-governance-01` | `governance/recommendation-order-and-task-claims-rebased-2026-12-21` | 2026-12-21 | 2026-12-22 | `docs/RECOMMENDATION_ORDER.md`, `docs/ENGINEERING_GIT_AND_AGENT_GUIDE.md`, `AGENTS.md`, `docs/progress.md` | Rebased as a replacement PR after PR #100 advanced main and PR #102 changed the progress tracker; old PR #99 will be closed after replacement is ready. |
+| GOV-001 | **Released** | ChatGPT | `chat-session-2026-12-21-governance-01` | `governance/recommendation-order-and-task-claims-rebased-2026-12-21` | 2026-12-21 | 2026-12-22 | `docs/RECOMMENDATION_ORDER.md`, `docs/ENGINEERING_GIT_AND_AGENT_GUIDE.md`, `AGENTS.md`, `docs/progress.md` | Completed by PR #103 merge `f6af92df7cae7194b9019f053bd6865c1e5c1ed9`; exact-head CI #50745980244 passed. PR #104 added post-merge branch-cleanup policy; main CI #50754627841 passed. |
 
 ## Definition of done for every claim
 

@@ -1,6 +1,6 @@
 # Project Progress Tracker
 
-Last reconciled: 2026-12-21 (main at `89be857597d2123ddd5515373d92e0a88289e5ae`; PR #86 merged; post-merge main CI [#50685185514](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50685185514) passed all four Java 17/21 jobs; PR #102 reconciliation accounting-invariant tests are awaiting exact-head CI)
+Last reconciled: 2026-12-21 (main at `2875643b3a2020c9097f37544c864344108b2dd5`; PR #103 GOV-001 replacement merged; PR #104 post-merge cleanup policy merged; post-merge main CI [#50754627841](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50754627841) passed all four Java 17/21 jobs)
 Source of truth: this file on `main`. Legacy `docs/PROJECT_PROGRESS.md` and `docs/PROJECT_TRACKER.md` are historical snapshots; do not use them to infer current PR status. Update it in the same PR as meaningful project work.
 Rule: a topic is eligible to start only when every dependency is marked **Done**. **Unverified** is not Done.
 
@@ -9,11 +9,11 @@ Rule: a topic is eligible to start only when every dependency is marked **Done**
 | Item | Current value |
 |---|---|
 | Default branch | `main` |
-| Verified main commit at latest reconciliation | `89be857597d2123ddd5515373d92e0a88289e5ae` |
+| Verified main commit at latest reconciliation | `2875643b3a2020c9097f37544c864344108b2dd5` |
 | Java baseline | Java 17 |
 | Backend baseline | Spring Boot / Maven |
 | Test baseline | JUnit 5, Mockito; Testcontainers for integration tests |
-| Main CI at recorded commit | Java CI run [#50685185514](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50685185514) for `89be8575` passed Java 17/21 unit gates and Java 17/21 full banking verification |
+| Main CI at recorded commit | Java CI run [#50754627841](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50754627841) for `2875643b` passed Java 17/21 unit gates and Java 17/21 full banking verification |
 | Project purpose | Learning platform only; no production deployment, real integrations or live financial activity |
 | Financial safety | Synthetic data only; disposable local/test infrastructure; no secrets or real PII |
 
@@ -420,3 +420,13 @@ Application P0 recovery and Academy authoring may proceed in parallel on isolate
 - PR [#101 — five solution analysis documents](https://github.com/nktmane8/enterprise-banking-platform/pull/101) merged by squash at `7f2ad29c944344e1370a5d6a089267a2e37621f3`. Exact-head CI [#50681840105](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50681840105) passed Java 17/21 unit gates and full banking verification. The documents are design proposals only; no OIDC, authorization, replay, deployment, DR or certification control is implemented by that PR.
 - PR [#102 — reconciliation currency and normal-balance invariants](https://github.com/nktmane8/enterprise-banking-platform/pull/102) merged at `471c275997469d2728a6ad95b3ff6a3cd3bbb959`; exact-head CI passed all four jobs. Post-merge CI status is recorded above.
 - PR [#99 — governance and task claims](https://github.com/nktmane8/enterprise-banking-platform/pull/99) was based on the pre-PR-100 main commit and conflicts with the latest progress/agent-instruction changes. It is being replaced by a rebased equivalent PR; do not merge the stale branch or force-push it.
+
+
+## Governance recovery and release — 2026-12-21
+
+- Inspected the four original GOV-001 commits: `e720c75e` (recommendation order/task claims), `2505aff7` (Git/session workflow), `099aeed5` (mandatory claim instructions), and `c230edc0` (progress update).
+- Original PR #99 was closed without merge. Its changes were reconstructed/rebased against current main in [PR #103](https://github.com/nktmane8/enterprise-banking-platform/pull/103), merged at `f6af92df7cae7194b9019f053bd6865c1e5c1ed9`. Exact-head Java CI [#50745980244](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50745980244) passed.
+- [PR #104](https://github.com/nktmane8/enterprise-banking-platform/pull/104) added mandatory safe post-merge branch cleanup; merged at `2875643b3a2020c9097f37544c864344108b2dd5`. Exact-head Java CI [#50747575825](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50747575825) passed.
+- Post-merge main CI [#50754627841](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50754627841) passed all four jobs: Java 17/21 unit gates and Java 17/21 full banking verification.
+- GOV-001 is **Done / Released**. The original branch is superseded by merged PR #103; retain it until branch deletion is explicitly available and verified. No destructive ref operation was attempted.
+- Next dependency-ready task: **ARCH-001 — evidence-based architecture and SOLID audit**. Scope is architecture inspection and findings first; no blind refactor or financial behavior change.
