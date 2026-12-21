@@ -290,3 +290,7 @@ For every scenario:
 
 ## Definition of done for each scenario
 Each scenario must include an incident brief, architecture/sequence diagram, runbook, unit/integration/contract/load/chaos/security test cases, SLO and dashboard definitions, and implementation only when selected in the application roadmap. Mark work accurately as planned, simulated, implemented, tested or operationally validated.
+
+## Registry and traceability
+
+See the [149-row skills-matrix crosswalk](../SKILLS_MATRIX_CROSSWALK.csv), [canonical lesson registry](../LESSON_REGISTRY.md) and [authoritative references/version baseline](../REFERENCES_AND_VERSION_BASELINE.md). This index is navigation only; consult the matrix's independent Learning, Application and Operations statuses before treating a topic as complete.
