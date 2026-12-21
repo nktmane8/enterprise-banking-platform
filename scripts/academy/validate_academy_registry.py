@@ -142,6 +142,29 @@ def validate_acyclic(graph: dict[str, set[str]], known: set[str], errors: list[s
 
 
 
+
+def validate_gap_ownership(errors: list[str]) -> None:
+    content = REGISTRY.read_text(encoding="utf-8")
+    section_start = content.find("## Explicit canonical-lesson gaps")
+    section_end = content.find("The curriculum has entries for many of these areas", section_start)
+    if section_start < 0 or section_end < 0:
+        errors.append("Explicit canonical-lesson gap section is missing.")
+        return
+    section = content[section_start:section_end]
+    for line in section.splitlines():
+        if not line.startswith("| `GAP-"):
+            continue
+        cells = markdown_cells(line)
+        identifier = cells[0].strip("`")
+        if len(cells) < 6:
+            errors.append(f"Gap {identifier} is missing the owner column.")
+            continue
+        if cells[4] != "Academy curriculum":
+            errors.append(f"Gap {identifier} has no explicit Academy curriculum owner.")
+        if not cells[3].strip():
+            errors.append(f"Gap {identifier} has no next action.")
+
+
 def validate_local_markdown_links(errors: list[str]) -> None:
     """Validate relative links in the Academy indexes and evidence artifacts."""
     files = [
@@ -240,6 +263,11 @@ def main() -> int:
             errors.append(f"Missing canonical path for row {row_number}: {item['canonical_path']}")
         if not item["coverage_note"].strip():
             errors.append(f"Missing coverage rationale for matrix row {row_number}")
+        if item["mapping_kind"] == "gap":
+            if "Owner: Academy curriculum" not in item["coverage_note"]:
+                errors.append(f"Gap mapping at row {row_number} has no owner")
+            if "Next action:" not in item["coverage_note"]:
+                errors.append(f"Gap mapping at row {row_number} has no next action")
         mappings[identifier].append(item)
 
     missing_rows = set(range(1, len(topics) + 1)) - seen_rows
@@ -265,6 +293,7 @@ def main() -> int:
 
     validate_acyclic(graph, known, errors)
     validate_registry_concepts(aliases, errors)
+    validate_gap_ownership(errors)
     validate_local_markdown_links(errors)
 
     # Registry lesson paths must all resolve, not only the paths used by the matrix.
@@ -284,6 +313,7 @@ def main() -> int:
     print(f"- crosswalk rows: {len(crosswalk_rows)}")
     print(f"- canonical registry IDs: {len(known)}")
     print(f"- explicit gap mappings in crosswalk: {gap_count}")
+    print("- every gap has an owner, rationale and next action")
     print(f"- aliases: {len(aliases)}")
     print("- duplicate canonical concepts: none without an explicit alias")
     print("- prerequisites: all references resolve; graph is acyclic")
