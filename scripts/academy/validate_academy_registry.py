@@ -11,6 +11,7 @@ import re
 import sys
 from collections import defaultdict
 from pathlib import Path
+from urllib.parse import unquote, urlparse
 
 ROOT = Path(__file__).resolve().parents[2]
 MATRIX = ROOT / "docs/TECHNICAL_SKILLS_MATRIX.md"
@@ -105,6 +106,40 @@ def validate_acyclic(graph: dict[str, set[str]], known: set[str], errors: list[s
         visit(node, [])
 
 
+
+def validate_local_markdown_links(errors: list[str]) -> None:
+    """Validate relative links in the Academy indexes and evidence artifacts."""
+    files = [
+        ROOT / "docs/TECHNICAL_SKILLS_MATRIX.md",
+        ROOT / "learning-academy/README.md",
+        ROOT / "learning-academy/LESSON_REGISTRY.md",
+        ROOT / "learning-academy/CONCEPT_DEPENDENCY_MAP.md",
+        ROOT / "learning-academy/curriculum/README.md",
+        ROOT / "learning-academy/curriculum/OVERPACKED_PLACEHOLDER_REVIEW.md",
+        ROOT / "learning-academy/REFERENCES_AND_VERSION_BASELINE.md",
+        ROOT / "learning-academy/IMPLEMENTATION_EVIDENCE_MAP.md",
+        ROOT / "learning-academy/banking-financial-services/README.md",
+        ROOT / "learning-academy/curriculum/spring-ecosystem/README.md",
+        ROOT / "learning-academy/curriculum/spring-ecosystem/lesson-05-spring-ai.md",
+    ]
+    for source in files:
+        if not source.is_file():
+            errors.append(f"Link-check source file missing: {source.relative_to(ROOT)}")
+            continue
+        for target_text in LINK_PATTERN.findall(source.read_text(encoding="utf-8")):
+            target_text = target_text.strip()
+            if target_text.startswith("<") and target_text.endswith(">"):
+                target_text = target_text[1:-1]
+            parsed = urlparse(target_text)
+            if parsed.scheme or parsed.netloc or not parsed.path:
+                continue
+            target_path = unquote(parsed.path)
+            resolved = (source.parent / target_path).resolve()
+            if not resolved.exists():
+                errors.append(
+                    f"Broken local link in {source.relative_to(ROOT)}: {target_text}"
+                )
+
 def main() -> int:
     errors: list[str] = []
     topics = matrix_topics()
@@ -194,6 +229,7 @@ def main() -> int:
             errors.append(f"Alias points to itself: {alias}")
 
     validate_acyclic(graph, known, errors)
+    validate_local_markdown_links(errors)
 
     # Registry lesson paths must all resolve, not only the paths used by the matrix.
     for identifier, relative_path in registry_paths.items():
@@ -215,6 +251,7 @@ def main() -> int:
     print(f"- aliases: {len(aliases)}")
     print("- prerequisites: all references resolve; graph is acyclic")
     print("- registry and crosswalk canonical paths: all resolve")
+    print("- Academy local Markdown links: all resolve")
     return 0
 
 
