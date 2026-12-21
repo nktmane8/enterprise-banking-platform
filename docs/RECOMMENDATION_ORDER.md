@@ -32,8 +32,8 @@
 | Order | Task ID | Workstream | Recommendation | Dependencies | Priority | Status |
 |---:|---|---|---|---|---|---|
 | 1 | GOV-001 | Governance | Establish this recommendation order, claim protocol and Git workflow guide; reconcile contributor instructions and progress tracker. | PR #98 merged; current main inspected | P0 | **Done** |
-| 2 | ARCH-001 | Architecture | Perform evidence-based architecture and SOLID audit: module boundaries, dependency direction, domain/application/infrastructure separation, patterns, transaction ownership, security and testability. Produce findings and ADR candidates; do not refactor blindly. | GOV-001 | P0 | **In progress** |
-| 3 | ACADEMY-001 | Academy | Reconcile every skills-matrix concept against the canonical lesson registry; validate prerequisites, duplicate coverage, missing foundations and official sources. | GOV-001, PR #98 registry merged | P0 | Not started |
+| 2 | ARCH-001 | Architecture | Perform evidence-based architecture and SOLID audit: module boundaries, dependency direction, domain/application/infrastructure separation, patterns, transaction ownership, security and testability. Produce findings and ADR candidates; do not refactor blindly. | GOV-001 | P0 | **Done** |
+| 3 | ACADEMY-001 | Academy | Reconcile every skills-matrix concept against the canonical lesson registry; validate prerequisites, duplicate coverage, missing foundations and official sources. | GOV-001, ARCH-001, PR #98 registry merged | P0 | **In progress** |
 | 4 | JAVA-001 | Java Labs | Complete the ordered Java/JVM/Core Java foundations with executable Java 17 labs, tests, edge cases and verified explanations. | GOV-001; Academy prerequisite map | P1 | Not started |
 | 5 | BANK-001 | Banking | Close domain foundation gaps: Money/currency, account/customer lifecycle, ledger invariants, authorization and domain error model. | ARCH-001 | P1 | Not started |
 | 6 | BANK-002 | Banking | Complete end-to-end simulated banking journeys and API contracts with authorization, idempotency and failure-path tests. | BANK-001 | P1 | Not started |
@@ -41,13 +41,13 @@
 | 8 | WEB-001 | Frontend | Complete React/TypeScript workflows against stable API contracts, including accessibility and UI/E2E tests. | BANK-002 | P2 | Not started |
 | 9 | OPS-001 | Platform | Complete Docker/local Kubernetes/CI operational learning; add AWS learning exercises only where justified. No production deployment. | REL-001; WEB-001 | P2 | Not started |
 | 10 | MS-001 | Architecture | Teach and prototype microservices decomposition only after modular boundaries, ownership and distributed failure semantics are mature. Keep the current app labelled modular monolith until actually decomposed. | ARCH-001, REL-001, OPS-001 | P2 | Not started |
-| 11 | QA-001 | Quality | Run integrated P0–P10 acceptance, security, regression, performance and documentation audits; publish limitations and evidence. | All relevant prior tasks | P0 gate | Not started |
+| 11 | QA-001 | Quality | Run the P0-only readiness gate: trace all P0 criteria to source/tests/PR/commit/CI, reconcile docs and residual risks. Reserve final P0–P10 acceptance for later closeout after those phases are delivered. | GOV-001, ARCH-001, ACADEMY-001, application P0 issue #88 | P0 gate | **Blocked** |
 
 ## Active claims
 
 | Task ID | Status | Owner | Session ID | Branch | Claimed (UTC date) | Lease expires (UTC date) | Owned files | Handoff / notes |
 |---|---|---|---|---|---|---|---|---|
-| ARCH-001 | **In progress** | ChatGPT | `chat-session-2026-12-21-arch-001-01` | `architecture/arch-001-audit-2026-12-21` | 2026-12-21 | 2026-12-22 | `docs/architecture/ARCHITECTURE_AUDIT_2026-12-21.md`, `docs/architecture/README.md`, `README.md`, `docs/RECOMMENDATION_ORDER.md`, `docs/progress.md` | Static audit of the transfer/ledger/reconciliation architecture; no runtime refactor. GOV-001 was completed by PR #103 and status reconciled in PR #108. Next task after this audit: BANK-001 cross-ledger transfer guard. |
+| ACADEMY-001 | **In progress** | ChatGPT | `chat-session-2026-12-21-academy-001-01` | `academy/academy-001-skills-matrix-reconciliation-2026-12-21` | 2026-12-21 | 2026-12-22 | `learning-academy/LESSON_REGISTRY.md`, `learning-academy/CONCEPT_DEPENDENCY_MAP.md`, `learning-academy/curriculum/README.md`, `learning-academy/README.md`, `docs/TECHNICAL_SKILLS_MATRIX.md`, `docs/progress.md` | Complete the matrix-to-registry crosswalk, prerequisite/duplicate audit, foundation gaps, source register and exact implementation/test links. P1/P2 work remains paused until QA-001 P0 gate passes. |
 
 ## Recently completed claims
 
