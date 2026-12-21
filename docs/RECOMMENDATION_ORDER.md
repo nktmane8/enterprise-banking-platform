@@ -47,13 +47,14 @@
 
 | Task ID | Status | Owner | Session ID | Branch | Claimed (UTC date) | Lease expires (UTC date) | Owned files | Handoff / notes |
 |---|---|---|---|---|---|---|---|---|
-| ACADEMY-001 | **In progress** | ChatGPT | `chat-session-2026-12-21-academy-001-01` | `academy/academy-001-skills-matrix-reconciliation-2026-12-21` | 2026-12-21 | 2026-12-22 | `learning-academy/LESSON_REGISTRY.md`, `learning-academy/CONCEPT_DEPENDENCY_MAP.md`, `learning-academy/curriculum/README.md`, `learning-academy/README.md`, `docs/TECHNICAL_SKILLS_MATRIX.md`, `docs/progress.md` | Complete the matrix-to-registry crosswalk, prerequisite/duplicate audit, foundation gaps, source register and exact implementation/test links. P1/P2 work remains paused until QA-001 P0 gate passes. |
+| ACADEMY-001 | **In progress** | ChatGPT | `chat-session-2026-12-21-academy-001-01` | `academy/academy-001-skills-matrix-reconciliation-2026-12-21` | 2026-12-21 | 2026-12-22 | `learning-academy/LESSON_REGISTRY.md`, `learning-academy/CONCEPT_DEPENDENCY_MAP.md`, `learning-academy/curriculum/README.md`, `learning-academy/README.md`, `docs/TECHNICAL_SKILLS_MATRIX.md`, `docs/progress.md` | Track: [issue #110](https://github.com/nktmane8/enterprise-banking-platform/issues/110). Complete the matrix-to-registry crosswalk, prerequisite/duplicate audit, foundation gaps, source register and exact implementation/test links. P1/P2 work remains paused until QA-001 P0 gate passes. |
 
 ## Recently completed claims
 
 | Task ID | Status | Owner | Session ID | Branch | Completion evidence |
 |---|---|---|---|---|---|
 | GOV-001 | **Done / Released** | ChatGPT | `chat-session-2026-12-21-governance-01` | `governance/recommendation-order-and-task-claims-rebased-2026-12-21` | PR #103 merged at `f6af92df7cae7194b9019f053bd6865c1e5c1ed9`; exact-head CI #50745980244 passed. PR #104 cleanup policy merged; main CI #50754627841 passed. PR #108 reconciled tracker status and merged at `a93208871d49b8f0c28d1f03cf2b2b48839f53dc`. |
+| ARCH-001 | **Done / Released** | ChatGPT | `chat-session-2026-12-21-arch-001-01` | `architecture/arch-001-audit-2026-12-21` | PR #109 merged at `d5a0147a2cd6a5537b0cb39558c85da33414613b`; exact-head CI #50824162527 and post-merge main CI #50828073655 passed all four Java 17/21 unit/full-verification jobs. Scoped audit deliverable only; P1/P2 remediations remain follow-ups. |
 
 ## Definition of done for every claim
 
