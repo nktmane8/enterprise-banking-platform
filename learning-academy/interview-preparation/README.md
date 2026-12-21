@@ -66,3 +66,7 @@ The technical answer framework is an internal authoring aid. Finished model answ
 ## Question and answer presentation
 
 Every topic must progress naturally from foundational concepts to advanced implementation, troubleshooting, production and architecture questions. Do not label questions by experience level or job title. Keep each main question followed by its complete answer; place related follow-up questions and their complete answers immediately after that answer. Do not add a separate follow-up-question section at the end of a topic. Preserve useful existing questions and examples while improving incomplete answers.
+
+## Registry and traceability
+
+See the [149-row skills-matrix crosswalk](../SKILLS_MATRIX_CROSSWALK.csv), [canonical lesson registry](../LESSON_REGISTRY.md) and [authoritative references/version baseline](../REFERENCES_AND_VERSION_BASELINE.md). This index is navigation only; consult the matrix's independent Learning, Application and Operations statuses before treating a topic as complete.
