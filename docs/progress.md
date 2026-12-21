@@ -1,6 +1,6 @@
 # Project Progress Tracker
 
-Last reconciled: 2026-12-21 (main at `2875643b3a2020c9097f37544c864344108b2dd5`; PR #103 GOV-001 replacement merged; PR #104 post-merge cleanup policy merged; post-merge main CI [#50754627841](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50754627841) passed all four Java 17/21 jobs)
+Last reconciled: 2026-12-21 (main at `a93208871d49b8f0c28d1f03cf2b2b48839f53dc`; PR #108 GOV-001 status reconciliation merged; post-merge Java 17/21 CI pending at time of this update)
 Source of truth: this file on `main`. Legacy `docs/PROJECT_PROGRESS.md` and `docs/PROJECT_TRACKER.md` are historical snapshots; do not use them to infer current PR status. Update it in the same PR as meaningful project work.
 Rule: a topic is eligible to start only when every dependency is marked **Done**. **Unverified** is not Done.
 
@@ -9,11 +9,11 @@ Rule: a topic is eligible to start only when every dependency is marked **Done**
 | Item | Current value |
 |---|---|
 | Default branch | `main` |
-| Verified main commit at latest reconciliation | `2875643b3a2020c9097f37544c864344108b2dd5` |
+| Verified main commit at latest reconciliation | `a93208871d49b8f0c28d1f03cf2b2b48839f53dc` |
 | Java baseline | Java 17 |
 | Backend baseline | Spring Boot / Maven |
 | Test baseline | JUnit 5, Mockito; Testcontainers for integration tests |
-| Main CI at recorded commit | Java CI run [#50754627841](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50754627841) for `2875643b` passed Java 17/21 unit gates and Java 17/21 full banking verification |
+| Main CI at recorded commit | PR #108 exact-head CI [#50823351982](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50823351982) passed Java 17/21 unit gates and Java 17/21 full banking verification; post-merge main CI is pending |
 | Project purpose | Learning platform only; no production deployment, real integrations or live financial activity |
 | Financial safety | Synthetic data only; disposable local/test infrastructure; no secrets or real PII |
 
@@ -430,3 +430,25 @@ Application P0 recovery and Academy authoring may proceed in parallel on isolate
 - Post-merge main CI [#50754627841](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50754627841) passed all four jobs: Java 17/21 unit gates and Java 17/21 full banking verification.
 - GOV-001 is **Done / Released**. The original branch is superseded by merged PR #103; retain it until branch deletion is explicitly available and verified. No destructive ref operation was attempted.
 - Next dependency-ready task: **ARCH-001 — evidence-based architecture and SOLID audit**. Scope is architecture inspection and findings first; no blind refactor or financial behavior change.
+
+
+## ARCH-001 — architecture audit — 2026-12-21
+
+- GOV-001 is complete: PR #103 merged at `f6af92df7cae7194b9019f053bd6865c1e5c1ed9`; PR #108 reconciled the stale claim and merged at `a93208871d49b8f0c28d1f03cf2b2b48839f53dc`.
+- ARCH-001 started on branch `architecture/arch-001-audit-2026-12-21`, based on `a93208871d49b8f0c28d1f03cf2b2b48839f53dc`. Scope is a static architecture audit of the current modular-monolith transfer, ledger, messaging, reconciliation and security slices; no blind runtime refactor.
+- Repository evidence inspected: root README, project implementation guide, Maven dependency set, source/test package tree, transfer orchestration, account snapshots/repository, journal aggregate/repository, reconciliation service, Kafka/outbox/inbox components, Liquibase migrations 001–008, architecture principles, ADRs and sequence diagrams.
+- Initial finding: transfer orchestration uses concrete JDBC repositories and direct JdbcTemplate SQL for outbox persistence. The application use case therefore owns infrastructure details; a future narrow persistence port is recommended.
+- High-priority financial boundary finding for BANK-001: transfer account snapshots expose the ledger-account ID but not its `ledger_id`; the transfer application validates currency and account status but does not prevalidate that both accounts belong to the same ledger. Migration 008 defers the same-ledger journal invariant to PostgreSQL, so cross-ledger transfer attempts are rejected at commit rather than with a stable domain/API error. The next safe slice is to expose ledger scope in the locked snapshot and reject unsupported cross-ledger transfers before projection/journal writes. Inter-ledger clearing remains out of scope.
+- Other findings: application-layer boundaries are package conventions rather than compile-time rules; transfer success JSON is manually assembled in the orchestration service; reconciliation combines a repeatable-read use case with SQL; ADR IDs ADR-0009 and ADR-0014 are duplicated.
+- Existing safeguards verified: locked account snapshots, conditional balance updates, customer-scoped idempotency, immutable journal lines, per-currency balance checks, PostgreSQL same-ledger and reversal constraints, and reconciliation without silent correction.
+- Architecture audit status: **In progress** pending report review and exact-head CI. Next financial task: **BANK-001-FIN-001 — reject cross-ledger internal transfers at the application boundary**, test-first, Java 17/21, with PostgreSQL integration tests only after unit-test gates pass.
+
+
+## ARCH-001 — architecture audit — 2026-12-21
+
+- Claim: **In progress**; owner ChatGPT; session `chat-session-2026-12-21-arch-001-01`; branch `architecture/arch-001-audit-2026-12-21`; base `a93208871d49b8f0c28d1f03cf2b2b48839f53dc`.
+- Owned files: `docs/architecture/ARCHITECTURE_AUDIT_2026-12-21.md`, `docs/architecture/README.md`, `README.md`, `docs/RECOMMENDATION_ORDER.md`, `docs/progress.md`.
+- Scoped static audit completed across the transfer/ledger/reconciliation path, Maven dependency set, Liquibase invariants, tests, ADRs and diagrams. Full repository line-by-line review remains out of scope.
+- Key architectural findings: transfer application layer directly depends on JDBC adapters and JdbcTemplate; layer boundaries are not build-enforced; outbox payload JSON is manually assembled in orchestration; reconciliation combines SQL and use-case responsibilities; ADR-0009 and ADR-0014 identifiers collide.
+- Selected financial correctness gap: locked transfer snapshots omit `ledger_id`, while migration 008 requires every journal's lines to belong to one ledger. The application does not prevalidate common ledger scope. Next task **BANK-001-FIN-001** will reject cross-ledger internal transfers before any posting side effects, using unit tests first and PostgreSQL verification only after unit gates pass.
+- Audit implementation status: **Implemented — unverified** until exact-head CI and review pass. No application tests were run for this documentation-only audit.
