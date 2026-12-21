@@ -60,7 +60,7 @@ These are the current authored lesson anchors outside the sequential curriculum.
 | `BFS-OUTBOX-01` | Outbox, inbox and reconciliation | BFS-ATOMIC-01; CURR-MSG-01 | [lesson](banking-financial-services/09-outbox-inbox-reconciliation.md) | Authored — technical review pending | CURR-SQL-07; CURR-MSG-06 |
 | `BFS-REST-API-01` | Internal transfer REST API | BFS-ATOMIC-01; SPRING-HTTP-01 | [lesson](banking-financial-services/10-internal-transfer-rest-api.md) | Authored — technical review pending | — |
 | `BFS-LEDGER-TRANSACTIONAL-01` | Transactional append-only ledger posting | BFS-LEDGER-01; BFS-ATOMIC-01 | [lesson](banking-financial-services/11-transactional-ledger-posting.md) | Authored — technical review pending | — |
-| `BFS-WEBHOOK-CONTRACTS-01` | Webhook subscriptions and event contracts (sequence collision: 11) | BFS-OUTBOX-01; SPRING-WEBHOOK-01 | [lesson](banking-financial-services/11-webhook-subscriptions-and-event-contracts.md) | Authored — technical review pending | — |
+| `BFS-WEBHOOK-CONTRACTS-01` | Webhook subscriptions and event contracts (display lesson 11B; stable ID unchanged) | BFS-OUTBOX-01; SPRING-WEBHOOK-01 | [lesson](banking-financial-services/11-webhook-subscriptions-and-event-contracts.md) | Authored — technical review pending | — |
 
 | `DSA-BFS-01` | Breadth-first search | JAVA-OOP-01 | [lesson](dsa/lesson-01-breadth-first-search.md) | Authored — technical review pending | — |
 | `DSA-DFS-01` | Depth-first search | DSA-BFS-01 | [lesson](dsa/lesson-02-depth-first-search.md) | Authored — technical review pending | — |
