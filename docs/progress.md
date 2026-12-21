@@ -441,17 +441,17 @@ Application P0 recovery and Academy authoring may proceed in parallel on isolate
 - High-priority financial boundary finding for BANK-001: transfer account snapshots expose the ledger-account ID but not its `ledger_id`; the transfer application validates currency and account status but does not prevalidate that both accounts belong to the same ledger. Migration 008 defers the same-ledger journal invariant to PostgreSQL, so cross-ledger transfer attempts are rejected at commit rather than with a stable domain/API error. The next safe slice is to expose ledger scope in the locked snapshot and reject unsupported cross-ledger transfers before projection/journal writes. Inter-ledger clearing remains out of scope.
 - Other findings: application-layer boundaries are package conventions rather than compile-time rules; transfer success JSON is manually assembled in the orchestration service; reconciliation combines a repeatable-read use case with SQL; ADR IDs ADR-0009 and ADR-0014 are duplicated.
 - Existing safeguards verified: locked account snapshots, conditional balance updates, customer-scoped idempotency, immutable journal lines, per-currency balance checks, PostgreSQL same-ledger and reversal constraints, and reconciliation without silent correction.
-- Architecture audit status: **In progress** pending report review and exact-head CI. Next financial task: **BANK-001-FIN-001 — reject cross-ledger internal transfers at the application boundary**, test-first, Java 17/21, with PostgreSQL integration tests only after unit-test gates pass.
+- Architecture audit status: **Done / Released** through PR #109; exact-head CI #50824162527 and post-merge main CI #50828073655 passed. The cross-ledger transfer guard is classified P1 in the audit and remains paused until the P0-only QA-001 gate passes.
 
 
 ## ARCH-001 — architecture audit — 2026-12-21
 
-- Claim: **In progress**; owner ChatGPT; session `chat-session-2026-12-21-arch-001-01`; branch `architecture/arch-001-audit-2026-12-21`; base `a93208871d49b8f0c28d1f03cf2b2b48839f53dc`.
+- Claim: **Done / Released**; owner ChatGPT; session `chat-session-2026-12-21-arch-001-01`; branch `architecture/arch-001-audit-2026-12-21`; merged by PR #109 at `d5a0147a2cd6a5537b0cb39558c85da33414613b`.
 - Owned files: `docs/architecture/ARCHITECTURE_AUDIT_2026-12-21.md`, `docs/architecture/README.md`, `README.md`, `docs/RECOMMENDATION_ORDER.md`, `docs/progress.md`.
 - Scoped static audit completed across the transfer/ledger/reconciliation path, Maven dependency set, Liquibase invariants, tests, ADRs and diagrams. Full repository line-by-line review remains out of scope.
 - Key architectural findings: transfer application layer directly depends on JDBC adapters and JdbcTemplate; layer boundaries are not build-enforced; outbox payload JSON is manually assembled in orchestration; reconciliation combines SQL and use-case responsibilities; ADR-0009 and ADR-0014 identifiers collide.
 - Selected financial correctness gap: locked transfer snapshots omit `ledger_id`, while migration 008 requires every journal's lines to belong to one ledger. The application does not prevalidate common ledger scope. Next task **BANK-001-FIN-001** will reject cross-ledger internal transfers before any posting side effects, using unit tests first and PostgreSQL verification only after unit gates pass.
-- Audit implementation status: **Implemented — unverified** until exact-head CI and review pass. No application tests were run for this documentation-only audit.
+- Audit implementation status: **Done / Released** as a scoped documentation-only audit. PR #109 exact-head CI #50824162527 and post-merge CI #50828073655 passed. No application tests were run specifically for the audit because no application code changed.
 
 
 ## P0 readiness audit and task reconciliation — 2026-12-21
