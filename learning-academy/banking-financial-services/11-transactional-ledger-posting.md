@@ -1,4 +1,4 @@
-# BFS Lesson 11 — Transactional, Append-Only Ledger Posting
+# BFS Lesson 11A — Transactional, Append-Only Ledger Posting
 
 > **Track:** Banking and Financial Services (BFS)
 > **Status:** Persistence slice under review; not a complete transfer or debit-authorization workflow
