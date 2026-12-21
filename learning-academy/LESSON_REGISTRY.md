@@ -176,7 +176,7 @@ The snapshot contains **108 curriculum lesson files**: **5 authored lesson files
 | `CURR-SPRING-02` | Boot Auto Configuration Starters Profiles And External Configuration | CURR-SPRING-01; JAVA-OOP-01; JAVA-EXCEPTION-01 | [curriculum file](curriculum/spring-ecosystem/lesson-02-boot-auto-configuration-starters-profiles-and-external-configuration.md) | Placeholder — not authored | — |
 | `CURR-SPRING-03` | Aop JDK Proxies Cglib And Self Invocation | CURR-SPRING-02; JAVA-OOP-01; JAVA-EXCEPTION-01 | [curriculum file](curriculum/spring-ecosystem/lesson-03-aop-jdk-proxies-cglib-and-self-invocation.md) | Placeholder — not authored | — |
 | `CURR-SPRING-04` | Transactions Validation Exception Handling Spring JDBC And Spring Data | CURR-SPRING-03; JAVA-OOP-01; JAVA-EXCEPTION-01 | [curriculum file](curriculum/spring-ecosystem/lesson-04-transactions-validation-exception-handling-spring-jdbc-and-spring-data.md) | Placeholder — not authored | — |
-| `CURR-SPRING-05` | Spring AI | CURR-SPRING-04; JAVA-OOP-01; JAVA-EXCEPTION-01 | [curriculum file](curriculum/spring-ecosystem/lesson-05-spring-ai.md) | Placeholder — not authored | — |
+| `CURR-SPRING-05` | Spring AI (legacy alias) | `CURR-AI-02` | [alias note](curriculum/spring-ecosystem/lesson-05-spring-ai.md) | Alias — use `CURR-AI-02` | Canonical content lives in the AI engineering track |
 | `CURR-SQL-01` | SQL Joins Ctes Window Functions Subqueries And Aggregation | BFS-FOUNDATION-01; JAVA-OOP-01 | [curriculum file](curriculum/sql-and-database-engineering/lesson-01-sql-joins-ctes-window-functions-subqueries-and-aggregation.md) | Placeholder — not authored | — |
 | `CURR-SQL-02` | Partitioning Replication Connection Pools And Query Tuning | CURR-SQL-01; BFS-FOUNDATION-01; JAVA-OOP-01 | [curriculum file](curriculum/sql-and-database-engineering/lesson-02-partitioning-replication-connection-pools-and-query-tuning.md) | Placeholder — not authored | — |
 | `CURR-SQL-03` | JPA Specification Entity Lifecycle Persistence Context Dirty Checking And Flush | CURR-SQL-02; BFS-FOUNDATION-01; JAVA-OOP-01 | [curriculum file](curriculum/sql-and-database-engineering/lesson-03-jpa-specification-entity-lifecycle-persistence-context-dirty-checking-and-flush.md) | Placeholder — not authored | — |
@@ -192,6 +192,12 @@ The snapshot contains **108 curriculum lesson files**: **5 authored lesson files
 | `CURR-TEST-06` | Security Testing With OWASP Zap And Dependency Scanning | CURR-TEST-05; JAVA-OOP-01; JAVA-EXCEPTION-01 | [curriculum file](curriculum/testing-and-quality-engineering/lesson-06-security-testing-with-owasp-zap-and-dependency-scanning.md) | Placeholder — not authored | — |
 | `CURR-TEST-07` | Jacoco Sonarqube Mutation Testing And Test Pyramid | CURR-TEST-06; JAVA-OOP-01; JAVA-EXCEPTION-01 | [curriculum file](curriculum/testing-and-quality-engineering/lesson-07-jacoco-sonarqube-mutation-testing-and-test-pyramid.md) | Placeholder — not authored | — |
 | `CURR-TEST-08` | Concurrency Rollback Duplicate Delivery And Financial Invariant Testing | CURR-TEST-07; JAVA-OOP-01; JAVA-EXCEPTION-01 | [curriculum file](curriculum/testing-and-quality-engineering/lesson-08-concurrency-rollback-duplicate-delivery-and-financial-invariant-testing.md) | Placeholder — not authored | — |
+
+## Canonical aliases
+
+| Alias ID | Canonical ID | Rationale |
+|---|---|---|
+| `CURR-SPRING-05` | `CURR-AI-02` | Both represent Spring AI. Keep the Spring track link as a navigation alias; author and maintain one canonical integration lesson in the AI engineering track. |
 
 ## Track-level dependency notes
 
@@ -241,16 +247,20 @@ The curriculum has entries for many of these areas, but a short placeholder is n
 
 ## Coverage reconciliation status
 
-This is the first canonical registry pass, not the final skills-matrix crosswalk. The 108 curriculum entries and 32 existing authored lesson anchors are inventoried; the four explicit gaps above are recorded. Week 3 must reconcile every topic in `docs/TECHNICAL_SKILLS_MATRIX.md` against these IDs, split overpacked placeholders, identify missing concepts and check all prerequisite edges again. Do not claim complete topic coverage until that crosswalk is finished.
+The first complete row-level crosswalk is [SKILLS_MATRIX_CROSSWALK.csv](SKILLS_MATRIX_CROSSWALK.csv): all 149 topic rows in `docs/TECHNICAL_SKILLS_MATRIX.md` map to one canonical registry ID/path or an explicit gap. The crosswalk preserves Learning, Application and Operations as separate status dimensions. A mapping is not evidence that a placeholder is authored, a lesson is reviewed, an application capability is implemented or an operational control is validated. Run `python scripts/academy/validate_academy_registry.py` to validate topic coverage, IDs, paths, prerequisite references, cycles, aliases and duplicate mappings.
 
-## Known inventory issues to resolve in later registry passes
+The registry now contains 108 curriculum entries, 32 authored lesson anchors, one supporting reference, the original four foundation gaps and 20 additional explicit gaps surfaced by the full matrix reconciliation. These counts describe inventory, not completed lessons.
 
-1. **BFS lesson-number collision:** two authored files use lesson number 11. Their permanent IDs are `BFS-LEDGER-TRANSACTIONAL-01` and `BFS-WEBHOOK-CONTRACTS-01`; do not rename or merge them without a deliberate content review.
-2. **Overpacked curriculum stubs:** several placeholder files combine multiple independent concepts. Split them into smaller lessons only after defining their prerequisite edges and canonical IDs; preserve the original ID as a grouping/alias if a split is approved.
+## Reconciled inventory decisions
+
+1. **BFS lesson-number collision:** the two legacy files retain their stable paths and IDs. Their learner-facing sequence labels are now **11A — Transactional ledger posting** (`BFS-LEDGER-TRANSACTIONAL-01`) and **11B — Webhook subscriptions and event contracts** (`BFS-WEBHOOK-CONTRACTS-01`). This resolves the display-order collision without renumbering stable IDs or moving files.
+2. **Overpacked curriculum stubs:** [OVERPACKED_PLACEHOLDER_REVIEW.md](curriculum/OVERPACKED_PLACEHOLDER_REVIEW.md) records the compound placeholders, proposed concept decomposition, prerequisite considerations and a no-silent-renumbering decision. Existing parent IDs remain stable until child lessons are actually authored.
 3. **Existing content needs review:** authored does not mean correct or complete. Review Java 17 compatibility, official sources, code, tests, examples and links before marking any lesson Reviewed or Verified.
-4. **Missing foundations:** the curriculum needs a learner-first sequence for basic Java syntax, types, methods, control flow, object identity/value semantics, constructors, packages and build/run fundamentals. Add these as canonical lessons before advanced collections/concurrency content.
-5. **Implementation cross-links:** future passes must inspect each relevant module and test suite, then add exact source, migration, API, test and ADR references. Do not infer implementation from a planned technology name.
-6. **Microservices gap:** the curriculum has eight planned lessons but no dedicated authored microservices lesson anchor yet. Keep the track visible and author it progressively; do not describe the current modular monolith as microservices.
+4. **Missing foundations:** learner-first Java syntax, object semantics, relational SQL/JDBC and HTTP fundamentals remain explicit gap IDs. They are not silently treated as covered by advanced lessons.
+5. **Implementation cross-links:** [IMPLEMENTATION_EVIDENCE_MAP.md](IMPLEMENTATION_EVIDENCE_MAP.md) records inspected source, migration, API, test and ADR paths. Planned and illustrative concepts are explicitly marked as having no application implementation.
+6. **Microservices gap:** the curriculum has eight planned lessons but no dedicated authored microservices lesson anchor yet. The current application remains a modular monolith.
+7. **Spring AI alias:** `CURR-SPRING-05` is a legacy alias of canonical `CURR-AI-02`; do not author duplicate Spring AI content in both tracks.
+8. **Version and source scope:** use [REFERENCES_AND_VERSION_BASELINE.md](REFERENCES_AND_VERSION_BASELINE.md); do not infer transitive dependency versions from the Spring Boot parent version.
 
 ## Change procedure
 
