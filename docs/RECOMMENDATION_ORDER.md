@@ -47,7 +47,7 @@
 
 | Task ID | Status | Owner | Session ID | Branch | Claimed (UTC date) | Lease expires (UTC date) | Owned files | Handoff / notes |
 |---|---|---|---|---|---|---|---|---|
-| ACADEMY-001 | **In progress** | ChatGPT | `chat-session-2026-12-21-academy-001-01` | `academy/academy-001-skills-matrix-reconciliation-2026-12-21` | 2026-12-21 | 2026-12-22 | `learning-academy/LESSON_REGISTRY.md`, `learning-academy/CONCEPT_DEPENDENCY_MAP.md`, `learning-academy/curriculum/README.md`, `learning-academy/README.md`, `docs/TECHNICAL_SKILLS_MATRIX.md`, `docs/progress.md` | Track: [issue #110](https://github.com/nktmane8/enterprise-banking-platform/issues/110). Complete the matrix-to-registry crosswalk, prerequisite/duplicate audit, foundation gaps, source register and exact implementation/test links. P1/P2 work remains paused until QA-001 P0 gate passes. |
+| ACADEMY-001 | **In progress** | ChatGPT | `chat-session-2026-12-21-academy-001-01` | `academy/academy-001-crosswalk-2026-12-21` | 2026-12-21 | 2026-12-22 | `learning-academy/LESSON_REGISTRY.md`, `learning-academy/CONCEPT_DEPENDENCY_MAP.md`, `learning-academy/curriculum/README.md`, `learning-academy/README.md`, `docs/TECHNICAL_SKILLS_MATRIX.md`, `docs/progress.md` | Track: [issue #110](https://github.com/nktmane8/enterprise-banking-platform/issues/110). Complete the matrix-to-registry crosswalk, prerequisite/duplicate audit, foundation gaps, source register and exact implementation/test links. P1/P2 work remains paused until QA-001 P0 gate passes. |
 
 ## Recently completed claims
 
