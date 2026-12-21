@@ -36,7 +36,7 @@ The canonical registry itself states that it is an inventory/dependency contract
 - The banking lesson display collision is resolved as 11A (transactional ledger posting) and 11B (webhook contracts), retaining stable IDs and legacy paths.
 - The 149-row crosswalk is implemented in PR #112 and its structural validator has passed; ACADEMY-001 is not Done until full Java CI, review, merge and post-merge CI pass.
 - Authored material remains “technical review pending”; lesson existence does not establish example correctness, testability or learner mastery. The overpacked placeholder review records the decomposition plan without silently creating child IDs.
-- The matrix still contains topics marked Planned or Learning — partial without complete canonical lesson/source/test links. The ACADEMY task must reconcile all rows, not only Java and Banking.
+- The crosswalk now maps every matrix row, but many mapped concepts remain Planned or Learning — partial. Explicit gap mappings are not authored lessons, and learning-only topics do not gain application source/test evidence. The separate implementation evidence map covers only inspected application-backed slices; remaining matrix topics stay visibly unimplemented or unverified.
 
 **Acceptance criteria before ACADEMY-001 can be Done:**
 
