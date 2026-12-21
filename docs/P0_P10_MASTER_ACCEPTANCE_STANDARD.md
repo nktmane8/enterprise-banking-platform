@@ -96,7 +96,7 @@ Use this table as the high-level phase register. Keep item-level records in link
 
 | Phase | Current status | Scope owner / linked work | Acceptance evidence | Open risks / blockers |
 |---|---|---|---|---|
-| P0 | In progress — verify current tracker | See docs/progress.md and P0 acceptance issue | Exact-head DB, recovery, messaging and HTTP security tests; link each criterion | Do not mark Done while any P0 evidence gap remains |
+| P0 | **In progress — application regression evidence verified; Academy and P0-only QA gate outstanding** | [P0 readiness audit](P0_READINESS_AUDIT_2026-12-21.md), [docs/progress.md](progress.md), issue #88 | Application P0 tests/CI verified; ACADEMY-001 matrix-to-registry reconciliation and QA-001 P0-only sign-off remain | No P1/P2 implementation until QA-001 passes or an explicit exception is approved |
 | P1 | Not started / unverified | To be assigned from canonical tracker | Workflow acceptance matrix and end-to-end evidence | Scope must be explicitly defined |
 | P2 | Not started / unverified | To be assigned from canonical tracker | Ledger invariant and persistence evidence | Verify all posting and reversal paths |
 | P3 | Not started / unverified | To be assigned from canonical tracker | Database concurrency and recovery evidence | Unit-only simulations are insufficient |
