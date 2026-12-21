@@ -4,7 +4,7 @@
 - **Architecture post-merge CI:** [run #50828073655](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50828073655), exact head `d5a0147a2cd6a5537b0cb39558c85da33414613b`, all four Java 17/21 unit/full-verification jobs passed.
 - **P0-DOC-01:** PR [#111](https://github.com/nktmane8/enterprise-banking-platform/pull/111) merged at `16d2e83143d18900de097d7e17ba7843b7cf2de2`; exact-head CI [#50831473290](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50831473290) and post-merge main CI [#50848600750](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50848600750) passed all four jobs. Issue #88's documentation-reconciliation item is now checked.
 - **Audit boundary:** learning-only simulated banking platform, synthetic data and disposable test infrastructure. This is not a production banking or regulatory certification.
-- **Decision:** **P0 gate NOT PASSED.** The application financial-correctness/recovery evidence is verified, and GOV-001/ARCH-001 are delivered. ACADEMY-001 remains incomplete; the final P0-only QA gate has not been executed. No P1/P2 implementation is authorized until that gate passes or an explicit exception is approved.
+- **Decision:** **P0 gate NOT PASSED.** The application financial-correctness/recovery evidence is verified, and GOV-001/ARCH-001/P0-DOC-01 are delivered. ACADEMY-001 is in progress and P0-REPO-01 is blocked on administrator action; QA-001 has not passed. No P1/P2 implementation is authorized until both blockers are resolved or explicit exceptions are approved.
 
 ## 1. P0 work-item acceptance matrix
 
@@ -20,6 +20,7 @@
 | ARCH-001 | Scoped architecture/SOLID audit; evidence-backed findings, priorities and recommendations; no blind refactor | **Done** | `docs/architecture/ARCHITECTURE_AUDIT_2026-12-21.md`; `docs/architecture/README.md` | PR #109 tested head `52fdaed5c0734cc26b32f419496df0cc3100c255`; merged `d5a0147a2cd6a5537b0cb39558c85da33414613b` | Exact-head CI #50824162527; post-merge main CI #50828073655; all four Java 17/21 unit/full-verification jobs passed | Audit recommendations are not remediations. ARCH-F01 is P1; ARCH-F02–F05 are P2. Cross-ledger boundary BANK-001-FIN-001 is explicitly P1. Do not pull these into P0 without evidence-based reclassification. |
 | ACADEMY-001 | Map all 149 skills-matrix rows to one canonical registry ID/path or explicit gap; validate IDs, paths, prerequisite graph, duplicate mappings and aliases; reconcile indexes, versions, sources and implementation evidence | **In progress — validation passed; CI/review/merge pending** | `learning-academy/SKILLS_MATRIX_CROSSWALK.csv`; `learning-academy/LESSON_REGISTRY.md`; `learning-academy/CONCEPT_DEPENDENCY_MAP.md`; `learning-academy/REFERENCES_AND_VERSION_BASELINE.md`; `learning-academy/IMPLEMENTATION_EVIDENCE_MAP.md`; `learning-academy/curriculum/OVERPACKED_PLACEHOLDER_REVIEW.md`; `scripts/academy/validate_academy_registry.py` | PR #112 opened from refreshed main `16d2e83143d18900de097d7e17ba7843b7cf2de2`; branch `academy/academy-001-crosswalk-2026-12-21-r2` | Academy validation in CI #50851081585 passed at head `514fb74278d863c4c8c428a1f440e59636a89b79`: 149/149 rows; 165 IDs; 24 gap mappings; 1 alias; all prerequisite references resolve; graph acyclic; registry/crosswalk paths and checked local links resolve. Java unit/full verification remains pending on latest PR head. | Final exact-head CI, review, merge and post-merge main CI remain. Existing authored lessons remain technical-review-pending; explicit gaps are not authored content. |
 | P0-DOC-01 | Reconcile the closed P0 issue #88 body with final tested SHA, exact-head CI, post-merge CI and canonical progress record | **Done / Released** | `docs/progress.md`; `docs/P0_READINESS_AUDIT_2026-12-21.md`; GitHub issue #88 | PR #111 merged at `16d2e83143d18900de097d7e17ba7843b7cf2de2` | Exact-head CI #50831473290 and post-merge main CI #50848600750 passed all four Java 17/21 unit/full-verification jobs. Issue #88 documentation-reconciliation checkbox checked after merge. | None for the scoped documentation closeout; ACADEMY-001 and QA-001 remain separate open P0 work. |
+| P0-REPO-01 | Enforced GitHub protection for `main`; prevent direct updates, deletion and non-fast-forward; require the Academy and Java 17/21 CI checks | **Blocked** | GitHub branch metadata and repository rulesets; issue [#113](https://github.com/nktmane8/enterprise-banking-platform/issues/113) | Current main SHA `16d2e83143d18900de097d7e17ba7843b7cf2de2` | `main.protected=false`; protection `enabled=false`; rulesets #29976079 and #30099082 both `enforcement=disabled`; required status checks empty | Repository administrator must enable rulesets/branch protection and verify via API. The connected GitHub integration is read-only for ruleset updates. |
 | QA-001 | Final integrated **P0-only** readiness gate: verify every P0 row, issue/PR/commit/test/CI traceability, stale docs, residual risk and learning-only restrictions | **Blocked** | `docs/P0_P10_MASTER_ACCEPTANCE_STANDARD.md`; this audit | No final QA PR or accepted P0 sign-off exists | Application P0 evidence is available above; final cross-workstream QA run/report is not | Blocked on ACADEMY-001 completion and canonical evidence reconciliation. Do not confuse this gate with the later final P0–P10 audit, which necessarily depends on P1–P10 delivery. |
 
 ## 2. Academy acceptance gaps — ACADEMY-001
@@ -63,11 +64,13 @@ These are preserved as follow-up work. They do not invalidate the specific P0 re
 
 ## 4. Dependency order and stop rule
 
-1. GOV-001 — Done.
+1. GOV-001 — Done for the documented governance workflow; GitHub enforcement is tracked separately.
 2. ARCH-001 — Done (scoped audit deliverable).
-3. ACADEMY-001 — In progress; finish the full matrix-to-registry reconciliation.
-4. QA-001 — Blocked until ACADEMY-001 is Done; run the P0-only acceptance review and reconcile all records.
-5. Only after QA-001 passes may the repository resume P1 work. P2 work remains behind its own dependencies.
+3. P0-DOC-01 — Done; PR #111 merged and issue #88 documentation evidence reconciled.
+4. P0-REPO-01 — Blocked until a repository administrator enables and verifies main protection and required CI checks.
+5. ACADEMY-001 — In progress; finish crosswalk, source/evidence and exact-head verification.
+6. QA-001 — Blocked until P0-REPO-01 and ACADEMY-001 are Done; run the integrated P0-only acceptance review and reconcile all records.
+7. Only after QA-001 passes may the repository resume P1 work. P2 work remains behind its own dependencies.
 
 The former QA-001 wording “integrated P0–P10 acceptance” is not a valid prerequisite for starting P1: P1–P10 work cannot all be complete before P1 starts. QA-001 is therefore clarified here as the **P0 readiness gate**. A separate final P0–P10 acceptance remains a later closeout activity after the relevant phases have been implemented.
 
@@ -83,6 +86,7 @@ The former QA-001 wording “integrated P0–P10 acceptance” is not a valid pr
 ## 6. Evidence links
 
 - [ACADEMY-001 issue #110](https://github.com/nktmane8/enterprise-banking-platform/issues/110)
+- [P0-REPO-01 issue #113 — enforce main protection](https://github.com/nktmane8/enterprise-banking-platform/issues/113)
 - [P0 acceptance issue #88](https://github.com/nktmane8/enterprise-banking-platform/issues/88)
 - [PR #95 — P0 recovery regression tests](https://github.com/nktmane8/enterprise-banking-platform/pull/95)
 - [PR #96 — P0–P10 acceptance governance](https://github.com/nktmane8/enterprise-banking-platform/pull/96)
