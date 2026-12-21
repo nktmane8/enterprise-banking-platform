@@ -80,6 +80,7 @@ The former QA-001 wording “integrated P0–P10 acceptance” is not a valid pr
 
 ## 6. Evidence links
 
+- [ACADEMY-001 issue #110](https://github.com/nktmane8/enterprise-banking-platform/issues/110)
 - [P0 acceptance issue #88](https://github.com/nktmane8/enterprise-banking-platform/issues/88)
 - [PR #95 — P0 recovery regression tests](https://github.com/nktmane8/enterprise-banking-platform/pull/95)
 - [PR #96 — P0–P10 acceptance governance](https://github.com/nktmane8/enterprise-banking-platform/pull/96)
