@@ -8,3 +8,5 @@
 - [Lesson 04 — MCP, agents, workflows and human approval](lesson-04-mcp-agents-workflows-and-human-approval.md)
 - [Lesson 05 — Document intelligence and banking knowledge base](lesson-05-document-intelligence-and-banking-knowledge-base.md)
 - [Lesson 06 — Prompt injection, data leakage, evaluation, governance and AI audit](lesson-06-prompt-injection-data-leakage-evaluation-governance-and-ai-audit.md)
+
+> **Traceability:** [149-row skills-matrix crosswalk](../../SKILLS_MATRIX_CROSSWALK.csv) · [canonical lesson registry](../../LESSON_REGISTRY.md) · [authoritative references and version baseline](../../REFERENCES_AND_VERSION_BASELINE.md). This index is navigation, not evidence that its placeholders are authored, reviewed, implemented or operationally validated.
