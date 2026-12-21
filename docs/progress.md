@@ -487,7 +487,7 @@ Application P0 recovery and Academy authoring may proceed in parallel on isolate
 ## P0-REPO-01 — main branch protection enforcement — 2026-12-21
 
 - **Status:** Blocked; repository administrator action required. Issue [#113](https://github.com/nktmane8/enterprise-banking-platform/issues/113).
-- Verified on main `16d2e83143d18900de097d7e17ba7843b7cf2de2`: `main.protected=false`; branch protection `enabled=false`; required status checks are empty.
+- Verified on main `ab6c3f82dc0348c68e772a31fd173314bad22694`: `main.protected=false`; branch protection `enabled=false`; required status checks are empty.
 - Ruleset #29976079 (deletion/non-fast-forward protection) and ruleset #30099082 ("Never delete main", PR/status rules) both report `enforcement=disabled`.
 - The connected GitHub interface can inspect rulesets but cannot change enforcement. A repository administrator must enable the controls in Settings → Rules → Rulesets.
 - Required checks should include Academy registry/crosswalk validation and Java 17/21 unit plus Java 17/21 full banking verification. Verify API state after enabling; do not mark this item Done from UI intent alone.
