@@ -20,6 +20,19 @@ git push -u origin feature/<task-id>-short-description
 
 Open a pull request to `main`. Before merge, verify the task claim, file scope, full diff, review feedback, exact PR-head CI, documentation and acceptance evidence. After merge, fetch main and confirm the merge commit and post-merge CI before releasing the claim.
 
+### Mandatory post-merge branch cleanup
+
+Once the merge commit is confirmed on `main` and required post-merge CI is green:
+
+1. Confirm the PR is merged and the expected merge commit is reachable from `origin/main`.
+2. Confirm the source branch is not `main` or another protected/default branch.
+3. Check that no other open PR uses the source branch and no active task/session claim or documented handoff depends on it.
+4. Delete the remote source branch using GitHub's **Delete branch** action or `git push origin --delete <branch-name>`.
+5. Run `git fetch origin --prune` to remove stale remote-tracking references locally.
+6. Record the branch deletion in the PR completion report or `docs/progress.md` when relevant.
+
+Do not delete a branch if the merge or CI state is uncertain, if another PR/task depends on it, or if it contains unmerged work that must be retained. In those cases, keep it and record the reason. PR records and commit history remain; deleting a source branch does not delete the PR.
+
 ## Command glossary
 
 | Command | Meaning | Safe-use note |

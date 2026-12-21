@@ -14,6 +14,7 @@
 8. A session claim is a coordination convention, not a distributed lock. Sessions must refresh this file immediately before editing; concurrent writes must be reconciled by reloading the latest main/branch content and preserving other claims.
 9. Never claim automated cross-session visibility. Other sessions can coordinate only through the committed register, GitHub issues/PRs and explicit handoffs.
 10. A task is Done only after acceptance criteria, review, required exact-head CI and documentation are satisfied. Implemented or green CI alone is not Done.
+11. After merge, verify the merge commit on `main` and successful required post-merge CI. Then delete the source branch only after confirming that no open PR, active claim or handoff depends on it; prune stale remote-tracking refs. Retain the branch and document the reason whenever safety is uncertain.
 
 ## Status vocabulary
 
