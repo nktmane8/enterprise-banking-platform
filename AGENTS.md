@@ -129,3 +129,10 @@ Never advance a dependent phase while its prerequisites remain anything other th
 Keep learning, implemented code, tested behaviour, merged code, deployability and operational validation as distinct statuses. `docs/progress.md` is the only current delivery tracker; the legacy tracker/progress documents are historical snapshots. Link evidence for every claimed status. Update the tracker, progress report, skills matrix and lesson navigation in the same feature PR when their files are not concurrently owned; otherwise record the handoff and coordinate the follow-up.
 
 At completion, report exact files and behaviour, branch and commit, PR link or blocker, tests actually run and their result, CI link/status, remaining work, risks and the next dependency. Never report unverified tests or production readiness.
+
+
+## Mandatory task selection and session claims
+
+Before selecting or starting any task, read [Recommendation Order and Shared Task Claims](docs/RECOMMENDATION_ORDER.md), inspect the current `docs/progress.md`, open PRs and exact-head CI, then claim the task with a unique session ID, branch and explicit owned-file list. Follow the recommendation order and dependency gates. Refresh the register before editing and before committing; do not edit files actively owned by another session. Record status transitions, lease renewal/expiry, blockers, handoffs and final merge evidence. This is cooperative GitHub-based coordination, not an automatic cross-session lock; never claim that another ChatGPT session is visible unless its claim is present in the shared register.
+
+Use [Engineering Git and Contributor Workflow Guide](docs/ENGINEERING_GIT_AND_AGENT_GUIDE.md) for Git command meanings and safe branch/recovery practices. Prefer squash merge for focused feature PRs unless preserving branch topology is intentional. Never force-push shared branches or use destructive history rewriting as routine recovery.

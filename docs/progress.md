@@ -409,8 +409,14 @@ Application P0 recovery and Academy authoring may proceed in parallel on isolate
 ## Reconciliation accounting-invariant coverage — 2026-12-21
 
 - PR [#86](https://github.com/nktmane8/enterprise-banking-platform/pull/86) is merged. It added four isolated reconciliation-service unit tests and separated Java 17/21 unit gates from full banking verification. Post-merge main CI [#50685185514](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50685185514) passed all four jobs.
-- Current follow-up: PR [#102](https://github.com/nktmane8/enterprise-banking-platform/pull/102), branch `test/reconciliation-category-currency-invariants-2026-12-21`, head `6419885ffcd0fa76c4f1f09968b9322b9b9fc6fb`.
-- Added PostgreSQL integration coverage for currency isolation on a shared ledger subaccount and normal-balance calculation across ASSET, LIABILITY, EQUITY, INCOME and EXPENSE. Tests use synthetic journal entries and account rows only.
-- No production SQL, ledger posting behaviour or schema changed. Existing unit-test gates must pass on Java 17 and Java 21 before the full PostgreSQL/Kafka Testcontainers verification jobs can start.
-- Exact-head CI [#50708692608](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50708692608) was queued/running when this tracker update was authored. Do not mark the new integration tests passed until both full-verification matrix jobs finish successfully.
-- This test-only slice verifies reconciliation query invariants; it does not prove all ledger-account mappings, multi-tenant isolation, multi-ledger reconciliation or production operational readiness.
+- PR [#102](https://github.com/nktmane8/enterprise-banking-platform/pull/102) is merged by squash at `471c275997469d2728a6ad95b3ff6a3cd3bbb959`. Its exact-head CI [#50708751987](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50708751987) passed all four jobs: Java 17/21 unit gates and Java 17/21 full banking verification.
+- It adds PostgreSQL integration coverage for currency isolation on a shared ledger subaccount and normal-balance calculation across ASSET, LIABILITY, EQUITY, INCOME and EXPENSE. Tests use synthetic journal entries and account rows only.
+- No production SQL, ledger posting behaviour or schema changed. This test-only slice verifies selected reconciliation query invariants; it does not prove all ledger-account mappings, multi-tenant isolation, multi-ledger reconciliation or production operational readiness.
+- Post-merge main CI [#50745801472](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50745801472) is still running at the time of this update; both unit-test gates passed and both full banking verification jobs are queued.
+
+
+## Open PR reconciliation — 2026-12-21
+
+- PR [#101 — five solution analysis documents](https://github.com/nktmane8/enterprise-banking-platform/pull/101) merged by squash at `7f2ad29c944344e1370a5d6a089267a2e37621f3`. Exact-head CI [#50681840105](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50681840105) passed Java 17/21 unit gates and full banking verification. The documents are design proposals only; no OIDC, authorization, replay, deployment, DR or certification control is implemented by that PR.
+- PR [#102 — reconciliation currency and normal-balance invariants](https://github.com/nktmane8/enterprise-banking-platform/pull/102) merged at `471c275997469d2728a6ad95b3ff6a3cd3bbb959`; exact-head CI passed all four jobs. Post-merge CI status is recorded above.
+- PR [#99 — governance and task claims](https://github.com/nktmane8/enterprise-banking-platform/pull/99) was based on the pre-PR-100 main commit and conflicts with the latest progress/agent-instruction changes. It is being replaced by a rebased equivalent PR; do not merge the stale branch or force-push it.
