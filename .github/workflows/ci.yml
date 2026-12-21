@@ -10,6 +10,21 @@ permissions:
   contents: read
 
 jobs:
+  academy-validation:
+    name: Academy registry and crosswalk validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Validate Academy IDs, paths, crosswalk and prerequisite graph
+        run: python scripts/academy/validate_academy_registry.py
+
   unit-tests:
     name: Unit-test gate (Java ${{ matrix.java-version }})
     runs-on: ubuntu-latest
