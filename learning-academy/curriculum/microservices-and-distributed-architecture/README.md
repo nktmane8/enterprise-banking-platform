@@ -10,3 +10,5 @@
 - [Lesson 06 — Database-per-service, CQRS, event sourcing and schema evolution](lesson-06-database-per-service-cqrs-event-sourcing-and-schema-evolution.md)
 - [Lesson 07 — Service-to-service identity, OAuth2, mTLS and Zero Trust](lesson-07-service-to-service-identity-oauth2-mtls-and-zero-trust.md)
 - [Lesson 08 — Tracing, service health, deployment, scaling and backward compatibility](lesson-08-tracing-service-health-deployment-scaling-and-backward-compatibility.md)
+
+> **Traceability:** [149-row skills-matrix crosswalk](../../SKILLS_MATRIX_CROSSWALK.csv) · [canonical lesson registry](../../LESSON_REGISTRY.md) · [authoritative references and version baseline](../../REFERENCES_AND_VERSION_BASELINE.md). This index is navigation, not evidence that its placeholders are authored, reviewed, implemented or operationally validated.
