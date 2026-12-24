@@ -38,7 +38,7 @@ These are the current authored lesson anchors outside the sequential curriculum.
 |---|---|---|---|---|---|
 | `JAVA-MONEY-01` | Money and currency precision | JAVA-OOP-01 | [lesson](java/lesson-01-money-and-currency.md) | Authored — technical review pending | — |
 | `JAVA-ACCOUNT-01` | Account lifecycle | BFS-FOUNDATION-01; JAVA-OOP-01 | [lesson](java/lesson-02-account-lifecycle.md) | Authored — technical review pending | — |
-| `JAVA-JVM-01` | JVM runtime memory | JAVA-OOP-01 | [lesson](java/lesson-03-jvm-runtime-memory.md) | Authored — technical review pending | — |
+| `JAVA-JVM-01` | JVM runtime memory, class loading and JIT | JAVA-OOP-01 | [lesson](java/lesson-03-jvm-runtime-memory.md) | Reviewed — executable Java 17 lab added; CI pending | — |
 | `JAVA-CONFIG-01` | Java configuration fundamentals | JAVA-OOP-01 | [lesson](java/lesson-04-java-configuration-fundamentals.md) | Authored — technical review pending | — |
 | `JAVA-OOP-01` | Java 17 OOP fundamentals | — | [lesson](java/lesson-05-java-oop-fundamentals.md) | Authored — technical review pending | — |
 | `JAVA-EQUALS-01` | Equals, hashCode and immutability | JAVA-OOP-01 | [lesson](java/lesson-06-equals-hashcode-immutability.md) | Authored — technical review pending | — |
