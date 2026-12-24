@@ -49,6 +49,7 @@ These are the current authored lesson anchors outside the sequential curriculum.
 | `JAVA-LAMBDA-01` | Lambdas and functional interfaces | JAVA-GENERICS-01; JAVA-EXCEPTION-01 | [lesson](java/lesson-11-lambdas-functional-interfaces.md) | Authored — technical review pending | CURR-JAVA17-02 |
 | `JAVA-STREAMS-01` | Stream API and collectors | JAVA-LAMBDA-01; JAVA-COLLECTIONS-01 | [lesson](java/lesson-12-stream-api-collectors.md) | Authored — technical review pending | CURR-JAVA17-02 |
 | `JAVA-OPTIONAL-01` | Optional and null safety | JAVA-EXCEPTION-01; JAVA-GENERICS-01 | [lesson](java/lesson-13-optional-and-null-safety.md) | Authored — technical review pending | CURR-JAVA17-02 |
+| `JAVA-RECORDS-01` | Java 17 records, sealed types and instanceof pattern matching | JAVA-OOP-01; JAVA-EQUALS-01; JAVA-GENERICS-01 | [lesson](java/lesson-14-records-sealed-classes-pattern-matching.md) | Authored — technical review pending | GAP-JAVA17-ADVANCED-LANGUAGE-01 |
 | `BFS-FOUNDATION-01` | Banking foundations | — | [lesson](banking-financial-services/01-banking-foundations.md) | Authored — technical review pending | CURR-BFS-01 |
 | `BFS-KYC-01` | Customer onboarding and KYC | BFS-FOUNDATION-01 | [lesson](banking-financial-services/02-customer-onboarding-and-kyc.md) | Authored — technical review pending | — |
 | `BFS-IDEMPOTENCY-01` | Transfer idempotency foundations | BFS-FOUNDATION-01; JAVA-EQUALS-01 | [lesson](banking-financial-services/03-transfer-idempotency-foundations.md) | Authored — technical review pending | — |

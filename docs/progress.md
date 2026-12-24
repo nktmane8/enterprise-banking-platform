@@ -1,6 +1,6 @@
 # Project Progress Tracker
 
-Last reconciled: 2026-12-21 (main at `ab6c3f82dc0348c68e772a31fd173314bad22694`; PR #112 ACADEMY-001 merged; post-merge CI #50853669018 passed all five jobs; QA-001 executed and blocked by P0-REPO-01)
+Last reconciled: 2026-12-24 (main at `c5b75fbc61cccbe2b558f8f2de5c1a0346ceefd3`; PR #112 ACADEMY-001 remains merged; latest main CI #50855174752 passed; QA-001 remains blocked by P0-REPO-01; Java 17 records/sealed lesson is in an isolated branch and awaiting CI)
 Source of truth: this file on `main`. Legacy `docs/PROJECT_PROGRESS.md` and `docs/PROJECT_TRACKER.md` are historical snapshots; do not use them to infer current PR status. Update it in the same PR as meaningful project work.
 Rule: a topic is eligible to start only when every dependency is marked **Done**. **Unverified** is not Done.
 
@@ -9,11 +9,11 @@ Rule: a topic is eligible to start only when every dependency is marked **Done**
 | Item | Current value |
 |---|---|
 | Default branch | `main` |
-| Verified main commit at latest reconciliation | `ab6c3f82dc0348c68e772a31fd173314bad22694` |
+| Verified main commit at latest reconciliation | `c5b75fbc61cccbe2b558f8f2de5c1a0346ceefd3` |
 | Java baseline | Java 17 |
 | Backend baseline | Spring Boot / Maven |
 | Test baseline | JUnit 5, Mockito; Testcontainers for integration tests |
-| Main CI at recorded commit | PR #108 exact-head CI [#50823351982](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50823351982) passed Java 17/21 unit gates and Java 17/21 full banking verification; post-merge main CI is pending |
+| Main CI at recorded commit | Main push CI [#50855174752](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50855174752) completed successfully on `c5b75fbc61cccbe2b558f8f2de5c1a0346ceefd3`. |
 | Project purpose | Learning platform only; no production deployment, real integrations or live financial activity |
 | Financial safety | Synthetic data only; disposable local/test infrastructure; no secrets or real PII |
 
@@ -501,3 +501,11 @@ Application P0 recovery and Academy authoring may proceed in parallel on isolate
 - GOV-001, ARCH-001, P0-DOC-01, P0-APP-01 through P0-APP-06 and ACADEMY-001 are Done for their documented/tested scopes.
 - P0-REPO-01 remains Blocked: main is unprotected, rulesets #29976079/#30099082 are disabled and required checks are empty. Repository admin action is tracked in issue [#113](https://github.com/nktmane8/enterprise-banking-platform/issues/113).
 - P1 PR #107 and issue #89 remain open. No P1/P2 implementation was started or merged.
+
+
+## Java 17 records and sealed types — 2026-12-24
+- **Status:** PR [#115](https://github.com/nktmane8/enterprise-banking-platform/pull/115) is ready for review. Exact-head CI run [#51618660305](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/51618660305) passed all five jobs on commit `397d27cd3cfc564a1b2ac5b9cd8343e7f7a3789a`; the current follow-up commit only reconciles this tracker.
+- Added a Java 17 lesson covering records, defensive copying, sealed interfaces, and final `instanceof` pattern matching. Pattern matching for `switch` remains explicitly out of scope because it was preview-only in Java 17.
+- Added isolated JUnit 5 labs for a validated `PaymentInstruction` record and a sealed payment-outcome hierarchy with accepted, rejected and pending variants.
+- Updated the Java track index, canonical lesson registry and row 1 of the 149-row crosswalk. The broader Java 17/SOLID matrix item remains a gap until the remaining coverage is authored and reviewed.
+- Branch base: `c5b75fbc61cccbe2b558f8f2de5c1a0346ceefd3`. No changes have been made directly to `main`.

@@ -31,9 +31,9 @@ Every row uses three separate dimensions: **Learning**, **Application**, and **O
 
 | Topic | Learning | Application | Operations | Evidence / next scope |
 |---|---|---|---|---|
-| Java 17 language, OOP, SOLID, generics, records, sealed classes, immutability | Learning — partial | Implementation — partial | Planned | OOP, equality/immutability, strings, exceptions, collections, generics (PR #69) and lambdas (PR #82) lessons/labs exist; records, sealed classes and broader language coverage remain planned. |
+| Java 17 language, OOP, SOLID, generics, records, sealed classes, immutability | Learning — partial | Implementation — partial | Planned | OOP, equality/immutability, strings, exceptions, collections, generics, lambdas and the Java 17 records/sealed/instanceof lesson and lab are authored; SOLID coverage and technical review remain pending. |
 | Collections: HashMap internals, ConcurrentHashMap, lists, sets, maps, queues, sorting | Learning — partial | Planned | Planned | Java Lesson 09 and isolated collections lab merged in PR #55; learner practice, profiling and broader concurrent-collection scenarios remain pending. |
-| Exceptions, streams, Optional, NIO and large-file processing | Learning — partial | Planned | Planned | Exception design and Stream API/Collectors lessons and isolated Java 17 labs are merged and exact-head CI passed; Optional, NIO and large-file processing remain planned. |
+| Exceptions, streams, Optional, NIO and large-file processing | Learning — partial | Planned | Planned | Exception design, Stream API/Collectors and Optional lessons/labs are authored; NIO and large-file processing remain planned, and learner practice is pending. |
 | Threads, synchronization, locks, AQS, CAS, atomics, deadlocks and race conditions | Planned | Planned | Planned | Add reproducible concurrency labs. |
 | JMM, happens-before, visibility, volatile, safe publication and memory barriers | Planned | Planned | Planned | Add concurrency correctness lessons and tests. |
 | ExecutorService, Future, CompletableFuture, ForkJoinPool and virtual-thread comparison | Planned | Planned | Planned | Java 17 baseline; later-JDK features are comparison material, not baseline dependencies. |
