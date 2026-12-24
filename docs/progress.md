@@ -509,4 +509,11 @@ Application P0 recovery and Academy authoring may proceed in parallel on isolate
 - Added isolated JUnit 5 labs for a validated `PaymentInstruction` record and a sealed payment-outcome hierarchy with accepted, rejected and pending variants.
 - Updated the Java track index, canonical lesson registry and row 1 of the 149-row crosswalk. The broader Java 17/SOLID matrix item remains a gap until the remaining coverage is authored and reviewed.
 - Branch base: `c5b75fbc61cccbe2b558f8f2de5c1a0346ceefd3`. No changes were made directly to `main`.
-\n\n## Java 17 JVM runtime and memory lesson — 2026-12-24\n- **Status:** Review PR in progress on `learning/java-jvm-runtime-memory-lab`; exact-head Java 17/21 and full banking CI pending.\n- Re-reviewed and expanded `lesson-03-jvm-runtime-memory.md`: JVM runtime areas, heap versus process/container memory, object reachability, class loading/linking/initialization, class-loader leaks, HotSpot JIT/escape-analysis boundaries, Java 17 GC context, failure classification and safe diagnostic commands.\n- Added isolated `RuntimeHeapSnapshot` and bounded `RetentionBuffer<T>` teaching examples plus five JUnit tests. Tests intentionally avoid nondeterministic `System.gc()` assertions and do not run destructive OOM experiments.\n- Updated the Java track, canonical registry, JVM crosswalk row and technical skills matrix. JFR/JMH profiling, GC tuning and learner practice remain pending.\n- Base commit: `be8ae279a8955abf62b151d7f70e787983226228`. `main` remains unchanged.\n
+
+
+## Java 17 JVM runtime and memory lesson — 2026-12-24
+- **Status:** Review PR in progress on `learning/java-jvm-runtime-memory-lab`; exact-head Java 17/21 and full banking CI pending.
+- Re-reviewed and expanded `lesson-03-jvm-runtime-memory.md`: JVM runtime areas, heap versus process/container memory, object reachability, class loading/linking/initialization, class-loader leaks, HotSpot JIT/escape-analysis boundaries, Java 17 GC context, failure classification and safe diagnostic commands.
+- Added isolated `RuntimeHeapSnapshot` and bounded `RetentionBuffer<T>` teaching examples plus five JUnit tests. Tests intentionally avoid nondeterministic `System.gc()` assertions and do not run destructive OOM experiments.
+- Updated the Java track, canonical registry, JVM crosswalk row and technical skills matrix. JFR/JMH profiling, GC tuning and learner practice remain pending.
+- Base commit: `be8ae279a8955abf62b151d7f70e787983226228`. `main` remains unchanged.
