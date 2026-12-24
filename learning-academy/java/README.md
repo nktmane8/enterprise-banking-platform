@@ -44,7 +44,11 @@ mvn -f java-learning-labs/pom.xml clean verify
 
 The labs are intentionally separate from the simulated Spring Boot application. They do not require PostgreSQL, Kafka, external services or real data.
 
-### Lesson 14 — [Records, sealed classes and pattern matching](lesson-14-records-sealed-classes-pattern-matching.md)\n\nJava 17 records, sealed interfaces and final `instanceof` pattern matching. Pattern matching for `switch` is not used because it was preview-only in Java 17.\n\n## Existing domain-oriented Java lessons
+### Lesson 14 — [Records, sealed classes and pattern matching](lesson-14-records-sealed-classes-pattern-matching.md)
+
+Java 17 records, sealed interfaces and final `instanceof` pattern matching. Pattern matching for `switch` is not used because it was preview-only in Java 17.
+
+## Existing domain-oriented Java lessons
 
 The money/currency and account-lifecycle lessons are useful domain examples, but they do not replace the sequential Core Java curriculum. See the links in the Learning Academy index.
 
