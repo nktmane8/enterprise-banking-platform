@@ -14,8 +14,8 @@ This track is a sequential, hands-on Java curriculum. The primary goal is to und
 | 6 | Generics and type erasure | Merged in PR #69; learner practice pending | Design type-safe APIs and understand runtime limitations |
 | 7 | Lambdas, functional interfaces and method references | Merged in PR #82; learner practice pending | Pass behaviour as a value and compose small, testable policies |
 | 8 | Stream API and collectors | Merged in PR #84; exact-head Java 17/21 CI passed | Understand pipelines, laziness, parallelism and collector contracts |
-| 9 | Optional and null-safety | Added on branch `learning/java-optional-null-safety-2026-12-21`; learner practice pending | Model expected absence clearly and keep failure semantics explicit |
-| 10 | Records, sealed classes, pattern matching and modern Java | Planned | Apply Java 17 language features appropriately |
+| 9 | Optional and null-safety | Present on main; learner practice pending | Model expected absence clearly and keep failure semantics explicit |
+| 10 | Records, sealed classes and `instanceof` pattern matching | Authored on `learning/java-records-sealed-pattern-matching`; CI pending | Model immutable values and finite outcome hierarchies using final Java 17 features |
 | 11 | JVM runtime and memory model | Existing lesson; review required | Understand heap, stack, metaspace, JIT and GC |
 | 12 | Concurrency and Java Memory Model | Planned | Reason about visibility, ordering, atomicity and happens-before |
 | 13 | Executors, CompletableFuture and virtual threads | Planned | Choose concurrency models using workload and resource constraints |
@@ -44,7 +44,7 @@ mvn -f java-learning-labs/pom.xml clean verify
 
 The labs are intentionally separate from the simulated Spring Boot application. They do not require PostgreSQL, Kafka, external services or real data.
 
-## Existing domain-oriented Java lessons
+### Lesson 14 — [Records, sealed classes and pattern matching](lesson-14-records-sealed-classes-pattern-matching.md)\n\nJava 17 records, sealed interfaces and final `instanceof` pattern matching. Pattern matching for `switch` is not used because it was preview-only in Java 17.\n\n## Existing domain-oriented Java lessons
 
 The money/currency and account-lifecycle lessons are useful domain examples, but they do not replace the sequential Core Java curriculum. See the links in the Learning Academy index.
 
