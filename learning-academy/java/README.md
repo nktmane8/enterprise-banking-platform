@@ -44,7 +44,11 @@ mvn -f java-learning-labs/pom.xml clean verify
 
 The labs are intentionally separate from the simulated Spring Boot application. They do not require PostgreSQL, Kafka, external services or real data.
 
-### Lesson 11 — [JVM runtime, memory, class loading and JIT](lesson-03-jvm-runtime-memory.md)\n\nReviewed and expanded for Java 17/HotSpot boundaries, memory-failure classification, safe diagnostics and an executable heap/retention lab.\n\n### Lesson 14 — [Records, sealed classes and pattern matching](lesson-14-records-sealed-classes-pattern-matching.md)
+### Lesson 11 — [JVM runtime, memory, class loading and JIT](lesson-03-jvm-runtime-memory.md)
+
+Reviewed and expanded for Java 17/HotSpot boundaries, memory-failure classification, safe diagnostics and an executable heap/retention lab.
+
+### Lesson 14 — [Records, sealed classes and pattern matching](lesson-14-records-sealed-classes-pattern-matching.md)
 
 Java 17 records, sealed interfaces and final `instanceof` pattern matching. Pattern matching for `switch` is not used because it was preview-only in Java 17.
 
