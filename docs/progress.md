@@ -501,4 +501,11 @@ Application P0 recovery and Academy authoring may proceed in parallel on isolate
 - GOV-001, ARCH-001, P0-DOC-01, P0-APP-01 through P0-APP-06 and ACADEMY-001 are Done for their documented/tested scopes.
 - P0-REPO-01 remains Blocked: main is unprotected, rulesets #29976079/#30099082 are disabled and required checks are empty. Repository admin action is tracked in issue [#113](https://github.com/nktmane8/enterprise-banking-platform/issues/113).
 - P1 PR #107 and issue #89 remain open. No P1/P2 implementation was started or merged.
-\n\n## Java 17 records and sealed types — 2026-12-24\n- **Status:** Implementation authored on `learning/java-records-sealed-pattern-matching`; exact-head CI and review are pending.\n- Added a Java 17 lesson covering records, defensive copying, sealed interfaces, and final `instanceof` pattern matching. Pattern matching for `switch` remains explicitly out of scope because it was preview-only in Java 17.\n- Added isolated JUnit 5 labs for a validated `PaymentInstruction` record and a sealed payment-outcome hierarchy with accepted, rejected and pending variants.\n- Updated the Java track index, canonical lesson registry and row 1 of the 149-row crosswalk. The broader Java 17/SOLID matrix item remains a gap until the remaining coverage is authored and reviewed.\n- Branch base: `c5b75fbc61cccbe2b558f8f2de5c1a0346ceefd3`. No changes have been made directly to `main`.\n
+
+
+## Java 17 records and sealed types — 2026-12-24
+- **Status:** Implementation authored on `learning/java-records-sealed-pattern-matching`; exact-head CI and review are pending.
+- Added a Java 17 lesson covering records, defensive copying, sealed interfaces, and final `instanceof` pattern matching. Pattern matching for `switch` remains explicitly out of scope because it was preview-only in Java 17.
+- Added isolated JUnit 5 labs for a validated `PaymentInstruction` record and a sealed payment-outcome hierarchy with accepted, rejected and pending variants.
+- Updated the Java track index, canonical lesson registry and row 1 of the 149-row crosswalk. The broader Java 17/SOLID matrix item remains a gap until the remaining coverage is authored and reviewed.
+- Branch base: `c5b75fbc61cccbe2b558f8f2de5c1a0346ceefd3`. No changes have been made directly to `main`.
