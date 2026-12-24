@@ -504,7 +504,7 @@ Application P0 recovery and Academy authoring may proceed in parallel on isolate
 
 
 ## Java 17 records and sealed types — 2026-12-24
-- **Status:** Implementation authored on `learning/java-records-sealed-pattern-matching`; exact-head CI and review are pending.
+- **Status:** PR [#115](https://github.com/nktmane8/enterprise-banking-platform/pull/115) is ready for review. Exact-head CI run [#51618660305](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/51618660305) passed all five jobs on commit `397d27cd3cfc564a1b2ac5b9cd8343e7f7a3789a`; the current follow-up commit only reconciles this tracker.
 - Added a Java 17 lesson covering records, defensive copying, sealed interfaces, and final `instanceof` pattern matching. Pattern matching for `switch` remains explicitly out of scope because it was preview-only in Java 17.
 - Added isolated JUnit 5 labs for a validated `PaymentInstruction` record and a sealed payment-outcome hierarchy with accepted, rejected and pending variants.
 - Updated the Java track index, canonical lesson registry and row 1 of the 149-row crosswalk. The broader Java 17/SOLID matrix item remains a gap until the remaining coverage is authored and reviewed.
