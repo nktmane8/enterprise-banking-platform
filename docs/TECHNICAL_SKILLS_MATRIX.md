@@ -37,7 +37,7 @@ Every row uses three separate dimensions: **Learning**, **Application**, and **O
 | Threads, synchronization, locks, AQS, CAS, atomics, deadlocks and race conditions | Planned | Planned | Planned | Add reproducible concurrency labs. |
 | JMM, happens-before, visibility, volatile, safe publication and memory barriers | Planned | Planned | Planned | Add concurrency correctness lessons and tests. |
 | ExecutorService, Future, CompletableFuture, ForkJoinPool and virtual-thread comparison | Planned | Planned | Planned | Java 17 baseline; later-JDK features are comparison material, not baseline dependencies. |
-| Heap, stack, metaspace, class loading, JIT, GC, leaks and OOM | Learning — partial | Planned | Planned | [JVM runtime memory lesson](../learning-academy/java/lesson-03-jvm-runtime-memory.md); expand class loading/JIT/GC. |
+| Heap, stack, metaspace, class loading, JIT, GC, leaks and OOM | Learning — partial | Planned | Planned | [JVM runtime memory lesson](../learning-academy/java/lesson-03-jvm-runtime-memory.md) reviewed and expanded with class loading/linking/initialization, HotSpot tiered JIT, Java 17 collector context, failure classification and safe diagnostics; isolated heap snapshot/retention labs and JUnit tests authored. JFR/JMH profiling exercises, GC tuning and learner practice remain pending. |
 | JFR, JMH, profiling, allocation analysis, thread/heap dumps and GC tuning | Planned | Planned | Planned | Add measurement-led performance labs. |
 
 ## 2. Spring ecosystem
