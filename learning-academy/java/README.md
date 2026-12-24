@@ -15,8 +15,8 @@ This track is a sequential, hands-on Java curriculum. The primary goal is to und
 | 7 | Lambdas, functional interfaces and method references | Merged in PR #82; learner practice pending | Pass behaviour as a value and compose small, testable policies |
 | 8 | Stream API and collectors | Merged in PR #84; exact-head Java 17/21 CI passed | Understand pipelines, laziness, parallelism and collector contracts |
 | 9 | Optional and null-safety | Present on main; learner practice pending | Model expected absence clearly and keep failure semantics explicit |
-| 10 | Records, sealed classes and `instanceof` pattern matching | Authored on `learning/java-records-sealed-pattern-matching`; CI pending | Model immutable values and finite outcome hierarchies using final Java 17 features |
-| 11 | JVM runtime and memory model | Existing lesson; review required | Understand heap, stack, metaspace, JIT and GC |
+| 10 | Records, sealed classes and `instanceof` pattern matching | Merged in PR #115; exact-head Java 17/21 CI passed | Model immutable values and finite outcome hierarchies using final Java 17 features |
+| 11 | JVM runtime, memory, class loading and JIT | Reviewed and expanded; heap/retention lab authored; CI pending | Explain reachability, class-loader lifecycle, JIT behaviour and evidence-driven memory diagnosis |
 | 12 | Concurrency and Java Memory Model | Planned | Reason about visibility, ordering, atomicity and happens-before |
 | 13 | Executors, CompletableFuture and virtual threads | Planned | Choose concurrency models using workload and resource constraints |
 | 14 | Class loading, reflection and annotations | Planned | Understand dynamic loading and framework behaviour |
@@ -43,6 +43,10 @@ mvn -f java-learning-labs/pom.xml clean verify
 ~~~
 
 The labs are intentionally separate from the simulated Spring Boot application. They do not require PostgreSQL, Kafka, external services or real data.
+
+### Lesson 11 — [JVM runtime, memory, class loading and JIT](lesson-03-jvm-runtime-memory.md)
+
+Reviewed and expanded for Java 17/HotSpot boundaries, memory-failure classification, safe diagnostics and an executable heap/retention lab.
 
 ### Lesson 14 — [Records, sealed classes and pattern matching](lesson-14-records-sealed-classes-pattern-matching.md)
 

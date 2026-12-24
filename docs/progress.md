@@ -1,6 +1,6 @@
 # Project Progress Tracker
 
-Last reconciled: 2026-12-24 (main at `c5b75fbc61cccbe2b558f8f2de5c1a0346ceefd3`; PR #112 ACADEMY-001 remains merged; latest main CI #50855174752 passed; QA-001 remains blocked by P0-REPO-01; Java 17 records/sealed lesson is in an isolated branch and awaiting CI)
+Last reconciled: 2026-12-24 (main at `be8ae279a8955abf62b151d7f70e787983226228`; PR #115 Java records/sealed lesson merged; post-merge main CI #51619607475 passed all five jobs; QA-001 remains blocked by P0-REPO-01; JVM runtime/memory lesson and lab in review PR)
 Source of truth: this file on `main`. Legacy `docs/PROJECT_PROGRESS.md` and `docs/PROJECT_TRACKER.md` are historical snapshots; do not use them to infer current PR status. Update it in the same PR as meaningful project work.
 Rule: a topic is eligible to start only when every dependency is marked **Done**. **Unverified** is not Done.
 
@@ -9,11 +9,11 @@ Rule: a topic is eligible to start only when every dependency is marked **Done**
 | Item | Current value |
 |---|---|
 | Default branch | `main` |
-| Verified main commit at latest reconciliation | `c5b75fbc61cccbe2b558f8f2de5c1a0346ceefd3` |
+| Verified main commit at latest reconciliation | `be8ae279a8955abf62b151d7f70e787983226228` |
 | Java baseline | Java 17 |
 | Backend baseline | Spring Boot / Maven |
 | Test baseline | JUnit 5, Mockito; Testcontainers for integration tests |
-| Main CI at recorded commit | Main push CI [#50855174752](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/50855174752) completed successfully on `c5b75fbc61cccbe2b558f8f2de5c1a0346ceefd3`. |
+| Main CI at recorded commit | Post-merge main CI [#51619607475](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/51619607475) passed all five jobs on `be8ae279a8955abf62b151d7f70e787983226228`. |
 | Project purpose | Learning platform only; no production deployment, real integrations or live financial activity |
 | Financial safety | Synthetic data only; disposable local/test infrastructure; no secrets or real PII |
 
@@ -504,8 +504,16 @@ Application P0 recovery and Academy authoring may proceed in parallel on isolate
 
 
 ## Java 17 records and sealed types — 2026-12-24
-- **Status:** PR [#115](https://github.com/nktmane8/enterprise-banking-platform/pull/115) is ready for review. Exact-head CI run [#51618660305](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/51618660305) passed all five jobs on commit `397d27cd3cfc564a1b2ac5b9cd8343e7f7a3789a`; the current follow-up commit only reconciles this tracker.
+- **Status:** Done / Merged. PR [#115](https://github.com/nktmane8/enterprise-banking-platform/pull/115) merged at `be8ae279a8955abf62b151d7f70e787983226228`. Exact-head CI [#51619185390](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/51619185390) passed all five jobs on `1edc183a2bd3c37db8d2c505c60f255b90a0f091`; post-merge main CI [#51619607475](https://github.com/nktmane8/enterprise-banking-platform/actions/runs/51619607475) also passed all five jobs.
 - Added a Java 17 lesson covering records, defensive copying, sealed interfaces, and final `instanceof` pattern matching. Pattern matching for `switch` remains explicitly out of scope because it was preview-only in Java 17.
 - Added isolated JUnit 5 labs for a validated `PaymentInstruction` record and a sealed payment-outcome hierarchy with accepted, rejected and pending variants.
 - Updated the Java track index, canonical lesson registry and row 1 of the 149-row crosswalk. The broader Java 17/SOLID matrix item remains a gap until the remaining coverage is authored and reviewed.
-- Branch base: `c5b75fbc61cccbe2b558f8f2de5c1a0346ceefd3`. No changes have been made directly to `main`.
+- Branch base: `c5b75fbc61cccbe2b558f8f2de5c1a0346ceefd3`. No changes were made directly to `main`.
+
+
+## Java 17 JVM runtime and memory lesson — 2026-12-24
+- **Status:** Review PR in progress on `learning/java-jvm-runtime-memory-lab`; exact-head Java 17/21 and full banking CI pending.
+- Re-reviewed and expanded `lesson-03-jvm-runtime-memory.md`: JVM runtime areas, heap versus process/container memory, object reachability, class loading/linking/initialization, class-loader leaks, HotSpot JIT/escape-analysis boundaries, Java 17 GC context, failure classification and safe diagnostic commands.
+- Added isolated `RuntimeHeapSnapshot` and bounded `RetentionBuffer<T>` teaching examples plus five JUnit tests. Tests intentionally avoid nondeterministic `System.gc()` assertions and do not run destructive OOM experiments.
+- Updated the Java track, canonical registry, JVM crosswalk row and technical skills matrix. JFR/JMH profiling, GC tuning and learner practice remain pending.
+- Base commit: `be8ae279a8955abf62b151d7f70e787983226228`. `main` remains unchanged.
