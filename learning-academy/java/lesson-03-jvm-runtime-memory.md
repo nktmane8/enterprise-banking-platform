@@ -1,164 +1,175 @@
-# Java Lesson 03 — JVM Runtime Memory: Heap, Stack and Metaspace
+# Java Lesson 03 — JVM Runtime, Memory, Class Loading and JIT
 
 ## Learning outcomes
-Explain where Java objects and method frames are represented at runtime, distinguish heap from thread stacks and Metaspace, understand reachability and garbage collection, and diagnose common memory failures.
 
-This is a conceptual model of a typical HotSpot JVM. Exact implementation details vary by JVM, release, flags and runtime optimizations.
+After this lesson, you should be able to:
 
-## 1. Start with a small program
+- Distinguish JVM runtime data areas and Java heap from total process/container memory.
+- Explain object reachability, GC roots, allocation pressure and retained heap.
+- Describe class loading, linking, initialization and class-loader retention.
+- Explain how HotSpot tiered compilation and JIT optimizations affect observed execution and allocation.
+- Classify common memory failures and collect evidence safely in a local/test environment.
 
-~~~java
-public class MemoryExample {
-    public static void main(String[] args) {
-        Customer customer = new Customer("C-100");
-        process(customer);
-    }
+This lesson describes the Java 17 language/runtime contract and typical HotSpot behaviour. The Java Virtual Machine Specification defines runtime areas; details such as Metaspace, TLABs, G1 regions and compilation tiers are implementation-specific and can vary by JVM build and flags.
 
-    static void process(Customer customer) {
-        String status = "ACTIVE";
-        System.out.println(customer.id() + status);
-    }
+## 1. Runtime data areas
 
-    record Customer(String id) {}
-}
-~~~
+| Area | Scope | Purpose | Typical symptom |
+|---|---|---|---|
+| Heap | Shared | Objects and arrays; managed by GC | `OutOfMemoryError: Java heap space` |
+| Java stack | Per thread | Frames, local execution state and operand stacks | `StackOverflowError`; native-memory pressure with many threads |
+| PC register | Per thread | Current JVM instruction position for the executing thread | Rarely a direct tuning target |
+| Method area | Shared, JVM specification concept | Runtime constant pools, method/class data and code | Implementation-specific |
+| Native method stack | Per thread / implementation-specific | Native method execution support | Native stack/resource failures |
 
-The JVM loads class metadata, creates a main-thread stack frame, allocates objects as required, executes bytecode and may compile hot code. The physical placement of every value is not a simple one-variable-one-memory-slot rule: JIT compilation can optimize or eliminate allocations.
+In HotSpot, class metadata is stored in **Metaspace**, which uses native memory. The JIT code cache also uses native memory. Direct byte buffers, JNI allocations, thread stacks, GC structures and other native allocations contribute to process memory.
 
-## 2. Runtime memory areas
+**Important distinction:** `-Xmx` limits the Java heap; it does not cap total process RSS or container memory. A process can exceed its container limit while heap usage is below `-Xmx`.
 
-| Area | Purpose | Typical failure |
+## 2. Heap allocation and object reachability
+
+The heap is shared by application threads. HotSpot commonly uses Thread-Local Allocation Buffers (TLABs) to make many small allocations cheap: a thread can allocate from its local region without contending on a global allocation path for every object. Large or exceptional allocations may use a different path.
+
+A simplified generational mental model is useful:
+- New objects are commonly allocated in young-generation regions.
+- Objects surviving collections may be copied or promoted.
+- Long-lived objects contribute to the old-generation live set.
+
+Do not treat Eden/Survivor/Old as a universal physical layout. G1 uses regions and remembered sets; collectors differ in their organisation and collection strategy.
+
+An object is eligible for collection when it is no longer reachable from the JVM's live roots. Typical root categories include references from active thread stacks/registers, static fields, JNI handles and JVM-internal references. Eligibility does not mean immediate reclamation.
+
+A **memory leak in Java** usually means references remain reachable after the application no longer needs the objects. Common retaining paths include static collections, unbounded caches, listeners that are never deregistered, ThreadLocals on long-lived threads, executor queues and class-loader references.
+
+### Allocation rate versus retained heap
+
+- **Allocation rate** measures how quickly new objects are created. A high rate can cause frequent collections and CPU churn even when the live set remains stable.
+- **Retained heap** is memory kept alive through reference paths. A rising post-GC live set often points to retention or an intentionally growing workload.
+- **Heap occupancy** at one instant is not enough to diagnose a leak. Compare trends under comparable load and after collections.
+
+## 3. Thread stacks and frames
+
+Each Java thread has a JVM stack. A method invocation creates a frame; returning from the method removes that frame. A frame conceptually contains local-variable slots, an operand stack, runtime constant-pool context and return/exception bookkeeping.
+
+A local variable that references an object is not the same thing as the object itself. Also, do not claim that every local variable is physically stored on the native machine stack: the JIT may keep values in registers, eliminate them or transform the execution representation.
+
+`StackOverflowError` commonly results from unbounded/deep recursion. Investigate recursion depth, cyclic traversal, input bounds and accidental recursion before increasing `-Xss`. More threads also mean more native stack reservation/commit pressure.
+
+## 4. Class loading, linking and initialization
+
+The lifecycle is commonly explained in these stages:
+
+1. **Loading:** locate the binary representation and create the `Class` object.
+2. **Linking:** verify bytecode/type correctness, prepare static storage with default values, and resolve symbolic references. Resolution may be lazy.
+3. **Initialization:** execute class initialization logic (`<clinit>`), including static field initializers and static initializer blocks, under JVM initialization rules.
+
+The built-in class-loader delegation model is commonly parent-first, but custom loaders and frameworks can use different delegation strategies. Do not assume every environment follows a single parent-first rule.
+
+Class unloading is possible when a class's defining class loader can be reclaimed and JVM conditions permit unloading. A class-loader leak can occur when a supposedly retired application/plugin loader remains reachable through a thread, ThreadLocal, static registry, callback or executor.
+
+## 5. JIT compilation and runtime optimization
+
+HotSpot commonly uses tiered compilation: code may begin interpreted, then be compiled at different optimization levels as profiling identifies hot methods/loops. The JIT uses runtime observations to optimize frequently executed paths.
+
+Relevant concepts:
+
+- **Inlining:** replace a call with the callee body when profitable, enabling further optimization.
+- **Escape analysis:** analyse whether an object escapes a method/thread scope.
+- **Scalar replacement:** an object that does not need identity may be decomposed into scalar values; this can eliminate an allocation. Do not describe this as a guarantee that the object is allocated on the stack.
+- **Deoptimization:** optimized code can be invalidated and execution can return to a less-optimized representation when assumptions no longer hold.
+- **Code cache:** stores generated native code; it is distinct from the Java heap.
+
+Microbenchmarks must account for warm-up, dead-code elimination, constant folding, JIT compilation and measurement noise. Use JMH for controlled microbenchmarks rather than hand-written loops and wall-clock timing.
+
+## 6. Garbage collection and Java 17 context
+
+Garbage collectors trade throughput, CPU overhead, memory footprint and pause-time behaviour. G1 is the default collector in typical server-class HotSpot configurations in Java 17, but verify actual flags and runtime. ZGC is available in Java 17 as a low-latency option; collector availability and behaviour depend on the exact JDK build and configuration.
+
+Understand these signals:
+- Allocation rate and allocation hot spots.
+- Post-collection live set and promotion pressure.
+- Pause duration/frequency and safepoints.
+- Concurrent GC CPU usage and throughput impact.
+- Humongous/large-object behaviour for the selected collector.
+- Native memory and direct-buffer usage outside the heap.
+
+A larger heap may reduce collection frequency but increases memory reservation and can change collection behaviour. It does not repair unbounded retention, native-memory leaks or thread exhaustion.
+
+## 7. Failure classification
+
+| Failure | What it usually means | First evidence to collect |
 |---|---|---|
-| Heap | Object allocation; shared by application threads | OutOfMemoryError: Java heap space |
-| Java thread stack | Per-thread frames and call bookkeeping | StackOverflowError; native-thread/resource exhaustion |
-| Metaspace | Class metadata in native memory in HotSpot | OutOfMemoryError: Metaspace |
-| Code cache | JIT-compiled native code | Code-cache exhaustion / compiler pressure |
-| PC register | Per-thread bytecode instruction position (conceptually) | Rarely a direct application tuning target |
-| Native method stack | Native execution support; implementation-specific | Native memory / stack-related failures |
+| `Java heap space` | Heap allocation could not be satisfied | GC log, heap histogram/dump, retained paths, `-Xmx` |
+| `GC overhead limit exceeded` | Excessive GC time with little progress under the configured policy | GC log, post-GC live set, allocation/retention |
+| `Metaspace` | Class metadata native-memory pressure | Class-loader statistics, class load/unload trend, NMT |
+| `Direct buffer memory` | Direct-buffer native allocation pressure | Direct-buffer pools, allocation/release paths, NMT |
+| `unable to create native thread` | OS/container thread or memory resource limit | Thread count, `-Xss`, process limits, container memory |
+| `StackOverflowError` | A thread exceeded its stack capacity | Thread dump, recursion/cycle analysis, `-Xss` |
 
-These are not one contiguous heap. The Java heap and several runtime structures have different allocation and management characteristics.
+## 8. Safe diagnostic workflow
 
-## 3. Heap and object reachability
+1. Capture the exact exception, JVM version, flags, container limit and process exit reason.
+2. Compare heap metrics with process RSS and container memory; they are not interchangeable.
+3. Enable unified GC logging in a controlled environment, for example `-Xlog:gc*,safepoint:file=gc.log:time,uptime,level,tags`.
+4. Use `jcmd <pid> GC.heap_info` and `jcmd <pid> GC.class_histogram` to inspect heap state. Treat histograms as potentially expensive on large heaps.
+5. Capture a heap dump only when approved and storage capacity is sufficient: `jcmd <pid> GC.heap_dump /secure/path/heap.hprof`.
+6. Inspect dominator trees, retained sizes and reference paths. Heap dumps may contain sensitive customer data; restrict access, retention and transfer.
+7. For native memory, start the JVM with `-XX:NativeMemoryTracking=summary` (or `detail`) and inspect with `jcmd <pid> VM.native_memory summary`. NMT must be enabled at startup and adds overhead.
+8. Use `jcmd <pid> Thread.print` for thread state and `jcmd <pid> JFR.start` for a controlled Java Flight Recorder capture.
+9. Correlate evidence with traffic, cache cardinality, deployment/reload events, batch jobs and request latency.
+10. Change one variable at a time and validate with representative workload measurements.
 
-The heap is generally where objects and arrays are allocated. It is shared across Java threads.
+Never run deliberate OOM, thread-exhaustion or stack-overflow experiments on shared or production infrastructure.
 
-A useful generational mental model:
-- **Young generation:** new objects are commonly allocated here.
-- **Eden:** typical initial allocation region.
-- **Survivor spaces:** objects that survive young collections may be copied or promoted.
-- **Old generation:** longer-lived objects may be promoted or allocated here depending on collector and configuration.
+## 9. Executable learning lab
 
-This is a teaching model, not a guarantee that every collector uses identical regions. G1, for example, organizes the heap into regions and uses remembered sets.
+Run the isolated Java 17 lab:
 
-An object is eligible for collection when it is no longer reachable from the JVM's live root set, such as active thread stacks, static references and JVM-managed references. Eligibility does not mean immediate collection.
-
-A Java memory leak often means the application retains references to objects it no longer needs. GC cannot reclaim reachable objects just because the business operation has finished.
-
-## 4. Stack and method frames
-
-Each Java thread has its own JVM stack. Method invocation creates a frame; method return removes it.
-
-A frame conceptually holds:
-- Local variables and parameters.
-- Operand-stack state used by bytecode execution.
-- Runtime constant-pool context for the method's class.
-- Return and exception-handling bookkeeping.
-
-A local variable that refers to an object does not mean the entire object is stored in the stack frame. The reference and object have distinct runtime roles. JIT optimization can further change physical representation.
-
-### StackOverflowError
-A common cause is unbounded or excessively deep recursion:
-
-~~~java
-static void recurse() {
-    recurse();
-}
+~~~bash
+mvn -f java-learning-labs/pom.xml clean verify
 ~~~
 
-Each call needs execution state. Eventually the thread's stack limit is reached. Do not solve every stack overflow by increasing -Xss; inspect recursion, cycles, input bounds and call depth first.
+The `jvm` package contains:
 
-## 5. Metaspace and class metadata
+- `RuntimeHeapSnapshot`: samples approximate used, committed and maximum Java-heap bytes from `Runtime`. It is not a process-memory or container-memory probe; readings can change immediately.
+- `RetentionBuffer<T>`: a deliberately single-threaded bounded collection that makes strong-reference retention, eviction and explicit release visible without relying on nondeterministic GC timing.
 
-In HotSpot, class metadata is stored in native memory called Metaspace, not in the Java heap.
+The tests verify non-negative heap counters, capacity calculations, bounded retention, eviction order, immutable snapshots, release semantics and invalid inputs. They intentionally do not assert that `System.gc()` runs or that a particular object is reclaimed.
 
-Potential causes of growth include repeated class loading, class-loader leaks, generated-class proliferation, redeployment patterns that retain old class loaders, and incorrect plugin/framework lifecycle management.
+## 10. Enterprise and banking scenarios
 
-A class loader and its defined classes can generally be unloaded only when the relevant loader becomes unreachable and JVM unloading conditions are met.
+- An API loads an unbounded transaction history into a list: allocation spikes and heap pressure. Use bounded pagination or streaming with explicit resource closure.
+- A cache retains every customer lookup indefinitely: the live set grows. Define capacity, expiry, invalidation and cardinality metrics.
+- A long-lived executor thread retains request context through ThreadLocal: references can survive request completion. Clear ThreadLocals in `finally` or use framework-managed context propagation.
+- Repeated plugin/application reloads retain old class loaders: inspect thread, static and executor references alongside Metaspace trends.
+- A service creates one platform thread per request: native thread/stack pressure can exhaust container resources before Java heap reaches `-Xmx`.
+- A high allocation-rate transformation creates many short-lived intermediate objects: profile allocation sites before rewriting code; modern JIT optimizations may already eliminate some allocations.
 
-## 6. Garbage collection in production
+## 11. Senior interview answer
 
-GC reclaims memory occupied by unreachable objects. It has CPU, latency and throughput costs.
+**Question: How would you investigate a Java service whose p99 latency is rising and memory usage keeps increasing?**
 
-Important concepts:
-- Allocation rate: how quickly objects are created.
-- Live set: memory occupied by objects that remain reachable.
-- Collection frequency and duration.
-- Pause time and tail latency.
-- Promotion and old-generation pressure.
-- Collector-specific large-object behaviour.
-- Native memory outside the Java heap.
+Start by separating Java heap from process/container memory and classifying the symptom. Correlate p99 with GC pauses, safepoints, allocation rate, post-GC live set, thread count and native memory. Use GC logs/JFR for temporal evidence, heap histograms/dumps for retained-object paths, thread dumps for blocked or excessive threads, and NMT/class-loader statistics for native/Metaspace growth. Form a hypothesis—allocation churn, retained references, cache cardinality, thread growth or native buffers—then change one cause and validate under representative load. Avoid increasing `-Xmx` until the evidence shows heap capacity, rather than retention or native pressure, is the constraint.
 
-A high heap-used value after a collection is often more informative than a transient allocation spike. Diagnose trends, not one screenshot.
+## 12. Follow-up questions
 
-## 7. Production troubleshooting workflow
+1. Why can a JVM process be OOM-killed while heap usage is below `-Xmx`?
+2. How do GC roots and a dominator tree help find a memory leak?
+3. What is the difference between allocation rate and post-GC live set?
+4. How can a ThreadLocal cause a class-loader leak?
+5. Why does escape analysis not mean Java objects are generally allocated on the stack?
+6. What is the difference between class loading, linking and initialization?
+7. Why should a JMH benchmark warm up, and how can dead-code elimination invalidate a benchmark?
+8. When would you investigate native memory instead of taking a heap dump?
 
-1. Identify the exact failure: heap OOM, Metaspace OOM, native allocation failure, thread creation failure or stack overflow.
-2. Check container memory limit, JVM flags and process RSS.
-3. Inspect GC logs and allocation/heap metrics.
-4. Capture a heap dump when safe and approved.
-5. Analyze dominator tree, retained size and reference paths.
-6. Check thread count, thread dumps and stack sizes.
-7. Inspect class-loader statistics and native memory tracking where enabled.
-8. Correlate growth with traffic, deployment, batch jobs and cache cardinality.
-9. Reproduce with representative load and verify the fix with measurements.
+## Exercises and completion criteria
 
-Useful tools include jcmd, jstack, jmap (where supported), Java Flight Recorder, GC logs and heap-dump analyzers. Heap dumps can contain sensitive customer data; protect and dispose of them according to policy.
+1. Run the tests and explain why the retention lab does not call `System.gc()`.
+2. Change the retention buffer capacity and show how the maximum retained reference count changes.
+3. Explain why a heap snapshot cannot report total process RSS.
+4. Draw the class-loading lifecycle and identify where static initialization runs.
+5. Compare allocation churn with a growing post-GC live set.
+6. Prepare a safe local diagnostic command sequence for a heap OOM and a Metaspace OOM.
 
-## 8. Banking-platform examples
+**Completion criteria:** explain runtime areas, reachability and collector trade-offs; distinguish Java heap from native/process memory; describe class loading and JIT basics; run the bounded-retention/heap-snapshot lab; and present an evidence-driven diagnostic workflow.
 
-- A transaction-history endpoint loads millions of rows into one list: heap pressure and long GC pauses. Use bounded pagination or streaming with explicit resource management.
-- A cache has no maximum size and retains every customer lookup: live-set growth. Add bounded capacity, expiry and invalidation.
-- A request recursively traverses cyclic customer relationships: stack overflow. Use iterative traversal and cycle detection.
-- Repeated hot deployment retains class loaders: Metaspace growth. Inspect thread locals, static references, executor threads and lifecycle.
-- One thread per request exhausts native resources: use bounded executors or an appropriately configured concurrency model.
-
-## 9. Common misconceptions
-
-- **All local variables are physically on the stack:** not a safe implementation claim; JIT can optimize values and allocations.
-- **GC frees objects as soon as a method returns:** only unreachable objects are eligible, and collection timing is not deterministic.
-- **Heap size equals process memory:** native memory, thread stacks, Metaspace, code cache and direct buffers also consume memory.
-- **A bigger heap fixes every OOM:** it may delay failure while increasing resource use or pause risk.
-- **Every object is promoted after a fixed number of collections:** collector and runtime behaviour differ.
-
-## 10. Exercises
-1. Create a bounded allocation workload and observe heap metrics.
-2. Create a retained-reference example and inspect a heap dump locally.
-3. Compare bounded and unbounded cache implementations.
-4. Run controlled deep recursion and observe stack failure.
-5. Inspect class loading and unloading with diagnostic commands.
-6. Enable JFR and correlate allocation pressure with a synthetic API workload.
-
-Never run deliberate OOM experiments in a shared or production environment.
-
-## 11. Senior interview follow-ups
-1. How do heap reachability and GC roots work?
-2. Why can an application OOM while heap usage is below -Xmx?
-3. What is the difference between allocation rate and retained heap?
-4. How do class-loader leaks cause Metaspace growth?
-5. How do G1 and ZGC differ in design goals and trade-offs?
-6. How would you investigate rising p99 latency correlated with GC?
-7. How do container limits affect JVM sizing?
-
-**Lesson outcome:** draw the JVM runtime memory model, explain object reachability, distinguish heap and native memory, and describe evidence-driven production diagnosis.
-
-### Suggested answers
-
-1. GC roots include live thread references, static references and JVM-managed references. Objects reachable from roots are retained; unreachable objects become eligible for collection, but collection timing is nondeterministic.
-2. `-Xmx` limits only the Java heap. Metaspace, direct/native buffers, code cache, thread stacks and other native allocations also consume process/container memory and can fail first.
-3. Allocation rate is how quickly new objects are created; retained heap is the live memory still reachable after collection. High allocation can cause churn even with a small live set, while retention grows the live set.
-4. A class loader that remains reachable keeps its loaded classes and metadata alive. Leaked thread locals, static references or executor threads can retain old loaders and cause Metaspace growth across reloads.
-5. G1 is a region-based collector designed to balance throughput with configurable pause goals. ZGC emphasizes very low pause times through highly concurrent work; it can trade additional CPU/memory overhead for latency. Compare the supported JVM version and measured workload rather than assuming one is universally faster.
-6. Correlate p99 with GC logs/JFR pauses, allocation rate, post-GC live set, safepoints and request traces. Check whether pauses align with spikes, then inspect allocation/retention sources and verify changes under representative load.
-7. Size heap below the container limit and reserve measured headroom for native memory, stacks and buffers. Use container-aware JVM settings, account for CPU/memory limits, and validate RSS and GC behaviour under the real deployment limits.
-
-**Lesson outcome:** draw the JVM runtime memory model, explain object reachability, distinguish heap and native memory, and describe evidence-driven production diagnosis.
