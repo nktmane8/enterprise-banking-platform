@@ -25,7 +25,8 @@ The Academy teaches the engineering concepts needed to build this application. L
 
 ## Interview preparation
 
-- [General interview preparation](interview-preparation/README.md) — topic-wise technical model answers, general/behavioural answer frameworks and project-discussion guidance. No personal profiles or interview-session transcripts.
+- [General interview preparation](interview-preparation/README.md) — topic-wise technical model answers, general/behavioural answer frameworks and project-discussion guidance.
+- [Interview transcript master](interview-preparation/INTERVIEW_TRANSCRIPTS_MASTER.md) — consolidated interview-wise and technology-wise questions and model answers, with transcript-backed, normalized and reconstructed evidence labels.
 
 ## How to study
 
